@@ -1,0 +1,11 @@
+[workspace]
+schema_version = 2
+
+[storage]
+destination = "viper://pvd232/bami"
+offload = true
+
+[viper_cloud]
+provider = "gcs"
+bucket = "bami-viper"
+prefix = "viper"
