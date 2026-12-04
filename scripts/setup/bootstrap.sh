@@ -1,8 +1,14 @@
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
-uv python install "$(cat .python-version)"
+if ! command -v uv > /dev/null 2>&1 || [[ "${1:-}" == "--uv" ]]; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    source "$HOME/.local/bin/env"
+fi
+
+
+uv python install
 uv sync --locked
 
 if [[ "${1:-}" == "--provision-storage" ]]; then
@@ -11,6 +17,6 @@ if [[ "${1:-}" == "--provision-storage" ]]; then
     --location=US \
     --uniform-bucket-level-access \
     --public-access-prevention
+    gcloud storage buckets describe gs://bami-viper
 fi
 
-gcloud storage buckets describe gs://bami-viper
