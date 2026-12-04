@@ -5,7 +5,7 @@ from viper.roles import DataRole
 
 from bami.loaders.path import load
 
-K562_REQUEST = HttpRequestSpec(
+K562_REQUEST: HttpRequestSpec = HttpRequestSpec(
     url="https://ndownloader.figshare.com/files/35773219",
     version="figshare-file-35773219",
     expected_body_sha256=(
@@ -15,7 +15,7 @@ K562_REQUEST = HttpRequestSpec(
     expected_body_bytes=10_661_879_995,
 )
 
-K562_POLICY = HttpRetrievalPolicy(
+K562_POLICY: HttpRetrievalPolicy = HttpRetrievalPolicy(
     allowed_schemes={"https"},
     allowed_hosts={
         "ndownloader.figshare.com",
@@ -27,8 +27,7 @@ K562_POLICY = HttpRetrievalPolicy(
     timeout_seconds=21_600
 )
 
-def declare_atlas_download() -> StageDraft:
-    return download(
+K562_DOWNLOAD: StageDraft = download(
         stage_id="download_k562",
         inputs={"atlas": K562_REQUEST},
         outputs=StageOutputs(
@@ -38,5 +37,6 @@ def declare_atlas_download() -> StageDraft:
                 data_role=DataRole.TEST
             )
         ),
-        policy=K562_POLICY
+        policy=K562_POLICY,
+    http="aria2"
     )
