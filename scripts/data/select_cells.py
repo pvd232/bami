@@ -1,3 +1,5 @@
+from argparse import ArgumentParser
+
 from viper import execution
 from viper.authoring import plan, run_artifact, stage
 from viper.outputs import output
@@ -5,12 +7,11 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.qc import CellQcConfig, select_cells
-from bami.loaders.path import load
+from bami.loaders.file import load
 
-atlas = run_artifact(
-    "experiments/download_k562_01m91q57c4m8xc17t9c4c7ztwr/"
-    "runs/baseline/01M91Q57C4M8XC17T9C4C7ZTWR/resolved.yaml"
-)
+parser = ArgumentParser()
+parser.add_argument("atlas_run", help="Completed atlas run's resolved.yaml")
+atlas = run_artifact(parser.parse_args().atlas_run)
 
 qc = stage(
     select_cells,
@@ -32,3 +33,4 @@ result = execution.run(
         reproducibility=NumPyReproducibilitySpec()
     )
 )
+print(result.path)

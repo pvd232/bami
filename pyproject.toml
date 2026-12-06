@@ -7,7 +7,7 @@ dependencies = [
     "h5py>=3.16.0",
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
-    "viper-provenance[gcs]==0.7.1",
+    "viper-provenance[gcs]==0.7.2b2",
 ]
 
 [build-system]
@@ -18,7 +18,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.uv.sources]
-viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b1/viper_provenance-0.7.2b1-py3-none-any.whl" }
+viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b2/viper_provenance-0.7.2b2-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [

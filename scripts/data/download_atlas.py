@@ -5,6 +5,6 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.atlas import K562_DOWNLOAD
 
 result = execution.run(
-    plan(stage=K562_DOWNLOAD, reproducibility=NumPyReproducibilitySpec(framework="numpy"))
+    plan(stage=K562_DOWNLOAD, reproducibility=NumPyReproducibilitySpec())
 )
-print(result)
+print(result.path)

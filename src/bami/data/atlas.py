@@ -3,7 +3,7 @@ from viper.http import HttpRequestSpec
 from viper.outputs import output
 from viper.roles import DataRole
 
-from bami.loaders.path import load
+from bami.loaders.file import load
 
 K562_REQUEST: HttpRequestSpec = HttpRequestSpec(
     url="https://ndownloader.figshare.com/files/35773219",
