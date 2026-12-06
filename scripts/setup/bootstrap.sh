@@ -7,6 +7,9 @@ if ! command -v uv > /dev/null 2>&1 || [[ "${1:-}" == "--uv" ]]; then
     source "$HOME/.local/bin/env"
 fi
 
+if ! command -v aria2c > /dev/null 2>&1; then
+    sudo apt-get -o DPkg::Lock::Timeout=60 install -y aria2
+fi
 
 uv python install
 uv sync --locked

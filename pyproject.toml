@@ -3,6 +3,10 @@ name = "bami"
 version = "0.1.0"
 requires-python = ">=3.14.6"
 dependencies = [
+    "anndata>=0.12,<0.13",
+    "h5py>=3.16.0",
+    "scipy>=1.18.1",
+    "scipy-stubs>=1.18.1.1",
     "viper-provenance[gcs]==0.7.1",
 ]
 
@@ -12,3 +16,13 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.uv.sources]
+viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b1/viper_provenance-0.7.2b1-py3-none-any.whl" }
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1.5.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
