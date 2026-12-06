@@ -1,0 +1,52 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  cell_qc:
+    kind: file
+    path: experiments/select_cells_01m95c82gac4dn92w7ha5sedhg/runs/baseline/01M95C82GAC4DN92W7HA5SEDHG/artifacts/select_cells/cell_qc/cell_qc.json
+    relative_path: cell_qc.json
+    loader:
+      path: src/bami/loaders/path.py
+      symbol: load
+      sha256: def17174f9a1b1afe8e052bd814e2ff87c7f39533695f441cbe73593ddf6af50
+      bytes: 155
+    data_role: train
+implementation:
+  path: src/bami/data/qc.py
+  symbol: select_cells
+  sha256: c35f7c5736fb4205123b320a1ba967be7ed8cea20980405019e7fbbb735208ed
+  bytes: 4104
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/qc.py
+  symbol: CellQcConfig
+  sha256: c35f7c5736fb4205123b320a1ba967be7ed8cea20980405019e7fbbb735208ed
+  bytes: 4104
+  definition_sha256: 07c7e5e39388b57e0e923f6b79edb03ad493736a207c43f0ff1f25a730a3c76c
+  schema_sha256: 7a87ad1dc7238db4f085810a809b6c99f8717a6266dbab7dc211cdbff1af6391
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: stored
+    pointer:
+      sha256: 2e200d803e7b4e14f5d394c8229458160c919b5cca01ae04687112175a15ce04
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: 6a24d40eb11c0b7b2a30d575a8ee0d4c555fb92ecdc1ac3960149ba532afcdd3
+        path: .viper/pointers/ae093518a8f1d8639d0ff645cc54215928d852c7b49c1947301137a56ea42b58/download_k562/atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/atlas/k562.h5ad
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  median_absolute_deviations: 5.0
+  chunk_size: 2014

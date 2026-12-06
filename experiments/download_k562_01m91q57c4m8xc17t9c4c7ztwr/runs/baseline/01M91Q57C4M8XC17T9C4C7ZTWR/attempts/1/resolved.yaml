@@ -1,0 +1,32 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-04T23:45:14.888836Z'
+completed_at: '2026-12-04T23:49:32.510730Z'
+resolved_stages:
+- stage_id: download_k562
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 90b883dfbb865e109ebba77d7283bb0619fa0eea00516e379941ed7e798e65c6
+  resolved_spec:
+    sha256: 33548f6123ef14d370410feea7996954fadcfea9dbf12b8407814a0af00538b8
+    bytes: 4964
+    path: experiments/download_k562_01m91q57c4m8xc17t9c4c7ztwr/runs/baseline/01M91Q57C4M8XC17T9C4C7ZTWR/stages/download_k562/resolved.yaml
+invocations: []
+journal:
+  sha256: 1aa0927764ad1dbd6057598782cc7c7c0dba20b5bf202df5ffb9fd84c21062cc
+  bytes: 1540
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 072d7dd6083337aa8851d4a7bd5d93e6a75291f750d4968d7852993677f22510
+    path: experiments/download_k562_01m91q57c4m8xc17t9c4c7ztwr/runs/baseline/01M91Q57C4M8XC17T9C4C7ZTWR/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files: []
+failure: null

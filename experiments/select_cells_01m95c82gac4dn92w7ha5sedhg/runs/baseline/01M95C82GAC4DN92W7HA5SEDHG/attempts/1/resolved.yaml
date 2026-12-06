@@ -1,0 +1,26 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-06T09:54:53.940788Z'
+completed_at: '2026-12-06T09:54:54.280560Z'
+resolved_stages: []
+invocations: []
+journal:
+  sha256: a8c2ab131d25d76fd7974ed5f12ef4ffcc7afaad8d61a360518700203b0e6e29
+  bytes: 977
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a12f581f0e353b1b07a1cf85a7132210eeb3b71bbe795817ae120c1c6e6f015f
+    path: experiments/select_cells_01m95c82gac4dn92w7ha5sedhg/runs/baseline/01M95C82GAC4DN92W7HA5SEDHG/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files: []
+failure:
+  code: preflight_failed
+  stage_id: null
+  message: 'plan preflight failed: plan.records'
+  occurred_at: '2026-12-06T09:54:54.237584Z'

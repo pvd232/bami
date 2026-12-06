@@ -1,0 +1,106 @@
+schema_version: 2
+run_id: 01M91Q57C4M8XC17T9C4C7ZTWR
+experiment_id: download_k562_01m91q57c4m8xc17t9c4c7ztwr
+variant_id: baseline
+replicate_id: r1
+benchmark_id: null
+seed: 0
+source:
+  kind: git
+  repository: https://github.com/pvd232/bami
+  commit: 0ba990aba679ecc6fc18f460fd28c3c80f9b76c0
+env:
+  kind: local
+  compute:
+    kind: cpu
+  lockfile:
+    kind: git
+    repository: https://github.com/pvd232/bami
+    commit: 0ba990aba679ecc6fc18f460fd28c3c80f9b76c0
+    path: uv.lock
+  python_env:
+    python_version: 3.14.6
+    distributions:
+    - name: annotated-types
+      version: 0.8.0
+    - name: anyio
+      version: 4.16.0
+    - name: bami
+      version: 0.1.0
+    - name: certifi
+      version: 2026.11.20
+    - name: cffi
+      version: 2.1.1
+    - name: charset-normalizer
+      version: 3.5.3
+    - name: cryptography
+      version: 51.0.1
+    - name: google-api-core
+      version: 2.45.0
+    - name: google-auth
+      version: 2.63.3
+    - name: google-cloud-core
+      version: 2.8.0
+    - name: google-cloud-storage
+      version: 3.17.3
+    - name: google-crc32c
+      version: 1.9.1
+    - name: google-resumable-media
+      version: 2.11.0
+    - name: googleapis-common-protos
+      version: 1.76.0
+    - name: h11
+      version: 0.16.0
+    - name: httpcore
+      version: 1.0.9
+    - name: httpx
+      version: 0.29.0
+    - name: idna
+      version: '3.21'
+    - name: numpy
+      version: 2.5.5
+    - name: opentelemetry-api
+      version: 1.45.3
+    - name: proto-plus
+      version: 1.29.0
+    - name: protobuf
+      version: 7.36.2
+    - name: pyasn1
+      version: 0.6.5
+    - name: pyasn1-modules
+      version: 0.4.2
+    - name: pycparser
+      version: '3.12'
+    - name: pydantic
+      version: 2.14.4
+    - name: pydantic-core
+      version: 2.50.5
+    - name: pyyaml
+      version: 6.0.4
+    - name: requests
+      version: 2.34.2
+    - name: typing-extensions
+      version: 4.16.0
+    - name: typing-inspection
+      version: 0.4.5
+    - name: urllib3
+      version: 2.8.0
+    - name: viper-provenance
+      version: 0.7.1
+reproducibility:
+  framework: numpy
+  threads: 1
+  numpy_randomness:
+    generators: {}
+    capture_legacy_global: true
+execution_policy:
+  mode: custom
+  version: 1
+stages:
+- stage_id: download_k562
+  spec: experiments/download_k562_01m91q57c4m8xc17t9c4c7ztwr/runs/baseline/01M91Q57C4M8XC17T9C4C7ZTWR/stages/download_k562/spec.yaml
+  sha256: 1cbbd1833586de95bd9cc72b5e67722b80807b9e05baa54e2ce4d8c62f92ecde
+  bytes: 1129
+estimator:
+  stage_id: download_k562
+  artifact_name: atlas

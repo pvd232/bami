@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: download_k562_01m91q57c4m8xc17t9c4c7ztwr
+factors: []
+variant_ids:
+- baseline
+replicates:
+- replicate_id: r1
+  seed: 0
+metrics: []
