@@ -33,7 +33,8 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
             detected_genes[rows] = np.count_nonzero(vals, axis=1)
 
             top = min(20, vals.shape[1])
-            top_counts = np.partition(vals, vals.shape[1] - top, axis=1)[:, -top:]
+            vals.partition(vals.shape[1] - top, axis=1)
+            top_counts = vals[:, -top:]
 
             top20_percent[rows] = (
                 top_counts.sum(axis=1, dtype=np.float64) / totals * 100.0
