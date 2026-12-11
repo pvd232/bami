@@ -49,7 +49,7 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
         if not controls.any():
             raise ValueError("No control cells found")
 
-        qc_cells = np.ones(controls.shape, dtype=bool)
+        qc_mask = np.ones(controls.shape, dtype=bool)
         bounds = {}
 
         for name, vals in metrics.items():
@@ -68,9 +68,9 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
                 "upper": upper,
             }
 
-            qc_cells[controls] &= (control_vals >= lower) & (control_vals <= upper)
+            qc_mask[controls] &= (control_vals >= lower) & (control_vals <= upper)
 
-        qc_cell_indices = np.flatnonzero(qc_cells)
+        qc_cell_indices = np.flatnonzero(qc_mask)
         statistics: dict[str, dict[str, dict[str, int | float | list[float]]]] = {}
 
         for name, vals in metrics.items():
@@ -107,10 +107,10 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
         }
 
         record = {
-            "source_cells": atlas.n_obs,
-            "qc_cells": int(qc_cells.sum()),
+            "source_cell_count": atlas.n_obs,
+            "qc_cell_count": int(qc_mask.sum()),
             "qc_cell_indices": qc_cell_indices.tolist(),
-            "selected_cell_ids": atlas.obs_names[qc_cell_indices].tolist(),
+            "qc_cell_ids": atlas.obs_names[qc_cell_indices].tolist(),
             "bounds": bounds,
             "statistics": statistics,
             "sensitivity": sensitivity,
