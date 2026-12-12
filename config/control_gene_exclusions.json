@@ -1,0 +1,38 @@
+{
+    "symbols": [
+        "HBA1",
+        "HBA2",
+        "HBB",
+        "HBD",
+        "HBE1",
+        "HBG1",
+        "HBG2",
+        "HBM",
+        "HBQ1",
+        "HBZ",
+        "MALAT1",
+        "FOS",
+        "FOSB",
+        "JUN",
+        "JUNB",
+        "JUND",
+        "ATF3",
+        "EGR1",
+        "EGR2",
+        "IER2",
+        "IER3",
+        "IER5",
+        "DDIT3"
+    ],
+    "prefixes": [
+        "MT-",
+        "RPL",
+        "RPS"
+    ],
+    "chromosomes": [
+        "mt",
+        "chrm",
+        "m",
+        "mitochondrial"
+    ]
+}
