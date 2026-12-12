@@ -84,7 +84,7 @@ requires-dist = [
     { name = "h5py", specifier = ">=3.16.0" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
-    { name = "viper-provenance", extras = ["gcs"], path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.11-py3-none-any.whl" },
+    { name = "viper-provenance", extras = ["gcs"], specifier = "==0.7.3" },
 ]
 
 [package.metadata.requires-dev]
@@ -1170,16 +1170,17 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.3+local.11"
-source = { path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.11-py3-none-any.whl" }
+version = "0.7.3"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/83/05/887fbff18b3de071843bf675e9c6bd2dbcc13b87c8b7bef50b75d689992b/viper_provenance-0.7.3.tar.gz", hash = "sha256:250dc1c1f2af6d6ce7305ff658dc027cecb4bc335bbb3c269e11f11bfae1849d", size = 1081790, upload-time = "2026-12-12T09:33:25.788Z" }
 wheels = [
-    { filename = "viper_provenance-0.7.3+local.11-py3-none-any.whl", hash = "sha256:312a7590a8f4466a0a5ffe5075e22612add8d62a8d18e3c6d88d7d358739b184" },
+    { url = "https://files.pythonhosted.org/packages/1c/91/6ab7be5a54d5ced9a2a3668fe162d30b52215d08f7e8b12a5f6966523ddb/viper_provenance-0.7.3-py3-none-any.whl", hash = "sha256:765076a8db21859418428dbe0a51cadf171168502351c7e3e084f07ee19b1283", size = 388852, upload-time = "2026-12-12T09:33:24.289Z" },
 ]
 
 [package.optional-dependencies]
@@ -1190,37 +1191,6 @@ gcs = [
     { name = "google-resumable-media" },
     { name = "requests" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "build", marker = "extra == 'release'", specifier = ">=1.2,<2" },
-    { name = "google-api-core", marker = "extra == 'gcs'", specifier = ">=2.15,<3" },
-    { name = "google-auth", marker = "extra == 'gcs'", specifier = ">=2.26.1,<3" },
-    { name = "google-cloud-storage", marker = "extra == 'gcs'", specifier = ">=2.19,<4" },
-    { name = "google-resumable-media", marker = "extra == 'gcs'", specifier = ">=2.7.2,<3" },
-    { name = "httpx", specifier = ">=0.28,<1" },
-    { name = "huggingface-hub", marker = "extra == 'hf'", specifier = ">=0.34,<3" },
-    { name = "huggingface-hub", marker = "extra == 'journal'", specifier = ">=0.34,<3" },
-    { name = "jax", marker = "extra == 'jax'", specifier = ">=0.4.36,<1" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2,<3" },
-    { name = "numpy", specifier = ">=1.26.4,<3" },
-    { name = "pydantic", specifier = ">=2.12,<3" },
-    { name = "pyrefly", marker = "extra == 'test'", specifier = "==1.4.0" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=9,<10" },
-    { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "requests", marker = "extra == 'gcs'", specifier = ">=2.22,<3" },
-    { name = "requests", marker = "extra == 'hf'", specifier = ">=2.22,<3" },
-    { name = "ruff", marker = "extra == 'test'", specifier = ">=0.12,<1" },
-    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.6,<3" },
-    { name = "torchdata", marker = "extra == 'resume'", specifier = "==0.11.0" },
-    { name = "transformers", marker = "extra == 'journal'", specifier = ">=4.57.1,<6" },
-    { name = "twine", marker = "extra == 'release'", specifier = ">=6,<7" },
-    { name = "types-pyyaml", marker = "extra == 'test'", specifier = ">=6.0.12.20261122" },
-    { name = "viper-provenance", extras = ["gcs", "hf", "jax", "journal", "resume"], marker = "extra == 'test'" },
-    { name = "viper-provenance", extras = ["torch"], marker = "extra == 'journal'" },
-    { name = "viper-provenance", extras = ["torch"], marker = "extra == 'resume'" },
-]
-provides-extras = ["torch", "resume", "gcs", "hf", "journal", "jax", "test", "release", "mcp"]
 
 [[package]]
 name = "zarr"
