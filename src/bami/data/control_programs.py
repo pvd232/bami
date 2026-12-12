@@ -1,7 +1,7 @@
-"""Extract normalized expression for control cells and selected genes.
+"""Prepare control expression and learn recurring gene programs.
 
-Later fits can use this matrix to learn which genes vary together across
-control cells. Saving the smaller dataset lets those fits reuse the same input.
+Extract aligned control cells and selected genes, adjust their expression for
+cell measurements, fit programs on CUDA, and retain patterns across restarts.
 """
 
 from dataclasses import dataclass
@@ -56,7 +56,10 @@ def _read_control_expression(
 class ControlExpressionConfig(BuildConfig):
     """Choose which perturbation label identifies control cells."""
 
-    control_label: str = "non-targeting"
+    control_label: str = Field(
+        default="non-targeting",
+        description="Perturbation label that identifies control cells in the atlas.",
+    )
 
 
 @build(config=ControlExpressionConfig)
@@ -101,28 +104,16 @@ def prepare_control_expression(
 
 @torch.no_grad()
 def _regress_control_expression(
-    expression: torch.Tensor, cell_nuisance_var: torch.Tensor
+    expression: torch.Tensor,
+    cell_nuisance_var: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Predict each gene's expression from the chosen cell measurements,
-    then subtract that prediction from the observed expression .
+    """Subtract expression predicted from the selected cell measurements.
 
-    expression has shape (cells, genes).
-    cell_nuisance_var has shape (cells, measurements), in matching cell order.
-
-    The calling stage supplies finite float32 tensors on the same CUDA device.
-    Return signed residuals and coefficients on that device.
-    Coefficient row zero contains the intercept and subsequent rows follow cell_nuisance_var.
+    Validated inputs have shapes (cells, genes) and (cells, measurements).
+    Return residuals and (measurements + 1, genes) coefficients on the input
+    device. Coefficient row zero is the intercept.
     """
-    if (
-        expression.device.type != "cuda"
-        or cell_nuisance_var.device != expression.device
-    ):
-        raise ValueError("Expression and measurements must share a CUDA device")
-
-    # 1. Build the regression inputs directly on the expression tensor's GPU.
-    # Keep column 0 equal to one so each gene can have a learned intercept.
-    # Put the cell measurements in columns 1 onward.
-
+    # 1. The leading column of ones gives each gene its own intercept.
     design = torch.ones(
         expression.shape[0],
         cell_nuisance_var.shape[1] + 1,
@@ -131,49 +122,29 @@ def _regress_control_expression(
     )
     design[:, 1:] = cell_nuisance_var
 
-    # 2. GPU regression -> coefficients = pseudoinverse(D.T @ D) @ (D.T @ expression).
-    # With two measurements, the matrix being inverted is only 3 x 3.
-    # The large multiplication against every cell and gene also runs on CUDA.def
-    design_transposed = design.T
-    gram = design_transposed @ design
-    cross_prods = design_transposed @ expression
-    coeffs = torch.linalg.pinv(gram) @ cross_prods
+    # 2. Solve through the small measurement-by-measurement Gram matrix.
+    # Preserve the existing pseudoinverse tolerance formula explicitly.
+    gram = design.T @ design
+    cross_products = design.T @ expression
+    relative_tolerance = max(gram.shape) * torch.finfo(gram.dtype).eps
+    coefficients = (
+        torch.linalg.pinv(gram, atol=0.0, rtol=relative_tolerance, hermitian=False)
+        @ cross_products
+    )
 
-    # 3. Subtract each cell's fitted expression for every gene.
-    # Both returned tensors stay on CUDA so subseqnet numerical helpers can consume them directly.
-    residual_expr = expression - design @ coeffs
-
-    return residual_expr, coeffs
+    # 3. Save the coefficients so this subtraction can be reversed.
+    return expression - design @ coefficients, coefficients
 
 
 @torch.no_grad()
 def _shift_residuals_for_nmf(
     residual_expression: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Add a constant to each gene's residuals to make them nonnegative.
-
-    Input:
-        residual_expression: (cells, genes), on CUDA.
-
-    Returns:
-        values: (cells, genes), the nonnegative matrix supplied to NMF.
-        gene_offsets: (genes,), the constant added to each gene's column.
-
-    Both outputs remain on the input device.
-    """
-    # 1. Find each gene's lowest residual across all control cells.
-    # Reducing the cell axis leaves one minimum per gene.
-    gene_minimum = residual_expression.amin(dim=0)
-
-    # 2. For a negative minimum, choose the offset that brings it to zero.
-    # Genes whose minimum is already nonegative receive an offset of zero.
-    gene_offsets = (-gene_minimum).clamp_min(0.0)
-
-    # 3. Add each gene's offset to that gene in every cell.
-    # Broadcasting applies the (genes, ) offsets across the cell rows.
-    values = residual_expression + gene_offsets
-
-    return values, gene_offsets
+    """Return nonnegative (cells, genes) values and (genes,) added offsets."""
+    # 1. Bring each negative gene minimum to zero.
+    gene_offsets = (-residual_expression.amin(dim=0)).clamp_min(0.0)
+    # 2. Apply each gene's constant across every cell.
+    return residual_expression + gene_offsets, gene_offsets
 
 
 def _update_programs(
@@ -184,36 +155,23 @@ def _update_programs(
     l1_penalty: float,
     l2_penalty: float,
 ) -> torch.Tensor:
-    """Update each program's gene weights across all NMF restarts.
+    """Update H in X ~ W @ H for every restart.
 
-    values: (cells, genes), shared across restarts.
-    cell_program_weights: (restarts, cells, components), program activity in each cell.
-    programs: (restarts, components, genets), gene weights for each program.
-
-    The caller supplies nonegative float32 tensors on the same CUDA device,
-    nonegative penalties, and a positive epsilon.
-
-    Return updated gene weights with the same shape and device as programs.
+    X: (cells, genes); W: (restarts, cells, programs);
+    H: (restarts, programs, genes). Inputs are nonnegative on one device.
     """
-    transposed_cell_program_weights = cell_program_weights.transpose(1, 2)
-    numerator = torch.matmul(
-        transposed_cell_program_weights,
-        values.unsqueeze(0),
-    )
+    # 1. Sum expression across cells, weighted by each cell's program activity.
+    transposed_weights = cell_program_weights.transpose(1, 2)
+    numerator = transposed_weights @ values.unsqueeze(0)
 
-    # 2. Calculate how much the current gene weights explain in that sum.
-    # First form a small component-by-component matrix for each restart.
-    # This mul order avoids constructing a full (n x G) reconstruction for every restart during the update.
-    cell_program_weight_gram = torch.matmul(
-        transposed_cell_program_weights, cell_program_weights
-    )
-    denom = torch.matmul(cell_program_weight_gram, programs)
+    # 2. (W.T @ W) @ H uses a small program-by-program intermediate.
+    # This order avoids a full reconstruction per restart.
+    weight_gram = transposed_weights @ cell_program_weights
+    denominator = weight_gram @ programs
 
-    # 3. Increase weights where the weighted input exceeds the current estimate
-    # L1 adds a const penlaty, L2 adds a penlaty proportional to each weight.torch# epsilon keeps the denom positive
-    denom = denom + l1_penalty + l2_penalty * programs + epsilon
-
-    return programs * (numerator / denom)
+    # 3. L1 adds a constant penalty; L2 scales with the current gene weight.
+    denominator = denominator + l1_penalty + l2_penalty * programs + epsilon
+    return programs * (numerator / denominator)
 
 
 def _update_cell_program_weights_from_products(
@@ -224,22 +182,15 @@ def _update_cell_program_weights_from_products(
     l1_penalty: float,
     l2_penalty: float,
 ) -> torch.Tensor:
-    """Update cell weights using previously calculated matrix products.
+    """Update W using X @ H.T and H @ H.T already calculated by the caller.
 
-    cell_program_weights: (restarts, cells, programs).
-    numerator: (restarts, cells, programs), equal to X @ H.T.
-    program_gram: (restarts, programs, programs), equal to H @ H.T.
-
-    Inputs share their dtype and CUDA device.
-    Return updated weights with the same shape as cell_program_weights.
+    W and numerator: (restarts, cells, programs);
+    program_gram: (restarts, programs, programs).
     """
-    # 1. Calculate the reconstructed weighted sums through the small Gram
-    # matrix, then add the configured penalties and denominator stabilizer.
+    # 1. W @ (H @ H.T) gives the reconstructed weighted sums.
     denominator = cell_program_weights @ program_gram
     denominator = denominator + l1_penalty + l2_penalty * cell_program_weights + epsilon
-
-    # 2. Scale each weight by observed weighted sums divided by the
-    # corresponding reconstructed sums.
+    # 2. Their ratio increases or decreases each cell's program weight.
     return cell_program_weights * (numerator / denominator)
 
 
@@ -251,96 +202,89 @@ def _update_cell_program_weights(
     l1_penalty: float,
     l2_penalty: float,
 ) -> torch.Tensor:
-    """Update each cell's program activities across all NMF restarts
-        values:   (cells, genes), shared across restarts.
-        programs: (restarts, components, genes), fixed during this update.
-        cell_program_weights:   (restarts, cells, components), activities being updated.
-
-    The caller supplies nonnegative float32 tensors on the same CUDA device,
-    nonnegative penalties, and a positive epsilon.
-
-    Return updated activities with the same shape and device as cell_program_weights.
-    """
-
-    # 1. For each cell and program, multiply the input gene values by that program's gene weights, then sum across genes.
-    # The result has one value per restart, cell, and program.
+    """Update W after H changes, sharing X across all restarts."""
     transposed_programs = programs.transpose(1, 2)
-    numerator = torch.matmul(
-        values.unsqueeze(0),
-        transposed_programs,
-    )
-
-    # 2. Calculate the same weighted sums for update, programs @ programs.T measures overlap between pairs of programs.
-    # Multiplying this small matrix by cell_program_weights avoids constructing a full cell-by-gene reconstruction for every restart.
-    program_gram = torch.matmul(programs, transposed_programs)
+    numerator = values.unsqueeze(0) @ transposed_programs
+    program_gram = programs @ transposed_programs
     return _update_cell_program_weights_from_products(
         cell_program_weights, numerator, program_gram, epsilon, l1_penalty, l2_penalty
     )
 
 
 class ControlProgramFitConfig(BuildConfig):
-    """Choose the size, update budget, and penalties for the GPU fits.
+    """Control joint NMF fitting, consensus selection, and the final refit."""
 
-    n_programs: gene patterns fitted in each restart.
-    n_restarts: independently initialized fits processed toegether.
-    max_iterations; n¨mber of alternating updates in htis initial fitter.
-    program_regularization: penalty strength for program gene wieghts.
-    cell_weight_regularization: penalty strngth for cell program weights.
-    l1_ratio: fraction of each penlty assigned to L1; the remainder uses L2.
-    compile_updates: enable Torch compilation of the repeated update functions.
-    initialization_scale: starting weight update multiplier
-    epsilon: stability minimum value added to denominator during updates
-    """
-
-    n_programs: int = Field(default=30, gt=0)
-    n_restarts: int = Field(default=12, gt=1)
-    max_iterations: int = Field(default=500, gt=0)
-    program_regularization: float = Field(default=10.0, ge=0.0, allow_inf_nan=False)
-    cell_weight_regularization: float = Field(default=0.0, ge=0.0, allow_inf_nan=False)
-    l1_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
-    compile_updates: bool = True
+    n_programs: int = Field(
+        default=30, gt=0, description="Gene programs fitted in each NMF restart."
+    )
+    n_restarts: int = Field(
+        default=12, gt=1, description="Independent initializations fitted together."
+    )
+    max_iterations: int = Field(
+        default=500,
+        gt=0,
+        description="Maximum joint updates and full fixed-program refit budget.",
+    )
+    program_regularization: float = Field(
+        default=10.0,
+        ge=0.0,
+        allow_inf_nan=False,
+        description="Penalty strength for program gene weights during joint fitting.",
+    )
+    cell_weight_regularization: float = Field(
+        default=0.0,
+        ge=0.0,
+        allow_inf_nan=False,
+        description="Penalty strength for cell weights during joint fitting.",
+    )
+    l1_ratio: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        allow_inf_nan=False,
+        description="Fraction of each penalty assigned to L1; the remainder uses L2.",
+    )
+    compile_updates: bool = Field(
+        default=True, description="Enable Torch compilation of repeated update kernels."
+    )
     initialization_scale: float = Field(
         default=0.1,
         gt=0.0,
         allow_inf_nan=False,
-        description="Multiplier applied to the absolute normal random draws.",
+        description="Multiplier applied to absolute normal initial draws.",
     )
     epsilon: float = Field(
         default=1.0e-9,
         gt=0.0,
         allow_inf_nan=False,
-        description="Constant added to update denominators and min allowed entry in either learned matrix",
+        description="Denominator stabilizer and minimum learned weight.",
     )
     max_factor_value: float = Field(
         default=1.0e4,
         gt=0.0,
         allow_inf_nan=False,
-        description="Maximum allowed entry in either learned matrix.",
+        description="Maximum learned gene or cell weight.",
     )
     check_every: int = Field(
-        default=10, gt=0, description="Number of updates b/w numerical checks."
+        default=10, gt=0, description="Updates between numerical and stopping checks."
     )
     target_mean_rmse: float = Field(
         default=1.0e-4,
         gt=0.0,
         allow_inf_nan=False,
-        description="Stop when the mean reconstruction RMSE across reastarts falls below this abs threshold",
+        description="Joint fitting stops below this verified mean restart RMSE.",
     )
     consensus_initializations: int = Field(
-        default=10,
-        gt=0,
-        description="Number of KMeans initializations on the candidate programs.",
+        default=10, gt=0, description="KMeans initializations on candidate programs."
     )
     consensus_max_iterations: int = Field(
-        default=300,
-        gt=0,
-        description="Maximum KMeans iterations per initialization.",
+        default=300, gt=0, description="Maximum KMeans iterations per initialization."
     )
     consensus_tolerance: float = Field(
         default=1.0e-4,
         ge=0.0,
         allow_inf_nan=False,
-        description="KMeans convergence tolerance for changes in cluster centers.",
+        description="KMeans tolerance for changes in cluster centers.",
     )
     minimum_restart_coverage: float = Field(
         default=0.7,
@@ -353,14 +297,38 @@ class ControlProgramFitConfig(BuildConfig):
         default=0.1,
         gt=0.0,
         allow_inf_nan=False,
-        description="Starting value of every cell weight during the final refit.",
+        description="Constant starting cell weight during the fixed-program refit.",
     )
 
     @model_validator(mode="after")
     def validate_factor_bounds(self) -> ControlProgramFitConfig:
-        """Require the upper weight bound to reach the lower bound ."""
+        """Require ordered bounds and usable float32 update constants."""
         if self.max_factor_value < self.epsilon:
-            raise ValueError("max_factor_value m¨st be at least epsilon")
+            raise ValueError("max_factor_value must be at least epsilon")
+
+        # Python floats can remain finite while their float32 values become
+        # zero or infinity. Include the effective split penalties in this check.
+        scalars = {
+            "epsilon": self.epsilon,
+            "max_factor_value": self.max_factor_value,
+            "initialization_scale": self.initialization_scale,
+            "refit_initial_weight": self.refit_initial_weight,
+            "program_regularization": self.program_regularization,
+            "cell_weight_regularization": self.cell_weight_regularization,
+            "l1_ratio": self.l1_ratio,
+            "program_l1_penalty": self.program_regularization * self.l1_ratio,
+            "program_l2_penalty": self.program_regularization * (1.0 - self.l1_ratio),
+            "cell_l1_penalty": self.cell_weight_regularization * self.l1_ratio,
+            "cell_l2_penalty": self.cell_weight_regularization * (1.0 - self.l1_ratio),
+        }
+        with np.errstate(over="ignore", under="ignore"):
+            for name, value in scalars.items():
+                converted = np.float32(value)
+                if not np.isfinite(converted) or (value > 0.0 and converted == 0.0):
+                    raise ValueError(
+                        f"{name} must remain finite and preserve positive values "
+                        "when converted to float32"
+                    )
         return self
 
 
@@ -371,43 +339,24 @@ def _estimate_nmf_rmse(
     programs: torch.Tensor,
     input_squared_norm: torch.Tensor,
 ) -> torch.Tensor:
-    """Estimate reconstruction RMSE for every restart using small products.
+    """Estimate each restart's RMSE through small Gram matrices.
 
-    values: (cells, genes).
-    cell_program_weights: (restarts, cells, programs).
-    programs: (restarts, programs, genes).
-    input_squared_norm: scalar sum of squared input values, computed once.
-
-    Return (restarts,) on the GPU. Matrix products use float32; sums use
-    float64. Cancellation can affect small errors, so direct residuals
-    confirm every proposed early stop.
+    Matrix products use float32 and reductions use float64. Cancellation can
+    affect small errors, so direct residuals verify every proposed early stop.
     """
-    # 1. Calculate the cross term between observed and reconstructed values.
-    # W.T @ X has shape (restarts, programs, genes).
-    # Multiplying by H and summing gives <X, W @ H> for each restart.
+    # 1. Expand ||X - W @ H||² into the input norm, cross term, and fitted norm.
     transposed_weights = cell_program_weights.transpose(1, 2)
     weighted_values = transposed_weights @ values.unsqueeze(0)
-    cross_term = (weighted_values * programs).sum(
-        dim=(1, 2),
-        dtype=torch.float64,
-    )
-
-    # 2. Calculate the squared size of each reconstructed matrix through
-    # two small (restarts, programs, programs) matrices.
-    # This avoids creating all restart-by-cell-by-gene reconstructions.
+    cross_term = (weighted_values * programs).sum(dim=(1, 2), dtype=torch.float64)
     weight_gram = transposed_weights @ cell_program_weights
     program_gram = programs @ programs.transpose(1, 2)
-    reconstruction_squared_norm = (weight_gram * program_gram).sum(
-        dim=(1, 2),
-        dtype=torch.float64,
+    fitted_squared_norm = (weight_gram * program_gram).sum(
+        dim=(1, 2), dtype=torch.float64
     )
-
-    # 3. Expand ||X - W @ H||², divide by the number of expression values,
-    # then take the square root separately for each restart.
+    # 2. Each (restarts,) entry becomes an RMSE across all cells and genes.
     squared_error = (
-        input_squared_norm - 2.0 * cross_term + reconstruction_squared_norm
+        input_squared_norm - 2.0 * cross_term + fitted_squared_norm
     ).clamp_min(0.0)
-
     return (squared_error / values.numel()).sqrt()
 
 
@@ -417,24 +366,9 @@ def _measure_nmf_rmse(
     cell_program_weights: torch.Tensor,
     programs: torch.Tensor,
 ) -> torch.Tensor:
-    """Measure reconstruction RMSE directly for every restart.
-
-    Inputs share the shapes used by _estimate_nmf_rmse.
-    Return (restarts,) as float64 values on the same GPU.
-
-    Process one restart at a time so the residual matrix has shape
-    (cells, genes). Direct subtraction avoids cancellation between the
-    large squared norms used by the compact estimate.
-    """
-    errors = torch.empty(
-        programs.shape[0],
-        dtype=torch.float64,
-        device=values.device,
-    )
-    root_value_count = values.numel() ** 0.5
-
-    # 1. Reconstruct one restart and subtract its prediction from X.
-    # addmm computes beta * X + alpha * (W @ H).
+    """Measure (restarts,) float64 RMSE directly, one reconstruction at a time."""
+    errors = torch.empty(programs.shape[0], dtype=torch.float64, device=values.device)
+    # 1. Each residual has shape (cells, genes), limiting temporary storage.
     for restart in range(programs.shape[0]):
         residuals = torch.addmm(
             values,
@@ -443,17 +377,13 @@ def _measure_nmf_rmse(
             beta=1.0,
             alpha=-1.0,
         )
-
-        # 2. The Euclidean norm is sqrt(sum of squared residuals).
-        # Dividing by sqrt(cells * genes) gives reconstruction RMSE.
         errors[restart] = (
-            torch.linalg.vector_norm(residuals, dtype=torch.float64) / root_value_count
+            torch.linalg.vector_norm(residuals, dtype=torch.float64)
+            / values.numel() ** 0.5
         )
-
-    # 3. Reject invalid diagnostic values before using them to stop or save.
+    # 2. Invalid diagnostics fail before determining stopping or output.
     if torch.isfinite(errors).all().item() is False:
         raise FloatingPointError("NMF reconstruction error is nonfinite")
-
     return errors
 
 
@@ -462,23 +392,8 @@ def _initialize_nmf_factors(
     values: torch.Tensor,
     config: ControlProgramFitConfig,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Create starting gene weights and cell weights for every restart.
-
-    values supplies the cell count, gene count, dtype, and CUDA device.
-    VIPER supplies the seeded random-generator state.
-
-    Return:
-        programs: (restarts, programs, genes).
-        cell_program_weights: (restarts, cells, programs).
-
-    Draw cell weights first, then gene weights, preserving the existing
-    random-number sequence.
-    """
+    """Draw W first and H second from the existing Torch generator state."""
     cells, genes = values.shape
-
-    # 1. Give every cell a starting weight for each program in each restart.
-    # Absolute normal draws produce nonnegative values; the configured
-    # scale controls their initial magnitude.
     cell_program_weights = (
         torch.randn(
             config.n_restarts,
@@ -489,9 +404,6 @@ def _initialize_nmf_factors(
         ).abs()
         * config.initialization_scale
     )
-
-    # 2. Give every program a starting weight for each gene.
-    # These draws follow the cell-weight draws in the same random stream.
     programs = (
         torch.randn(
             config.n_restarts,
@@ -502,100 +414,101 @@ def _initialize_nmf_factors(
         ).abs()
         * config.initialization_scale
     )
-
     return programs, cell_program_weights
 
 
 @torch.no_grad()
-def _fit_nmf_restarts(
+def _run_nmf_updates(
     values: torch.Tensor,
     config: ControlProgramFitConfig,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]:
-    """Fit independent NMF restarts together on CUDA.
+    *,
+    fixed_programs: torch.Tensor | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, int]:
+    """Run joint NMF updates or fit cell weights against fixed gene programs.
 
-    values: finite nonnegative float32 expression, shaped (cells, genes).
-    VIPER initializes the random generator before this function runs.
+    values: (cells, genes), validated nonnegative values on one device.
+    fixed_programs: optional (programs, genes) matrix on the same device.
 
-    Return:
-        programs: (restarts, programs, genes), float32 CUDA tensor.
-        cell_program_weights: (restarts, cells, programs), float32 CUDA tensor.
-        rmse: (restarts,), directly measured float64 CUDA tensor.
-        completed_iterations: number of alternating update pairs performed.
-
-    Check the absolute mean RMSE across restarts every check_every updates.
-    Confirm early stopping through direct residuals and measure final errors
-    after reaching the iteration limit.
+    Return batched gene weights, batched cell weights, and completed updates.
+    Joint fitting uses config.n_restarts batches; fixed fitting uses one.
     """
-    if values.ndim != 2 or min(values.shape) == 0:
-        raise ValueError("NMF input must be a nonempty matrix")
-    if values.device.type != "cuda" or values.dtype != torch.float32:
-        raise ValueError("NMF input must be a float32 CUDA tensor")
-    if torch.any(~torch.isfinite(values) | (values < 0)).item():
-        raise ValueError("NMF input must contain finite nonnegative values")
+    # 1. Joint fitting draws independent factors. Fixed fitting keeps H exact
+    # and caches X @ H.T and H @ H.T for the entire refit.
+    fixed_products: tuple[torch.Tensor, torch.Tensor] | None = None
+    input_squared_norm: torch.Tensor | None = None
+    if fixed_programs is None:
+        programs, cell_weights = _initialize_nmf_factors(values, config)
+        input_squared_norm = torch.linalg.vector_norm(
+            values, dtype=torch.float64
+        ).square()
+        update_cells = _update_cell_program_weights
+        cell_l1 = config.cell_weight_regularization * config.l1_ratio
+        cell_l2 = config.cell_weight_regularization * (1.0 - config.l1_ratio)
+    else:
+        programs = fixed_programs.unsqueeze(0)
+        transposed_programs = programs.transpose(1, 2)
+        numerator = values.unsqueeze(0) @ transposed_programs
+        program_gram = programs @ transposed_programs
+        if (
+            torch.isfinite(numerator).all() & torch.isfinite(program_gram).all()
+        ).item() is False:
+            raise FloatingPointError("Fixed-program matrix products are nonfinite")
+        fixed_products = (numerator, program_gram)
+        cell_weights = torch.full_like(numerator, config.refit_initial_weight)
+        update_cells = _update_cell_program_weights_from_products
+        cell_l1 = cell_l2 = 0.0
 
-    epsilon = config.epsilon
-    programs, cell_program_weights = _initialize_nmf_factors(values, config)
-
-    # 2. Split each matrix's penalty into a constant L1 term and a
-    # weight-proportional L2 term. l1_ratio=1 assigns everything to L1.
-    l1_program = config.program_regularization * config.l1_ratio
-    l2_program = config.program_regularization * (1.0 - config.l1_ratio)
-    l1_cell = config.cell_weight_regularization * config.l1_ratio
-    l2_cell = config.cell_weight_regularization * (1.0 - config.l1_ratio)
-
-    # 3. Prepare compiled update functions once and reuse them.
-    # Each update still processes every restart through batched products.
+    # 2. Prepare compiled wrappers once; each kernel compiles on its first call.
     update_programs = _update_programs
-    update_cells = _update_cell_program_weights
     if config.compile_updates:
-        update_programs = torch.compile(update_programs)
         update_cells = torch.compile(update_cells)
-
-    # 4. Cache the input's squared norm because X stays fixed throughout.
-    # Keep a GPU flag that remembers every invalid update until checked.
-    input_squared_norm = torch.linalg.vector_norm(
-        values,
-        dtype=torch.float64,
-    ).square()
-    finite_updates = torch.ones(
-        (),
-        dtype=torch.bool,
-        device=values.device,
-    )
+        if fixed_products is None:
+            update_programs = torch.compile(update_programs)
+    program_l1 = config.program_regularization * config.l1_ratio
+    program_l2 = config.program_regularization * (1.0 - config.l1_ratio)
+    finite_updates = torch.ones((), dtype=torch.bool, device=values.device)
+    completed_iterations = 0
 
     for iteration in range(config.max_iterations):
-        # 5. Update gene weights using the current cell weights, then update
-        # cell weights using those newly computed gene weights.
-        programs = update_programs(
-            programs,
-            cell_program_weights,
-            values,
-            epsilon,
-            l1_program,
-            l2_program,
-        )
-        cell_program_weights = update_cells(
-            cell_program_weights,
-            programs,
-            values,
-            epsilon,
-            l1_cell,
-            l2_cell,
-        )
+        # 3. Joint updates use the new H when updating W. Fixed updates reuse
+        # both cached products and apply zero explicit penalties.
+        if fixed_products is None:
+            programs = update_programs(
+                programs,
+                cell_weights,
+                values,
+                config.epsilon,
+                program_l1,
+                program_l2,
+            )
+            cell_weights = update_cells(
+                cell_weights,
+                programs,
+                values,
+                config.epsilon,
+                cell_l1,
+                cell_l2,
+            )
+        else:
+            numerator, program_gram = fixed_products
+            cell_weights = update_cells(
+                cell_weights,
+                numerator,
+                program_gram,
+                config.epsilon,
+                cell_l1,
+                cell_l2,
+            )
 
-        # 6. Preserve evidence of invalid values before clipping.
-        # Both learned matrices obey the configured lower and upper bounds.
-        finite_updates &= (
-            torch.isfinite(programs).all() & torch.isfinite(cell_program_weights).all()
-        )
-        programs.clamp_(min=epsilon, max=config.max_factor_value)
-        cell_program_weights.clamp_(
-            min=epsilon,
-            max=config.max_factor_value,
-        )
+        # 4. Remember failed arithmetic before bounds can hide an infinity.
+        # Bounds apply only to learned factors; fixed gene programs stay exact.
+        finite_updates &= torch.isfinite(cell_weights).all()
+        if fixed_products is None:
+            finite_updates &= torch.isfinite(programs).all()
+            programs.clamp_(min=config.epsilon, max=config.max_factor_value)
+        cell_weights.clamp_(min=config.epsilon, max=config.max_factor_value)
 
-        # 7. Synchronize with Python only at scheduled checks or completion.
-        # Expression and learned matrices remain on the GPU.
+        # 5. Synchronize at scheduled checks and the last update.
         completed_iterations = iteration + 1
         check_due = (
             completed_iterations % config.check_every == 0
@@ -603,67 +516,74 @@ def _fit_nmf_restarts(
         )
         if check_due:
             if finite_updates.item() is False:
-                raise FloatingPointError("NMF produced a nonfinite factor")
+                raise FloatingPointError("NMF updates produced a nonfinite factor")
 
-            # The final measurement below evaluates the completed fit directly.
-            if completed_iterations == config.max_iterations:
-                break
-
-            # 8. Screen for a sufficiently small mean error using the compact
-            # calculation. Invalid estimates also trigger direct evaluation.
-            estimated_rmse = _estimate_nmf_rmse(
-                values,
-                cell_program_weights,
-                programs,
-                input_squared_norm,
-            )
-            estimated_mean = estimated_rmse.mean()
-            confirm_error = torch.logical_or(
-                estimated_mean < config.target_mean_rmse,
-                ~torch.isfinite(estimated_mean),
-            )
-
-            # 9. Accept early stopping only after measuring actual residuals.
-            # Average the individual restart RMSEs after taking their roots.
-            if confirm_error.item():
-                rmse = _measure_nmf_rmse(
-                    values,
-                    cell_program_weights,
-                    programs,
+            # 6. Only joint fitting can stop early. A compact error estimate
+            # screens candidates; direct residuals verify the strict threshold.
+            if (
+                input_squared_norm is not None
+                and completed_iterations < config.max_iterations
+            ):
+                estimate = _estimate_nmf_rmse(
+                    values, cell_weights, programs, input_squared_norm
+                ).mean()
+                confirm = ~torch.isfinite(estimate) | (
+                    estimate < config.target_mean_rmse
                 )
-                if rmse.mean().item() < config.target_mean_rmse:
-                    return (
-                        programs,
-                        cell_program_weights,
-                        rmse,
-                        completed_iterations,
-                    )
+                if confirm.item():
+                    measured = _measure_nmf_rmse(values, cell_weights, programs)
+                    if measured.mean().item() < config.target_mean_rmse:
+                        break
 
-    # 10. Reaching the update limit still produces a measured final error.
-    rmse = _measure_nmf_rmse(
-        values,
-        cell_program_weights,
-        programs,
+    return programs, cell_weights, completed_iterations
+
+
+@torch.no_grad()
+def _fit_nmf_restarts(
+    values: torch.Tensor,
+    config: ControlProgramFitConfig,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]:
+    """Return joint factors, directly measured restart RMSE, and update count."""
+    programs, cell_weights, iterations = _run_nmf_updates(values, config)
+    rmse = _measure_nmf_rmse(values, cell_weights, programs)
+    return programs, cell_weights, rmse, iterations
+
+
+@torch.no_grad()
+def _refit_cell_program_weights(
+    values: torch.Tensor,
+    programs: NDArray[np.float32],
+    config: ControlProgramFitConfig,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Return (cells, programs) weights and (cells,) float64 RMSE on the GPU."""
+    # 1. Upload the retained (programs, genes) matrix once, then fit W.
+    program_tensor = torch.as_tensor(programs, dtype=values.dtype, device=values.device)
+    _, batched_weights, _ = _run_nmf_updates(
+        values, config, fixed_programs=program_tensor
     )
-    return programs, cell_program_weights, rmse, config.max_iterations
+    cell_weights = batched_weights[0]
+
+    # 2. Reduce direct reconstruction residuals across genes for each cell.
+    residuals = torch.addmm(values, cell_weights, program_tensor, beta=1.0, alpha=-1.0)
+    cell_rmse = torch.linalg.vector_norm(residuals, dim=1, dtype=torch.float64) / (
+        values.shape[1] ** 0.5
+    )
+    if torch.isfinite(cell_rmse).all().item() is False:
+        raise FloatingPointError("Cell reconstruction error is nonfinite")
+    return cell_weights, cell_rmse
 
 
 @dataclass(frozen=True)
 class ControlProgramConsensus:
-    """Store retained gene patterns and their relationship to the NMF fits.
+    """Keep retained program rows and the evidence for their selection.
 
-    programs:
-        (retained_programs, genes), fitted cluster centers after filtering.
-    normalized_restart_programs:
-        (restarts, programs_per_restart, genes), candidates used for clustering.
-    clustering_assignments:
-        (restarts, programs_per_restart), cluster ID of each candidate.
-    restart_coverage:
-        (clusters,), fraction of restarts represented in each cluster.
-    retained_cluster_ids:
-        (retained_programs,), cluster IDs in the row order of programs.
+    programs: (retained_programs, genes), selected fitted cluster centers.
+    normalized_restart_programs: (restarts, programs_per_restart, genes).
+    cluster_assignments: (restarts, programs_per_restart), cluster IDs.
+    restart_coverage: (clusters,), fraction of contributing restarts.
+    retained_cluster_ids: (retained_programs,), IDs in program-row order.
 
-    All arrays reside on CPU. Gene columns retain the input gene order.
+    Arrays reside on CPU and retain the original gene-column order.
     """
 
     programs: NDArray[np.float32]
@@ -679,44 +599,22 @@ def build_control_program_consensus(
     *,
     seed: int,
 ) -> ControlProgramConsensus:
-    """Group similar gene patterns and retain clusters seen across restarts.
-
-    programs is the finite nonnegative output of _fit_nmf_restarts, shaped
-    (restarts, programs_per_restart, genes).
-
-    The calling stage supplies its recorded seed for KMeans initialization.
-    Fit Euclidean KMeans to gene-weight vectors normalized to unit length.
-    Return retrained centers and the arrays needed to trace their membership.
-    """
+    """Cluster normalized gene programs and filter by distinct restart coverage."""
     restarts, programs_per_restart, genes = programs.shape
 
-    # 1. Copy the learned gene patterns to CPU for this small clustering step.
-    # With 12 restarts, 30 programs, and 2,000 genes, this is 720K values.
-    # The cell-by-gene expression matrix remains on the GPU.
+    # 1. Move the small gene-program array to CPU and normalize each row.
+    # Proportional vectors become identical, emphasizing relative gene weights.
     program_array = programs.detach().cpu().numpy()
-
-    # 2. Scale each candidate by its Euclidean length.
-    # Patterns such as [2, 4, 0] and [20, 40, 0] then become identical.
-    # This lets clustering compare the relative weights assigned to genes.
     lengths = np.linalg.norm(program_array, axis=2, keepdims=True)
     if np.any(~np.isfinite(lengths) | (lengths <= 0.0)):
         raise FloatingPointError("Program lengths must be finite and positive")
-
     normalized_programs = np.ascontiguousarray(
         program_array / lengths, dtype=np.float32
     )
 
-    # 3. Give KMeans one candidate program per row.
-    # Reshape (restarts, programs, genes) into (candidate_programs, genes).
-    # Each row contains one program's gene weights from one restart.
-    # This ordering lets us recover each candidate's restart afterward.
-    candidates = normalized_programs.reshape(
-        restarts * programs_per_restart,
-        genes,
-    )
-
-    # 4. Fit cluster centers from the pooled candidates.
-    # KMeans tries the configured number of initializations and selects the fit with the lowest within-cluster squared-distance total.
+    # 2. Flatten restart/program axes for clustering. Row r*K + k retains
+    # candidate k from restart r, so labels can recover their origin.
+    candidates = normalized_programs.reshape(restarts * programs_per_restart, genes)
     clustering = KMeans(
         n_clusters=config.n_programs,
         init="k-means++",
@@ -726,36 +624,28 @@ def build_control_program_consensus(
         algorithm="lloyd",
         random_state=seed,
     ).fit(candidates)
-
-    assignments = np.asarray(
-        clustering.labels_,
-        dtype=np.int32,
-    ).reshape(restarts, programs_per_restart)
-
+    assignments = np.asarray(clustering.labels_, dtype=np.int32).reshape(
+        restarts, programs_per_restart
+    )
     centers = np.asarray(clustering.cluster_centers_, dtype=np.float32)
 
-    # 5. Count each restart once for every sluter it contributes to
-    # If one restart places three programs in the same cluster, that restart contributes one coverage vote to that cluster.
+    # 3. Give each restart one vote per represented cluster. At 12 restarts
+    # and 0.7 coverage, a retained cluster needs 9 distinct contributing fits.
     coverage = np.zeros(config.n_programs, dtype=np.float32)
     for restart_assignments in assignments:
         coverage[np.unique(restart_assignments)] += 1.0
     coverage /= restarts
-
-    # 6. Retain clusters represented  enough seperate NMF fits.
-    # With 12 restarts and minumum coverage 0.7, at least 9 must contribute.
     retained_cluster_ids = np.flatnonzero(
         coverage >= config.minimum_restart_coverage
     ).astype(np.int32)
-
     if retained_cluster_ids.size == 0:
         raise ValueError("Restart coverage filtering retained zero programs")
 
-    # 7. Keep the selected fitted centers in the same order as their IDs
-    # Clipping removes possible tiny negative values from numerical rounding b4 affected centers become fixed inputs to nonnegative fitting.
+    # 4. Preserve cluster-ID order and remove tiny negative roundoff before
+    # these centers become fixed inputs to nonnegative cell-weight fitting.
     retained_programs = np.clip(centers[retained_cluster_ids], 0.0, None).astype(
         np.float32, copy=False
     )
-
     return ControlProgramConsensus(
         programs=retained_programs,
         normalized_restart_programs=normalized_programs,
@@ -765,117 +655,18 @@ def build_control_program_consensus(
     )
 
 
-@torch.no_grad()
-def _refit_cell_program_weights(
-    values: torch.Tensor,
-    programs: NDArray[np.float32],
-    config: ControlProgramFitConfig,
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Fit each cell's weights while holding the consensus programs fixed.
-
-    values:
-        (cells, genes), validated nonnegative float32 expression on CUDA.
-    programs:
-        (retained_programs, genes), nonnegative CPU array from consensus. Gene columns follow the same order as values.
-
-    Perform exactly config.max_iterations updates with zero explicit L1 and L2 penalties
-
-    Return:
-        cell_program_weights: (cells, retained_programs), float32 on CUDA.
-        cell_rmse: (cells,), reconstruction RMSE per cell, float64 on CUDA.
-    """
-    # 1. Transfer the retained gene patterns to the expression matrix's GPU.
-    # The leading dimension of size one represents this single fixed set of programs
-    # and lets us reuse the batched update calculation.
-    program_tensor = torch.as_tensor(programs, dtype=values.dtype, device=values.device)
-    batched_programs = program_tensor.unsqueeze(0)
-    transposed_programs = batched_programs.transpose(1, 2)
-
-    # 2. Calculate products that stay unchanged throughout this refit.
-    # numerator: (1, cells, retained_programs).
-    # program_gram: batched_programs @ transposed_programs
-    numerator = values.unsqueeze(0) @ transposed_programs
-    program_gram = batched_programs @ transposed_programs
-
-    # 3. Start every coefficient at the configured positive value.
-    # The gene patterns are already learned; this step fits cell weights.
-    cell_program_weights = torch.full_like(numerator, config.refit_initial_weight)
-
-    update_cells = _update_cell_program_weights_from_products
-    if config.compile_updates:
-        update_cells = torch.compile(update_cells)
-
-    finite_updates = torch.ones((), dtype=torch.bool, device=values.device)
-
-    # 4. Reuse the. fixed products while updating each cell's coeffs.
-    for iteration in range(config.max_iterations):
-        cell_program_weights = update_cells(
-            cell_program_weights,
-            numerator,
-            program_gram,
-            config.epsilon,
-            0.0,
-            0.0,
-        )
-        # 5. Remember invalid arithmetic before applying the weight bounds.
-        finite_updates &= torch.isfinite(cell_program_weights).all()
-        cell_program_weights.clamp_(
-            min=config.epsilon,
-            max=config.max_factor_value,
-        )
-
-        completed_iterations = iteration + 1
-        if (
-            completed_iterations % config.check_every == 0
-            or completed_iterations == config.max_iterations
-        ) and finite_updates.item() is False:
-            raise FloatingPointError("Cell-weight refit produced a nonfinite value")
-
-    # 6. Remove the singleton restart dimension and reconstruct expression.
-    # residuals has one row per cell and one column per selected gene.
-    fitted_weights = cell_program_weights[0]
-    residuals = torch.addmm(
-        values,
-        fitted_weights,
-        program_tensor,
-        beta=1.0,
-        alpha=-1.0,
-    )
-
-    # 7. Reduce across genes to measure reconstruction error for each cell.
-    # Float64 accumulation improves the precision of this final diagnostic.
-    cell_rmse = torch.linalg.vector_norm(
-        residuals,
-        dim=1,
-        dtype=torch.float64,
-    ) / (values.shape[1] ** 0.5)
-
-    if torch.isfinite(cell_rmse).all().item() is False:
-        raise FloatingPointError("Cell reconstruction error is nonfinite")
-
-    return fitted_weights, cell_rmse
-
-
 @dataclass(frozen=True)
 class ControlProgramFitResult:
-    """Store fitted programs, cell weights, and numerical diagnostics .
+    """Group CPU results while preserving cell and gene order.
 
-    consensus:
-        Retained gene patterns and their membership across NMF restarts.
-    cell_program_weights:
-        (cells, retained_programs), coefficients for the retained patterns.
-    cell_reconstruction_rmse:
-        (cells,), reconstruction error across genes for each cell.
-    regression_coefficients:
-        (measurements + 1, genes) with the intercept in row zero.
-    gene_offsets:
-        (genes,), constants added to regression residuals before NMF.
-    restart_reconstruction_rmse:
-        (restarts,), final reconstruction error for each initial NMF fit.
-    completed_nmf_iterations:
-        Alternating update pairs peformed during the initial NMF fits.
+    cell_program_weights: (cells, retained_programs).
+    cell_reconstruction_rmse: (cells,), error across genes.
+    regression_coefficients: (measurements + 1, genes), intercept first.
+    gene_offsets: (genes,), constants added before NMF.
+    restart_reconstruction_rmse: (restarts,), initial-fit errors.
+    completed_nmf_iterations: initial alternating update pairs performed.
 
-    Arrays reside on CPU. Cell rows and gene columns preserve input order.
+    Cell-weight columns follow consensus.retained_cluster_ids.
     """
 
     consensus: ControlProgramConsensus
@@ -884,32 +675,18 @@ class ControlProgramFitResult:
     regression_coefficients: NDArray[np.float32]
     gene_offsets: NDArray[np.float32]
     restart_reconstruction_rmse: NDArray[np.float64]
-    completed_nmf_iterations: int    consensus: ControlProgramConsensus
-    cell_program_weights: NDArray[np.float32]
-    cell_reconstruction_rmse: NDArray[np.float64]
-    regression_coefficients: NDArray[np.float32]
-    gene_offsets: NDArray[np.float32]
-    restart_reconstruction_rmse: NDArray[np.float64]
     completed_nmf_iterations: int
+
 
 def _validate_control_program_inputs(
     expression: torch.Tensor,
     cell_nuisance_var: torch.Tensor,
-) -> None: 
-    """Check matrix dims, CUDA placement, dtype and finite values .
-    
-    The calling stage establishes cell identity and row order before this
-    check. These checks establish numerical requirements for regression.
-    """
+) -> None:
+    """Validate the numerical entry point after the caller aligns cell IDs."""
     if expression.ndim != 2 or min(expression.shape) == 0:
         raise ValueError("Control expression must be a nonempty matrix")
-
-    if (
-        cell_nuisance_var.ndim != 2
-        or cell_nuisance_var.shape[0] != expression.shape[0]
-    ):
+    if cell_nuisance_var.ndim != 2 or cell_nuisance_var.shape[0] != expression.shape[0]:
         raise ValueError("Cell measurements must match the expression rows")
-
     if (
         expression.device.type != "cuda"
         or cell_nuisance_var.device != expression.device
@@ -917,11 +694,59 @@ def _validate_control_program_inputs(
         or cell_nuisance_var.dtype != torch.float32
     ):
         raise ValueError("Both inputs must be float32 tensors on the same GPU")
-
     if (
-        torch.isfinite(expression).all()
-        & torch.isfinite(cell_nuisance_var).all()
+        torch.isfinite(expression).all() & torch.isfinite(cell_nuisance_var).all()
     ).item() is False:
         raise ValueError("Expression and cell measurements must be finite")
 
-    
+
+@torch.no_grad()
+def _fit_control_programs(
+    expression: torch.Tensor,
+    cell_nuisance_var: torch.Tensor,
+    config: ControlProgramFitConfig,
+    *,
+    seed: int,
+) -> ControlProgramFitResult:
+    """Regress cell measurements, learn consensus programs, and refit cell weights.
+
+    Inputs are (cells, genes) expression and (cells, measurements) covariates.
+    The caller aligns their IDs and establishes the Torch random-generator state.
+    seed supplies the recorded KMeans seed; Torch uses its existing generator.
+
+    With D = [ones, cell_nuisance_var], the normalized-expression reconstruction
+    is cell_weights @ programs - gene_offsets + D @ regression_coefficients.
+    """
+    # 1. Validate external tensors once, then keep intermediate arrays on CUDA.
+    _validate_control_program_inputs(expression, cell_nuisance_var)
+    residuals, coefficients = _regress_control_expression(expression, cell_nuisance_var)
+    values, gene_offsets = _shift_residuals_for_nmf(residuals)
+    del residuals
+    if torch.isfinite(values).all().item() is False:
+        raise FloatingPointError("Adjusted control expression is nonfinite")
+
+    # 2. Fit candidate programs together and release their cell weights.
+    # Each initial W belongs to its own H; consensus receives a separate W fit.
+    programs, restart_weights, restart_rmse, iterations = _fit_nmf_restarts(
+        values, config
+    )
+    del restart_weights
+
+    # 3. Only candidate gene programs move to CPU for clustering.
+    consensus = build_control_program_consensus(programs, config, seed=seed)
+    del programs
+    cell_weights, cell_rmse = _refit_cell_program_weights(
+        values, consensus.programs, config
+    )
+    del values
+
+    # 4. Return CPU arrays ready for the calling stage to save with their IDs.
+    return ControlProgramFitResult(
+        consensus=consensus,
+        cell_program_weights=cell_weights.cpu().numpy(),
+        cell_reconstruction_rmse=cell_rmse.cpu().numpy(),
+        regression_coefficients=coefficients.cpu().numpy(),
+        gene_offsets=gene_offsets.cpu().numpy(),
+        restart_reconstruction_rmse=restart_rmse.cpu().numpy(),
+        completed_nmf_iterations=iterations,
+    )
