@@ -228,7 +228,7 @@ def select_response_genes(
 
     with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
         cols = _map_response_genes(atlas, gene_ids)
-        gene_symbols = atlas.read_var_column("gene_names")
+        gene_symbols = atlas.read_var_column("gene_name")
 
         panel = {
             "gene_ids": atlas.var_names[cols].tolist(),

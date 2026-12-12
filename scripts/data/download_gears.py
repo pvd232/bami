@@ -11,12 +11,16 @@ from viper import execution
 from viper.authoring import plan
 from viper.runtime import NumPyReproducibilitySpec
 
+# 1. Use the URL and output filename from bami.data.gears.
 from bami.data.gears import GEARS_K562_DOWNLOAD
 
+# 2. Create a plan with NumPy settings and run the GEARS download.
+# VIPER records the downloaded ZIP and the code used for the run.
 result = execution.run(
     plan(
         stage=GEARS_K562_DOWNLOAD,
         reproducibility=NumPyReproducibilitySpec(),
     )
 )
+# 3. Print the saved GEARS run path for select_response_genes.py.
 print(result.path)

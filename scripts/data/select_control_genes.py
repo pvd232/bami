@@ -21,23 +21,29 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.gene_panels import ControlPanelConfig, select_control_genes
 from bami.loaders.file import load
 
+# 1. Read the atlas and QC run paths and the exclusion JSON path.
 parser = ArgumentParser(description="Select the control-state gene panel")
 parser.add_argument("atlas_run")
 parser.add_argument("qc_run")
 parser.add_argument("--exclusions", default="config/control_gene_exclusions.json")
 args = parser.parse_args()
 
+# 2. Give select_control_genes the atlas, QC record, and exclusion file.
 panel = stage(
     select_control_genes,
     stage_id="select_control_genes",
     config=ControlPanelConfig(),
+    # run_artifact() identifies each file through the run that created it.
     inputs={
         "atlas": run_artifact(args.atlas_run),
         "cell_qc": run_artifact(args.qc_run),
+        # Track the local exclusion JSON as an input to this run.
         "gene_exclusions": input(
             "gene_exclusions", path=args.exclusions, data_role=DataRole.TRAIN
         ),
     },
+    # load gives later stages a readable FileObject for control_panel.json.
+    # DataRole.TRAIN marks the file as training data.
     outputs={
         "control_panel": output(
             path="control_panel.json", loader=load, data_role=DataRole.TRAIN
@@ -45,7 +51,10 @@ panel = stage(
     },
 )
 
+# 3. plan() records the control-panel stage and NumPy settings.
+# execution.run() runs select_control_genes and saves the gene panel.
 result = execution.run(
     plan=plan(stage=panel, reproducibility=NumPyReproducibilitySpec())
 )
+# 4. Print the saved panel run path for stages that represent control cells.
 print(result.path)

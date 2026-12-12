@@ -20,28 +20,27 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.qc import CellQcConfig, select_cells
 from bami.loaders.file import load
 
+# 1. Read the raw-atlas run path from the command line.
 parser = ArgumentParser()
 parser.add_argument("atlas_run", help="Completed atlas run's resolved.yaml")
+# The saved run identifies the raw atlas file for VIPER.
 atlas = run_artifact(parser.parse_args().atlas_run)
 
+# 2. Give VIPER the QC function, its atlas input, and cell_qc.json output.
 qc = stage(
     select_cells,
     stage_id="select_cells",
     config=CellQcConfig(),
     inputs={"atlas": atlas},
+    # load gives later stages a readable FileObject for cell_qc.json.
+    # DataRole.TRAIN marks the file as training data.
     outputs={
-        "cell_qc": output(
-            path="cell_qc.json",
-            loader=load,
-            data_role=DataRole.TRAIN
-        )
-    }
+        "cell_qc": output(path="cell_qc.json", loader=load, data_role=DataRole.TRAIN)
+    },
 )
 
-result = execution.run(
-    plan=plan(
-        stage=qc,
-        reproducibility=NumPyReproducibilitySpec()
-    )
-)
+# 3. plan() records the QC stage and NumPy settings.
+# execution.run() runs select_cells and saves the QC result.
+result = execution.run(plan=plan(stage=qc, reproducibility=NumPyReproducibilitySpec()))
+# 4. Print the QC run path for normalization and control-gene selection.
 print(result.path)

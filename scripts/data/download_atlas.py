@@ -12,9 +12,13 @@ from viper import execution
 from viper.authoring import plan
 from viper.runtime import NumPyReproducibilitySpec
 
+# 1. Use the URL and output filename from bami.data.atlas.
 from bami.data.atlas import K562_DOWNLOAD
 
+# 2. Create a plan with NumPy settings and run the atlas download.
+# VIPER records the downloaded file and the code used for the run.
 result = execution.run(
     plan(stage=K562_DOWNLOAD, reproducibility=NumPyReproducibilitySpec())
 )
+# 3. Print the saved atlas run path for the scripts that use the atlas.
 print(result.path)

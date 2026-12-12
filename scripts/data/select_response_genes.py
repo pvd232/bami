@@ -21,21 +21,24 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.gene_panels import ResponsePanelConfig, select_response_genes
 from bami.loaders.file import load
 
-# 1. Receive refs to the two completed download runs
+# 1. Read the raw-atlas and GEARS download run paths.
 parser = ArgumentParser(description="Build the GEARS response gene panel")
 parser.add_argument("atlas_run")
 parser.add_argument("gears_run")
 args = parser.parse_args()
 
-# 2. Declare the computation and connect its named inputs and output.
+# 2. Give select_response_genes the atlas and GEARS archive.
 panel = stage(
     select_response_genes,
     stage_id="select_response_genes",
     config=ResponsePanelConfig(),
+    # run_artifact() identifies each file through the run that created it.
     inputs={
         "atlas": run_artifact(args.atlas_run),
         "gears_archive": run_artifact(args.gears_run),
     },
+    # load gives later stages a readable FileObject for response_panel.json.
+    # DataRole.TRAIN marks the file as training data.
     outputs={
         "response_panel": output(
             path="response_panel.json", loader=load, data_role=DataRole.TRAIN
@@ -43,9 +46,9 @@ panel = stage(
     },
 )
 
-# 3. Package a declaration into a run with NumPy reproducibility settings
+# 3. Record the response stage and NumPy settings in the run plan.
 run_plan = plan(stage=panel, reproducibility=NumPyReproducibilitySpec())
 
-# 4. Execute the plan and expose its saverd record for downstream stages
+# 4. Run select_response_genes and print its saved run path.
 result = execution.run(plan=run_plan)
 print(result.path)

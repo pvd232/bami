@@ -28,19 +28,24 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.normalize import NormalizeConfig, normalize_atlas
 from bami.loaders.file import load
 
+# 1. Read the raw-atlas and QC run paths from the command line.
 parser = ArgumentParser()
 parser.add_argument("atlas_run")
 parser.add_argument("qc_run")
 args = parser.parse_args()
 
+# 2. Give normalize_atlas the atlas and the cell rows saved by QC.
 normalization = stage(
     normalize_atlas,
     stage_id="normalize_atlas",
     config=NormalizeConfig(),
+    # run_artifact() identifies each file through the run that created it.
     inputs={
         "atlas": run_artifact(args.atlas_run),
         "cell_qc": run_artifact(args.qc_run),
     },
+    # load gives later stages a readable FileObject for slim_atlas.h5ad.
+    # DataRole.TRAIN marks the file as training data.
     outputs={
         "slim_atlas": output(
             path="slim_atlas.h5ad", loader=load, data_role=DataRole.TRAIN
@@ -48,10 +53,13 @@ normalization = stage(
     },
 )
 
+# 3. plan() records the normalization stage and NumPy settings.
+# execution.run() runs normalize_atlas and saves the normalized atlas.
 result = execution.run(
     plan=plan(
         stage=normalization,
         reproducibility=NumPyReproducibilitySpec(),
     )
 )
+# 4. Print the saved run path for stages that read normalized expression.
 print(result.path)

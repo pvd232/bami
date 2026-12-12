@@ -1,0 +1,52 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-12T11:53:07.236226Z'
+completed_at: '2026-12-12T11:53:29.161429Z'
+resolved_stages: []
+invocations:
+- sha256: ff68e8ed0382d72dbc60ad147bba5f05b4b65bd31094914cfb13db8688553371
+  bytes: 1623
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9194fb94de1602fdcda1c7ad9342f8d5d827b703e2a237130c39c53627a59da5
+    path: experiments/select_response_genes_01m9n1hapye7mc52yc26d852yj/runs/baseline/01M9N1HAPYE7MC52YC26D852YJ/attempts/1/invocations/select_response_genes.yaml
+  kind: stage_invocation
+journal:
+  sha256: a43f06c9ff9e91671f9d1371c6ac5499bb468c52f3ed69f9404173e0f34b74a6
+  bytes: 1180
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: b9a0f8a0b10b327a6cd1866c089ed25e481d8ff1544c13103e18622585e7d33f
+    path: experiments/select_response_genes_01m9n1hapye7mc52yc26d852yj/runs/baseline/01M9N1HAPYE7MC52YC26D852YJ/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: b9a0f8a0b10b327a6cd1866c089ed25e481d8ff1544c13103e18622585e7d33f
+    path: experiments/select_response_genes_01m9n1hapye7mc52yc26d852yj/runs/baseline/01M9N1HAPYE7MC52YC26D852YJ/attempts/1/logs/select_response_genes.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: b9a0f8a0b10b327a6cd1866c089ed25e481d8ff1544c13103e18622585e7d33f
+    path: experiments/select_response_genes_01m9n1hapye7mc52yc26d852yj/runs/baseline/01M9N1HAPYE7MC52YC26D852YJ/attempts/1/logs/select_response_genes.stdout.log
+failure:
+  code: execution_failed
+  stage_id: select_response_genes
+  message: 'stage command exited with status 1: KeyError: ''var column not found:
+    gene_names'''
+  occurred_at: '2026-12-12T11:53:29.075804Z'
