@@ -84,7 +84,7 @@ requires-dist = [
     { name = "h5py", specifier = ">=3.16.0" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
-    { name = "viper-provenance", extras = ["gcs"], path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.8-py3-none-any.whl" },
+    { name = "viper-provenance", extras = ["gcs"], path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.9-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
@@ -1170,8 +1170,8 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.3+local.8"
-source = { path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.8-py3-none-any.whl" }
+version = "0.7.3+local.9"
+source = { path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072-r5/dist/viper_provenance-0.7.3+local.9-py3-none-any.whl" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
@@ -1179,7 +1179,7 @@ dependencies = [
     { name = "pyyaml" },
 ]
 wheels = [
-    { filename = "viper_provenance-0.7.3+local.8-py3-none-any.whl", hash = "sha256:1861b957d9710016b460ccaee759302f82d79f03b4dd9b2c05c48a2323191206" },
+    { filename = "viper_provenance-0.7.3+local.9-py3-none-any.whl", hash = "sha256:9f3686c26de7bd9e035ef8720e53af1e1a0083d4d2066b1b3fb7b158cdc8cbb8" },
 ]
 
 [package.optional-dependencies]
