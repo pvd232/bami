@@ -7,7 +7,7 @@ dependencies = [
     "h5py>=3.16.0",
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
-    "viper-provenance[gcs]==0.7.2b4",
+    "viper-provenance[gcs]==0.7.2",
 ]
 
 [build-system]
@@ -18,7 +18,11 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.uv.sources]
-viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b4/viper_provenance-0.7.2b4-py3-none-any.whl" }
+viper-provenance = { index = "pypi" }
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
 
 [dependency-groups]
 dev = [
@@ -26,3 +30,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pyrefly]
+preset = "strict"

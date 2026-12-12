@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-06T10:09:26.993109Z'
+completed_at: '2026-12-06T10:11:56.977959Z'
+resolved_stages:
+- stage_id: select_cells
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 3a76e2f8e911886b7e106cb111e485a28f19914edbe8fda0312c19af5ee71273
+  resolved_spec:
+    sha256: f06edf9f31e6dbc754c9ae52f0db8dcd7bcb0f6c789fc4d24ddec30ae3a66efb
+    bytes: 7376
+    path: experiments/select_cells_01m95d5sz7q12yb121kwm8wg2f/runs/baseline/01M95D5SZ7Q12YB121KWM8WG2F/stages/select_cells/resolved.yaml
+invocations:
+- sha256: 06001ddf010104ba2c71a488c0198450e5ad489fa71cd4f8caaf3de59d437c5b
+  bytes: 1376
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a9769d0e17d3fa75e3bd195ae5af655ed3f26f563ae5dba2adc5f892273fc8f6
+    path: experiments/select_cells_01m95d5sz7q12yb121kwm8wg2f/runs/baseline/01M95D5SZ7Q12YB121KWM8WG2F/attempts/1/invocations/select_cells.yaml
+  kind: stage_invocation
+journal:
+  sha256: 456d4915541a01aaae96f571c36a374dff749f004f6c1584ea0f7f48038cf5a3
+  bytes: 1537
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 68da9c82bac45f73e5eef2ef098688d25fea80073bbc965ffc7c0b8cc0db13e4
+    path: experiments/select_cells_01m95d5sz7q12yb121kwm8wg2f/runs/baseline/01M95D5SZ7Q12YB121KWM8WG2F/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 68da9c82bac45f73e5eef2ef098688d25fea80073bbc965ffc7c0b8cc0db13e4
+    path: experiments/select_cells_01m95d5sz7q12yb121kwm8wg2f/runs/baseline/01M95D5SZ7Q12YB121KWM8WG2F/attempts/1/logs/select_cells.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 68da9c82bac45f73e5eef2ef098688d25fea80073bbc965ffc7c0b8cc0db13e4
+    path: experiments/select_cells_01m95d5sz7q12yb121kwm8wg2f/runs/baseline/01M95D5SZ7Q12YB121KWM8WG2F/attempts/1/logs/select_cells.stdout.log
+failure: null

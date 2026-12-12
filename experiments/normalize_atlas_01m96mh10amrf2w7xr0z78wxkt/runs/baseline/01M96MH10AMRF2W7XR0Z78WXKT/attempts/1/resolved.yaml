@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-06T21:38:51.032378Z'
+completed_at: '2026-12-06T21:43:08.657572Z'
+resolved_stages:
+- stage_id: normalize_atlas
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 465196aec182f2f83a1442be042aa151ed3b94165afbed89e2f31403c23a88c0
+  resolved_spec:
+    sha256: 27c50be0966a48aa5a0055b41b04baf94fba4fa713cea8c0c6689e665cbafe2a
+    bytes: 8430
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/stages/normalize_atlas/resolved.yaml
+invocations:
+- sha256: 04b6ef2b8d3e1a4a9fc21980419688366c41544f9d4f3ca91d764172e72db351
+  bytes: 1537
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 773af591fa3ad5c43682403994d2bdf53c325f0eb75b21349d3dc0fff8524e0b
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/attempts/1/invocations/normalize_atlas.yaml
+  kind: stage_invocation
+journal:
+  sha256: 85045dc8fc2f1f059757c8e201780a2094a67ca0111bfae7faa24d3a6e497355
+  bytes: 1546
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5adadbd170f2d88e9422d30f728d63cc9ebdfeaac78454d65fc8b9958e2e9754
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5adadbd170f2d88e9422d30f728d63cc9ebdfeaac78454d65fc8b9958e2e9754
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/attempts/1/logs/normalize_atlas.stderr.log
+- sha256: ee38bd56b4c031d5ee93af1b6533b0f4385b0ddf5180259d8469ba092951747c
+  bytes: 492
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5adadbd170f2d88e9422d30f728d63cc9ebdfeaac78454d65fc8b9958e2e9754
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/attempts/1/logs/normalize_atlas.stdout.log
+failure: null

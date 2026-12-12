@@ -10,7 +10,7 @@ from bami.data.fast_h5ad import FastH5ADLoader
 
 class CellQcConfig(BuildConfig):
     median_absolute_deviations: float = Field(default=5.0, gt=0)
-    chunk_size: int = Field(default=2014, gt=0)
+    chunk_size: int = Field(default=2048, gt=0)
 
 
 @build(config=CellQcConfig)
