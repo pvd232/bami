@@ -32,6 +32,19 @@ class _CellQcSelection(TypedDict):
     qc_cell_ids: list[str]
 
 
+class ResponsePanelConfig(BuildConfig):
+    archive_member: str = "replogle_k562_essential/perturb_processed.h5ad"
+    expected_gene_count: int = Field(default=5000, gt=0)
+
+
+class GenePanel(TypedDict):
+    """Identify selected genes and their original atlas columns ."""
+
+    gene_ids: list[str]
+    gene_symbols: list[str]
+    gene_columns: list[int]
+
+
 def _select_control_rows(
     atlas: FastH5ADLoader,
     qc: _CellQcSelection,
@@ -166,11 +179,6 @@ def select_control_genes(
         context.outputs["control_panel"].write_text(
             json.dumps(panel, indent=2, allow_nan=False)
         )
-
-
-class ResponsePanelConfig(BuildConfig):
-    archive_member: str = "replogle_k562_essential/perturb_processed.h5ad"
-    expected_gene_count: int = Field(default=5000, gt=0)
 
 
 def _read_response_gene_ids(
