@@ -1,7 +1,12 @@
-r"""Save normalized control expression with matching cell and gene IDs.
+r"""Extract normalized expression for control cells and the selected genes.
 
-slim_atlas_run comes from scripts/data/normalize_atlas.py.
-control_panel_run comes from scripts/data/select_control_genes.py.
+Save a smaller matrix so later fits can reuse the same control data. Each row
+is a control cell retained by QC, and each column is a selected gene. The NPZ
+also stores cell_ids for rows and gene_ids for columns.
+
+slim_atlas_run comes from scripts/data/normalize_atlas.py and supplies values.
+control_panel_run comes from scripts/data/select_control_genes.py and supplies
+the selected genes' atlas column numbers and order.
 
 Run from the repository root::
 
@@ -24,21 +29,24 @@ from bami.data.control_programs import (
 )
 from bami.loaders.file import load
 
-# 1. Read the saved normalized-atlas and control gene panel run paths.
+# 1. Read the two saved run paths: normalized expression and selected genes.
 parser = ArgumentParser(description="Prepare normalized control expression")
 parser.add_argument("slim_atlas_run")
 parser.add_argument("control_panel_run")
 args = parser.parse_args()
 
-# 2. Give prepare_control_expression the two files from those completed runs.
+# 2. Tell VIPER to extract control rows and selected gene columns from the atlas.
 control_expression = stage(
     prepare_control_expression,
     stage_id="prepare_control_expression",
     config=ControlExpressionConfig(),
+    # run_artifact() reuses the files produced by the two completed runs.
     inputs={
         "slim_atlas": run_artifact(args.slim_atlas_run),
         "control_panel": run_artifact(args.control_panel_run),
     },
+    # The NPZ stores expression, cell_ids, and gene_ids as separate arrays.
+    # load returns the saved file for later stages to read.
     outputs={
         "control_expression": output(
             path="control_expression.npz", loader=load, data_role=DataRole.TRAIN
@@ -49,6 +57,6 @@ control_expression = stage(
 # 3. Record the thread count and NumPy randomness controls for this run.
 run_plan = plan(stage=control_expression, reproducibility=NumPyReproducibilitySpec())
 
-# 4. Run the stage and print its saved run path.NumPyReproducibilitySpec
+# 4. Extract and save the matrix, then print the run path for later fits.
 result = execution.run(plan=run_plan)
 print(result.path)

@@ -11,3 +11,7 @@ call by naming the file or function it uses and the result it produces. For
 example: "Read the atlas and QC run paths" or "Run normalize_atlas and print
 the saved run path." Use concrete verbs such as read, select, record, run,
 and write. Keep each comment focused on one operation.
+
+Explain why each preparation step exists and which later step uses its output.
+For arrays, state what each axis represents and how the identifiers align with
+the values. Distinguish selecting existing values from transforming them.
