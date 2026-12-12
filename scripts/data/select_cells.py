@@ -1,3 +1,14 @@
+r"""Select cells from a saved atlas run and print the QC run path.
+
+atlas_run is the resolved.yaml path printed by download_atlas.py.
+This script prints the qc_run path for normalize_atlas.py.
+
+Run from the repository root::
+
+    uv run python scripts/data/select_cells.py \
+        experiments/download_k562_01m96ajyst5qvxdq2cd8h1beks/runs/baseline/01M96AJYST5QVXDQ2CD8H1BEKS/resolved.yaml
+"""
+
 from argparse import ArgumentParser
 
 from viper import execution

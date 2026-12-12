@@ -1,3 +1,8 @@
+# Install the project Python environment and aria2.
+#
+# Run from the repository root:
+#   bash scripts/setup/bootstrap.sh
+
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

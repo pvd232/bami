@@ -18,7 +18,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.uv.sources]
-viper-provenance = { index = "pypi" }
+viper-provenance = { path = "/home/pvd2112_columbia_edu/columbia-worktrees/viper-artifact-visibility-072/dist/viper_provenance-0.7.2+local.1-py3-none-any.whl" }
 
 [[tool.uv.index]]
 name = "pypi"

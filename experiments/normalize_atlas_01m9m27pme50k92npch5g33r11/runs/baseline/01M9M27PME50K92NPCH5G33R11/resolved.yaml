@@ -1,0 +1,24 @@
+schema_version: 2
+spec:
+  sha256: 054768bafe62695dc28a8b8d8ea926999e074eee97082ac87a1752e63b4e9c5a
+  bytes: 3686
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 762b6b7a5e39cc06882d406aef321558499791b5453b346ee0e5a3853040639f
+    path: experiments/normalize_atlas_01m9m27pme50k92npch5g33r11/runs/baseline/01M9M27PME50K92NPCH5G33R11/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 2623f95866bdb1ab677cc483b89d2b5a80b8462a3df135148fec7c29c4f90b36
+  bytes: 2408
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 1f6d64a0560494fed1f8b26ccd538356bb0f0c25e74139a6e0bc58beafc50f02
+    path: experiments/normalize_atlas_01m9m27pme50k92npch5g33r11/runs/baseline/01M9M27PME50K92NPCH5G33R11/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-12T02:51:56.595603Z'
