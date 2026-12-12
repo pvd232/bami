@@ -1,4 +1,4 @@
-"""Select the control gene panel and print its saved run path.
+r"""Select the control gene panel and print its saved run path.
 
 atlas_run is the resolved.yaml path printed by download_atlas.py.
 qc_run is the resolved.yaml path printed by select_cells.py.

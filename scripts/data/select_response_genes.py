@@ -1,4 +1,4 @@
-"""Build the GEARS response gene panel and print its saved run path.
+r"""Build the GEARS response gene panel and print its saved run path.
 
 atlas_run is the saved run path printed by scripts/data/download_atlas.py.
 gears_run is the saved run path printed by scripts/data/download_gears.py.

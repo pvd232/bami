@@ -1,0 +1,72 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_expression:
+    kind: file
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/artifacts/prepare_control_expression/control_expression/control_expression.npz
+    relative_path: control_expression.npz
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+implementation:
+  path: src/bami/data/control_programs.py
+  symbol: prepare_control_expression
+  sha256: eb88116ac6fb854e09b01e90ce29d58f3b5dfa12e062b0f8e7092c882b03e05a
+  bytes: 2254
+  dependencies:
+  - path: src/bami/data/fast_h5ad.py
+    sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+  - path: src/bami/data/gene_panels.py
+    sha256: e4b57667f55744d56378d4182865d457adb900bb63d528d50159ad9bc5d068fc
+    bytes: 7516
+config_type:
+  owner: workspace
+  path: src/bami/data/control_programs.py
+  symbol: ControlExpressionConfig
+  sha256: eb88116ac6fb854e09b01e90ce29d58f3b5dfa12e062b0f8e7092c882b03e05a
+  bytes: 2254
+  definition_sha256: 8bce95a3ddfc29e1ad46816ac17692bdb55ef1e97d1b8213b4e818b7b7e56c5d
+  schema_sha256: 6f38e5d2f1b0df83d906fbcfcdeb388042286d7d985d807440a7548e28f6b25a
+reuse: verified
+file_access: unrestricted
+inputs:
+  slim_atlas:
+    kind: stored
+    pointer:
+      sha256: 20192d1f18862dda96bc82c5dfa788471c342f1906c31622b683d7d3dd211d7e
+      bytes: 518
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: c04f044d82271d98eef034569c768fb4a7144ef269dc99d6b20b78c1679400a4
+        path: .viper/pointers/023ea2d197242648506dbac4bcfa0f8c98aa643e470732b99f063a22b1f5be19/normalize_atlas/slim_atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/slim_atlas/slim_atlas.h5ad
+    data_role: train
+    materialization: attempt_workspace
+  control_panel:
+    kind: stored
+    pointer:
+      sha256: 00b4fbdff918d0f3bbae006086851d0f7548c8e608be73c558c3b98d1d47de7b
+      bytes: 531
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: d757ee5a7892b4df2c2ae603b3c36297518e94f99079233585d651aafbaad8d9
+        path: .viper/pointers/427f9ab92e4da2021420c85d5129418945947b37afefd0336627ea1d7bba6a96/select_control_genes/control_panel.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/control_panel/control_panel.json
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  control_label: non-targeting

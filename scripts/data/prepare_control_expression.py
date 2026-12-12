@@ -24,7 +24,7 @@ from bami.data.control_programs import (
 )
 from bami.loaders.file import load
 
-# 1. Read the saved normalized-atlas nad control gene panel run paths.
+# 1. Read the saved normalized-atlas and control gene panel run paths.
 parser = ArgumentParser(description="Prepare normalized control expression")
 parser.add_argument("slim_atlas_run")
 parser.add_argument("control_panel_run")
