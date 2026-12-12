@@ -84,7 +84,7 @@ requires-dist = [
     { name = "h5py", specifier = ">=3.16.0" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
-    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b2/viper_provenance-0.7.2b2-py3-none-any.whl" },
+    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b3/viper_provenance-0.7.2b3-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
@@ -1170,8 +1170,8 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.2b2"
-source = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b2/viper_provenance-0.7.2b2-py3-none-any.whl" }
+version = "0.7.2b3"
+source = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b3/viper_provenance-0.7.2b3-py3-none-any.whl" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
@@ -1179,7 +1179,7 @@ dependencies = [
     { name = "pyyaml" },
 ]
 wheels = [
-    { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b2/viper_provenance-0.7.2b2-py3-none-any.whl", hash = "sha256:b9d9f9fa25f7e8b0a65c6592c7dc95982bc1eb6e07e6ef76c7e37b0c74683588" },
+    { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b3/viper_provenance-0.7.2b3-py3-none-any.whl", hash = "sha256:f62681972c50226a38720cc8bb6c27d9ad040ff9d6d0ea4cc090cc1c811d7bcd" },
 ]
 
 [package.optional-dependencies]
