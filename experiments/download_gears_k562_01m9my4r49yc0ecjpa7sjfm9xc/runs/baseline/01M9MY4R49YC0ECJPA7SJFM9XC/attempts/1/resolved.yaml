@@ -1,0 +1,32 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-12T10:52:53.779032Z'
+completed_at: '2026-12-12T10:53:09.149693Z'
+resolved_stages:
+- stage_id: download_gears_k562
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 66951df365d9c1e09f9df562612c1fddf290ce35ef8966bb92860584198993d0
+  resolved_spec:
+    sha256: 1ed43bb388c842a549e31e0462e989b65aaae6b7439bd22218de6b39acbaf373
+    bytes: 7716
+    path: experiments/download_gears_k562_01m9my4r49yc0ecjpa7sjfm9xc/runs/baseline/01M9MY4R49YC0ECJPA7SJFM9XC/stages/download_gears_k562/resolved.yaml
+invocations: []
+journal:
+  sha256: bff56db6074e922bf38e0e9c607e64bf70eb28d697f36338aea9f662a38c028d
+  bytes: 1558
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 452389daf6c0f0a2b35ba592fbf6334f79ca40f15a800ccafc3270880a176b0b
+    path: experiments/download_gears_k562_01m9my4r49yc0ecjpa7sjfm9xc/runs/baseline/01M9MY4R49YC0ECJPA7SJFM9XC/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files: []
+failure: null

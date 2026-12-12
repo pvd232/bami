@@ -169,7 +169,7 @@ def select_control_genes(
 
 
 class ResponsePanelConfig(BuildConfig):
-    archive_member: str = "replogle_k562_essential/peturb_processed.h5ad"
+    archive_member: str = "replogle_k562_essential/perturb_processed.h5ad"
     expected_gene_count: int = Field(default=5000, gt=0)
 
 

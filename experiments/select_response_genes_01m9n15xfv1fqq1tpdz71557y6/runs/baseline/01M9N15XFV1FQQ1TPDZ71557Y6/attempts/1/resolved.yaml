@@ -1,0 +1,52 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-12T11:50:15.141663Z'
+completed_at: '2026-12-12T11:50:21.598058Z'
+resolved_stages: []
+invocations:
+- sha256: 28f6114d9696a946c0b642c4ff610efea9aeb0aaa19fb08b602cae632ae969e0
+  bytes: 1623
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5b9889025ca4b69e6ff1788919901f861fbe85590922e84ae7e5e74ab8deec93
+    path: experiments/select_response_genes_01m9n15xfv1fqq1tpdz71557y6/runs/baseline/01M9N15XFV1FQQ1TPDZ71557Y6/attempts/1/invocations/select_response_genes.yaml
+  kind: stage_invocation
+journal:
+  sha256: e3d1930a5dfbe777d586d0cc34338fbbeeeeb70c146ff171a084bd4b56a22397
+  bytes: 1180
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5ccd32d00fc7e4a4e44466c0582e2150e976b6416861f6f8d64e67d506f84c17
+    path: experiments/select_response_genes_01m9n15xfv1fqq1tpdz71557y6/runs/baseline/01M9N15XFV1FQQ1TPDZ71557Y6/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5ccd32d00fc7e4a4e44466c0582e2150e976b6416861f6f8d64e67d506f84c17
+    path: experiments/select_response_genes_01m9n15xfv1fqq1tpdz71557y6/runs/baseline/01M9N15XFV1FQQ1TPDZ71557Y6/attempts/1/logs/select_response_genes.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 5ccd32d00fc7e4a4e44466c0582e2150e976b6416861f6f8d64e67d506f84c17
+    path: experiments/select_response_genes_01m9n15xfv1fqq1tpdz71557y6/runs/baseline/01M9N15XFV1FQQ1TPDZ71557Y6/attempts/1/logs/select_response_genes.stdout.log
+failure:
+  code: execution_failed
+  stage_id: select_response_genes
+  message: 'stage command exited with status 1: KeyError: "There is no item named
+    ''replogle_k562_essential/peturb_processed.h5ad'' in the archive"'
+  occurred_at: '2026-12-12T11:50:21.516963Z'
