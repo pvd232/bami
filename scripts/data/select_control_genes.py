@@ -51,7 +51,7 @@ panel = stage(
     },
 )
 
-# 3. plan() records the control-panel stage and NumPy settings.
+# 3. Set the thread count and NumPy randomness controls for gene selection.
 # execution.run() runs select_control_genes and saves the gene panel.
 result = execution.run(
     plan=plan(stage=panel, reproducibility=NumPyReproducibilitySpec())

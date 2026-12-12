@@ -14,7 +14,8 @@ from viper.runtime import NumPyReproducibilitySpec
 # 1. Use the URL and output filename from bami.data.gears.
 from bami.data.gears import GEARS_K562_DOWNLOAD
 
-# 2. Create a plan with NumPy settings and run the GEARS download.
+# 2. Create and run the GEARS download plan.
+# The plan records the thread count and NumPy randomness controls.
 # VIPER records the downloaded ZIP and the code used for the run.
 result = execution.run(
     plan(

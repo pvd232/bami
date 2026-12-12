@@ -46,7 +46,7 @@ panel = stage(
     },
 )
 
-# 3. Record the response stage and NumPy settings in the run plan.
+# 3. Set the thread count and NumPy randomness controls for the response run.
 run_plan = plan(stage=panel, reproducibility=NumPyReproducibilitySpec())
 
 # 4. Run select_response_genes and print its saved run path.

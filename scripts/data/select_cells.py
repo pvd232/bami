@@ -39,7 +39,7 @@ qc = stage(
     },
 )
 
-# 3. plan() records the QC stage and NumPy settings.
+# 3. Set the thread count and NumPy randomness controls for the QC run.
 # execution.run() runs select_cells and saves the QC result.
 result = execution.run(plan=plan(stage=qc, reproducibility=NumPyReproducibilitySpec()))
 # 4. Print the QC run path for normalization and control-gene selection.

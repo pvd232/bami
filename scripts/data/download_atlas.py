@@ -15,7 +15,8 @@ from viper.runtime import NumPyReproducibilitySpec
 # 1. Use the URL and output filename from bami.data.atlas.
 from bami.data.atlas import K562_DOWNLOAD
 
-# 2. Create a plan with NumPy settings and run the atlas download.
+# 2. Create and run the atlas download plan.
+# The plan records the thread count and NumPy randomness controls.
 # VIPER records the downloaded file and the code used for the run.
 result = execution.run(
     plan(stage=K562_DOWNLOAD, reproducibility=NumPyReproducibilitySpec())

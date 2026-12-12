@@ -34,7 +34,7 @@ parser.add_argument("atlas_run")
 parser.add_argument("qc_run")
 args = parser.parse_args()
 
-# 2. Give normalize_atlas the atlas and the cell rows saved by QC.
+# 2. Give normalize_atlas the saved atlas file and QC record.
 normalization = stage(
     normalize_atlas,
     stage_id="normalize_atlas",
@@ -53,7 +53,7 @@ normalization = stage(
     },
 )
 
-# 3. plan() records the normalization stage and NumPy settings.
+# 3. Set the thread count and NumPy randomness controls for normalization.
 # execution.run() runs normalize_atlas and saves the normalized atlas.
 result = execution.run(
     plan=plan(
