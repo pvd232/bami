@@ -2,6 +2,7 @@ r"""Select the control gene panel and print its saved run path.
 
 atlas_run is the resolved.yaml path printed by download_atlas.py.
 qc_run is the resolved.yaml path printed by select_cells.py.
+The IEG list also supplies the genes used for the nuisance expression score.
 
 Run from the repository root::
 
@@ -21,14 +22,15 @@ from viper.runtime import NumPyReproducibilitySpec
 from bami.data.gene_panels import ControlPanelConfig, select_control_genes
 from bami.loaders.file import load
 
-# 1. Read the atlas and QC run paths and the exclusion JSON path.
+# 1. Read the atlas and QC run paths and both gene-list paths.
 parser = ArgumentParser(description="Select the control-state gene panel")
 parser.add_argument("atlas_run")
 parser.add_argument("qc_run")
 parser.add_argument("--exclusions", default="config/control_gene_exclusions.json")
+parser.add_argument("--ieg-genes", default="config/immediate_early_genes.json")
 args = parser.parse_args()
 
-# 2. Give select_control_genes the atlas, QC record, and exclusion file.
+# 2. Give select_control_genes the atlas, QC record, and gene lists.
 panel = stage(
     select_control_genes,
     stage_id="select_control_genes",
@@ -40,6 +42,9 @@ panel = stage(
         # Track the local exclusion JSON as an input to this run.
         "gene_exclusions": input(
             "gene_exclusions", path=args.exclusions, data_role=DataRole.TRAIN
+        ),
+        "immediate_early_genes": input(
+            "immediate_early_genes", path=args.ieg_genes, data_role=DataRole.TRAIN
         ),
     },
     # load gives later stages a readable FileObject for control_panel.json.

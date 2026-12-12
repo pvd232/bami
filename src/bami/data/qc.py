@@ -8,6 +8,7 @@ from pydantic import Field
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
+from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
 
 
@@ -157,7 +158,7 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
         FastH5ADLoader(stream) as atlas,
     ):
         metrics = _compute_cell_metrics(atlas, context.config.chunk_size)
-        controls = atlas.read_obs_column("gene") == "non-targeting"
+        controls = control_mask(atlas)
         rows, bounds = _select_qc_rows(
             metrics,
             controls,

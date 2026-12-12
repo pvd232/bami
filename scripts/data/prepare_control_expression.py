@@ -23,10 +23,7 @@ from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
-from bami.data.control_programs import (
-    ControlExpressionConfig,
-    prepare_control_expression,
-)
+from bami.data.control_programs import prepare_control_expression
 from bami.loaders.file import load
 
 # 1. Read the two saved run paths: normalized expression and selected genes.
@@ -39,7 +36,6 @@ args = parser.parse_args()
 control_expression = stage(
     prepare_control_expression,
     stage_id="prepare_control_expression",
-    config=ControlExpressionConfig(),
     # run_artifact() reuses the files produced by the two completed runs.
     inputs={
         "slim_atlas": run_artifact(args.slim_atlas_run),

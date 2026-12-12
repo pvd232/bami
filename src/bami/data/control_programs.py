@@ -14,6 +14,7 @@ from sklearn.cluster import KMeans
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
+from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.gene_panels import GenePanel
 
@@ -21,7 +22,6 @@ from bami.data.gene_panels import GenePanel
 def _read_control_expression(
     slim_atlas: FastH5ADLoader,
     gene_columns: np.ndarray,
-    control_label: str,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Read control cells at the selected columns of the normalized atlas.
 
@@ -38,9 +38,7 @@ def _read_control_expression(
         Gene identifiers in the same order as the expression columns.
     """
     # 1. Select controls among the cells already retained by QC.
-    # obs["gene"] labels each cell's perturbation; control_label identifies controls.
-    labels = slim_atlas.read_obs_column("gene")
-    control_rows = np.flatnonzero(labels == control_label).astype(np.int32)
+    control_rows = np.flatnonzero(control_mask(slim_atlas)).astype(np.int32)
 
     # 2. Extract existing normalized values for these cells and selected genes.
     # The requested column order preserves the order saved by gene selection.
@@ -53,18 +51,9 @@ def _read_control_expression(
     return expression, cell_ids, gene_ids
 
 
-class ControlExpressionConfig(BuildConfig):
-    """Choose which perturbation label identifies control cells."""
-
-    control_label: str = Field(
-        default="non-targeting",
-        description="Perturbation label that identifies control cells in the atlas.",
-    )
-
-
-@build(config=ControlExpressionConfig)
+@build(config=BuildConfig)
 def prepare_control_expression(
-    context: StageContext[ControlExpressionConfig],
+    context: StageContext[BuildConfig],
 ) -> None:
     """Save a reusable subset of the normalized atlas for control-state fitting.
 
@@ -88,9 +77,7 @@ def prepare_control_expression(
         context.input_file("slim_atlas").open() as stream,
         FastH5ADLoader(stream) as slim_atlas,
     ):
-        expression, cell_ids, gene_ids = _read_control_expression(
-            slim_atlas, gene_cols, context.config.control_label
-        )
+        expression, cell_ids, gene_ids = _read_control_expression(slim_atlas, gene_cols)
 
     # 3. Save the smaller matrix so repeated fits can reuse the same control data.
     # Store its row and column labels alongside the values under separate keys.

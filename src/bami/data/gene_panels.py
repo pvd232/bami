@@ -13,28 +13,14 @@ from pydantic import Field, TypeAdapter
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
+from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.qc import CellQcSelection, validate_qc_selection
 
 
 class ControlPanelConfig(BuildConfig):
-    control_label: str = "non-targeting"
     n_top_genes: int = Field(default=2_000, gt=0)
     span: float = Field(default=0.3, gt=0, le=1)
-
-
-class _CellQcSelection(TypedDict):
-    """QC fields identifying retained cells in the original atlas ."""
-
-    source_cell_count: int
-    qc_cell_count: int
-    qc_cell_indices: list[int]
-    qc_cell_ids: list[str]
-
-
-class ResponsePanelConfig(BuildConfig):
-    archive_member: str = "replogle_k562_essential/perturb_processed.h5ad"
-    expected_gene_count: int = Field(default=5000, gt=0)
 
 
 class GenePanel(TypedDict):
@@ -47,8 +33,7 @@ class GenePanel(TypedDict):
 
 def _select_control_rows(
     atlas: FastH5ADLoader,
-    qc: _CellQcSelection,
-    control_label: str,
+    qc: CellQcSelection,
 ) -> np.ndarray:
     """Validate QC alignment and select control-cell rows.
 
@@ -63,8 +48,7 @@ def _select_control_rows(
         If QC and atlas records disagree or fewer than two controls remain.
     """
     qc_rows = validate_qc_selection(atlas, qc)
-    labels = atlas.read_obs_column("gene")
-    control_rows = qc_rows[labels[qc_rows] == control_label]
+    control_rows = qc_rows[control_mask(atlas)[qc_rows]]
 
     if control_rows.size < 2:
         raise ValueError("Gene selection requires at least two control cells")
@@ -134,16 +118,13 @@ def select_control_genes(
         context.input_file("atlas").open() as stream,
         FastH5ADLoader(stream) as atlas,
     ):
-        control_rows = _select_control_rows(
-            atlas,
-            qc,
-            context.config.control_label,
-        )
+        control_rows = _select_control_rows(atlas, qc)
         gene_symbols = atlas.read_var_column("gene_name").astype(str)
         upper_symbols = np.char.upper(gene_symbols)
 
         exclusions = json.loads(context.input_file("gene_exclusions").read_text())
-        excluded = np.isin(upper_symbols, exclusions["symbols"])
+        ieg = json.loads(context.input_file("immediate_early_genes").read_text())
+        excluded = np.isin(upper_symbols, exclusions["symbols"] + ieg["symbols"])
 
         for prefix in exclusions["prefixes"]:
             excluded |= np.char.startswith(upper_symbols, prefix)
@@ -183,21 +164,19 @@ def select_control_genes(
 
 def _read_response_gene_ids(
     archive_stream: BinaryIO,
-    member: str,
-    expected_count: int,
 ) -> np.ndarray:
     """Read the ordered gene IDs from the archived GEARS reference ."""
     with ZipFile(archive_stream) as archive, TemporaryFile(mode="w+b") as tmp:
-        with archive.open(member) as source:
+        with archive.open("replogle_k562_essential/perturb_processed.h5ad") as source:
             copyfileobj(source, tmp)
 
         tmp.seek(0)
         with FastH5ADLoader(tmp) as ref:
             gene_ids = ref.var_names.copy()
 
-    if gene_ids.size != expected_count:
+    if gene_ids.size != 5000:
         raise ValueError(
-            f"GEARS ref contains {gene_ids.size} genes != expected {expected_count}"
+            f"GEARS reference must contain 5000 genes; found {gene_ids.size}"
         )
 
     return gene_ids
@@ -224,15 +203,13 @@ def _map_response_genes(
     return cols
 
 
-@build(config=ResponsePanelConfig)
+@build(config=BuildConfig)
 def select_response_genes(
-    context: StageContext[ResponsePanelConfig],
+    context: StageContext[BuildConfig],
 ) -> None:
     """Write the GEARS response genes and their original atlas columns ."""
     with context.input_file("gears_archive").open() as stream:
-        gene_ids = _read_response_gene_ids(
-            stream, context.config.archive_member, context.config.expected_gene_count
-        )
+        gene_ids = _read_response_gene_ids(stream)
 
     with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
         cols = _map_response_genes(atlas, gene_ids)

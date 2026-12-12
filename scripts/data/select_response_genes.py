@@ -18,7 +18,7 @@ from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
-from bami.data.gene_panels import ResponsePanelConfig, select_response_genes
+from bami.data.gene_panels import select_response_genes
 from bami.loaders.file import load
 
 # 1. Read the raw-atlas and GEARS download run paths.
@@ -31,7 +31,6 @@ args = parser.parse_args()
 panel = stage(
     select_response_genes,
     stage_id="select_response_genes",
-    config=ResponsePanelConfig(),
     # run_artifact() identifies each file through the run that created it.
     inputs={
         "atlas": run_artifact(args.atlas_run),
