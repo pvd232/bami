@@ -86,7 +86,7 @@ requires-dist = [
     { name = "scanpy", extras = ["skmisc"], specifier = ">=1.13.0" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
-    { name = "viper-provenance", extras = ["gcs"], specifier = "==0.7.3" },
+    { name = "viper-provenance", extras = ["gcs"], specifier = "==0.7.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -1882,7 +1882,7 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.3"
+version = "0.7.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -1890,9 +1890,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/83/05/887fbff18b3de071843bf675e9c6bd2dbcc13b87c8b7bef50b75d689992b/viper_provenance-0.7.3.tar.gz", hash = "sha256:250dc1c1f2af6d6ce7305ff658dc027cecb4bc335bbb3c269e11f11bfae1849d", size = 1081790, upload-time = "2026-12-12T09:33:25.788Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4f/56/3f7545a7293417175931cf8b1627da7e60607d500c84c9fcfa646c0f306f/viper_provenance-0.7.4.tar.gz", hash = "sha256:c88f315505fced3fdbc5a856b718212dbc3d94b1a971e2864b49f1f5f0135e39", size = 1088437, upload-time = "2026-12-12T10:29:31.343Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/91/6ab7be5a54d5ced9a2a3668fe162d30b52215d08f7e8b12a5f6966523ddb/viper_provenance-0.7.3-py3-none-any.whl", hash = "sha256:765076a8db21859418428dbe0a51cadf171168502351c7e3e084f07ee19b1283", size = 388852, upload-time = "2026-12-12T09:33:24.289Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/f9/3bb1c0435882770d2f844d6d263c479f944a6a5851b4de066fd1686abf11/viper_provenance-0.7.4-py3-none-any.whl", hash = "sha256:6ea3105971fb7069a50bfaa893eed2569942a62f809929b664d76453794362e6", size = 391306, upload-time = "2026-12-12T10:29:29.634Z" },
 ]
 
 [package.optional-dependencies]

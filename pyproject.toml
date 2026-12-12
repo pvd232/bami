@@ -8,7 +8,7 @@ dependencies = [
     "scanpy[skmisc]>=1.13.0",
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
-    "viper-provenance[gcs]==0.7.3",
+    "viper-provenance[gcs]==0.7.4",
 ]
 
 [build-system]
