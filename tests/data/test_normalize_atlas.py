@@ -103,7 +103,7 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
     pd.testing.assert_frame_equal(result.obs, OBS.iloc[KEEP])
     pd.testing.assert_frame_equal(result.var, VAR)
 
-    with FastH5ADLoader(output, None) as reader:
+    with output.open("rb") as stream, FastH5ADLoader(stream) as reader:
         np.testing.assert_array_equal(reader.obs_names, OBS.index[KEEP].to_numpy())
         np.testing.assert_array_equal(reader.var_names, VAR.index.to_numpy())
         np.testing.assert_allclose(

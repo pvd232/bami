@@ -11,6 +11,7 @@ from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.fast_h5ad import FastH5ADLoader
+from bami.data.qc import CellQcSelection, validate_qc_selection
 
 
 class ControlPanelConfig(BuildConfig):
@@ -45,25 +46,9 @@ def _select_control_rows(
     ValueError
         If QC and atlas records disagree or fewer than two controls remain.
     """
-    qc_rows = np.asarray(qc["qc_cell_indices"], dtype=np.int32)
-
-    if qc["source_cell_count"] != atlas.n_obs:
-        raise ValueError("QC and atlas cell counts differ")
-
-    if qc["qc_cell_count"] != qc_rows.size:
-        raise ValueError("QC row cnt inconsistent")
-
-    ids_match = np.array_equal(
-        atlas.obs_names[qc_rows],
-        qc["qc_cell_ids"],
-    )
-    if ids_match is False:
-        raise ValueError("QC cell identities differ from the atlas")
-
+    qc_rows = validate_qc_selection(atlas, qc)
     labels = atlas.read_obs_column("gene")
-    qc_labels = labels[qc_rows]
-    is_control = qc_labels == control_label
-    control_rows = qc_rows[is_control]
+    control_rows = qc_rows[labels[qc_rows] == control_label]
 
     if control_rows.size < 2:
         raise ValueError("Gene selection requires at least two control cells")
@@ -126,12 +111,12 @@ def _rank_control_genes(
 def select_control_genes(
     context: StageContext[ControlPanelConfig],
 ) -> None:
-    qc = TypeAdapter(_CellQcSelection).validate_json(
+    qc = TypeAdapter(CellQcSelection).validate_json(
         context.input_file("cell_qc").read_text()
     )
     with (
         context.input_file("atlas").open() as stream,
-        FastH5ADLoader(None, stream) as atlas,
+        FastH5ADLoader(stream) as atlas,
     ):
         control_rows = _select_control_rows(
             atlas,

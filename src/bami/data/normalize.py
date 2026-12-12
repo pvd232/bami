@@ -1,17 +1,18 @@
 """Gene expression normalization"""
 
-import json
 from math import isfinite
+from pathlib import Path
 
 import h5py
 import numpy as np
 import pandas as pd
 from anndata.io import read_elem, write_elem
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.fast_h5ad import FastH5ADLoader
+from bami.data.qc import CellQcSelection, validate_qc_selection
 
 
 def normalize_log1p(
@@ -61,71 +62,80 @@ class NormalizeConfig(BuildConfig):
     chunk_size: int = Field(default=2048, gt=0)
 
 
-@build(config=NormalizeConfig)
-def normalize_atlas(
-    context: StageContext[NormalizeConfig],
+def _write_normalized_atlas(
+    atlas: FastH5ADLoader,
+    indices: np.ndarray,
+    output_path: Path,
+    target_sum: float,
+    chunk_size: int,
 ) -> None:
-    record = json.loads(context.input_file("cell_qc").read_text())
-    indices = np.asarray(record["qc_cell_indices"], dtype=np.int32)
-    with (
-        context.input_file("atlas").open() as stream,
-        FastH5ADLoader(None, stream) as atlas,
-    ):
-        assert record["source_cell_count"] == atlas.n_obs
-        assert record["qc_cell_count"] == indices.size
-        assert record["qc_cell_ids"] == atlas.obs_names[indices].tolist()
+    """Write QC-validated cells and the compolete gene axis to a normalized H5AD"""
+    source = atlas.file
+    if source is None:
+        raise ValueError("Normalization requires an open atlas")
 
-        qc_mask = np.zeros(atlas.n_obs, dtype=bool)
-        qc_mask[indices] = True
-        assert atlas.file is not None
-
-        obs_raw = read_elem(atlas.file["obs"])
-        if not isinstance(obs_raw, pd.DataFrame):
-            raise TypeError("obs should be pd.DataFrame")
-
+    obs_raw = read_elem(source["obs"])
+    if isinstance(obs_raw, pd.DataFrame):
         obs = obs_raw.iloc[indices].copy()
-        var = read_elem(atlas.file["var"])
+    else:
+        raise TypeError("Atlas obs must be a pandas DataFrame")
+    var = read_elem(source["var"])
 
-        with h5py.File(context.outputs["slim_atlas"], "w") as destination:
-            destination.attrs.update(
-                {
-                    "encoding-type": "anndata",
-                    "encoding-version": "0.1.0",
-                }
+    qc_mask = np.zeros(atlas.n_obs, dtype=bool)
+    qc_mask[indices] = True
+
+    with h5py.File(output_path, "w") as destination:
+        destination.attrs.update(
+            {
+                "encoding-type": "anndata",
+                "encoding-version": "0.1.0",
+            }
+        )
+
+        write_elem(destination, "obs", obs)
+        write_elem(destination, "var", var)
+
+        expression = destination.create_dataset(
+            "X",
+            shape=(indices.size, atlas.n_vars),
+            dtype=np.float32,
+            chunks=True,
+        )
+        expression.attrs.update(
+            {
+                "encoding-type": "array",
+                "encoding-version": "0.2.0",
+            }
+        )
+        written = 0
+
+        for rows, values in atlas.iter_X_chunks(chunk_size=chunk_size):
+            selected = values[qc_mask[rows]]
+            if selected.shape[0] == 0:
+                continue
+
+            normalize_log1p(
+                selected,
+                target_sum=target_sum,
             )
 
-            write_elem(destination, "obs", obs)
-            write_elem(destination, "var", var)
+            stop = written + selected.shape[0]
+            expression[written:stop, :] = selected
+            written = stop
 
-            expression = destination.create_dataset(
-                "X",
-                shape=(indices.size, atlas.n_vars),
-                dtype=np.float32,
-                chunks=True,
-            )
-            expression.attrs.update(
-                {
-                    "encoding-type": "array",
-                    "encoding-version": "0.2.0",
-                }
-            )
-            written = 0
 
-            for rows, values in atlas.iter_X_chunks(
-                chunk_size=context.config.chunk_size
-            ):
-                selected = values[qc_mask[rows]]
-                if selected.shape[0] == 0:
-                    continue
-
-                normalize_log1p(
-                    selected,
-                    target_sum=context.config.target_sum,
-                )
-
-                stop = written + selected.shape[0]
-                expression[written:stop, :] = selected
-                written = stop
-
-            assert written == indices.size
-
+@build(config=NormalizeConfig)
+def normalize_atlas(context: StageContext[NormalizeConfig]) -> None:
+    """Validate the QC selection and write the normalized atlas ."""
+    qc = TypeAdapter(CellQcSelection).validate_json(
+        context.input_file("cell_qc").read_text()
+    )
+    with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
+        indices = validate_qc_selection(atlas, qc)
+        _write_normalized_atlas(
+            atlas,
+            indices,
+            context.outputs["slim_atlas"],
+            target_sum=context.config.target_sum,
+            chunk_size=context.config.chunk_size,
+        )
