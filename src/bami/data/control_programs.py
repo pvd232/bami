@@ -737,3 +737,58 @@ def _fit_control_programs(
         restart_reconstruction_rmse=restart_rmse.cpu().numpy(),
         completed_nmf_iterations=iterations,
     )
+
+
+@build(config=ControlProgramFitConfig)
+def fit_ctrl_programs(
+    context: StageContext[ControlProgramFitConfig],
+) -> None:
+    """Learn consensus ctrl programs and their coeffs per cell ."""
+
+    # 1. Read normalized expression and its cell and gene identities
+    with (
+        context.input_file("control_expression").open() as stream,
+        np.load(stream, allow_pickle=False) as archive,
+    ):
+        expression = archive["expression"]
+        cell_ids = archive["cell_ids"]
+        gene_ids = archive["gene_ids"]
+
+    # 2. Read the standardized nuisance variables for those same cells
+    with (
+        context.input_file("control_nuisance_variables").open() as stream,
+        np.load(stream, allow_pickle=False) as archive,
+    ):
+        z_ctrl_nuisance = archive["z_ctrl_nuisance"]
+        nuisance_cell_ids = archive["nuisance_cell_ids"]
+
+    if not np.array_equal(cell_ids, nuisance_cell_ids):
+        raise ValueError("Cell IDs differ")
+
+    # 3. Run regression, NMF, consensus clustering, and the final refit
+    # VIPER est the random seed b4 invoking this stage
+    result = _fit_control_programs(
+        torch.from_numpy(expression).to("cuda"),
+        torch.from_numpy(z_ctrl_nuisance).to("cuda"),
+        context.config,
+        seed=torch.initial_seed(),
+    )
+
+    consensus = result.consensus
+
+    np.savez(
+        context.outputs["control_programs"],
+        cell_ids=cell_ids,
+        gene_ids=gene_ids,
+        programs=consensus.programs,
+        cell_program_weights=result.cell_program_weights,
+        cell_reconstruction_rmse=result.cell_reconstruction_rmse,
+        regression_coefficients=result.regression_coefficients,
+        gene_offsets=result.gene_offsets,
+        normalized_restart_programs=consensus.normalized_restart_programs,
+        cluster_assignments=consensus.cluster_assignments,
+        restart_coverage=consensus.restart_coverage,
+        retained_cluster_ids=consensus.retained_cluster_ids,
+        restart_reconstruction_rmse=result.restart_reconstruction_rmse,
+        completed_nmf_iterations=result.completed_nmf_iterations,
+    )
