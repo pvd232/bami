@@ -1,0 +1,26 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-13T22:43:57.077302Z'
+completed_at: '2026-12-13T22:43:57.974874Z'
+resolved_stages: []
+invocations: []
+journal:
+  sha256: 3ad3672fdada30773f6137487a1845321944a81cf5f32a110b8a614780ffb912
+  bytes: 1145
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 111e567c677cc199e96fcb8566e6c60c184fc6501d1c08c8af9b1652be3e0e17
+    path: experiments/download_k562_01m9rs7ebnxhjsx25yy7920c0z/runs/baseline/01M9RS7EBNXHJSX25YY7920C0Z/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files: []
+failure:
+  code: internal_error
+  stage_id: download_k562
+  message: HTTP input 'atlas' failed retrieval
+  occurred_at: '2026-12-13T22:43:57.912069Z'
