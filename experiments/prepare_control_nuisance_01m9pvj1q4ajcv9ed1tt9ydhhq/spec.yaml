@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq
+factors: []
+variant_ids:
+- baseline
+replicates:
+- replicate_id: r1
+  seed: 0
+metrics: []
