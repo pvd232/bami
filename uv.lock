@@ -90,7 +90,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "viper-provenance", extras = ["gcs"], specifier = "==0.7.5" },
+    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
@@ -2303,17 +2303,16 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.5"
-source = { registry = "https://pypi.org/simple" }
+version = "0.7.6b1"
+source = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/7c/92bb29c6f79b4becab7636277da5ac1e51eabb443661dc50e0ec61feba09/viper_provenance-0.7.5.tar.gz", hash = "sha256:157350fe1d52043dfbc3b561f7c84943b9557e1b6c4f0c876f25b12132c91400", size = 1092254, upload-time = "2026-12-13T20:15:01.442Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/a9/568bd9fb3369ffd359aefa680d43479e3c50deabfe085639d24eac4a0f09/viper_provenance-0.7.5-py3-none-any.whl", hash = "sha256:802c76b8975403a8232eebf63af489f7955816529da90c68a8ccbed3e2e8235e", size = 392302, upload-time = "2026-12-13T20:14:59.619Z" },
+    { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl", hash = "sha256:223f5adef4f0009ffc92b42ea54376670e71503c56166553dfedd6c99a57cfde" },
 ]
 
 [package.optional-dependencies]
@@ -2324,6 +2323,37 @@ gcs = [
     { name = "google-resumable-media" },
     { name = "requests" },
 ]
+
+[package.metadata]
+requires-dist = [
+    { name = "build", marker = "extra == 'release'", specifier = ">=1.2,<2" },
+    { name = "google-api-core", marker = "extra == 'gcs'", specifier = ">=2.15,<3" },
+    { name = "google-auth", marker = "extra == 'gcs'", specifier = ">=2.26.1,<3" },
+    { name = "google-cloud-storage", marker = "extra == 'gcs'", specifier = ">=2.19,<4" },
+    { name = "google-resumable-media", marker = "extra == 'gcs'", specifier = ">=2.7.2,<3" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "huggingface-hub", marker = "extra == 'hf'", specifier = ">=0.34,<3" },
+    { name = "huggingface-hub", marker = "extra == 'journal'", specifier = ">=0.34,<3" },
+    { name = "jax", marker = "extra == 'jax'", specifier = ">=0.4.36,<1" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2,<3" },
+    { name = "numpy", specifier = ">=1.26.4,<3" },
+    { name = "pydantic", specifier = ">=2.12,<3" },
+    { name = "pyrefly", marker = "extra == 'test'", specifier = "==1.4.0" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=9,<10" },
+    { name = "pyyaml", specifier = ">=6,<7" },
+    { name = "requests", marker = "extra == 'gcs'", specifier = ">=2.22,<3" },
+    { name = "requests", marker = "extra == 'hf'", specifier = ">=2.22,<3" },
+    { name = "ruff", marker = "extra == 'test'", specifier = ">=0.12,<1" },
+    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.6,<3" },
+    { name = "torchdata", marker = "extra == 'resume'", specifier = "==0.11.0" },
+    { name = "transformers", marker = "extra == 'journal'", specifier = ">=4.57.1,<6" },
+    { name = "twine", marker = "extra == 'release'", specifier = ">=6,<7" },
+    { name = "types-pyyaml", marker = "extra == 'test'", specifier = ">=6.0.12.20261122" },
+    { name = "viper-provenance", extras = ["gcs", "hf", "jax", "journal", "resume"], marker = "extra == 'test'" },
+    { name = "viper-provenance", extras = ["torch"], marker = "extra == 'journal'" },
+    { name = "viper-provenance", extras = ["torch"], marker = "extra == 'resume'" },
+]
+provides-extras = ["torch", "resume", "gcs", "hf", "journal", "jax", "test", "release", "mcp"]
 
 [[package]]
 name = "wrapt"
