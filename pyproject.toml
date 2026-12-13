@@ -10,7 +10,7 @@ dependencies = [
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
     "torch>=2.15.0",
-    "viper-provenance[gcs]==0.7.4",
+    "viper-provenance[gcs]==0.7.5",
 ]
 
 [build-system]
@@ -25,7 +25,7 @@ name = "pypi"
 url = "https://pypi.org/simple"
 
 [tool.uv.sources]
-viper-provenance = { git = "https://github.com/pvd232/viper.git", rev = "64c8496420071770afa25e78d5701ab2a8dad36c" }
+viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.5-c613c01/viper_provenance-0.7.5-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [
