@@ -11,12 +11,13 @@ cd "$(dirname "$0")/../.."
 # 2. Install uv when command -v uv fails, or when --uv is supplied.
 if ! command -v uv > /dev/null 2>&1 || [[ "${1:-}" == "--uv" ]]; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
-    source "$HOME/.local/bin/env"
+    export PATH="$HOME/.local/bin:$PATH"
 fi
 
 # 3. Install aria2 when command -v aria2c fails.
 if ! command -v aria2c > /dev/null 2>&1; then
-    sudo apt-get -o DPkg::Lock::Timeout=60 install -y aria2
+    sudo apt-get -o DPkg::Lock::Timeout=120 update -qq
+    sudo apt-get -o DPkg::Lock::Timeout=120 install -y aria2
 fi
 
 # 4. Install the selected Python and the dependencies recorded in uv.lock.
