@@ -24,9 +24,6 @@ where = ["src"]
 name = "pypi"
 url = "https://pypi.org/simple"
 
-[tool.uv.sources]
-viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.5-c613c01/viper_provenance-0.7.5-py3-none-any.whl" }
-
 [dependency-groups]
 dev = [
     "pyrefly>=1.5.2",
