@@ -2,7 +2,7 @@ r"""Fit recurring control-cell gene programs on CUDA.
 
 Run from the repository root on a CUDA-equipped machine::
 
-    uv run python scripts/fit_control_programs.py \
+    uv run --locked python scripts/fit_control_programs.py \
         "$CONTROL_EXPRESSION_RUN" "$CONTROL_NUISANCE_RUN"
 
 The two variables identify the resolved.yaml paths printed by
@@ -17,10 +17,12 @@ from viper.authoring import plan, run_artifact, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
+from viper.storage import publication_status
 
 from bami.data.control_programs import ControlProgramFitConfig, fit_ctrl_programs
 from bami.loaders.file import load
 
+# 1. Read the saved expression and nuisance run paths.
 parser = ArgumentParser(description="Fit control programs on CUDA")
 parser.add_argument("control_expression_run")
 parser.add_argument("control_nuisance_run")
@@ -43,6 +45,7 @@ fit = stage(
     },
 )
 
+# 3. Plan the fit on the available CUDA device.
 run_plan = plan(
     stage=fit,
     seed=args.seed,
@@ -53,5 +56,10 @@ run_plan = plan(
     reproducibility="reproducible",
 )
 
+# 4. Wait for VIPER to publish the fit before sharing the run path.
 result = execution.run(plan=run_plan)
+if result.publication_path is not None:
+    publication = publication_status(result.publication_path, wait=True)
+    if publication.status != "complete":
+        raise RuntimeError(f"Publication failed for {result.path}: {publication.error}")
 print(result.path)
