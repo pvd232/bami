@@ -1,0 +1,82 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_programs:
+    kind: file
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/artifacts/fit_control_programs/control_programs/control_programs.npz
+    relative_path: control_programs.npz
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+implementation:
+  path: src/bami/data/control_programs.py
+  symbol: fit_ctrl_programs
+  sha256: cb22eb509d609de554fe8768ca6f6bd17385a8f0651a4e1dbb35b138a4b30712
+  bytes: 31423
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/control_programs.py
+  symbol: ControlProgramFitConfig
+  sha256: cb22eb509d609de554fe8768ca6f6bd17385a8f0651a4e1dbb35b138a4b30712
+  bytes: 31423
+  definition_sha256: 667192a7345ec716548bab72a8550b1276331eba4478aac15f4f6f778b3151bb
+  schema_sha256: ed2792d41140a75b4f6e7767d759a1d99f95d8f128cdd7926f096767e1785341
+reuse: verified
+file_access: unrestricted
+inputs:
+  control_expression:
+    kind: stored
+    pointer:
+      sha256: 7854299d05409b19ffb7bc5e35f9830200c0cd02ef5f2c296abf2fe619ad6ba9
+      bytes: 548
+      stored_at:
+        kind: local
+        workspace: /home/machina/bami
+        store: .viper/store
+        commit: b2d88692e0939670b8b15208ec88547e598af016d1afe9c826fdd75ef2bd9415
+        path: .viper/pointers/3d7d43ecace663f222ce4852b505475440ae8c44c6954acb9525e284f81516c4/prepare_control_expression/control_expression.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/control_expression/control_expression.npz
+    data_role: train
+    materialization: attempt_workspace
+  control_nuisance_variables:
+    kind: stored
+    pointer:
+      sha256: 6620b7672e0aa209724cb09234e63523277a9625c561d2f5d4b6ef958d32eec1
+      bytes: 552
+      stored_at:
+        kind: local
+        workspace: /home/machina/bami
+        store: .viper/store
+        commit: e6cb28472ea0e4120fc50fd0e03c61a97b009525c448d27a9ffd9d459ef0ee26
+        path: .viper/pointers/6ff4dbd26ac5fb53c8f37712da47d6aee8e1b1bf4d75e9d8427507accb5cab5d/prepare_control_nuisance/control_nuisance_variables.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/control_nuisance_variables/control_nuisance_variables.npz
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 10.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1

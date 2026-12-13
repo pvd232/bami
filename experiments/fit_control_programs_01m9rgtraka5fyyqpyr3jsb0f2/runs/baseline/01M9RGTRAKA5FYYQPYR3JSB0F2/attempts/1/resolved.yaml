@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-13T20:18:25.540607Z'
+completed_at: '2026-12-13T20:18:56.313853Z'
+resolved_stages:
+- stage_id: fit_control_programs
+  snapshot:
+    kind: local
+    workspace: /home/machina/bami
+    store: .viper/store
+    commit: 8c8b39bad181049130e73df0fd18bebacc3e38716d7a7ac6ce20b51ec91cee80
+  resolved_spec:
+    sha256: 083e091c60b71a71365fe7486bf1ccf83ba0623ec856edf2c5b87453cf98cf0c
+    bytes: 13424
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/stages/fit_control_programs/resolved.yaml
+invocations:
+- sha256: be7976c65f032e2d15dd90e35ea6443372f49482dd5465830720575df5f40532
+  bytes: 1604
+  stored_at:
+    kind: local
+    workspace: /home/machina/bami
+    store: .viper/store
+    commit: 27474d365bf9e97b0c805650edb981a2733ad680ebd70e688677e099d203001c
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/attempts/1/invocations/fit_control_programs.yaml
+  kind: stage_invocation
+journal:
+  sha256: 75fcf08a8eeb607d24e97cf20794a5dd720639cfd2a2883bb7df36afa7f3d623
+  bytes: 1548
+  stored_at:
+    kind: local
+    workspace: /home/machina/bami
+    store: .viper/store
+    commit: 1ed8d579d4c7fc7b8ef5f63c08d2e73c6e2a9797151146fca3c2b8e58941ae22
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3613db52b97d14349e823b46a85f746b7e9e949b5d3e67152d48f6621aa9d40
+  bytes: 550
+  stored_at:
+    kind: local
+    workspace: /home/machina/bami
+    store: .viper/store
+    commit: 1ed8d579d4c7fc7b8ef5f63c08d2e73c6e2a9797151146fca3c2b8e58941ae22
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/attempts/1/logs/fit_control_programs.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/bami
+    store: .viper/store
+    commit: 1ed8d579d4c7fc7b8ef5f63c08d2e73c6e2a9797151146fca3c2b8e58941ae22
+    path: experiments/fit_control_programs_01m9rgtraka5fyyqpyr3jsb0f2/runs/baseline/01M9RGTRAKA5FYYQPYR3JSB0F2/attempts/1/logs/fit_control_programs.stdout.log
+failure: null
