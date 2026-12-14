@@ -9,10 +9,7 @@ from pydantic import Field
 from viper.config import DiagnosticConfig
 from viper.stages import StageContext, diagnostic
 
-from bami.diagnostics.control_programs import (
-    ControlProgramDiagnosticConfig,
-    inspect_control_programs,
-)
+
 class ControlProgramDiagnosticConfig(DiagnosticConfig):
     """Diagnostics configuration for control programs ."""
 
