@@ -21,16 +21,9 @@ The models used the same controls for fitting and evaluation. Extra cell-specifi
 
 Of the 30 clusters, one retained cluster appeared in 9 restarts, seven in 10, five in 11 and six in all 12. The median within-cluster cosine across restarts was 0.725. Coverage measures how often a cluster appeared. Cosine measures how similar its members were.
 
-| Program | Restarts | Mean cosine | Selected high-weight genes |
-| --- | ---: | ---: | --- |
-| 0 | 12/12 | 0.892 | HIST1H4C, HIST1H1E, HIST1H1B |
-| 26 | 12/12 | 0.853 | TOP2A, CENPF, TPX2, CCNB1 |
-| 11 | 12/12 | 0.817 | DDIT4, TRIB3, ATF4 |
-| 23 | 12/12 | 0.780 | HIST1H4C, PCNA, CLSPN, CDC45 |
-| 20 | 12/12 | 0.702 | NCL, PRKAR2B, TFRC |
-| 19 | 12/12 | 0.680 | APOE, GP1BB, GSTP1 |
+![Mean cosine and restart coverage for 19 retained programs. Six recur in all 12 restarts, with mean cosines ranging from 0.680 to 0.892.](stability.png)
 
-Programs 0 and 26 provide the clearest examples of reproducible structure. Histone genes dominate program 0. Program 26 has a pattern consistent with cell-cycle variation. These labels are descriptive. Program 19 illustrates why full coverage alone is weak evidence of a consistent pattern.
+Programs 0 and 26 provide the clearest examples of reproducible structure. Histone genes dominate program 0. High weights on TOP2A, CENPF, TPX2 and CCNB1 in program 26 are consistent with cell-cycle variation. These labels are descriptive. Program 19 illustrates why full coverage alone is weak evidence of a consistent pattern.
 
 The centers of programs 13 and 15 have cosine 0.900, above their respective within-cluster means of 0.693 and 0.689. Several other centers are also close. The number 19 counts retained clusters. Their biological independence remains uncertain.
 
@@ -48,6 +41,7 @@ Run from the repository root with the locked BAMI environment and read access to
 
 ```bash
 uv run --locked python reports/control-programs-2026-12-14/audit.py
+uv run --locked python reports/control-programs-2026-12-14/stability.py
 ```
 
 [Run 01M9T4BSFRVMK5YZMV0935DDT6](../../experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml) · attempt 1 · [BAMI source](https://github.com/pvd232/bami/commit/32a3e2e0cff254e33f920c52a35e1c4bdb7d6231)
