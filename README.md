@@ -32,3 +32,9 @@ Each pointer refers to the exact copy and object generations in its bucket.
 
 [December 14 run and reproducible audit](reports/control-programs-2026-12-14/README.md)
 covers the reconstruction baseline, restart stability and limits of the fit.
+
+## Pipeline performance
+
+[December 14 pipeline benchmark](reports/pipeline-2026-12-14/README.md)
+compares storage layouts on the same L4 and records per-stage CPU, GPU,
+disk and network measurements through verified cloud publication.

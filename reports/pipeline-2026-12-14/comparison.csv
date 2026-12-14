@@ -1,0 +1,16 @@
+phase,original,baseline,layout
+preflight,0.664,0.626,0.649
+download_k562,938.479,109.99,95.734
+download_gears_k562,21.168,7.568,7.462
+select_cells,48.527,60.104,28.66
+normalize_atlas,249.03,117.813,130.32
+select_control_genes,18.661,22.094,14.198
+select_response_genes,19.547,24.699,27.937
+prepare_control_expression,82.183,84.463,38.829
+prepare_control_nuisance,79.958,74.225,27.748
+fit_control_programs,32.39,32.152,31.365
+inspect_control_programs,4.551,4.477,4.707
+publication_wait,1871.547,178.392,50.03
+through_terminal,1495.158,538.211,407.609
+through_publication,3366.705,716.603,457.639
+slim_atlas_bytes,10675671070,10675671070,1836513182

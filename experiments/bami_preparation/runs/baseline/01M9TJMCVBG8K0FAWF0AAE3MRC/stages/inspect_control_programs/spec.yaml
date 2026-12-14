@@ -1,0 +1,40 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  report:
+    kind: file
+    path: experiments/bami_preparation/runs/baseline/01M9TJMCVBG8K0FAWF0AAE3MRC/artifacts/inspect_control_programs/report/control_program_diagnostics.csv
+    relative_path: control_program_diagnostics.csv
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/control_programs.py
+  symbol: inspect_control_programs
+  sha256: 2363fe33bca002f980c20d6c3b25e12cabea394ba05efce0fc89fa44f1e2ff94
+  bytes: 4167
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/diagnostics/control_programs.py
+  symbol: ControlProgramDiagnosticConfig
+  sha256: 2363fe33bca002f980c20d6c3b25e12cabea394ba05efce0fc89fa44f1e2ff94
+  bytes: 4167
+  definition_sha256: 50f3e8f072ab320f0e775aa4d425e9d2b064081ce02312fb5ba70b4c457400b2
+  schema_sha256: b34621e4f5d3d01c8ef2715d936762ad24242e0d184c404efb07c62448a4ceba
+reuse: verified
+file_access: unrestricted
+inputs:
+  control_programs:
+    kind: future
+    producer_stage_id: fit_control_programs
+    name: control_programs
+  control_panel:
+    kind: future
+    producer_stage_id: select_control_genes
+    name: control_panel
+input_roots: any
+config:
+  schema_version: 2
+  top_genes: 10
