@@ -45,7 +45,7 @@ normalization = stage(
     },
     # DataRole.TRAIN marks the file as training data.
     outputs={
-        "slim_atlas": output(file_name="slim_atlas.h5ad", data_role=DataRole.TRAIN)
+        "slim_atlas": output(relative_path="slim_atlas.h5ad", data_role=DataRole.TRAIN)
     },
 )
 
