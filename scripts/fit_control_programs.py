@@ -39,7 +39,7 @@ fit = stage(
     },
     outputs={
         "control_programs": output(
-            path="control_programs.npz", data_role=DataRole.TRAIN
+            file_name="control_programs.npz", data_role=DataRole.TRAIN
         )
     },
 )

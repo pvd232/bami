@@ -32,7 +32,7 @@ qc = stage(
     config=CellQcConfig(),
     inputs={"atlas": atlas},
     # DataRole.TRAIN marks the file as training data.
-    outputs={"cell_qc": output(path="cell_qc.json", data_role=DataRole.TRAIN)},
+    outputs={"cell_qc": output(file_name="cell_qc.json", data_role=DataRole.TRAIN)},
 )
 
 # 3. Set the thread count and NumPy randomness controls for the QC run.

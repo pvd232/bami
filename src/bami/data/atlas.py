@@ -23,6 +23,6 @@ K562_REQUEST: HttpRequestSpec = HttpRequestSpec(
 K562_DOWNLOAD: StageDraft = download(
     stage_id="download_k562",
     inputs={"atlas": K562_REQUEST},
-    outputs={"atlas": output(path="k562.h5ad", data_role=DataRole.TRAIN)},
+    outputs={"atlas": output(file_name="k562.h5ad", data_role=DataRole.TRAIN)},
     http="aria2",
 )

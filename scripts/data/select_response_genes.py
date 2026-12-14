@@ -37,7 +37,9 @@ panel = stage(
     },
     # DataRole.TRAIN marks the file as training data.
     outputs={
-        "response_panel": output(path="response_panel.json", data_role=DataRole.TRAIN)
+        "response_panel": output(
+            file_name="response_panel.json", data_role=DataRole.TRAIN
+        )
     },
 )
 

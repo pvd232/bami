@@ -37,7 +37,7 @@ nuisance = stage(
     },
     outputs={
         "control_nuisance_variables": output(
-            path="control_nuisance_variables.npz", data_role=DataRole.TRAIN
+            file_name="control_nuisance_variables.npz", data_role=DataRole.TRAIN
         )
     },
 )

@@ -43,7 +43,7 @@ control_expression = stage(
     # The NPZ stores expression, cell_ids, and gene_ids as separate arrays.
     outputs={
         "control_expression": output(
-            path="control_expression.npz", data_role=DataRole.TRAIN
+            file_name="control_expression.npz", data_role=DataRole.TRAIN
         )
     },
 )

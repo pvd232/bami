@@ -44,7 +44,9 @@ normalization = stage(
         "cell_qc": run_artifact(args.qc_run),
     },
     # DataRole.TRAIN marks the file as training data.
-    outputs={"slim_atlas": output(path="slim_atlas.h5ad", data_role=DataRole.TRAIN)},
+    outputs={
+        "slim_atlas": output(file_name="slim_atlas.h5ad", data_role=DataRole.TRAIN)
+    },
 )
 
 # 3. Set the thread count and NumPy randomness controls for normalization.

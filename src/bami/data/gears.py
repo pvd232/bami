@@ -15,7 +15,7 @@ GEARS_K562_DOWNLOAD: StageDraft = download(
     inputs={"gears_archive": GEARS_K562_REQUEST},
     outputs={
         "gears_archive": output(
-            path="replogle_k562_essential.zip",
+            file_name="replogle_k562_essential.zip",
             data_role=DataRole.TRAIN,
         )
     },
