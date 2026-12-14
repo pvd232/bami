@@ -14,7 +14,13 @@ it automatically after cloning.
 
 ## Storage
 
-VIPER publishes `viper://pvd232/bami` under the `viper` prefix in
+The current [storage settings](viper.toml) publish `viper://pvd232/bami_fresh_20261214`
+under the `viper` prefix in
 `gs://bami-viper-495543090294`. Compute and storage belong to
 `jep-casanare-03`. Commit the version pointers after verified publication.
 Each pointer refers to the exact copy and object generations in its bucket.
+
+## Control program results
+
+[December 14 run and reproducible audit](reports/control-programs-2026-12-14/README.md)
+covers the reconstruction baseline, restart stability and limits of the fit.
