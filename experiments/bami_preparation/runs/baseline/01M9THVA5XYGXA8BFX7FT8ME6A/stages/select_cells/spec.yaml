@@ -1,0 +1,43 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  cell_qc:
+    kind: file
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/artifacts/select_cells/cell_qc/cell_qc.json
+    relative_path: cell_qc.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/qc.py
+  symbol: select_cells
+  sha256: 19be5eea0148fecb9d6d165afc1aa384eb160ee6e422b38e93d3b59c8118dcbb
+  bytes: 6158
+  dependencies:
+  - path: src/bami/data/atlas.py
+    sha256: 69207296f033cbef6ab767100cfcff001984932e660976eef9ccd35535b78760
+    bytes: 955
+  - path: src/bami/data/fast_h5ad.py
+    sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+config_type:
+  owner: workspace
+  path: src/bami/data/qc.py
+  symbol: CellQcConfig
+  sha256: 19be5eea0148fecb9d6d165afc1aa384eb160ee6e422b38e93d3b59c8118dcbb
+  bytes: 6158
+  definition_sha256: 75c76741c0aef849deaccbb6bc8d413249c76ba5384409b572a13c842c690356
+  schema_sha256: f54184b86feca075ae797d93d38aed3cb4672a0b27eb68fa19f1dfca75ee9942
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: future
+    producer_stage_id: download_k562
+    name: atlas
+input_roots: any
+config:
+  schema_version: 2
+  median_absolute_deviations: 5.0
+  chunk_size: 2048
