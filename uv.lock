@@ -90,7 +90,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl" },
+    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/archive/beff4abdb3620051500ac1525d4bbda1a680b5cd.tar.gz" },
 ]
 
 [package.metadata.requires-dev]
@@ -2304,16 +2304,14 @@ wheels = [
 [[package]]
 name = "viper-provenance"
 version = "0.7.6b1"
-source = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl" }
+source = { url = "https://github.com/pvd232/viper/archive/beff4abdb3620051500ac1525d4bbda1a680b5cd.tar.gz" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-wheels = [
-    { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b1/viper_provenance-0.7.6b1-py3-none-any.whl", hash = "sha256:223f5adef4f0009ffc92b42ea54376670e71503c56166553dfedd6c99a57cfde" },
-]
+sdist = { hash = "sha256:2a0d9017d01223697aa494faef8e17338608fead6799d2cb3f9f90659c900bcc" }
 
 [package.optional-dependencies]
 gcs = [
@@ -2349,7 +2347,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'journal'", specifier = ">=4.57.1,<6" },
     { name = "twine", marker = "extra == 'release'", specifier = ">=6,<7" },
     { name = "types-pyyaml", marker = "extra == 'test'", specifier = ">=6.0.12.20261122" },
-    { name = "viper-provenance", extras = ["gcs", "hf", "jax", "journal", "resume"], marker = "extra == 'test'" },
+    { name = "viper-provenance", extras = ["gcs", "hf", "journal", "resume", "jax"], marker = "extra == 'test'" },
     { name = "viper-provenance", extras = ["torch"], marker = "extra == 'journal'" },
     { name = "viper-provenance", extras = ["torch"], marker = "extra == 'resume'" },
 ]

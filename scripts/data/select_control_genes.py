@@ -20,7 +20,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.gene_panels import ControlPanelConfig, select_control_genes
-from bami.loaders.file import load
 
 # 1. Read the atlas and QC run paths and both gene-list paths.
 parser = ArgumentParser(description="Select the control-state gene panel")
@@ -47,12 +46,9 @@ panel = stage(
             "immediate_early_genes", path=args.ieg_genes, data_role=DataRole.TRAIN
         ),
     },
-    # load gives later stages a readable FileObject for control_panel.json.
     # DataRole.TRAIN marks the file as training data.
     outputs={
-        "control_panel": output(
-            path="control_panel.json", loader=load, data_role=DataRole.TRAIN
-        ),
+        "control_panel": output(path="control_panel.json", data_role=DataRole.TRAIN),
     },
 )
 

@@ -16,7 +16,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.control_nuisance import prepare_control_nuisance
-from bami.loaders.file import load
 
 parser = ArgumentParser(description="Prepare control-cell nuisance vars")
 parser.add_argument("slim_atlas_run")
@@ -38,7 +37,7 @@ nuisance = stage(
     },
     outputs={
         "control_nuisance_variables": output(
-            path="control_nuisance_variables.npz", loader=load, data_role=DataRole.TRAIN
+            path="control_nuisance_variables.npz", data_role=DataRole.TRAIN
         )
     },
 )

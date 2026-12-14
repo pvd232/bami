@@ -19,7 +19,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.gene_panels import select_response_genes
-from bami.loaders.file import load
 
 # 1. Read the raw-atlas and GEARS download run paths.
 parser = ArgumentParser(description="Build the GEARS response gene panel")
@@ -36,12 +35,9 @@ panel = stage(
         "atlas": run_artifact(args.atlas_run),
         "gears_archive": run_artifact(args.gears_run),
     },
-    # load gives later stages a readable FileObject for response_panel.json.
     # DataRole.TRAIN marks the file as training data.
     outputs={
-        "response_panel": output(
-            path="response_panel.json", loader=load, data_role=DataRole.TRAIN
-        )
+        "response_panel": output(path="response_panel.json", data_role=DataRole.TRAIN)
     },
 )
 

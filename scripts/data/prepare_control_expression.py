@@ -24,7 +24,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.control_programs import prepare_control_expression
-from bami.loaders.file import load
 
 # 1. Read the two saved run paths: normalized expression and selected genes.
 parser = ArgumentParser(description="Prepare normalized control expression")
@@ -42,10 +41,9 @@ control_expression = stage(
         "control_panel": run_artifact(args.control_panel_run),
     },
     # The NPZ stores expression, cell_ids, and gene_ids as separate arrays.
-    # load returns the saved file for later stages to read.
     outputs={
         "control_expression": output(
-            path="control_expression.npz", loader=load, data_role=DataRole.TRAIN
+            path="control_expression.npz", data_role=DataRole.TRAIN
         )
     },
 )

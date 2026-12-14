@@ -26,7 +26,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.normalize import NormalizeConfig, normalize_atlas
-from bami.loaders.file import load
 
 # 1. Read the raw-atlas and QC run paths from the command line.
 parser = ArgumentParser()
@@ -44,13 +43,8 @@ normalization = stage(
         "atlas": run_artifact(args.atlas_run),
         "cell_qc": run_artifact(args.qc_run),
     },
-    # load gives later stages a readable FileObject for slim_atlas.h5ad.
     # DataRole.TRAIN marks the file as training data.
-    outputs={
-        "slim_atlas": output(
-            path="slim_atlas.h5ad", loader=load, data_role=DataRole.TRAIN
-        )
-    },
+    outputs={"slim_atlas": output(path="slim_atlas.h5ad", data_role=DataRole.TRAIN)},
 )
 
 # 3. Set the thread count and NumPy randomness controls for normalization.

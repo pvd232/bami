@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy.sparse import csr_matrix
-from viper.artifact_values import FileObject
+from viper.artifact_values import ArtifactObject, artifact_value, open_file
 from viper.references import FileIdentity
 from viper.stages import StageContext
 
@@ -57,12 +57,10 @@ QC_RECORD = {
 }
 
 
-def _file_object(path: Path) -> FileObject:
+def _input(path: Path) -> ArtifactObject:
     raw = path.read_bytes()
-    return FileObject(
-        identity=FileIdentity(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw)),
-        _opener=lambda: path.open("rb"),
-    )
+    identity = FileIdentity(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+    return artifact_value({None: identity}, lambda ref: open_file(path, expected=ref))
 
 
 def _make_context(
@@ -71,8 +69,8 @@ def _make_context(
     return StageContext(
         config=NormalizeConfig(target_sum=100, chunk_size=chunk_size),
         inputs={
-            "atlas": _file_object(source),
-            "cell_qc": _file_object(qc_path),
+            "atlas": _input(source),
+            "cell_qc": _input(qc_path),
         },
         outputs={"slim_atlas": output},
         metrics={},

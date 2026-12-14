@@ -20,7 +20,6 @@ from viper.runtime import CUDAComputeSpec
 from viper.storage import publication_status
 
 from bami.data.control_programs import ControlProgramFitConfig, fit_ctrl_programs
-from bami.loaders.file import load
 
 # 1. Read the saved expression and nuisance run paths.
 parser = ArgumentParser(description="Fit control programs on CUDA")
@@ -40,7 +39,7 @@ fit = stage(
     },
     outputs={
         "control_programs": output(
-            path="control_programs.npz", loader=load, data_role=DataRole.TRAIN
+            path="control_programs.npz", data_role=DataRole.TRAIN
         )
     },
 )

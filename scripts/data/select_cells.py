@@ -18,7 +18,6 @@ from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.qc import CellQcConfig, select_cells
-from bami.loaders.file import load
 
 # 1. Read the raw-atlas run path from the command line.
 parser = ArgumentParser()
@@ -32,11 +31,8 @@ qc = stage(
     stage_id="select_cells",
     config=CellQcConfig(),
     inputs={"atlas": atlas},
-    # load gives later stages a readable FileObject for cell_qc.json.
     # DataRole.TRAIN marks the file as training data.
-    outputs={
-        "cell_qc": output(path="cell_qc.json", loader=load, data_role=DataRole.TRAIN)
-    },
+    outputs={"cell_qc": output(path="cell_qc.json", data_role=DataRole.TRAIN)},
 )
 
 # 3. Set the thread count and NumPy randomness controls for the QC run.
