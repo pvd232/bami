@@ -17,6 +17,8 @@ def control_mask(atlas: FastH5ADLoader) -> np.ndarray:
 K562_REQUEST: HttpRequestSpec = HttpRequestSpec(
     url="https://ndownloader.figshare.com/files/35773219",
     version="figshare-file-35773219",
+    expected_body_bytes=10_661_879_995,
+    expected_body_sha256="3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee",
 )
 
 

@@ -12,6 +12,14 @@ Run `bash scripts/setup/bootstrap.sh` from the root to install BAMI's locked
 Python environment and aria2 on a development machine. The CPU launcher runs
 it automatically after cloning.
 
+## Run on a CUDA worker
+
+Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
+The driver writes progress to stderr, including in redirected job logs, and
+prints the resolved run path to stdout after cloud verification. Set
+`VIPER_PROGRESS=0` for a quiet run. Both source downloads use the byte counts
+and SHA-256 digests verified in the December 14 run.
+
 ## Storage
 
 The current [storage settings](viper.toml) publish `viper://pvd232/bami_fresh_20261214`

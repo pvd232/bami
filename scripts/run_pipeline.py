@@ -1,4 +1,11 @@
-"""Compose the BAMI preparation experiment and its diagnostics."""
+"""Run BAMI preparation and control diagnostics on a CUDA worker.
+
+Run from the repository root::
+
+    uv run --locked python scripts/run_pipeline.py
+"""
+
+import os
 
 import torch
 from viper import execution
@@ -35,14 +42,18 @@ study = experiment(
     ),
     replicates=(replicate(seed=9),),
 )
+
 if __name__ == "__main__":
-    # 1. Require cloud publication before starting computation.
+    # 1. Show progress in redirected job logs unless the caller opts out.
+    os.environ.setdefault("VIPER_PROGRESS", "1")
+
+    # 2. Read the workspace settings and require cloud publication.
     storage = load_storage_settings()
 
     if storage.destination.kind != "viper_cloud":
         raise RuntimeError("BAMI requires cloud publication")
 
-    # 2. Plan the experiment on the available GPU.
+    # 3. Plan the experiment on the available GPU.
     run_plan = plan(
         experiment=study,
         compute=CUDAComputeSpec(
@@ -52,10 +63,10 @@ if __name__ == "__main__":
         reproducibility="reproducible",
     )
 
-    # 3. Execute the pipeline.
+    # 4. Run the ten stages and capture the resolved run path.
     result = execution.run(plan=run_plan)
 
-    # 4. Require successful artifact publication.
+    # 5. Wait for VIPER to verify every cloud copy before printing the path.
     if result.publication_path is None:
         raise RuntimeError("Missing publication record")
 

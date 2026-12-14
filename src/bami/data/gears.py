@@ -8,6 +8,8 @@ from viper.roles import DataRole
 GEARS_K562_REQUEST = HttpRequestSpec(
     url="https://dataverse.harvard.edu/api/access/datafile/7458695",
     version="harvard-dataverse-file-7458695",
+    expected_body_bytes=669_703_049,
+    expected_body_sha256="e769c89aa876061fdb3ac02a8de274f19a741a4f95decf14a52fd621d1eea319",
 )
 
 GEARS_K562_DOWNLOAD: StageDraft = download(
