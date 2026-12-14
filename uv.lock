@@ -90,7 +90,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/archive/0739cfb7bfaa1cb184019c2cdbfd50028506eebf.tar.gz" },
+    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b2/viper_provenance-0.7.6b2-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
@@ -2303,15 +2303,17 @@ wheels = [
 
 [[package]]
 name = "viper-provenance"
-version = "0.7.6b1"
-source = { url = "https://github.com/pvd232/viper/archive/0739cfb7bfaa1cb184019c2cdbfd50028506eebf.tar.gz" }
+version = "0.7.6b2"
+source = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b2/viper_provenance-0.7.6b2-py3-none-any.whl" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { hash = "sha256:c1f0308f620e0df63a24a803b8d4ea5b35409e537c584678b33a6650541da6f5" }
+wheels = [
+    { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.6b2/viper_provenance-0.7.6b2-py3-none-any.whl", hash = "sha256:fc19dcc603abeaa20dacd7c17350b9f11c3c7c377b2723efc963bb13bcf25d14" },
+]
 
 [package.optional-dependencies]
 gcs = [
@@ -2347,7 +2349,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'journal'", specifier = ">=4.57.1,<6" },
     { name = "twine", marker = "extra == 'release'", specifier = ">=6,<7" },
     { name = "types-pyyaml", marker = "extra == 'test'", specifier = ">=6.0.12.20261122" },
-    { name = "viper-provenance", extras = ["gcs", "hf", "journal", "resume", "jax"], marker = "extra == 'test'" },
+    { name = "viper-provenance", extras = ["gcs", "hf", "jax", "journal", "resume"], marker = "extra == 'test'" },
     { name = "viper-provenance", extras = ["torch"], marker = "extra == 'journal'" },
     { name = "viper-provenance", extras = ["torch"], marker = "extra == 'resume'" },
 ]
