@@ -95,15 +95,11 @@ def _write_normalized_atlas(
         write_elem(destination, "obs", obs)
         write_elem(destination, "var", var)
 
-        # Both control stages read scattered cells. Compress each row separately
-        # to avoid decompressing unrelated cells with each selection.
         expression = destination.create_dataset(
             "X",
             shape=(indices.size, atlas.n_vars),
             dtype=np.float32,
-            chunks=(1, atlas.n_vars) if indices.size and atlas.n_vars else True,
-            compression="gzip",
-            compression_opts=1,
+            chunks=True,
         )
         expression.attrs.update(
             {

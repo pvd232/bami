@@ -2,6 +2,8 @@
 
 **The revised command took 7m 55s, down from 12m 10s on the same L4.** The normalized H5AD shrank from 10.68 to 1.84 GB (82.8% smaller). The decoded matrix, fitted programs and diagnostic scores were identical.
 
+Row compression was an experiment. BAMI has since returned to the original HDF5 layout. The timings below describe the measured revisions.
+
 ## Where time went
 
 Each column represents one complete execution with the same ten stages and seed 9. The first run was in Taiwan. The two Virginia runs used fresh checkouts, the same four-vCPU G2 worker, driver, NVIDIA L4 and US storage bucket. Both Virginia runs downloaded the inputs and used VIPER [0739cfb](https://github.com/pvd232/viper/commit/0739cfb7bfaa1cb184019c2cdbfd50028506eebf). The only production change between them was [how BAMI stores the normalized matrix](https://github.com/pvd232/bami/commit/ba4395b6d4e7d010f7ee05dca61b3699b45e0224).

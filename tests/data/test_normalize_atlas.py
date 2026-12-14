@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import anndata as ad
-import h5py
 import numpy as np
 import pandas as pd
 import pytest
@@ -91,10 +90,6 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
     qc_path.write_text(json.dumps(QC_RECORD))
 
     normalize_atlas(_make_context(source, qc_path, output, chunk_size))
-
-    with h5py.File(output, "r") as saved:
-        assert saved["X"].chunks == (1, RAW.shape[1])
-        assert saved["X"].compression == "gzip"
 
     result = ad.read_h5ad(output)
     assert result.shape == (4, 3)
