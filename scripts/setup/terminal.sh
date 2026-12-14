@@ -61,7 +61,7 @@ while [[ -z $version ]]; do
     sleep 60
     version=$(latest_state)
 done
-[[ $version == ENABLED ]] || { echo 'Latest tunnel secret is disabled.' >&2; exit 1; }
+[[ $version == enabled || $version == ENABLED ]] || { echo 'Latest tunnel secret is disabled.' >&2; exit 1; }
 
 # 4. Use the agent's commit identity in the terminal and keep SSH sessions separate.
 "$HOME/.local/bin/agent-github" python3 - "$config/profile.json" <<'PROFILE'
