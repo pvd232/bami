@@ -69,7 +69,7 @@ def _write_normalized_atlas(
     target_sum: float,
     chunk_size: int,
 ) -> None:
-    """Write QC-validated cells and the compolete gene axis to a normalized H5AD"""
+    """Write QC-validated cells and the complete gene axis to a normalized H5AD"""
     source = atlas.file
     if source is None:
         raise ValueError("Normalization requires an open atlas")
@@ -95,11 +95,15 @@ def _write_normalized_atlas(
         write_elem(destination, "obs", obs)
         write_elem(destination, "var", var)
 
+        # Both control stages read scattered cells. Compress each row separately
+        # to avoid decompressing unrelated cells with each selection.
         expression = destination.create_dataset(
             "X",
             shape=(indices.size, atlas.n_vars),
             dtype=np.float32,
-            chunks=True,
+            chunks=(1, atlas.n_vars) if indices.size and atlas.n_vars else True,
+            compression="gzip",
+            compression_opts=1,
         )
         expression.attrs.update(
             {

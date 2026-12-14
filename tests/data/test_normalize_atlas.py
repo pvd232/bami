@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import anndata as ad
+import h5py
 import numpy as np
 import pandas as pd
 import pytest
@@ -91,6 +92,10 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
 
     normalize_atlas(_make_context(source, qc_path, output, chunk_size))
 
+    with h5py.File(output, "r") as saved:
+        assert saved["X"].chunks == (1, RAW.shape[1])
+        assert saved["X"].compression == "gzip"
+
     result = ad.read_h5ad(output)
     assert result.shape == (4, 3)
     assert isinstance(result.X, np.ndarray)
@@ -107,3 +112,27 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
         np.testing.assert_allclose(
             reader.read_X_rows_cols(), EXPECTED, rtol=1e-6, atol=1e-7
         )
+
+        np.testing.assert_array_equal(
+            reader.read_X_rows_cols(row_idx=[3, 0, 3], col_idx=[2, 1]),
+            result.X[[3, 0, 3]][:, [2, 1]],
+        )
+
+
+def test_empty_selection_retains_gene_axis(tmp_path: Path) -> None:
+    source = tmp_path / "raw.h5ad"
+    selection = tmp_path / "selection.json"
+    output = tmp_path / "empty.h5ad"
+    ad.AnnData(X=RAW, obs=OBS.copy(), var=VAR.copy()).write_h5ad(source)
+    selection.write_text(
+        json.dumps(
+            {**QC_RECORD, "qc_cell_count": 0, "qc_cell_indices": [], "qc_cell_ids": []}
+        )
+    )
+
+    normalize_atlas(_make_context(source, selection, output, chunk_size=2))
+
+    result = ad.read_h5ad(output)
+    assert result.shape == (0, RAW.shape[1])
+    assert isinstance(result.var, pd.DataFrame)
+    pd.testing.assert_frame_equal(result.var, VAR)
