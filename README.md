@@ -1,1 +1,20 @@
 # BAMI
+
+Run `bami-cpu` on your configured launch host. The private
+[cloud-dev repository](https://github.com/pvd232/cloud-dev) owns VM creation,
+Git setup, the terminal, and the job runner. Use `bami-cpu --branch BRANCH`
+to select a different BAMI checkout. Each development VM and its disk expire
+after four hours. Push code and publish artifacts before the deadline.
+
+## Project environment
+
+Run `bash scripts/setup/bootstrap.sh` from the root to install BAMI's locked
+Python environment and aria2 on a development machine. The CPU launcher runs
+it automatically after cloning.
+
+## Storage
+
+VIPER publishes `viper://pvd232/bami` under the `viper` prefix in
+`gs://bami-viper-495543090294`. Compute and storage belong to
+`jep-casanare-03`. Commit the version pointers after verified publication.
+Each pointer refers to the exact copy and object generations in its bucket.
