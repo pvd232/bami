@@ -1,0 +1,175 @@
+{
+  "ms": {
+    "single_first_initialization": 549.870798,
+    "worker_initialization_pinned": 108.283327,
+    "direct_numpy": 1.708407,
+    "prepared_numpy": 0.309819,
+    "prepared_metric": 0.3731,
+    "prepared_with_outcome": 0.7101850000000001,
+    "execute": 1600.053808,
+    "reload": 10.80776,
+    "execute_reload": 1610.715508,
+    "svg": 3.629001,
+    "execute_reload_svg": 1614.368564
+  },
+  "samples": {
+    "single_first_initialization": [
+      549.870798
+    ],
+    "worker_initialization_pinned": [
+      106.99595,
+      113.16796,
+      107.616056,
+      105.337945,
+      106.97956,
+      108.66349,
+      110.274601,
+      108.283327,
+      110.350598
+    ],
+    "direct_numpy": [
+      1.714829,
+      1.738818,
+      1.689669,
+      1.705161,
+      1.693952,
+      1.91243,
+      1.740602,
+      1.711653,
+      1.744677,
+      1.6868,
+      1.678414,
+      1.680012
+    ],
+    "prepared_numpy": [
+      0.330396,
+      0.299765,
+      0.319578,
+      0.311587,
+      0.322803,
+      0.301595,
+      0.300148,
+      0.308051,
+      0.303173,
+      0.315847,
+      0.299281,
+      0.315722
+    ],
+    "prepared_metric": [
+      0.413507,
+      0.370119,
+      0.369643,
+      0.369954,
+      0.369131,
+      0.376081,
+      0.405818,
+      0.385823,
+      0.409292,
+      0.395021,
+      0.366084,
+      0.368009
+    ],
+    "prepared_with_outcome": [
+      0.711168,
+      0.694969,
+      0.713484,
+      0.696364,
+      0.709202,
+      0.762715,
+      0.723623,
+      0.698734,
+      0.721959,
+      0.720616,
+      0.692139,
+      0.699343
+    ],
+    "execute": [
+      1574.56763,
+      1575.267376,
+      1615.777201,
+      1593.310607,
+      1602.42605,
+      1614.17341,
+      1600.053808
+    ],
+    "reload": [
+      10.585934,
+      10.80776,
+      10.58722,
+      11.493243,
+      12.022524,
+      11.298931,
+      10.6617
+    ],
+    "execute_reload": [
+      1585.153564,
+      1586.075136,
+      1626.364421,
+      1604.80385,
+      1614.448574,
+      1625.472341,
+      1610.715508
+    ],
+    "svg": [
+      3.613246,
+      3.579372,
+      3.578929,
+      3.629001,
+      3.772386,
+      3.691905,
+      3.653056
+    ],
+    "execute_reload_svg": [
+      1588.76681,
+      1589.654508,
+      1629.94335,
+      1608.432851,
+      1618.22096,
+      1629.164246,
+      1614.368564
+    ]
+  },
+  "pairs": 171,
+  "checker": "bf4c9eb0d34bf1444e12846d76e43f8b0e6f59e4509850d174687f81c2b9c10b",
+  "runtime": {
+    "viper": "0.7.6b4",
+    "python": "3.14.6 (main, Aug  4 2026, 18:27:20) [Clang 22.1.3 ]",
+    "numpy": "2.5.5",
+    "platform": "Linux-7.0.0-1021-gcp-x86_64-with-glibc2.39",
+    "numpy_config": "{\"Build Dependencies\": {\"blas\": {\"detection method\": \"pkgconfig\", \"found\": true, \"include directory\": \"/opt/_internal/cpython-3.14.10/lib/python3.14/site-packages/scipy_openblas64/include\", \"lib directory\": \"/opt/_internal/cpython-3.14.10/lib/python3.14/site-packages/scipy_openblas64/lib\", \"name\": \"scipy-openblas\", \"openblas configuration\": \"OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64\", \"pc file directory\": \"/project/.openblas\", \"version\": \"0.3.34.237.2\"}, \"lapack\": {\"detection method\": \"pkgconfig\", \"found\": true, \"include directory\": \"/opt/_internal/cpython-3.14.10/lib/python3.14/site-packages/scipy_openblas64/include\", \"lib directory\": \"/opt/_internal/cpython-3.14.10/lib/python3.14/site-packages/scipy_openblas64/lib\", \"name\": \"scipy-openblas\", \"openblas configuration\": \"OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64\", \"pc file directory\": \"/project/.openblas\", \"version\": \"0.3.34.237.2\"}}, \"Compilers\": {\"c\": {\"commands\": \"cc\", \"linker\": \"ld.bfd\", \"name\": \"gcc\", \"version\": \"14.2.1\"}, \"c++\": {\"commands\": \"c++\", \"linker\": \"ld.bfd\", \"name\": \"gcc\", \"version\": \"14.2.1\"}, \"cython\": {\"commands\": \"cython\", \"linker\": \"cython\", \"name\": \"cython\", \"version\": \"3.3.1\"}}, \"Machine Information\": {\"build\": {\"cpu\": \"x86_64\", \"endian\": \"little\", \"family\": \"x86_64\", \"system\": \"linux\"}, \"host\": {\"cpu\": \"x86_64\", \"endian\": \"little\", \"family\": \"x86_64\", \"system\": \"linux\"}}, \"Python Information\": {\"path\": \"/tmp/build-env-k5w_ds7z/bin/python\", \"version\": \"3.14\"}, \"SIMD Extensions\": {\"baseline\": [\"X86_V2\"], \"found\": [\"X86_V3\"], \"not found\": [\"X86_V4\", \"AVX512_ICL\", \"AVX512_SPR\"]}}",
+    "controls": [
+      [
+        "OPENBLAS_NUM_THREADS",
+        "1"
+      ],
+      [
+        "MKL_NUM_THREADS",
+        "1"
+      ],
+      [
+        "OMP_NUM_THREADS",
+        "1"
+      ],
+      [
+        "VECLIB_MAXIMUM_THREADS",
+        ""
+      ],
+      [
+        "NPY_DISABLE_CPU_FEATURES",
+        ""
+      ],
+      [
+        "MKL_CBWR",
+        ""
+      ],
+      [
+        "OPENBLAS_CORETYPE",
+        ""
+      ],
+      [
+        "PYTHONHASHSEED",
+        ""
+      ]
+    ]
+  }
+}

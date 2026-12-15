@@ -12,6 +12,15 @@ The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
+## Successive diagnostic requests
+
+[VIPER #58](https://github.com/pvd232/viper/pull/58) at [2f40617](https://github.com/pvd232/viper/commit/2f40617b45e3b9fd55cefc725425bc6d5c43b10c) adds an opt-in worker session to the 0.7.6b4 candidate. Review is pending. Retain the trusted reference from the matching library version.
+
+- [x] [Batch.run_append and anchored_iff](https://github.com/pvd232/viper/blob/2f40617b45e3b9fd55cefc725425bc6d5c43b10c/lean/Batch.lean) describe successive requests for one fixed, stateless metric and agreement with the initial bitwise result. Both workers still score every pair for each new owner.
+- [x] Check fresh executions, ordered roles and keys, exact results, modified inputs, timeouts, crash cleanup and replay against the trusted reference. Lean replayed 22 modules on both platforms. All 127 focused Mac tests and 67 Linux consumer tests passed using the same scratch [test adjustment](../evidence/entity-resolution/reuse/batches/consumer-test.patch) as #57. [Parallel CI](https://github.com/pvd232/viper/actions/runs/49580052785).
+- [x] [Time the complete path](../evidence/entity-resolution/reuse/sessions/README.md). Eight successive requests fell from 15.09 s to 1.98 s (7.61×). A warm sweep took 40.71 ms with both measurements, publication, authenticated reload and rendering. All 155,952 scores across the timed runs matched direct NumPy bit for bit.
+- [ ] After review, pin the chosen version and matching executable in BAMI and regenerate its saved references. Keep the released path unchanged until then.
+
 ## Reusing certified inputs across sweeps
 
 [VIPER #57](https://github.com/pvd232/viper/pull/57) at [8436929](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/docs/explanation/lean-provenance.md) builds on #56. This review uses 0.7.6b3. A sweep here is one independent diagnostic run with a new measurement file. A finite group shares a frozen plan across two isolated workers.
@@ -27,7 +36,7 @@ The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API
 
 All [16 CI checks](https://github.com/pvd232/viper/actions/runs/49570683434) passed. Lean replayed 22 modules. The unit and contract job passed 1,149 tests plus 18 subtests, with 4 skips and 517 deselections. The focused Mac suite passed 184 tests. The Linux BAMI suite passed 67 tests in a scratch copy with a [test-only edit](../evidence/entity-resolution/reuse/batches/consumer-test.patch). BAMI #8 remains pinned to the preceding format for review.
 
-**Integration order** · Review #56 before #57. Use the matching library version for each stored run. Refresh the derived catalog with `catalog-refresh`. The next BAMI change can adopt the consumer test with the version pin. Cross-run pointers and benchmark aggregates remain future Lean work.
+**Integration order** · Review #56, #57 and #58 in that order. Use the matching library version for each stored run. Refresh the derived catalog with `catalog-refresh`. The next BAMI change can adopt the consumer test with the version pin. Cross-run pointers and benchmark aggregates remain future Lean work.
 
 ## Packed diagnostics and visualization
 
