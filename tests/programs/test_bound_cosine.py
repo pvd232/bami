@@ -25,6 +25,7 @@ from viper.evidence import VerificationError
 from viper.references import FileIdentity
 
 from bami.diagnostics.center_cosine import cosine_similarity
+from bami.diagnostics.checker import BINARY, checker_pin
 from bami.diagnostics.saved_fit import FIT, ROOT, diagnostic_plan, recover
 from bami.programs import GeneProgram
 
@@ -33,8 +34,7 @@ from bami.programs import GeneProgram
 def saved() -> tuple[Path, Path, FileIdentity]:
     """The offline integration target requires an actual run and a built checker."""
     folder = Path(os.environ["BAMI_SAVED_RUN"])
-    binary = Path(os.environ["VIPER_CHECKER"])
-    return folder, binary, FileIdentity.from_bytes(binary.read_bytes())
+    return folder, BINARY, checker_pin()
 
 
 def test_saved_center_cosine(
@@ -94,11 +94,11 @@ def test_reject_wrong_component(
         plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
     original = (tmp_path / ref.authorization.origin.file).read_bytes()
-    first, second = record.fields
-    wrong = record.model_copy(
-        update={"fields": (first.model_copy(update={"ordinal": 1}), second)}
-    )
-    for forged in (wrong, record.model_copy(update={"fields": (second, first)})):
+    first, second = record.measurement.observations
+    duplicate = first.model_copy(update={"ordinal": 1})
+    for rows in ((duplicate, second), (second, first)):
+        measurement = record.measurement.model_copy(update={"observations": rows})
+        forged = record.model_copy(update={"measurement": measurement})
         raw = forged.model_dump_json().encode()
         (tmp_path / ref.authorization.origin.file).write_bytes(raw)
         changed = ref.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
@@ -154,10 +154,6 @@ def test_all_pairs_report(
             str(script),
             str(folder),
             str(tmp_path),
-            "--checker",
-            str(binary),
-            "--sha256",
-            pin.sha256,
             "--all-pairs",
         ],
     )
@@ -245,3 +241,57 @@ def test_certified_entry(saved: tuple[Path, Path, FileIdentity]) -> None:
             and arg.weights.tobytes() == rows[i].tobytes()
         )
     assert call.invoke().value == cosine_similarity(programs[7], programs[8])
+
+
+def test_altered_checker_rejected(
+    saved: tuple[Path, Path, FileIdentity], tmp_path: Path
+) -> None:
+    """Reject a changed executable using the committed pin."""
+    _, binary, pin = saved
+    copy = tmp_path / "probe"
+    copy.write_bytes(binary.read_bytes())
+    with copy.open("r+b") as stream:
+        stream.write(bytes([copy.read_bytes()[0] ^ 1]))
+    with pytest.raises(ResolutionError, match="executable"):
+        Probe(copy, pin)
+
+
+def test_repeated_sweeps(
+    saved: tuple[Path, Path, FileIdentity], tmp_path: Path
+) -> None:
+    """Keep one anchor and distinct observations for successive authorized requests."""
+    folder, binary, pin = saved
+    plan, path = diagnostic_plan(folder, pin, all_pairs=True)
+    with d.session(reuse_workers=True):
+        first, second = (
+            d.execute(
+                plan,
+                root=ROOT,
+                artifact=path,
+                binary=binary,
+                origin=d.new_origin("inspect_control_programs"),
+                store=tmp_path,
+            )
+            for _ in range(2)
+        )
+    assert first.bitwise_anchor is not None
+    assert first.bitwise_anchor == second.bitwise_anchor
+    assert first.authorization.origin != second.authorization.origin
+    assert (
+        len(
+            {
+                token
+                for ref in (first, second)
+                for token in (
+                    ref.authorization.measurement,
+                    ref.authorization.verification,
+                )
+            }
+        )
+        == 4
+    )
+    a, b = d.reload_many(
+        plan, (first, second), root=ROOT, artifact=path, binary=binary, store=tmp_path
+    )
+    assert len(a.measurement.observations) == 171
+    assert a.measurement.observations == b.measurement.observations
