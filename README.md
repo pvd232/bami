@@ -47,7 +47,7 @@ pairs among the 19 retained centers in original row order. Each cosine uses
 the shared gene order and fitted weights. The separate `mean_cosine` column
 measures stability across restarts.
 
-The lockfile pins [VIPER 0.7.6b5](https://github.com/pvd232/viper/commit/98a93d281ff8bd4e3b2f9bf7a83f8109083fb441)
+The lockfile pins [VIPER 0.7.6b5](https://github.com/pvd232/viper/commit/530f34701ec74f22410120ba92fb415d94f57782)
 and its source archive digest. Keep this version and the same checker for
 execution and reload. Install Lake with the Lean 4.28.0 toolchain. The
 [build command](src/bami/diagnostics/checker.py) checks the archive before
