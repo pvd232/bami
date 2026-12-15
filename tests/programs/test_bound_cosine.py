@@ -7,6 +7,7 @@ import runpy
 import struct
 import sys
 import xml.etree.ElementTree as ET
+from hashlib import sha256
 from io import BytesIO
 from itertools import combinations
 from pathlib import Path
@@ -26,6 +27,7 @@ from viper.references import FileIdentity
 
 from bami.diagnostics.center_cosine import cosine_similarity
 from bami.diagnostics.checker import BINARY, checker_pin
+from bami.diagnostics.portable_cosine import portable_cosine
 from bami.diagnostics.saved_fit import FIT, ROOT, diagnostic_plan, recover
 from bami.programs import GeneProgram
 
@@ -139,14 +141,18 @@ def test_certified_bank(saved: tuple[Path, Path, FileIdentity]) -> None:
     assert [s.row for s in selected] == [7, 8]
 
 
+@pytest.mark.parametrize("policy", ("bitwise", "portable_cosine"))
 def test_all_pairs_report(
     saved: tuple[Path, Path, FileIdentity],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    policy: d.Policy,
 ) -> None:
-    """Match each plotted occurrence to the original IDs, rows and NumPy bits."""
+    """Match the plot to the original rows and each policy's reference bits."""
     folder, binary, pin = saved
     script = ROOT / "scripts/verify_center_cosine.py"
+    portable = policy == "portable_cosine"
+    flags = ["--policy", policy] if portable else []
     monkeypatch.setattr(
         sys,
         "argv",
@@ -155,12 +161,16 @@ def test_all_pairs_report(
             str(folder),
             str(tmp_path),
             "--all-pairs",
+            *flags,
         ],
     )
     runpy.run_path(str(script), run_name="__main__")
     (pointer,) = tmp_path.glob("*/reference.json")
     ref = d.DiagnosticRef.model_validate_json(pointer.read_bytes())
-    plan, path = diagnostic_plan(folder, pin, all_pairs=True)
+    plan, path = diagnostic_plan(folder, pin, policy, all_pairs=True)
+    assert plan.metric.metric_id == (
+        "portable_cosine" if portable else "cosine_similarity"
+    )
     assert (
         d.DiagnosticPlan.model_validate_json(
             pointer.with_name("plan.json").read_bytes()
@@ -176,6 +186,7 @@ def test_all_pairs_report(
         keys = data["retained_cluster_ids"].tolist()
         rows = data["programs"]
     assert len(record.fields) == 171
+    scores = sha256()
     for ordinal, ((i, j), row, plotted) in enumerate(
         zip(
             combinations(range(len(keys)), 2),
@@ -189,11 +200,32 @@ def test_all_pairs_report(
         assert (
             plotted.attrib["data-field"] == row.field == f"cosine_{keys[i]}_{keys[j]}"
         )
-        x, y = rows[i].astype(np.float64), rows[j].astype(np.float64)
-        expected = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y)))
-        assert row.outcome.value is not None
-        assert struct.pack(">d", row.outcome.value) == struct.pack(">d", expected)
-        assert plotted.findtext("{*}text[@class='score']") == repr(expected)
+        value = row.outcome.value
+        assert value is not None
+        assert plotted.findtext("{*}text[@class='score']") == repr(value)
+        if portable:
+            scores.update(struct.pack(">d", value))
+        else:
+            x, y = rows[i].astype(np.float64), rows[j].astype(np.float64)
+            expected = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y)))
+            assert struct.pack(">d", value) == struct.pack(">d", expected)
+    if portable:
+        # Big-endian binary64 words in source-pair order, verified on Linux and macOS.
+        assert scores.hexdigest() == (
+            "ba6912ba1fcf1a490d6119cfe4101552271a99cd477b4a4a3853115f0c26b42e"
+        )
+
+
+def test_portable_cosine_inputs() -> None:
+    """Preserve subnormal weights, signs, axis alignment and zero-norm semantics."""
+    tiny = np.array([1, 0], dtype="<u4").view("<f4")
+    left = GeneProgram(("a", "b"), tiny)
+    tiny.fill(0)
+    assert portable_cosine(left, GeneProgram(("a", "b"), -left.weights)) == -1.0
+    with pytest.raises(d.ZeroNorm):
+        portable_cosine(left, GeneProgram(("a", "b"), tiny))
+    with pytest.raises(ValueError, match="unaligned"):
+        portable_cosine(left, GeneProgram(("b", "a"), left.weights))
 
 
 def test_certified_entry(saved: tuple[Path, Path, FileIdentity]) -> None:

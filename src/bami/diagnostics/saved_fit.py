@@ -16,6 +16,7 @@ from viper.references import FileIdentity
 from viper.roles import DataRole
 
 from bami.diagnostics.center_cosine import cosine_similarity
+from bami.diagnostics.portable_cosine import portable_cosine
 from bami.programs import load_gene_program_bank
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -128,11 +129,12 @@ def diagnostic_plan(
         for i in range(repetitions)
         for left, right in pairs
     )
+    metric = portable_cosine if policy == "portable_cosine" else cosine_similarity
     return diagnostics.plan(
         ROOT,
         producer=producer,
         inventory=inventory,
-        metric=measure(cosine_similarity),
+        metric=measure(metric),
         checker=checker,
         calls=calls,
         policy=policy,

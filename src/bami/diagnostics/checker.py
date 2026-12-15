@@ -16,19 +16,19 @@ ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / ".venv/bin/viper-probe"
 PINS = {
     ("Linux", "x86_64"): FileIdentity(
-        bytes=5660712,
-        sha256="fd56a09be5601e98369c48fcc3be42be1f280e2b64cf1d24640f785bef972e86",
+        bytes=5702224,
+        sha256="dafd29a61540426bf5488753e00e4a232d512c4558a89a68b72088a70ffee576",
     ),
     ("Darwin", "arm64"): FileIdentity(
-        bytes=2547344,
-        sha256="7a159213ee183d33d7e78ab85abce0f578ba69dcc4be84bd4e52016b12cc512d",
+        bytes=2582944,
+        sha256="64058c4251a1c391fcd4117c32fd3e4c99f5c7e8c3540f5d297251b380555d6e",
     ),
 }
 
 
 def checker_pin() -> FileIdentity:
     """Give VIPER an independent identity to check before launching the process."""
-    if version("viper-provenance") != "0.7.6b4":
+    if version("viper-provenance") != "0.7.6b5":
         raise RuntimeError("Use the locked VIPER environment for this diagnostic")
     host = platform.system(), platform.machine()
     if host not in PINS:
