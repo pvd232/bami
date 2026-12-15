@@ -110,6 +110,11 @@ class GeneProgram:
         object.__setattr__(self, "_weight_bytes", snapshot)
 
     @property
+    def weight_bytes(self) -> bytes:
+        """Expose the immutable binary32 snapshot for deterministic preparation."""
+        return self._weight_bytes
+
+    @property
     def weights(self) -> NDArray[np.float32]:
         """Return a read-only vector with an independent array header."""
         return np.frombuffer(self._weight_bytes, dtype="<f4")
