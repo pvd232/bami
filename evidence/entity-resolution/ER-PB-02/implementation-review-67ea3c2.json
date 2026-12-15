@@ -1,0 +1,11 @@
+{
+  "gate_receipt_ref": {
+    "path": "evidence/entity-resolution/ER-PB-02/gate-9acf540a.json",
+    "sha256": "71388d0edae924fd1034b2fd2ceabf3075eca3d2d5798147b0085c651aa763a1"
+  },
+  "implementation_repository_commit": "73f620297c54a582fcf55d303ba44738f60fdaf0",
+  "pair_block_id": "ER-PB-02",
+  "reviewed_at": "2026-12-15T06:38:21.236725Z",
+  "reviewer": "pvd232",
+  "schema_version": 1
+}

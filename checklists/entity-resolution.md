@@ -4,9 +4,9 @@
 
 Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosine_similarity` and reload a diagnostic field linked to its exact measurement. The evidence must identify the original fit, lookup rule, ordered keys and both executions. Reversing the keys in both receipts must fail before any numerical comparison. The [contract](../contracts/entity-resolution.md) defines this guarantee.
 
-## Next implementation
+## Current review
 
-**ER-PB-02 · Decode the bank.** [PR #5](https://github.com/pvd232/bami/pull/5) installed the immutable program value at `007e9bb`. Start with the sparse, permuted bank in [phase 2](#2-fit-interpretation). Compare every decoded key, gene and weight word directly with the original arrays. Keep selection in VIPER.
+**ER-PB-03 · Verify keyed metric inputs.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder at `73f6202`. Review [VIPER #52](https://github.com/pvd232/viper/pull/52/files) at `0eb4158` against the first five results below. Check that a substituted row fails and that omitting one supported key prevents certification of the full lookup. ER-PB-05 covers delivery at metric entry.
 
 ## What the six results establish
 
@@ -50,7 +50,7 @@ Coordination stays in private BAMI. Keep local data, run credentials and private
 One contract spans phases 1–7. Its eight design requirements and one end-to-end case each appear once below. The compiler derives all progress and dependency states.
 
 <!-- contract-protocol:generated:start -->
-**Resume here:** [Resume at ER-PB-02](../contracts/entity-resolution.md#er-pb-02)
+**Resume here:** [Resume at ER-PB-03](../contracts/entity-resolution.md#er-pb-03)
 
 
 ### Phase 1: Gene program value
@@ -63,14 +63,14 @@ One contract spans phases 1–7. Its eight design requirements and one end-to-en
 
 | Requirement | Status | Contract | PairBlocks | Dependencies |
 |---|---|---|---|---|
-| <nobr><code>ER-02</code></nobr> | in_progress | [entity-resolution](../contracts/entity-resolution.md#er-02) | <nobr><code>ER-PB-02</code></nobr> | <nobr><code>ER-04</code></nobr> |
+| <nobr><code>ER-02</code></nobr> | complete | [entity-resolution](../contracts/entity-resolution.md#er-02) | <nobr><code>ER-PB-02</code></nobr> | <nobr><code>ER-04</code></nobr> |
 
 ### Phase 3: Verified selection
 
 | Requirement | Status | Contract | PairBlocks | Dependencies |
 |---|---|---|---|---|
-| <nobr><code>ER-01</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-01) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
-| <nobr><code>ER-03</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-03) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
+| <nobr><code>ER-01</code></nobr> | in_progress | [entity-resolution](../contracts/entity-resolution.md#er-01) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
+| <nobr><code>ER-03</code></nobr> | in_progress | [entity-resolution](../contracts/entity-resolution.md#er-03) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
 
 ### Phase 4: Mandatory signatures
 

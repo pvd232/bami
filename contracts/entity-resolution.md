@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-**ER-PB-02 · Fit interpretation.** [PR #5](https://github.com/pvd232/bami/pull/5) installed `GeneProgram` at `007e9bb`. The next block implements `GeneProgramBank` alongside it in `src/bami/programs.py`. The [checklist](../checklists/entity-resolution.md#what-the-six-results-establish) maps the six results to implementation tests. The [Lean file](entity-resolution/PairBlocks.lean) checks the declarations and proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
+**ER-PB-03 · Verified selection.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder. [VIPER #52](https://github.com/pvd232/viper/pull/52) puts the [worker](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/src/viper/_entity_resolution.py), [checker](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/lean/Profiles/ControlFit.lean) and [tests](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/tests/test_entity_resolution.py) up for review together. The [checklist](../checklists/entity-resolution.md#what-the-six-results-establish) maps the six results to implementation tests. The [Lean file](entity-resolution/PairBlocks.lean) checks the declarations and proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
 
 | ID | Implementation obligation |
 |---|---|
@@ -165,7 +165,7 @@ The [ER-PB-01 plan](../plans/entity-resolution/ER-PB-01/plan.toml) binds the VM�
 The [superseded plan](../evidence/entity-resolution/ER-PB-01/candidate-35b0a376/plan.toml), [diff](../evidence/entity-resolution/ER-PB-01/candidate-35b0a376/candidate.diff) and [local check](../evidence/entity-resolution/ER-PB-01/local-gate-35b0a376.json) describe only [candidate 3273657](https://github.com/pvd232/bami/commit/3273657031f2685e02849feba039da47bbebc830). Its results carry no approval or test credit for the new module.
 
 <!-- contract-protocol:generated:start -->
-**In progress.** [Jump to current PairBlock](#er-pb-02)
+**In progress.** [Jump to current PairBlock](#er-pb-03)
 
 **Checklist:** [From a saved BAMI fit to a verified diagnostic](../checklists/entity-resolution.md)
 
@@ -256,7 +256,7 @@ for root in argv[1:]:
 
 #### <nobr><code>ER-PB-02</code></nobr>
 
-**Status:** review
+**Status:** complete
 
 **Requirement contribution:** Decode GeneProgramBank beside GeneProgram in src/bami/programs.py. Preserve the original key, row and shared gene order required by Profiles.ControlFit.admit_iff.
 
@@ -279,7 +279,7 @@ for root in argv[1:]:
 
 **Evidence:** [Passing gate receipt](../evidence/entity-resolution/ER-PB-02/gate-9acf540a.json)
 
-**Decision:** Approve <nobr><code>ER-PB-02</code></nobr>, or return it with findings.
+**Decision:** <nobr><code>ER-PB-02</code></nobr> is complete; no further decision is required.
 
 <details>
 <summary>Implementation details</summary>
@@ -337,17 +337,77 @@ for root in argv[1:]:
 
 #### <nobr><code>ER-PB-03</code></nobr>
 
-**Status:** waiting
+**Status:** review
 
 **Requirement contribution:** Use the compiled Lean checker for source-relative row witnesses under Artifact.Table.verify_iff and Profiles.ControlFit.exact_source. Scope index reuse to each immutable interpretation. Require Artifact.Checker.covers_iff_contract for a complete collected lookup.
 
-**Plan:** None
+**Review handoff**
 
-**Current receipt:** None
+**What changed**
+
+- Declare an entity profile on file outputs and resolve each requested key from an immutable, worker-local index.
+- Verify ordered roles, source identity, gene order, row witnesses and exact binary32 words against the original artifact with the compiled Lean checker.
+- Exercise false absence, incomplete coverage, stale scope, malformed replies and mismatched observations in Python, and replay the Lean proofs.
+
+**Plan deviations:** ER-01 and ER-03 cover verified resolution. The signature and delivery checks remain in ER-PB-04 and ER-PB-05. The integration job installs Elan for the pinned Lean toolchain.
+
+**Start review:** [Open tested GitHub comparison](https://github.com/pvd2112/viper/compare/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2...0eb415824f054bd9799a3ab5924139ab710598ad)
+
+**Review these files**
+
+- [Complete tested diff](../plans/entity-resolution/ER-PB-03/candidate.diff)
+- [Worker index and metric inputs](../../viper/src/viper/_entity_resolution.py)
+- [Compiled checker adapter](../../viper/src/viper/_entity_probe.py)
+- [Source admission and exact source theorem](../../viper/lean/Profiles/ControlFit.lean)
+- [Positive, absence and complete coverage tests](../../viper/tests/test_entity_resolution.py)
+
+**Evidence:** [Passing gate receipt](../evidence/entity-resolution/ER-PB-03/gate-5aac2f0f.json)
+
+**Decision:** Approve <nobr><code>ER-PB-03</code></nobr>, or return it with findings.
+
+<details>
+<summary>Implementation details</summary>
+
+**Plan:** [plan.toml](../plans/entity-resolution/ER-PB-03/plan.toml)
+
+**Retained patch:** [candidate.diff](../plans/entity-resolution/ER-PB-03/candidate.diff)
+
+**Implementation roots:** [src](../../viper/src) · [pyproject.toml](../../viper/pyproject.toml) · [examples](../../viper/examples) · [lean](../../viper/lean) · [README.md](../../viper/README.md) · [tools](../../viper/tools) · [setup.py](../../viper/setup.py) · [uv.lock](../../viper/uv.lock) · [docs](../../viper/docs) · [CONTRIBUTING.md](../../viper/CONTRIBUTING.md) · [.github/workflows/ci.yml](../../viper/.github/workflows/ci.yml)
+
+**Test roots:** [tests](../../viper/tests)
 
 **Dependencies:** <nobr><code>ER-PB-02</code></nobr>
 
-**Next action:** Wait for the declared dependencies.
+**Gate steps:**
+
+```bash
+# typecheck
+(cd . && pyrefly check --python-interpreter-path /Users/machina/Documents/ChatGPT/Bami/viper/.venv/bin/python src/viper/_entity_probe.py src/viper/_entity_resolution.py src/viper/authoring.py src/viper/outputs.py tests/conftest.py tests/test_entity_resolution.py)
+# test
+(cd . && python -c 'import os, subprocess, sys
+os.environ["PATH"] = "/Users/machina/.elan/toolchains/leanprover--lean4---v4.28.0/bin:/usr/bin:/bin:" + os.environ["PATH"]
+subprocess.run([sys.executable, *sys.argv[1:]], check=True)
+subprocess.run(["lake", "env", "leanchecker", "-v", "Resolution", "Artifact", "Profiles.ControlFit", "Wire", "WireProof", "Probe"], cwd="lean", check=True)' -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_entity_resolution.py)
+# test
+(cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_output_paths.py tests/test_output_contract.py)
+# test
+(cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_artifact_validation.py tests/test_authoring.py)
+# documentation
+(cd . && python -c 'import ast, sys
+from pathlib import Path
+for f in sys.argv[1:]:
+    tree = ast.parse(Path(f).read_text())
+    missing = [node.lineno for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not ast.get_docstring(node)]
+    if missing or not ast.get_docstring(tree):
+        raise SystemExit(f"{f} requires documentation at {missing}")
+print("Module, class and function documentation present")' src/viper/_entity_probe.py src/viper/_entity_resolution.py src/viper/outputs.py tests/conftest.py tests/test_entity_resolution.py)
+# lint
+(cd . && ruff format --check src/viper/_entity_probe.py src/viper/_entity_resolution.py src/viper/authoring.py src/viper/outputs.py tests/conftest.py tests/test_entity_resolution.py)
+# lint
+(cd . && ruff check src/viper/_entity_probe.py src/viper/_entity_resolution.py src/viper/authoring.py src/viper/outputs.py tests/conftest.py tests/test_entity_resolution.py)
+```
+
+</details>
 
 <a id="er-pb-04"></a>
 
@@ -418,9 +478,9 @@ for root in argv[1:]:
 
 | Requirement | Claim | Progress | Verifiers | PairBlocks |
 |---|---|---|---|---|
-| <nobr><code>ER-01</code></nobr> | For a fixed verified source and interpretation, return a view exactly when the source relation specifies it. Reject ambiguous or absent keys, substituted rows and selectors from another source. | planned | <nobr><code>ER-VR-01</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
-| <nobr><code>ER-02</code></nobr> | Declare typed loading from verified NPZ fields. Bind retained_cluster_ids to rows of programs and share gene_ids in stored column order. Keep the original producer and named output. | in_progress | <nobr><code>ER-VR-02</code></nobr> | <nobr><code>ER-PB-02</code></nobr> |
-| <nobr><code>ER-03</code></nobr> | Reuse the validated index only within one worker and immutable materialization under the same source, decoder and field declaration. Preserve producer evidence independently of byte identity. | planned | <nobr><code>ER-VR-03</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
+| <nobr><code>ER-01</code></nobr> | For a fixed verified source and interpretation, return a view exactly when the source relation specifies it. Reject ambiguous or absent keys, substituted rows and selectors from another source. | in_progress | <nobr><code>ER-VR-01</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
+| <nobr><code>ER-02</code></nobr> | Declare typed loading from verified NPZ fields. Bind retained_cluster_ids to rows of programs and share gene_ids in stored column order. Keep the original producer and named output. | complete | <nobr><code>ER-VR-02</code></nobr> | <nobr><code>ER-PB-02</code></nobr> |
+| <nobr><code>ER-03</code></nobr> | Reuse the validated index only within one worker and immutable materialization under the same source, decoder and field declaration. Preserve producer evidence independently of byte identity. | in_progress | <nobr><code>ER-VR-03</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
 | <nobr><code>ER-04</code></nobr> | GeneProgram stores a nonempty ordered tuple of unique, nonempty string IDs and an independent, read-only float32 vector of shape (n,) for n genes. Reject a bare string as the axis. Preserve each finite weight exactly, including zero. The metric decides whether a zero vector is admissible. | complete | <nobr><code>ER-VR-04</code></nobr> | <nobr><code>ER-PB-01</code></nobr> |
 | <nobr><code>ER-05</code></nobr> | Require one complete signature for every metric. Derive the ordered roles and return representation for a fully annotated function. Reject unresolved or ambiguous roles while freezing the plan. | planned | <nobr><code>ER-VR-05</code></nobr> | <nobr><code>ER-PB-04</code></nobr> |
 | <nobr><code>ER-06</code></nobr> | Persist each ordered role binding and its originating evidence with the measurement and both worker receipts. Distinguish separate invocations of the same metric within one stage. | planned | <nobr><code>ER-VR-06</code></nobr> | <nobr><code>ER-PB-05</code></nobr> |
