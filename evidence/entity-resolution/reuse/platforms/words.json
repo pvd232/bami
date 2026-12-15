@@ -1,0 +1,10 @@
+{
+  "count": 171,
+  "mac_records": 160,
+  "maximum": 8.881784197001252e-16,
+  "differing": 138,
+  "linux": "95b0a12d1a1295abd4066e73885b75c25093704dba4ddb5b15d89ea6bc3bc3ec",
+  "mac": "d2020753a604a23dd4ddc879a526de5dcf9040b53d144350cc31320d08dd8697",
+  "mac_sample": 0.8998083548180011,
+  "linux_sample": 0.8998083548180015
+}

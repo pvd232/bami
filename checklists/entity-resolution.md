@@ -8,28 +8,35 @@ Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosin
 
 **All seven blocks passed review and are merged.** [VIPER #54](https://github.com/pvd232/viper/pull/54) integrated `7d54609` into `preview/0.7.6b2` at [`b54a7e5`](https://github.com/pvd232/viper/commit/b54a7e54f6245d237185b02705329009f7d573bc). [BAMI #7](https://github.com/pvd232/bami/pull/7) integrated `ed1bc66` into `manual/normalize-atlas` at [`484c1a0`](https://github.com/pvd232/bami/commit/484c1a0f442d8b22f7d58e04deaa6d63c74e688d). Both merge trees match the reviewed revisions.
 
-The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API. Use the [checkout setup](https://github.com/pvd232/bami/blob/484c1a0f442d8b22f7d58e04deaa6d63c74e688d/README.md#verified-center-comparison) with the merged VIPER source.
+[BAMI #8](https://github.com/pvd232/bami/pull/8) integrated [a51f6b4](https://github.com/pvd232/bami/commit/a51f6b4b515120e99f3c52d92af90fcad6b96411) into `manual/normalize-atlas` at [d2641ae](https://github.com/pvd232/bami/commit/d2641ae8e8465c1a3cb61b873b367467b67db380). [Locked setup](https://github.com/pvd232/bami/blob/d2641ae8e8465c1a3cb61b873b367467b67db380/README.md#verified-center-comparison) uses VIPER 0.7.6b4 at `0fe4dd9` and a matching executable per platform. The library remains a preview. The Linux suite passed 69 tests and the M1 passed 53 program tests. The [saved matrix](https://github.com/pvd232/bami/blob/d2641ae8e8465c1a3cb61b873b367467b67db380/reports/verified-centers-2026-12-15/README.md) reproduces all 171 original observations under the pinned version.
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
+## Warm Linux performance and numerical parity
+
+- [x] Compare four matched 32-request sessions on each platform. The [measurements and controls](../evidence/entity-resolution/reuse/platforms/README.md) isolate execution, reload and rendering. Linux spent 35.97 ms per warm sweep and the M1 spent 13.50 ms. The worker exchange alone took 12.19 and 3.38 ms in separate profiles. Moving Linux output to memory had little effect.
+- [ ] **Reach 13.50 ms on Linux** with two independent executions, 171 measured pairs, distinct owners, authenticated reload and the complete SVG. Start with two physical cores. Separate scheduling, worker scoring and response decoding. Then measure reuse of the five repeated plan encodings with fresh validation of every external record. Recheck cold totals and every local reference word.
+- [x] Compare local bitwise agreement and cross-host results separately. Both hosts matched all 43,776 local reference scores. Across hosts 138 of 171 pairs differed, with maximum absolute error 8.88 × 10⁻¹⁶. A separate multiply and sum experiment matched across these two hosts but changed 144 original scores per host. Keep the approved metric.
+- [ ] Inspect the restart distributions of the 51 pairs whose center similarity exceeded both within-cluster means. Preserve the selected IDs and original fit.
+
 ## Cold startup and repeated comparisons
 
-[VIPER #60](https://github.com/pvd232/viper/pull/60) at [0fe4dd9](https://github.com/pvd232/viper/commit/0fe4dd9900a65b3a29de1b44f787497fcb521ffe) builds on [#58](https://github.com/pvd232/viper/pull/58). [Timings, source revisions and reproduction](../evidence/entity-resolution/reuse/startup/README.md) cover the complete saved-fit path. Both are review candidates.
+[VIPER #60](https://github.com/pvd232/viper/pull/60) at [0fe4dd9](https://github.com/pvd232/viper/commit/0fe4dd9900a65b3a29de1b44f787497fcb521ffe) builds on [#58](https://github.com/pvd232/viper/pull/58). [Timings, source revisions and reproduction](../evidence/entity-resolution/reuse/startup/README.md) cover the complete saved-fit path. Both merged into the VIPER preview.
 
 - [x] Remove compiler initialization from the checker. The Linux executable fell from 136,289,416 to 5,660,712 bytes. Replay 22 Lean modules and regenerate the observation schema on macOS and Linux. Preserve every admission, assignment, entry and result check.
 - [x] Compare the text decoder to the prior checker and independent verdicts on 206 frames. Check all Unicode scalars and reject every altered block. Text decoding and actual execution remain trusted premises.
 - [x] Keep receipt models outside the worker import path. Reuse a signature check only for byte-identical declarations, metric code and type source. Confirm 313 focused VIPER tests, 67 BAMI consumer tests in the adjusted scratch checkout and all three rendered policy reports. [#60 CI](https://github.com/pvd232/viper/actions/runs/49584246934).
 - [x] Compare starting and final revisions directly. Eight successive requests took 15.07 s and 1.16 s, respectively. All 112,176 scores agreed with direct NumPy bit for bit.
-- [ ] Review #56, #57, #58 and #60 in order before integration. [#59](https://github.com/pvd232/viper/pull/59) independently fixes the CI clock fixture and passed all 16 checks, as did #58. BAMI can then pin the reviewed checker for its own platform and the matching VIPER version.
+- [x] Integrate VIPER #56, #57, #58, #60 and the [#59 clock fixture](https://github.com/pvd232/viper/pull/59) into [the preview branch](https://github.com/pvd232/viper/commit/9e7afc750506332cdeb43cf5974bcd487c2d866c). Each passed 16 CI checks.
 
 ## Successive diagnostic requests
 
-[VIPER #58](https://github.com/pvd232/viper/pull/58) at [2f40617](https://github.com/pvd232/viper/commit/2f40617b45e3b9fd55cefc725425bc6d5c43b10c) adds an opt-in worker session to the 0.7.6b4 candidate. Review is pending. Retain the trusted reference from the matching library version.
+[VIPER #58](https://github.com/pvd232/viper/pull/58) at [2f40617](https://github.com/pvd232/viper/commit/2f40617b45e3b9fd55cefc725425bc6d5c43b10c) adds an opt-in worker session to the 0.7.6b4 preview. Retain the trusted reference from the matching library version.
 
 - [x] [Batch.run_append and anchored_iff](https://github.com/pvd232/viper/blob/2f40617b45e3b9fd55cefc725425bc6d5c43b10c/lean/Batch.lean) describe successive requests for one fixed, stateless metric and agreement with the initial bitwise result. Both workers still score every pair for each new owner.
 - [x] Check fresh executions, ordered roles and keys, exact results, modified inputs, timeouts, crash cleanup and replay against the trusted reference. Lean replayed 22 modules on both platforms. All 127 focused Mac tests and 67 Linux consumer tests passed using the same scratch [test adjustment](../evidence/entity-resolution/reuse/batches/consumer-test.patch) as #57. [Parallel CI](https://github.com/pvd232/viper/actions/runs/49580052785).
 - [x] [Time the complete path](../evidence/entity-resolution/reuse/sessions/README.md). Eight successive requests fell from 15.09 s to 1.98 s (7.61×). A warm sweep took 40.71 ms with both measurements, publication, authenticated reload and rendering. All 155,952 scores across the timed runs matched direct NumPy bit for bit.
-- [ ] After review, pin the chosen version and matching executable in BAMI and regenerate its saved references. Keep the released path unchanged until then.
+- [x] Pin the reviewed VIPER source and matching checker in BAMI. Regenerate the default pair and the bitwise, absolute and attribution reports. Check each saved score against its plotted label.
 
 ## Reusing certified inputs across sweeps
 
@@ -44,13 +51,13 @@ The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API
 
 [Linux comparison and reproduction](../evidence/entity-resolution/reuse/batches/README.md) · 19.66× higher throughput at 32 sweeps versus separate VIPER launches. Every one of the 172,368 checked scores matched the direct NumPy reference bit for bit. The result covers this fixed plan and CPU. The agreement policy applies to every new pair of outcomes. Preparation reuse still assumes stable inputs and a stateless metric.
 
-All [16 CI checks](https://github.com/pvd232/viper/actions/runs/49570683434) passed. Lean replayed 22 modules. The unit and contract job passed 1,149 tests plus 18 subtests, with 4 skips and 517 deselections. The focused Mac suite passed 184 tests. The Linux BAMI suite passed 67 tests in a scratch copy with a [test-only edit](../evidence/entity-resolution/reuse/batches/consumer-test.patch). BAMI #8 remains pinned to the preceding format for review.
+All [16 CI checks](https://github.com/pvd232/viper/actions/runs/49570683434) passed. Lean replayed 22 modules. The unit and contract job passed 1,149 tests plus 18 subtests, with 4 skips and 517 deselections. The focused Mac suite passed 184 tests. The Linux BAMI suite passed 67 tests in a scratch copy with a [test-only edit](../evidence/entity-resolution/reuse/batches/consumer-test.patch). BAMI #8 subsequently adopted the new format.
 
-**Integration order** · Review #56, #57, #58 and #60 in that order. Use the matching library version for each stored run. Refresh the derived catalog with `catalog-refresh`. The next BAMI change can adopt the consumer test with the version pin. Cross-run pointers and benchmark aggregates remain future Lean work.
+**Integration** · The preview now includes #56, #57, #58 and #60. Use the matching library version for each stored run. Refresh the derived catalog with `catalog-refresh`. Cross-run pointers and benchmark aggregates remain future Lean work.
 
 ## Packed diagnostics and visualization
 
-**Ready for review.** [VIPER #56](https://github.com/pvd232/viper/pull/56) at `6aa235d` and [BAMI #8](https://github.com/pvd232/bami/pull/8) at `504b98a` implement the [packed prototype](https://github.com/pvd2112/viper/commit/bdb959aff158fd0293a4fd5130f61596abe8fc10) in the verified diagnostic path. The diagnostic belongs to the VIPER library version that wrote it. Reject older metric plans with missing signatures and require the pinned checker on reload.
+**Initial implementation.** [VIPER #56](https://github.com/pvd232/viper/pull/56) at `6aa235d` and [BAMI #8](https://github.com/pvd232/bami/pull/8) at `504b98a` implement the [packed prototype](https://github.com/pvd2112/viper/commit/bdb959aff158fd0293a4fd5130f61596abe8fc10) in the verified diagnostic path. The diagnostic belongs to the VIPER library version that wrote it. Reject older metric plans with missing signatures and require the pinned checker on reload.
 
 | Step | Acceptance evidence | Status |
 |---|---|---|
@@ -245,10 +252,12 @@ BAMI_SAVED_RUN="${BAMI_SAVED_RUN:?Set the recovered run root}" python -m pytest 
 
 ## Integration gate
 
-On the verified VIPER integration revision run `make check` in its activated environment. Follow the [review setup](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/README.md#verified-center-comparison) and verify the import location before the final check. Use the recovered run directory containing `gpu/experiments` and `stages`. Phase 7 must fail explicitly on missing input, a digest mismatch, a skipped saved-run case or an unresolved receipt. The offline fit alone establishes a numeric reference. Reconstruct original producer evidence from the immutable run and its authorized store if the local recovery copy lacks metadata.
+On the verified VIPER integration revision run `make check` in its activated environment. Follow the [review setup](https://github.com/pvd232/bami/blob/d2641ae8e8465c1a3cb61b873b367467b67db380/README.md#verified-center-comparison) and verify the import location before the final check. Use the recovered run directory containing `gpu/experiments` and `stages`. Phase 7 must fail explicitly on missing input, a digest mismatch, a skipped saved-run case or an unresolved receipt. The offline fit alone establishes a numeric reference. Reconstruct original producer evidence from the immutable run and its authorized store if the local recovery copy lacks metadata.
 
 ```bash
-export VIPER_CHECKER="${VIPER_CHECKER:?Set the reviewed Lean executable}"
+uv sync --locked
+export PYTHONPATH="$PWD/src"
+uv run --locked python -m bami.diagnostics.checker
 export BAMI_SAVED_RUN="${BAMI_SAVED_RUN:?Set the recovered run root}"
 test -s "$BAMI_SAVED_RUN/stages/fit_control_programs/control_programs/control_programs.npz" &&
 python -m pytest -q tests/programs/test_bound_cosine.py &&
