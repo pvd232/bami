@@ -42,7 +42,7 @@ requirement_ids = ["ER-AC-01"]
 
 [[repository_bindings]]
 repository_id = "bami"
-checkout = "/Users/machina/Documents/ChatGPT/Bami/bami"
+checkout = "/Users/machina/Documents/ChatGPT/Bami/bami-er-review"
 executables = [
   { command = "git", path = "/usr/bin/git" },
   { command = "python", path = "/Users/machina/Developer/bami/.venv/bin/python" },

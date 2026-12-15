@@ -1,9 +1,56 @@
-diff --git a/src/bami/programs/__init__.py b/src/bami/programs/__init__.py
+diff --git a/src/bami/program.py b/src/bami/program.py
+deleted file mode 100644
+index 2343a0c19949af3e78808cca9975cd98e106e7f9..0000000000000000000000000000000000000000
+--- a/src/bami/program.py
++++ /dev/null
+@@ -1,40 +0,0 @@
+-"""Represent gene programs and their ordered gene coordinates ."""
+-
+-from dataclasses import dataclass, field
+-
+-import numpy as np
+-from numpy.typing import NDArray
+-
+-
+-@dataclass(frozen=True, slots=True, eq=False)
+-class GeneProgram:
+-    """Represent one consensus gene program on an ordered gene axis ."""
+-
+-    gene_ids: tuple[str, ...] = field(
+-        doc="Unique gene ids in the original column order"
+-    )
+-    weights: NDArray[np.float32] = field(doc="One finite, unscaled weight per gene .")
+-
+-    def __post_init__(self) -> None:
+-        """Validate the gene axis and preserve an ind. weight snapshot ."""
+-
+-        # Validate ids before constructung a set for uniqueness.
+-        ids = tuple(self.gene_ids)
+-
+-        if not ids or any(
+-            not isinstance(gene_id, str) or not gene_id for gene_id in ids
+-        ):
+-            raise ValueError("Expected unique, nonempty gene ids")
+-
+-        # Each gene id coordinate corresponds to exactly one stored weight
+-        if self.weights.shape != (len(ids),) or self.weights.dtype != np.float32:
+-            raise ValueError("Expected one weight array per gene")
+-
+-        # Immutable backing storage isolates the program from its source matrix
+-        weights = np.frombuffer(self.weights.tobytes(), dtype=np.float32)
+-
+-        if not np.isfinite(weights).all():
+-            raise ValueError("Expected finite program weights")
+-
+-        object.__setattr__(self, "gene_ids", ids)
+-        object.__setattr__(self, "weights", weights)
+diff --git a/src/bami/programs.py b/src/bami/programs.py
 new file mode 100644
+index 0000000000000000000000000000000000000000..0b1ec9f25ae33503f9a7fd11ff6afe163dccf38a
 --- /dev/null
-+++ b/src/bami/programs/__init__.py
-@@ -0,0 +1,27 @@
-+"""Expose one retained program for comparisons on an ordered gene panel."""
++++ b/src/bami/programs.py
+@@ -0,0 +1,81 @@
++"""Represent fitted gene programs on an immutable, ordered gene axis."""
 +
 +from dataclasses import dataclass, field
 +
@@ -11,31 +58,89 @@ new file mode 100644
 +from numpy.typing import NDArray
 +
 +
-+@dataclass(frozen=True, slots=True, eq=False)
++@dataclass(frozen=True, slots=True, init=False)
 +class GeneProgram:
-+    """Pair a consensus center with its gene axis. VIPER owns its source and key."""
++    """Represent one fitted center with one float32 weight per gene.
 +
-+    gene_ids: tuple[str, ...] = field(doc="Unique gene identifiers in column order.")
-+    weights: NDArray[np.float32] = field(doc="One stored float32 weight per gene.")
++    Gene identifiers determine the meaning of each weight position.
++    The program preserves the original order, scale and binary32 values.
 +
-+    def __post_init__(self) -> None:
-+        """Validate alignment and preserve the original scale in a read-only snapshot."""
-+        ids = tuple(self.gene_ids)
-+        if len(ids) == 0 or len(set(ids)) != len(ids) or any(g == "" for g in ids):
-+            raise ValueError("Expected unique, nonempty gene identifiers")
-+        if self.weights.shape != (len(ids),) or self.weights.dtype != np.float32:
++    VIPER retains the source identity and selection evidence.
++    """
++
++    gene_ids: tuple[str, ...] = field(
++        doc="Unique gene identifiers in the original column order."
++    )
++
++    _weight_bytes: bytes = field(
++        repr=False,
++        doc="Immutable snapshot of the original float32 weight sequence.",
++    )
++
++    def __init__(
++        self,
++        gene_ids: tuple[str, ...],
++        weights: NDArray[np.float32],
++    ) -> None:
++        """Validate the gene axis and preserve the supplied weight vector."""
++
++        # Require an actual ordered tuple. A bare string would otherwise
++        # be iterable and could silently become several identifiers.
++        if type(gene_ids) is not tuple or not gene_ids:
++            raise ValueError("Expected a nonempty tuple of gene identifiers")
++
++        seen: set[str] = set()
++
++        for gene_id in gene_ids:
++            # Validate the type before hashing. This also rejects malformed
++            # identifiers such as integers, lists and string subclasses.
++            if type(gene_id) is not str or not gene_id or gene_id in seen:
++                raise ValueError("Expected unique, nonempty string gene identifiers")
++
++            # Preserve identifier identity across the UTF-8 wire format.
++            try:
++                gene_id.encode("utf-8", errors="strict")
++            except UnicodeEncodeError as exc:
++                raise ValueError("Expected valid Unicode gene identifiers") from exc
++
++            seen.add(gene_id)
++
++        # A fitted center has exactly one scalar per ordered gene.
++        # Reject implicit dtype conversion, broadcasting and extra axes.
++        if (
++            type(weights) is not np.ndarray
++            or weights.shape != (len(gene_ids),)
++            or weights.dtype != np.dtype("<f4")
++        ):
 +            raise ValueError("Expected one float32 weight per gene")
-+        weights = np.frombuffer(self.weights.tobytes(), dtype=np.float32)
-+        if not np.isfinite(weights).all():
++
++        # Capture the supplied representation once. Validate the snapshot
++        # that this object will retain, even if the caller owns the source.
++        snapshot = weights.tobytes(order="C")
++        captured = np.frombuffer(snapshot, dtype="<f4")
++
++        if not np.isfinite(captured).all():
 +            raise ValueError("Expected finite program weights")
-+        object.__setattr__(self, "gene_ids", ids)
-+        object.__setattr__(self, "weights", weights)
++
++        # Frozen dataclasses prohibit ordinary field assignment.
++        # Initialize the two validated fields directly.
++        object.__setattr__(self, "gene_ids", gene_ids)
++        object.__setattr__(self, "_weight_bytes", snapshot)
++
++    @property
++    def weights(self) -> NDArray[np.float32]:
++        """Return a read-only vector with an independent array header."""
++        return np.frombuffer(self._weight_bytes, dtype="<f4")
 diff --git a/tests/programs/test_gene_program.py b/tests/programs/test_gene_program.py
 new file mode 100644
+index 0000000000000000000000000000000000000000..4586a310195ceccb27a8fea2da935122e4e10943
 --- /dev/null
 +++ b/tests/programs/test_gene_program.py
-@@ -0,0 +1,42 @@
-+"""Exercise the gene axis and weight snapshot used by program comparisons."""
+@@ -0,0 +1,161 @@
++"""Verify gene program admission, representation and snapshot isolation."""
++
++import struct
++from typing import cast
 +
 +import numpy as np
 +import pytest
@@ -45,35 +150,151 @@ new file mode 100644
 +
 +
 +def test_preserve_center() -> None:
-+    """Keep stored order and scale after the caller mutates the source matrix."""
-+    source = np.array([[3, 4]], dtype=np.float32)
-+    program = GeneProgram(("B", "A"), source[0])
++    """Preserve gene order, original scale and the exact fitted weights."""
++
++    # Deliberately use a nonalphabetical gene axis and a nonunit vector.
++    # Either sorting or normalization would change this program.
++    source = np.array([[3.0, 4.0]], dtype=np.float32)
++
++    program = GeneProgram(
++        gene_ids=("B", "A"),
++        weights=source[0],
++    )
++
++    # Construct the expected representation independently of NumPy's
++    # serialization and the GeneProgram constructor.
++    expected = struct.pack("<2f", 3.0, 4.0)
++
++    # The original matrix remains under the caller's control.
++    # Changing it must leave the constructed program unchanged.
 +    source.fill(0)
++
++    observed = program.weights
++
 +    assert program.gene_ids == ("B", "A")
-+    np.testing.assert_array_equal(program.weights, [3, 4])
-+    assert program.weights.dtype == np.float32
++    assert observed.shape == (2,)
++    assert observed.dtype == np.dtype("<f4")
++    assert observed.tobytes() == expected
++    assert not observed.flags.writeable
++
++    # Ordinary assignment must fail.
 +    with pytest.raises(ValueError, match="read-only"):
-+        program.weights[0] = 0
-+    zero = GeneProgram(("B", "A"), source[0])
-+    assert np.count_nonzero(zero.weights) == 0
++        observed[0] = 99.0
++
++    # The underlying storage must also prevent a caller from restoring
++    # write permission and subsequently modifying the weights.
++    with pytest.raises(ValueError):
++        observed.setflags(write=True)
++
++
++def test_isolate_array_metadata() -> None:
++    """Keep caller-controlled array metadata separate from future reads."""
++
++    program = GeneProgram(
++        gene_ids=("B", "A"),
++        weights=np.array([3.0, 4.0], dtype=np.float32),
++    )
++
++    first = program.weights
++    second = program.weights
++
++    # Both arrays interpret the same immutable weight storage.
++    # Each caller receives its own array header.
++    assert first is not second
++    assert np.shares_memory(first, second)
++
++    # ALIGNED is array metadata. Changing it leaves the payload intact.
++    assert first.flags.aligned
++    first.setflags(align=False)
++
++    assert not first.flags.aligned
++    assert second.flags.aligned
++    assert program.weights.flags.aligned
++
++    assert program.weights.tobytes() == struct.pack("<2f", 3.0, 4.0)
++
++
++def test_preserve_binary32_representation() -> None:
++    """Preserve signed zero and finite binary32 boundary values exactly."""
++
++    # Specify the expected IEEE binary32 words directly.
++    #
++    # 0x00000000  positive zero
++    # 0x80000000  negative zero
++    # 0x00000001  smallest positive subnormal
++    # 0x7F7FFFFF  largest positive finite value
++    expected = struct.pack(
++        "<4I",
++        0x00000000,
++        0x80000000,
++        0x00000001,
++        0x7F7FFFFF,
++    )
++
++    source = np.frombuffer(expected, dtype="<f4").copy()
++
++    program = GeneProgram(
++        gene_ids=("A", "B", "C", "D"),
++        weights=source,
++    )
++
++    assert program.weights.tobytes() == expected
++
++
++def test_accept_zero_center() -> None:
++    """Allow a zero vector to reach the metric's undefinedness policy."""
++
++    program = GeneProgram(
++        gene_ids=("A", "B"),
++        weights=np.zeros(2, dtype=np.float32),
++    )
++
++    assert np.count_nonzero(program.weights) == 0
++    assert program.weights.tobytes() == struct.pack("<2f", 0.0, 0.0)
 +
 +
 +@pytest.mark.parametrize(
 +    ("ids", "weights", "reason"),
 +    [
-+        ((), np.array([], dtype=np.float32), "gene identifiers"),
++        # Gene axis admission.
++        ((), np.zeros(0, dtype=np.float32), "gene identifiers"),
 +        (("A", ""), np.zeros(2, dtype=np.float32), "gene identifiers"),
 +        (("A", "A"), np.zeros(2, dtype=np.float32), "gene identifiers"),
++        # Runtime types that Python annotations alone cannot enforce.
++        ("AB", np.zeros(2, dtype=np.float32), "gene identifiers"),
++        (["A", "B"], np.zeros(2, dtype=np.float32), "gene identifiers"),
++        ((7,), np.zeros(1, dtype=np.float32), "gene identifiers"),
++        (([],), np.zeros(1, dtype=np.float32), "gene identifiers"),
++        # Surrogate code points cannot faithfully cross our UTF-8 boundary.
++        (("\ud800",), np.zeros(1, dtype=np.float32), "gene identifiers"),
++        (
++            ("\ud834\udd1e",),
++            np.zeros(1, dtype=np.float32),
++            "gene identifiers",
++        ),
++        # Weight alignment, dimensionality and representation.
 +        (("A",), np.zeros(2, dtype=np.float32), "one float32 weight"),
 +        (("A",), np.zeros((1, 1), dtype=np.float32), "one float32 weight"),
 +        (("A",), np.zeros(1, dtype=np.float64), "one float32 weight"),
++        (("A",), np.zeros(1, dtype=np.int32), "one float32 weight"),
++        (("A",), [1.0], "one float32 weight"),
++        # Exclude all classes of nonfinite numerical values.
 +        (("A",), np.array([np.nan], dtype=np.float32), "finite program"),
 +        (("A",), np.array([np.inf], dtype=np.float32), "finite program"),
++        (("A",), np.array([-np.inf], dtype=np.float32), "finite program"),
 +    ],
 +)
 +def test_reject_invalid_center(
-+    ids: tuple[str, ...], weights: NDArray[np.float32], reason: str
++    ids: object,
++    weights: object,
++    reason: str,
 +) -> None:
-+    """Reject ambiguous axes, malformed arrays and nonfinite measurements."""
++    """Reject invalid representations at the constructor boundary."""
++
++    # Intentionally violate the static interface to exercise runtime
++    # admission. cast leaves the supplied Python objects unchanged.
 +    with pytest.raises(ValueError, match=reason):
-+        GeneProgram(ids, weights)
++        GeneProgram(
++            gene_ids=cast(tuple[str, ...], ids),
++            weights=cast(NDArray[np.float32], weights),
++        )

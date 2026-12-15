@@ -1,33 +1,37 @@
 schema_version = 1
 contract_id = "entity-resolution"
-package_sha256 = "dfdc80cfe0b49f2d16f376a99988a53a629f7672886264597dd851152b33179c"
+package_sha256 = "f8bf6a6ac0035ee5c7a261f09f3cf17dbe7116b9edc58a05d26a782b77497efb"
 pair_block_id = "ER-PB-01"
-baseline_commit = "8f74a5d2afc65654717f562c99d353a5fc244d35"
+baseline_commit = "43cc95ba7997d4a9e5b4836b8a94949f8daadf31"
 change_summary = [
-  "Add a typed value for a retained center with a read-only float32 snapshot.",
-  "Check gene alignment, source mutation, invalid weights and zero-vector handling.",
+  "Replace the preliminary program.py with programs.py and preserve the original gene order and exact finite float32 weights.",
+  "Exercise input validation, source mutation, read-only storage, metadata isolation, signed zero and all-zero vectors in 21 cases.",
 ]
-deviation_summary = "The candidate stays within ER-04. VIPER continues to own references."
+deviation_summary = "The VM baseline already contains a preliminary singular module. Remove that module as part of the agreed move to programs.py. VIPER retains source identity and selection evidence."
 
 [[handoff_targets]]
-label = "Complete candidate diff"
+label = "Complete staged diff"
 source = "plan"
 path = "candidate.diff"
 
 [[handoff_targets]]
-label = "Program value and validation"
+label = "GeneProgram implementation"
 source = "plan"
-path = "add/src/bami/programs/__init__.py"
+path = "add/src/bami/programs.py"
 
 [[handoff_targets]]
-label = "Positive and rejection cases"
+label = "Input validation, snapshot isolation and zero-vector tests"
 source = "plan"
 path = "add/tests/programs/gene_program_cases.py"
 
 [[actions]]
+operation = "remove"
+target_path = "src/bami/program.py"
+
+[[actions]]
 operation = "add"
-source_path = "add/src/bami/programs/__init__.py"
-target_path = "src/bami/programs/__init__.py"
+source_path = "add/src/bami/programs.py"
+target_path = "src/bami/programs.py"
 
 [[actions]]
 operation = "add"
@@ -35,13 +39,13 @@ source_path = "add/tests/programs/gene_program_cases.py"
 target_path = "tests/programs/test_gene_program.py"
 
 [gate]
-source_roots = ["src/bami/programs", "src/bami/__init__.py", "pyproject.toml"]
+source_roots = ["src/bami/programs.py", "src/bami/__init__.py", "pyproject.toml"]
 test_roots = ["tests/programs"]
 
 [[gate.steps]]
 role = "typecheck"
 working_directory = "."
-argv = ["pyrefly", "check", "--python-interpreter-path", "/Users/machina/Developer/bami/.venv/bin/python", "src/bami/programs", "tests/programs"]
+argv = ["pyrefly", "check", "--python-interpreter-path", "/Users/machina/Developer/bami/.venv/bin/python", "src/bami/programs.py", "tests/programs"]
 
 [[gate.steps]]
 role = "test"
@@ -51,14 +55,14 @@ argv = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "pythonp
 [[gate.steps]]
 role = "documentation"
 working_directory = "."
-argv = ["python", "-c", "import ast\nfrom pathlib import Path\nfrom sys import argv\nfor root in argv[1:]:\n    files = sorted(Path(root).rglob('*.py'))\n    if not files:\n        raise SystemExit('No source files in ' + root)\n    for path in files:\n        tree = ast.parse(path.read_text(), filename=str(path))\n        for node in ast.walk(tree):\n            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):\n                if not (ast.get_docstring(node) or '').strip():\n                    raise SystemExit(f'{path} lacks documentation for {getattr(node, \"name\", \"module\")}')\n            if isinstance(node, ast.ClassDef):\n                for f in node.body:\n                    if not isinstance(f, ast.AnnAssign) or not isinstance(f.target, ast.Name):\n                        continue\n                    if f.target.id.startswith('_'):\n                        continue\n                    if not isinstance(f.value, ast.Call) or not any(k.arg in ('doc', 'description') and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and k.value.value.strip() for k in f.value.keywords):\n                        raise SystemExit(f'{path} lacks documentation for {node.name}.{f.target.id}')\n        print(path)", "src/bami/programs", "tests/programs"]
+argv = ["python", "-c", "import ast\nfrom pathlib import Path\nfrom sys import argv\nfor root in argv[1:]:\n    path = Path(root)\n    files = [path] if path.is_file() and path.suffix == '.py' else sorted(path.rglob('*.py'))\n    if not files:\n        raise SystemExit('No source files in ' + root)\n    for path in files:\n        tree = ast.parse(path.read_text(), filename=str(path))\n        for node in ast.walk(tree):\n            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):\n                if not (ast.get_docstring(node) or '').strip():\n                    raise SystemExit(f'{path} lacks documentation for {getattr(node, \"name\", \"module\")}')\n            if isinstance(node, ast.ClassDef):\n                for f in node.body:\n                    if not isinstance(f, ast.AnnAssign) or not isinstance(f.target, ast.Name):\n                        continue\n                    if f.target.id.startswith('_'):\n                        continue\n                    if not isinstance(f.value, ast.Call) or not any(k.arg in ('doc', 'description') and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and k.value.value.strip() for k in f.value.keywords):\n                        raise SystemExit(f'{path} lacks documentation for {node.name}.{f.target.id}')\n        print(path)", "src/bami/programs.py", "tests/programs"]
 
 [[gate.steps]]
 role = "lint"
 working_directory = "."
-argv = ["ruff", "format", "--check", "src/bami/programs", "tests/programs"]
+argv = ["ruff", "format", "--check", "src/bami/programs.py", "tests/programs"]
 
 [[gate.steps]]
 role = "lint"
 working_directory = "."
-argv = ["ruff", "check", "src/bami/programs", "tests/programs"]
+argv = ["ruff", "check", "src/bami/programs.py", "tests/programs"]

@@ -1,0 +1,11 @@
+{
+  "gate_receipt_ref": {
+    "path": "evidence/entity-resolution/ER-PB-01/gate-4eaa0110.json",
+    "sha256": "9b260f1c533751641d927a7c4f0aef84f30a8d7cb70db580362b70bb773fafce"
+  },
+  "implementation_repository_commit": "007e9bb5ad6a2d0c48bbf5f94ceebaef7c0cf7d0",
+  "pair_block_id": "ER-PB-01",
+  "reviewed_at": "2026-12-15T05:13:05.260683Z",
+  "reviewer": "Codex independent review (next_block)",
+  "schema_version": 1
+}
