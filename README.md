@@ -41,14 +41,16 @@ disk and network measurements through verified cloud publication.
 
 ## Verified center comparison
 
-The [saved-fit diagnostic](scripts/verify_center_cosine.py) compares the
-retained centers with IDs 13 and 15. The existing `mean_cosine` column
-measures stability across restarts. The new `center_cosine` field measures
-similarity between the two retained centers.
+The [saved-fit diagnostic](scripts/verify_center_cosine.py) compares retained
+centers 13 and 15 by default. Use `--all-pairs` to compare all 171 distinct
+pairs among the 19 retained centers in original row order. Each cosine uses
+the shared gene order and fitted weights. The separate `mean_cosine` column
+measures stability across restarts.
 
-This review uses [VIPER 7d54609](https://github.com/pvd2112/viper/tree/7d546095e418ac765025c75db227572f5229ac87)
-alongside the locked BAMI environment. Keep the reviewed VIPER checkout
-on the import path until a release includes the diagnostic API. Set
+Use the [matching VIPER checkout](https://github.com/pvd232/viper/tree/6aa235d5233ca412954fe9981bf318d900234c68)
+alongside the locked BAMI environment. The wheel in the lockfile predates
+the packed diagnostic worker. Keep the same VIPER version and checker
+for execution and reload. Set
 `VIPER` to that checkout and `BAMI_SAVED_RUN` to the recovered directory
 for run `01M9T4BSFRVMK5YZMV0935DDT6`, including the original `gpu`
 records and `stages` payload. The offline test requires both.
@@ -62,13 +64,15 @@ uv run --locked python -m pytest -q tests/programs
 uv run --locked python scripts/verify_center_cosine.py \
     "$BAMI_SAVED_RUN" "$HOME/verified-diagnostics" \
     --checker "$VIPER_CHECKER" --sha256 "$APPROVED_CHECKER_SHA256" \
-    --policy bitwise --repetitions 10
+    --policy bitwise --all-pairs
 ```
 
 Supply the independently trusted digest of the checker build for this host.
-The run writes the frozen plan, owner reference, two execution identities
-and per-occurrence measurements. The reference selects the original record
-on reload. Keep the reference in trusted storage separate from the payload.
+The command prints the saved `reference.json` and `diagnostic.svg` paths.
+Open the SVG in a browser to inspect each measured pair. BAMI renders the
+verified record after reload, without rescoring. Use `--repetitions N` to
+repeat the entire selection and preserve every occurrence. Keep the frozen
+plan and reference in trusted storage separate from the measurement payload.
 `bitwise` requires exact binary64 parity. `absolute` requires agreement
 within 10⁻¹². `attribution` makes a provenance claim only. Every policy
 requires aligned inputs, correct original rows and valid execution evidence.
@@ -76,3 +80,6 @@ requires aligned inputs, correct original rows and valid execution evidence.
 The [integration tests](tests/programs/test_bound_cosine.py) independently
 compare the 171 distinct pairs with a direct float64 computation, reject
 substitutions and check full lookup coverage separately from the saved pair.
+
+The [saved comparison matrix](reports/verified-centers-2026-12-15/README.md)
+shows all 171 scores from the bitwise run.

@@ -1,0 +1,604 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 946" width="1120" height="946" role="img" aria-labelledby="t d">
+<title id="t">Program similarity in the saved control fit</title>
+<desc id="d">Cosine similarity of each pair among 19 retained programs. The largest value belongs to programs 13 and 15. Hover for exact values.</desc>
+<style>text { font-family: Helvetica,Arial,sans-serif; font-variant-numeric:tabular-nums } g:hover rect {stroke:#dd592d;stroke-width:3}</style>
+<rect width="1120" height="946" fill="#fafbf8"/>
+<text x="42" y="40" font-size="14" fill="#006c6c" font-weight="700" text-anchor="start">BAMI    /    CONTROL FIT</text>
+<text x="1078" y="40" font-size="14" fill="#486576" font-weight="700" text-anchor="end">VIPER    /    BITWISE VERIFIED</text>
+<text x="40" y="92" font-size="40" fill="#122f42" font-weight="700" text-anchor="start">Similarity between retained programs</text>
+<text x="42" y="128" font-size="19" fill="#486576" font-weight="400" text-anchor="start">19 programs    ·    2,000 ordered genes    ·    171 distinct comparisons</text>
+<rect x="41" y="152" width="1038" height="1" fill="#b7ccce" rx="0"/>
+<text x="43" y="187" font-size="13" fill="#486576" font-weight="700" text-anchor="start">PROGRAM ID</text>
+<text x="238" y="227" font-size="22" fill="#122f42" font-weight="700" text-anchor="start">Programs 13 and 15 are the closest pair.</text>
+<text x="238" y="254" font-size="16" fill="#486576" font-weight="400" text-anchor="start">Each square shows one measured cosine score.</text>
+<text x="238" y="277" font-size="16" fill="#486576" font-weight="400" text-anchor="start">Darker shades indicate greater similarity.</text>
+<text x="65" y="212" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">3</text>
+<text x="65" y="247" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">7</text>
+<text x="65" y="282" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">8</text>
+<text x="65" y="317" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">9</text>
+<text x="65" y="352" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">10</text>
+<text x="65" y="387" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">11</text>
+<text x="65" y="422" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">13</text>
+<text x="65" y="457" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">15</text>
+<text x="65" y="492" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">16</text>
+<text x="65" y="527" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">17</text>
+<text x="65" y="562" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">19</text>
+<text x="65" y="597" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">20</text>
+<text x="65" y="632" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">21</text>
+<text x="65" y="667" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">23</text>
+<text x="65" y="702" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">24</text>
+<text x="65" y="737" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">25</text>
+<text x="65" y="772" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">26</text>
+<text x="65" y="807" font-size="16" fill="#122f42" font-weight="600" text-anchor="end">27</text>
+<text x="99" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">0</text>
+<text x="134" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">3</text>
+<text x="169" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">7</text>
+<text x="204" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">8</text>
+<text x="239" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">9</text>
+<text x="274" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">10</text>
+<text x="309" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">11</text>
+<text x="344" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">13</text>
+<text x="379" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">15</text>
+<text x="414" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">16</text>
+<text x="449" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">17</text>
+<text x="484" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">19</text>
+<text x="519" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">20</text>
+<text x="554" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">21</text>
+<text x="589" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">23</text>
+<text x="624" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">24</text>
+<text x="659" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">25</text>
+<text x="694" y="859" font-size="16" fill="#122f42" font-weight="600" text-anchor="middle">26</text>
+<g data-ordinal="3"><title>Programs 0 and 9 · 0.43945487092023694 · observation 3</title>
+<rect x="83" y="295" width="32" height="32" fill="#e5f2ee" rx="4"/>
+</g>
+<g data-ordinal="8"><title>Programs 0 and 16 · 0.44426960472772653 · observation 8</title>
+<rect x="83" y="470" width="32" height="32" fill="#e5f2ee" rx="4"/>
+</g>
+<g data-ordinal="12"><title>Programs 0 and 21 · 0.45569193061185537 · observation 12</title>
+<rect x="83" y="610" width="32" height="32" fill="#e5f2ee" rx="4"/>
+</g>
+<g data-ordinal="9"><title>Programs 0 and 17 · 0.4579639877819166 · observation 9</title>
+<rect x="83" y="505" width="32" height="32" fill="#e5f2ee" rx="4"/>
+</g>
+<g data-ordinal="133"><title>Programs 16 and 26 · 0.4594143661897191 · observation 133</title>
+<rect x="398" y="750" width="32" height="32" fill="#e5f2ee" rx="4"/>
+</g>
+<g data-ordinal="16"><title>Programs 0 and 26 · 0.47616156228250495 · observation 16</title>
+<rect x="83" y="750" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="4"><title>Programs 0 and 10 · 0.4850978371320359 · observation 4</title>
+<rect x="83" y="330" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="5"><title>Programs 0 and 11 · 0.4852898674977932 · observation 5</title>
+<rect x="83" y="365" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="78"><title>Programs 9 and 26 · 0.4860548643553094 · observation 78</title>
+<rect x="223" y="750" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="17"><title>Programs 0 and 27 · 0.48675501966489004 · observation 17</title>
+<rect x="83" y="785" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="0"><title>Programs 0 and 3 · 0.4905953029269876 · observation 0</title>
+<rect x="83" y="190" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="10"><title>Programs 0 and 19 · 0.49711077359186917 · observation 10</title>
+<rect x="83" y="540" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="1"><title>Programs 0 and 7 · 0.4982653949781715 · observation 1</title>
+<rect x="83" y="225" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="7"><title>Programs 0 and 15 · 0.5026887442917944 · observation 7</title>
+<rect x="83" y="435" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="6"><title>Programs 0 and 13 · 0.5080243672075955 · observation 6</title>
+<rect x="83" y="400" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="2"><title>Programs 0 and 8 · 0.5094449270229484 · observation 2</title>
+<rect x="83" y="260" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="163"><title>Programs 23 and 26 · 0.5125948953730303 · observation 163</title>
+<rect x="573" y="750" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="15"><title>Programs 0 and 25 · 0.5181543799468141 · observation 15</title>
+<rect x="83" y="715" width="32" height="32" fill="#c4e3dd" rx="4"/>
+</g>
+<g data-ordinal="170"><title>Programs 26 and 27 · 0.5262846076975037 · observation 170</title>
+<rect x="678" y="785" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="148"><title>Programs 19 and 26 · 0.5323072221200107 · observation 148</title>
+<rect x="468" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="64"><title>Programs 8 and 26 · 0.5355471881179813 · observation 64</title>
+<rect x="188" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="11"><title>Programs 0 and 20 · 0.5358204079108598 · observation 11</title>
+<rect x="83" y="575" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="14"><title>Programs 0 and 24 · 0.5417899543820721 · observation 14</title>
+<rect x="83" y="680" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="83"><title>Programs 10 and 16 · 0.5450674541299565 · observation 83</title>
+<rect x="258" y="470" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="103"><title>Programs 11 and 26 · 0.5465038255587866 · observation 103</title>
+<rect x="293" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="141"><title>Programs 17 and 26 · 0.5477673478551679 · observation 141</title>
+<rect x="433" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="126"><title>Programs 16 and 17 · 0.5483112633370429 · observation 126</title>
+<rect x="398" y="505" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="124"><title>Programs 15 and 26 · 0.5494983292670637 · observation 124</title>
+<rect x="363" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="70"><title>Programs 9 and 16 · 0.5503615239603529 · observation 70</title>
+<rect x="223" y="470" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="95"><title>Programs 11 and 16 · 0.5511492248662648 · observation 95</title>
+<rect x="293" y="470" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="130"><title>Programs 16 and 23 · 0.5584645425718657 · observation 130</title>
+<rect x="398" y="645" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="56"><title>Programs 8 and 16 · 0.5601608158873088 · observation 56</title>
+<rect x="188" y="470" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="166"><title>Programs 24 and 26 · 0.5647844279168639 · observation 166</title>
+<rect x="608" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="159"><title>Programs 21 and 26 · 0.5658458579548986 · observation 159</title>
+<rect x="538" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="134"><title>Programs 16 and 27 · 0.5660818371850062 · observation 134</title>
+<rect x="398" y="785" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="168"><title>Programs 25 and 26 · 0.5668339572620008 · observation 168</title>
+<rect x="643" y="750" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="71"><title>Programs 9 and 17 · 0.5757406405177925 · observation 71</title>
+<rect x="223" y="505" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="25"><title>Programs 3 and 16 · 0.5770818343357326 · observation 25</title>
+<rect x="118" y="470" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="127"><title>Programs 16 and 19 · 0.5802928196534122 · observation 127</title>
+<rect x="398" y="540" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="132"><title>Programs 16 and 25 · 0.5848276459379692 · observation 132</title>
+<rect x="398" y="715" width="32" height="32" fill="#98cfc9" rx="4"/>
+</g>
+<g data-ordinal="49"><title>Programs 7 and 26 · 0.5904523256280937 · observation 49</title>
+<rect x="153" y="750" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="128"><title>Programs 16 and 20 · 0.5905123745473334 · observation 128</title>
+<rect x="398" y="575" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="114"><title>Programs 13 and 26 · 0.590986132791035 · observation 114</title>
+<rect x="328" y="750" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="138"><title>Programs 17 and 23 · 0.5931773247693264 · observation 138</title>
+<rect x="433" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="41"><title>Programs 7 and 16 · 0.5953043537314336 · observation 41</title>
+<rect x="153" y="470" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="154"><title>Programs 20 and 26 · 0.5974181974152095 · observation 154</title>
+<rect x="503" y="750" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="66"><title>Programs 9 and 10 · 0.6009457840321315 · observation 66</title>
+<rect x="223" y="330" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="156"><title>Programs 21 and 23 · 0.6047893861804219 · observation 156</title>
+<rect x="538" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="30"><title>Programs 3 and 23 · 0.6088225456082004 · observation 30</title>
+<rect x="118" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="91"><title>Programs 10 and 26 · 0.608936224448918 · observation 91</title>
+<rect x="258" y="750" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="116"><title>Programs 15 and 16 · 0.6104620786637314 · observation 116</title>
+<rect x="363" y="470" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="129"><title>Programs 16 and 21 · 0.6111134549096459 · observation 129</title>
+<rect x="398" y="610" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="88"><title>Programs 10 and 23 · 0.6112642972180365 · observation 88</title>
+<rect x="258" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="100"><title>Programs 11 and 23 · 0.61401334823609 · observation 100</title>
+<rect x="293" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="106"><title>Programs 13 and 16 · 0.6219426910479832 · observation 106</title>
+<rect x="328" y="470" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="131"><title>Programs 16 and 24 · 0.6239150531808499 · observation 131</title>
+<rect x="398" y="680" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="151"><title>Programs 20 and 23 · 0.6307868873893769 · observation 151</title>
+<rect x="503" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="67"><title>Programs 9 and 11 · 0.6313631840750688 · observation 67</title>
+<rect x="223" y="365" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="169"><title>Programs 25 and 27 · 0.6315501764359885 · observation 169</title>
+<rect x="643" y="785" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="75"><title>Programs 9 and 23 · 0.6354631283415222 · observation 75</title>
+<rect x="223" y="645" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="164"><title>Programs 23 and 27 · 0.6481942378220975 · observation 164</title>
+<rect x="573" y="785" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="72"><title>Programs 9 and 19 · 0.6490946763541606 · observation 72</title>
+<rect x="223" y="540" width="32" height="32" fill="#63b6b3" rx="4"/>
+</g>
+<g data-ordinal="26"><title>Programs 3 and 17 · 0.6524967418684582 · observation 26</title>
+<rect x="118" y="505" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="79"><title>Programs 9 and 27 · 0.6572355585095984 · observation 79</title>
+<rect x="223" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="104"><title>Programs 11 and 27 · 0.6603489768072482 · observation 104</title>
+<rect x="293" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="27"><title>Programs 3 and 19 · 0.6608067144687373 · observation 27</title>
+<rect x="118" y="540" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="87"><title>Programs 10 and 21 · 0.6621215876684113 · observation 87</title>
+<rect x="258" y="610" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="80"><title>Programs 10 and 11 · 0.6626299185193448 · observation 80</title>
+<rect x="258" y="365" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="34"><title>Programs 3 and 27 · 0.663154482642383 · observation 34</title>
+<rect x="118" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="158"><title>Programs 21 and 25 · 0.6634290835057856 · observation 158</title>
+<rect x="538" y="715" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="74"><title>Programs 9 and 21 · 0.6636655936741761 · observation 74</title>
+<rect x="223" y="610" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="94"><title>Programs 11 and 15 · 0.663916541457071 · observation 94</title>
+<rect x="293" y="435" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="53"><title>Programs 8 and 11 · 0.6652575727935948 · observation 53</title>
+<rect x="188" y="365" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="13"><title>Programs 0 and 23 · 0.6654376122250184 · observation 13</title>
+<rect x="83" y="645" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="117"><title>Programs 15 and 17 · 0.66875079669651 · observation 117</title>
+<rect x="363" y="505" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="22"><title>Programs 3 and 11 · 0.670484397902307 · observation 22</title>
+<rect x="118" y="365" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="93"><title>Programs 11 and 13 · 0.6714791353268784 · observation 93</title>
+<rect x="293" y="400" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="58"><title>Programs 8 and 19 · 0.6721494316867769 · observation 58</title>
+<rect x="188" y="540" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="125"><title>Programs 15 and 27 · 0.6727535187672351 · observation 125</title>
+<rect x="363" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="20"><title>Programs 3 and 9 · 0.6734207954502804 · observation 20</title>
+<rect x="118" y="295" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="21"><title>Programs 3 and 10 · 0.6755731537806376 · observation 21</title>
+<rect x="118" y="330" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="107"><title>Programs 13 and 17 · 0.6779896140218116 · observation 107</title>
+<rect x="328" y="505" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="19"><title>Programs 3 and 8 · 0.6824589376006692 · observation 19</title>
+<rect x="118" y="260" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="76"><title>Programs 9 and 24 · 0.6835377033469966 · observation 76</title>
+<rect x="223" y="680" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="120"><title>Programs 15 and 21 · 0.6873656047173614 · observation 120</title>
+<rect x="363" y="610" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="96"><title>Programs 11 and 17 · 0.6880817699816996 · observation 96</title>
+<rect x="293" y="505" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="31"><title>Programs 3 and 24 · 0.6937767776057308 · observation 31</title>
+<rect x="118" y="680" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="50"><title>Programs 7 and 27 · 0.6943216919571862 · observation 50</title>
+<rect x="153" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="102"><title>Programs 11 and 25 · 0.6961691489638222 · observation 102</title>
+<rect x="293" y="715" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="142"><title>Programs 17 and 27 · 0.6968315713160466 · observation 142</title>
+<rect x="433" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="145"><title>Programs 19 and 23 · 0.6989304071007691 · observation 145</title>
+<rect x="468" y="645" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="160"><title>Programs 21 and 27 · 0.7007585144085574 · observation 160</title>
+<rect x="538" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="57"><title>Programs 8 and 17 · 0.7019713453534026 · observation 57</title>
+<rect x="188" y="505" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="81"><title>Programs 10 and 13 · 0.7020616353014872 · observation 81</title>
+<rect x="258" y="400" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="51"><title>Programs 8 and 9 · 0.7048846665290606 · observation 51</title>
+<rect x="188" y="295" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="161"><title>Programs 23 and 24 · 0.7064712515876126 · observation 161</title>
+<rect x="573" y="680" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="24"><title>Programs 3 and 15 · 0.7106409243609096 · observation 24</title>
+<rect x="118" y="435" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="92"><title>Programs 10 and 27 · 0.7111706992485419 · observation 92</title>
+<rect x="258" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="65"><title>Programs 8 and 27 · 0.7116507371740749 · observation 65</title>
+<rect x="188" y="785" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="101"><title>Programs 11 and 24 · 0.7119908429038222 · observation 101</title>
+<rect x="293" y="680" width="32" height="32" fill="#349797" rx="4"/>
+</g>
+<g data-ordinal="42"><title>Programs 7 and 17 · 0.7134597294354857 · observation 42</title>
+<rect x="153" y="505" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="82"><title>Programs 10 and 15 · 0.713590603546258 · observation 82</title>
+<rect x="258" y="435" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="111"><title>Programs 13 and 23 · 0.7146707058764338 · observation 111</title>
+<rect x="328" y="645" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="63"><title>Programs 8 and 25 · 0.7149663319230067 · observation 63</title>
+<rect x="188" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="60"><title>Programs 8 and 21 · 0.7159825859978336 · observation 60</title>
+<rect x="188" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="121"><title>Programs 15 and 23 · 0.7168794662200573 · observation 121</title>
+<rect x="363" y="645" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="153"><title>Programs 20 and 25 · 0.7221923075074926 · observation 153</title>
+<rect x="503" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="46"><title>Programs 7 and 23 · 0.7257864692916588 · observation 46</title>
+<rect x="153" y="645" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="44"><title>Programs 7 and 20 · 0.7260836473258448 · observation 44</title>
+<rect x="153" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="162"><title>Programs 23 and 25 · 0.7261511221845512 · observation 162</title>
+<rect x="573" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="73"><title>Programs 9 and 20 · 0.7264877766511901 · observation 73</title>
+<rect x="223" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="119"><title>Programs 15 and 20 · 0.728328023713992 · observation 119</title>
+<rect x="363" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="37"><title>Programs 7 and 10 · 0.7311055911700161 · observation 37</title>
+<rect x="153" y="330" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="77"><title>Programs 9 and 25 · 0.7330001914092169 · observation 77</title>
+<rect x="223" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="115"><title>Programs 13 and 27 · 0.7333338063646622 · observation 115</title>
+<rect x="328" y="785" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="136"><title>Programs 17 and 20 · 0.735120979520537 · observation 136</title>
+<rect x="433" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="98"><title>Programs 11 and 20 · 0.735398703992445 · observation 98</title>
+<rect x="293" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="143"><title>Programs 19 and 20 · 0.7357073520109434 · observation 143</title>
+<rect x="468" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="86"><title>Programs 10 and 20 · 0.7377849823318459 · observation 86</title>
+<rect x="258" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="32"><title>Programs 3 and 25 · 0.7386429590110024 · observation 32</title>
+<rect x="118" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="167"><title>Programs 24 and 27 · 0.7395684722092463 · observation 167</title>
+<rect x="608" y="785" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="97"><title>Programs 11 and 19 · 0.7413920979133385 · observation 97</title>
+<rect x="293" y="540" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="150"><title>Programs 20 and 21 · 0.7467982096235977 · observation 150</title>
+<rect x="503" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="55"><title>Programs 8 and 15 · 0.7480317276625773 · observation 55</title>
+<rect x="188" y="435" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="110"><title>Programs 13 and 21 · 0.7484146059867248 · observation 110</title>
+<rect x="328" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="43"><title>Programs 7 and 19 · 0.750318165796031 · observation 43</title>
+<rect x="153" y="540" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="52"><title>Programs 8 and 10 · 0.7516857572108538 · observation 52</title>
+<rect x="188" y="330" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="61"><title>Programs 8 and 23 · 0.7555674512248053 · observation 61</title>
+<rect x="188" y="645" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="29"><title>Programs 3 and 21 · 0.757975643967715 · observation 29</title>
+<rect x="118" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="137"><title>Programs 17 and 21 · 0.759236709149283 · observation 137</title>
+<rect x="433" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="28"><title>Programs 3 and 20 · 0.7603986745485051 · observation 28</title>
+<rect x="118" y="575" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="165"><title>Programs 24 and 25 · 0.7615464014949195 · observation 165</title>
+<rect x="608" y="715" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="155"><title>Programs 20 and 27 · 0.7616627497227021 · observation 155</title>
+<rect x="503" y="785" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="108"><title>Programs 13 and 19 · 0.7619285751886731 · observation 108</title>
+<rect x="328" y="540" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="144"><title>Programs 19 and 21 · 0.7640965684937274 · observation 144</title>
+<rect x="468" y="610" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="38"><title>Programs 7 and 11 · 0.765062893000577 · observation 38</title>
+<rect x="153" y="365" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="18"><title>Programs 3 and 7 · 0.7694384826503281 · observation 18</title>
+<rect x="118" y="225" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="157"><title>Programs 21 and 24 · 0.7727074073584496 · observation 157</title>
+<rect x="538" y="680" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="36"><title>Programs 7 and 9 · 0.7735283180446088 · observation 36</title>
+<rect x="153" y="295" width="32" height="32" fill="#17777e" rx="4"/>
+</g>
+<g data-ordinal="149"><title>Programs 19 and 27 · 0.7759059767761155 · observation 149</title>
+<rect x="468" y="785" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="140"><title>Programs 17 and 25 · 0.7815485496447014 · observation 140</title>
+<rect x="433" y="715" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="118"><title>Programs 15 and 19 · 0.7862595787956039 · observation 118</title>
+<rect x="363" y="540" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="146"><title>Programs 19 and 24 · 0.7866268428257519 · observation 146</title>
+<rect x="468" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="152"><title>Programs 20 and 24 · 0.7870525289841742 · observation 152</title>
+<rect x="503" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="112"><title>Programs 13 and 24 · 0.7870981551862943 · observation 112</title>
+<rect x="328" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="139"><title>Programs 17 and 24 · 0.7883990250697214 · observation 139</title>
+<rect x="433" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="89"><title>Programs 10 and 24 · 0.7912364451898908 · observation 89</title>
+<rect x="258" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="109"><title>Programs 13 and 20 · 0.791733744399351 · observation 109</title>
+<rect x="328" y="575" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="48"><title>Programs 7 and 25 · 0.792691361852783 · observation 48</title>
+<rect x="153" y="715" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="69"><title>Programs 9 and 15 · 0.7977426797642169 · observation 69</title>
+<rect x="223" y="435" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="135"><title>Programs 17 and 19 · 0.8023965094524205 · observation 135</title>
+<rect x="433" y="540" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="54"><title>Programs 8 and 13 · 0.802918684738391 · observation 54</title>
+<rect x="188" y="400" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="99"><title>Programs 11 and 21 · 0.8047244175784397 · observation 99</title>
+<rect x="293" y="610" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="35"><title>Programs 7 and 8 · 0.8073078972710291 · observation 35</title>
+<rect x="153" y="260" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="68"><title>Programs 9 and 13 · 0.8088045431779229 · observation 68</title>
+<rect x="223" y="400" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="122"><title>Programs 15 and 24 · 0.8125098296356733 · observation 122</title>
+<rect x="363" y="680" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="147"><title>Programs 19 and 25 · 0.812758961423061 · observation 147</title>
+<rect x="468" y="715" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="23"><title>Programs 3 and 13 · 0.8170591999126648 · observation 23</title>
+<rect x="118" y="400" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="40"><title>Programs 7 and 15 · 0.8175214946735363 · observation 40</title>
+<rect x="153" y="435" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="85"><title>Programs 10 and 19 · 0.8202126132855039 · observation 85</title>
+<rect x="258" y="540" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="33"><title>Programs 3 and 26 · 0.8231905927543535 · observation 33</title>
+<rect x="118" y="750" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="113"><title>Programs 13 and 25 · 0.8260213377960447 · observation 113</title>
+<rect x="328" y="715" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="39"><title>Programs 7 and 13 · 0.8272944124333349 · observation 39</title>
+<rect x="153" y="400" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="90"><title>Programs 10 and 25 · 0.8299546507874309 · observation 90</title>
+<rect x="258" y="715" width="32" height="32" fill="#155966" rx="4"/>
+</g>
+<g data-ordinal="123"><title>Programs 15 and 25 · 0.8426617124550966 · observation 123</title>
+<rect x="363" y="715" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="84"><title>Programs 10 and 17 · 0.8445451541289479 · observation 84</title>
+<rect x="258" y="505" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="59"><title>Programs 8 and 20 · 0.852461562545561 · observation 59</title>
+<rect x="188" y="575" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="47"><title>Programs 7 and 24 · 0.858749990950246 · observation 47</title>
+<rect x="153" y="680" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="62"><title>Programs 8 and 24 · 0.8677456147844473 · observation 62</title>
+<rect x="188" y="680" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="45"><title>Programs 7 and 21 · 0.8835448746089903 · observation 45</title>
+<rect x="153" y="610" width="32" height="32" fill="#123d51" rx="4"/>
+</g>
+<g data-ordinal="105"><title>Programs 13 and 15 · 0.8998083548180015 · observation 105</title>
+<rect x="328" y="435" width="32" height="32" fill="#123d51" rx="4"/>
+<rect x="328" y="435" width="32" height="32" rx="4" fill="none" stroke="#ed663d" stroke-width="3"/>
+</g>
+<rect x="750" y="186" width="1" height="660" fill="#cddbdd" rx="0"/>
+<text x="789" y="210" font-size="14" fill="#486576" font-weight="700" text-anchor="start">COSINE SIMILARITY</text>
+<rect x="789" y="230" width="36" height="20" fill="#e5f2ee" rx="0"/>
+<rect x="825" y="230" width="36" height="20" fill="#c4e3dd" rx="0"/>
+<rect x="861" y="230" width="36" height="20" fill="#98cfc9" rx="0"/>
+<rect x="897" y="230" width="36" height="20" fill="#63b6b3" rx="0"/>
+<rect x="933" y="230" width="36" height="20" fill="#349797" rx="0"/>
+<rect x="969" y="230" width="36" height="20" fill="#17777e" rx="0"/>
+<rect x="1005" y="230" width="36" height="20" fill="#155966" rx="0"/>
+<rect x="1041" y="230" width="36" height="20" fill="#123d51" rx="0"/>
+<text x="789" y="273" font-size="15" fill="#486576" font-weight="400" text-anchor="start">0.40</text>
+<text x="933" y="273" font-size="15" fill="#486576" font-weight="400" text-anchor="middle">0.65</text>
+<text x="1077" y="273" font-size="15" fill="#486576" font-weight="400" text-anchor="end">0.90</text>
+<text x="789" y="353" font-size="22" fill="#122f42" font-weight="700" text-anchor="start">Highest scores</text>
+<rect x="789" y="409" width="287" height="1" fill="#dae5e2" rx="0"/>
+<rect x="789" y="381" width="6" height="17" fill="#ed663d" rx="2"/>
+<text x="808" y="396" font-size="18" fill="#122f42" font-weight="700" text-anchor="start">13   /   15</text>
+<text x="1075" y="396" font-size="18" fill="#122f42" font-weight="700" text-anchor="end">0.899808</text>
+<rect x="789" y="454" width="287" height="1" fill="#dae5e2" rx="0"/>
+<text x="808" y="441" font-size="18" fill="#122f42" font-weight="400" text-anchor="start">7   /   21</text>
+<text x="1075" y="441" font-size="18" fill="#122f42" font-weight="400" text-anchor="end">0.883545</text>
+<rect x="789" y="499" width="287" height="1" fill="#dae5e2" rx="0"/>
+<text x="808" y="486" font-size="18" fill="#122f42" font-weight="400" text-anchor="start">8   /   24</text>
+<text x="1075" y="486" font-size="18" fill="#122f42" font-weight="400" text-anchor="end">0.867746</text>
+<rect x="789" y="544" width="287" height="1" fill="#dae5e2" rx="0"/>
+<text x="808" y="531" font-size="18" fill="#122f42" font-weight="400" text-anchor="start">7   /   24</text>
+<text x="1075" y="531" font-size="18" fill="#122f42" font-weight="400" text-anchor="end">0.858750</text>
+<rect x="789" y="589" width="287" height="1" fill="#dae5e2" rx="0"/>
+<text x="808" y="576" font-size="18" fill="#122f42" font-weight="400" text-anchor="start">8   /   20</text>
+<text x="1075" y="576" font-size="18" fill="#122f42" font-weight="400" text-anchor="end">0.852462</text>
+<text x="789" y="662" font-size="17" fill="#486576" font-weight="400" text-anchor="start">Median</text>
+<text x="1075" y="662" font-size="18" fill="#122f42" font-weight="600" text-anchor="end">0.688082</text>
+<text x="789" y="703" font-size="17" fill="#486576" font-weight="400" text-anchor="start">Lowest    ·    0 / 9</text>
+<text x="1075" y="703" font-size="18" fill="#122f42" font-weight="600" text-anchor="end">0.439455</text>
+<text x="789" y="777" font-size="16" fill="#486576" font-weight="400" text-anchor="start">Both workers returned identical</text>
+<text x="789" y="800" font-size="16" fill="#486576" font-weight="400" text-anchor="start">binary64 scores for every pair.</text>
+<rect x="41" y="887" width="1038" height="1" fill="#b7ccce" rx="0"/>
+<text x="42" y="920" font-size="14" fill="#486576" font-weight="400" text-anchor="start">Diagnostic run   01M9WDRCT8PK2A5E7Q05GQG56C</text>
+<text x="1078" y="920" font-size="14" fill="#486576" font-weight="400" text-anchor="end">Saved fit   01M9T4BSFRVMK5YZMV0935DDT6</text>
+</svg>

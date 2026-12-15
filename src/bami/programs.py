@@ -40,11 +40,19 @@ def load_gene_program_bank(source: FileObject) -> GeneProgramBank:
                 raise ValueError(f"Invalid control program schema: {exc}") from exc
 
 
+# Keep one strong reference to the last validated axis. Every element is an
+# exact, immutable str. Identity lets each later row reuse the same validation.
+_validated_axis: tuple[str, ...] | None = None
+
+
 def _validate_gene_ids(gene_ids: tuple[str, ...]) -> None:
     """Require a nonempty ordered axis of unique Unicode identifiers."""
 
+    global _validated_axis
     if type(gene_ids) is not tuple or not gene_ids:
         raise ValueError("Expected a nonempty tuple of gene identifiers")
+    if gene_ids is _validated_axis:
+        return
 
     seen: set[str] = set()
 
@@ -58,6 +66,8 @@ def _validate_gene_ids(gene_ids: tuple[str, ...]) -> None:
             raise ValueError("Expected valid Unicode gene identifiers") from exc
 
         seen.add(gene_id)
+
+    _validated_axis = gene_ids
 
 
 @dataclass(frozen=True, slots=True, init=False)

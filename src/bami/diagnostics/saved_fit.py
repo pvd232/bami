@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
+from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 import yaml
 from viper import diagnostics
 from viper.metrics import measure
@@ -50,7 +53,9 @@ def _pinned(path: Path, sha: str) -> bytes:
     return raw
 
 
-def recover(directory: Path) -> tuple[diagnostics.EntitySource, FileIdentity, Path]:
+def recover(
+    directory: Path,
+) -> tuple[diagnostics.EntitySource, FileIdentity, Path, bytes]:
     """Cross-check the original stage snapshot, publication and recovered payload."""
     gpu = directory / "gpu"
     attempt = yaml.safe_load(
@@ -91,9 +96,10 @@ def recover(directory: Path) -> tuple[diagnostics.EntitySource, FileIdentity, Pa
     ):
         raise ValueError("saved fit lacks matching producer evidence")
     path = directory / "stages" / STAGE / OUTPUT / "control_programs.npz"
-    if FileIdentity.from_bytes(path.read_bytes()) != FIT:
+    payload = path.read_bytes()
+    if FileIdentity.from_bytes(payload) != FIT:
         raise ValueError("saved fit digest mismatch")
-    return producer, FileIdentity.from_bytes(raw), path
+    return producer, FileIdentity.from_bytes(raw), path, payload
 
 
 def diagnostic_plan(
@@ -101,15 +107,26 @@ def diagnostic_plan(
     checker: FileIdentity,
     policy: diagnostics.Policy = "bitwise",
     repetitions: int = 1,
+    *,
+    all_pairs: bool = False,
 ) -> tuple[diagnostics.DiagnosticPlan, Path]:
-    """Derive the expected pair independently of all saved measurements."""
-    producer, inventory, path = recover(directory)
+    """Freeze one pair or every distinct pair in authenticated source order."""
+    if repetitions < 1:
+        raise ValueError("Expected a positive repetition count")
+    producer, inventory, path, payload = recover(directory)
+    pairs: tuple[tuple[int, int], ...] = ((13, 15),)
+    if all_pairs:
+        with np.load(BytesIO(payload)) as fit:
+            keys: list[int] = fit["retained_cluster_ids"].tolist()
+        pairs = tuple(combinations(keys, 2))
     calls = tuple(
         diagnostics.Invocation(
-            field="center_cosine" if i == 0 else f"repeat_{i}",
-            request=(("left", 13), ("right", 15)),
+            field=(f"cosine_{left}_{right}" if all_pairs else "center_cosine")
+            + (f"_repeat_{i}" if i else ""),
+            request=(("left", left), ("right", right)),
         )
         for i in range(repetitions)
+        for left, right in pairs
     )
     return diagnostics.plan(
         ROOT,
