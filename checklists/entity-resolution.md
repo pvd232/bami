@@ -12,6 +12,23 @@ The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
+## Reusing certified inputs across sweeps
+
+[VIPER #57](https://github.com/pvd232/viper/pull/57) at [8436929](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/docs/explanation/lean-provenance.md) builds on #56. This review uses 0.7.6b3. A sweep here is one independent diagnostic run with a new measurement file. A finite group shares a frozen plan across two isolated workers.
+
+| Objective | Lean result | Runtime check |
+|---|---|---|
+| Initialize once per worker | [Batch.reuse_eq, accept_iff and restore_order](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/lean/Batch.lean) | [Group tests](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/tests/test_bound_measurement.py) check actual calls, identity and rejection before publication. Rotating verification catches a shared call counter under bitwise comparison. |
+| Generate the first Python schema | [Observation and project_iff](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/lean/Occurrence.lean) | CI regenerates the [observation model](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/src/viper/_occurrence.py) byte for byte. Each field comes from the original observation. |
+| Keep measurement identity through selection | [MetricAddress.retained and project](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/lean/MetricAddress.lean) | [Catalog tests](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/tests/test_inspection.py) preserve the run, attempt, stage, file and original ordinal across filtering and pagination. Keep the authenticated file reference with the address. |
+| Check stage consumption | [StageProvenance](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/lean/StageProvenance.lean) | [18 comparisons](https://github.com/pvd232/viper/blob/84369298ae90e6ce64a1d8407405583d84f74f19/tests/test_stage_provenance.py) cover order, earlier producers, exact outputs and invocation records. Python checks the actual authenticated files. |
+
+[Linux comparison and reproduction](../evidence/entity-resolution/reuse/batches/README.md) · 19.66× higher throughput at 32 sweeps versus separate VIPER launches. Every one of the 172,368 checked scores matched the direct NumPy reference bit for bit. The result covers this fixed plan and CPU. The agreement policy applies to every new pair of outcomes. Preparation reuse still assumes stable inputs and a stateless metric.
+
+All [16 CI checks](https://github.com/pvd232/viper/actions/runs/49570683434) passed. Lean replayed 22 modules. The unit and contract job passed 1,149 tests plus 18 subtests, with 4 skips and 517 deselections. The focused Mac suite passed 184 tests. The Linux BAMI suite passed 67 tests in a scratch copy with a [test-only edit](../evidence/entity-resolution/reuse/batches/consumer-test.patch). BAMI #8 remains pinned to the preceding format for review.
+
+**Integration order** · Review #56 before #57. Use the matching library version for each stored run. Refresh the derived catalog with `catalog-refresh`. The next BAMI change can adopt the consumer test with the version pin. Cross-run pointers and benchmark aggregates remain future Lean work.
+
 ## Packed diagnostics and visualization
 
 **Ready for review.** [VIPER #56](https://github.com/pvd232/viper/pull/56) at `6aa235d` and [BAMI #8](https://github.com/pvd232/bami/pull/8) at `504b98a` implement the [packed prototype](https://github.com/pvd2112/viper/commit/bdb959aff158fd0293a4fd5130f61596abe8fc10) in the verified diagnostic path. The diagnostic belongs to the VIPER library version that wrote it. Reject older metric plans with missing signatures and require the pinned checker on reload.
@@ -29,8 +46,6 @@ Independent numerical policies stay explicit. A successful check of one pair giv
 [All 171 results](https://github.com/pvd232/bami/blob/504b98af7b51b7d1c39bc0b8194508f868efcf78/reports/verified-centers-2026-12-15/README.md) matched direct NumPy bit for bit on the saved fit. [Execution and reload](../evidence/entity-resolution/reuse/packed/README.md) fell from 75.938 s to 2.152 s. Both numbers include independent measurement and verification. The plot takes another 5.08 ms.
 
 All 16 VIPER CI checks passed, including eight integration shards. Lean replayed 18 modules. The local VIPER check passed 1,147 tests with 4 skipped and 505 deselected. The Linux VM passed all 67 BAMI tests, the default comparison and all three policies for the full fit. The affected BAMI type check reported only a PyYAML stub warning. The wider check still reports errors in unrelated scripts.
-
-**Next decision.** Review the two changes together. The [Lean expansion plan](https://github.com/pvd232/viper/blob/6aa235d5233ca412954fe9981bf318d900234c68/docs/explanation/lean-provenance.md) starts by replacing the duplicate diagnostic score with an occurrence reference, then extends the same model to stages, artifacts and benchmarks. Measure each change against the saved sweep before retiring its predecessor.
 
 ## What the six results establish
 

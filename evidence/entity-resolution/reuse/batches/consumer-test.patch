@@ -1,0 +1,19 @@
+--- a/tests/programs/test_bound_cosine.py
++++ b/tests/programs/test_bound_cosine.py
+@@ -94,11 +94,11 @@
+         plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
+     )
+     original = (tmp_path / ref.authorization.origin.file).read_bytes()
+-    first, second = record.fields
+-    wrong = record.model_copy(
+-        update={"fields": (first.model_copy(update={"ordinal": 1}), second)}
+-    )
+-    for forged in (wrong, record.model_copy(update={"fields": (second, first)})):
++    first, second = record.measurement.observations
++    duplicate = first.model_copy(update={"ordinal": 1})
++    for rows in ((duplicate, second), (second, first)):
++        measurement = record.measurement.model_copy(update={"observations": rows})
++        forged = record.model_copy(update={"measurement": measurement})
+         raw = forged.model_dump_json().encode()
+         (tmp_path / ref.authorization.origin.file).write_bytes(raw)
+         changed = ref.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
