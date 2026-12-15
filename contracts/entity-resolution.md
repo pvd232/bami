@@ -2,7 +2,11 @@
 
 ## 1. Status
 
-**ER-PB-03 · Verified selection.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder. [VIPER #53](https://github.com/pvd232/viper/pull/53) puts the [worker](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/src/viper/_entity_resolution.py), [checker](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/lean/Profiles/ControlFit.lean) and [tests](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/tests/test_entity_resolution.py) up for review together. The [checklist](../checklists/entity-resolution.md#what-the-six-results-establish) maps the six results to implementation tests. The [Lean file](entity-resolution/PairBlocks.lean) checks the declarations and proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
+**ER-PB-04 · Mandatory signatures (in review).** ER-PB-01 through 03 are complete. [BAMI #6](https://github.com/pvd232/bami/pull/6) supplied the decoder and [VIPER #53](https://github.com/pvd232/viper/pull/53) installed verified resolution. [VIPER #54](https://github.com/pvd232/viper/pull/54) at `046eb0a` freezes argument order, the concrete input class, the scalar result and the joint key rule. Review [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean) and the [signature tests](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/tests/test_metric_signature.py) together.
+
+**Next is ER-PB-05.** Check the exact objects observed by the verifier at metric entry and preserve the identity of each invocation through reload and reuse. ER-PB-06 checks independent verification and outcomes. ER-PB-07 closes the contract with the saved fit.
+
+The [live checklist](../checklists/entity-resolution.md) maps the [six results](../checklists/entity-resolution.md#what-the-six-results-establish) to executable tests. [PairBlocks.lean](entity-resolution/PairBlocks.lean) proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
 
 | ID | Implementation obligation |
 |---|---|
@@ -163,6 +167,11 @@ The [master checklist](../checklists/entity-resolution.md) coordinates both repo
 The [ER-PB-01 plan](../plans/entity-resolution/ER-PB-01/plan.toml) binds the VM’s [staged changes](../plans/entity-resolution/ER-PB-01/candidate.diff) to the contract, baseline and five checks. The review covers the module rename, the immutable program value and its tests. Source selection and metric delivery belong to later blocks.
 
 The [superseded plan](../evidence/entity-resolution/ER-PB-01/candidate-35b0a376/plan.toml), [diff](../evidence/entity-resolution/ER-PB-01/candidate-35b0a376/candidate.diff) and [local check](../evidence/entity-resolution/ER-PB-01/local-gate-35b0a376.json) describe only [candidate 3273657](https://github.com/pvd232/bami/commit/3273657031f2685e02849feba039da47bbebc830). Its results carry no approval or test credit for the new module.
+
+For current status see the [implementation checklist](../checklists/entity-resolution.md#coverage-and-current-evidence). The [archived review record](https://github.com/pvd232/bami/blob/583b0283853d526f85b05eec0faae5fbad505c0c/contracts/entity-resolution.md#11-contract-owned-pairblocks) preserves the prior controller output and receipt links.
+
+<details>
+<summary>Historical snapshot before the merge of VIPER #53</summary>
 
 <!-- contract-protocol:generated:start -->
 **In progress.** [Jump to current PairBlock](#er-pb-03)
@@ -504,6 +513,8 @@ print("Module, class and function documentation present")' src/viper/_entity_pro
 | <nobr><code>ER-VR-08</code></nobr> | <nobr><code>ER-08</code></nobr> | Verify exact producer, output, interpretation, occurrence, ordered keys and outcome agreement. Invoke the comparator only for two eligible numerical outcomes.<br>VerificationError matching binding fires with zero comparator calls on a swapped role, wrong producer, altered decoder or changed key in either or both receipts, even at identical scores. A scalar outside tolerance then fails comparison.<br>Apply Artifact.Checker.agree only after both batches independently match one frozen request and source. At execution and reload check distinct authorized executions, original occurrence ownership, exact production payload and replay eligibility separately. Reject equal-valued role or occurrence substitutions with zero comparator calls. | [test_verify_expected_binding](../../viper/tests/test_bound_verification.py) | [test_reject_same_score_wrong_binding](../../viper/tests/test_bound_verification.py) |
 | <nobr><code>ER-VR-AC-01</code></nobr> | <nobr><code>ER-AC-01</code></nobr> | Use the pinned 19 by 2000 fit. Check ID 13 at row 7 and ID 15 at row 8, compare with the float64 reference within 1e-12 absolute error and reload the exact measurement occurrence, producing artifact and keys.<br>At diagnostic reload, raise VerificationError matching diagnostic binding for a different occurrence or pair, including an equal-valued reversal. Confirm the existing restart consistency field remains distinct.<br>Exercise Bami.entry_exact_source and Profiles.ControlFit.batch_source for the two actual arguments. Independently compare every observed gene and word against the named source rows before entry. Reject a substituted row or reordered axis before comparison. Test a separate full-coverage claim for all 19 keys and reject the same claim with one key omitted. | [test_saved_center_cosine](../tests/programs/test_bound_cosine.py) | [test_reject_wrong_component](../tests/programs/test_bound_cosine.py) |
 <!-- contract-protocol:generated:end -->
+
+</details>
 
 ## 12. ContractTarget
 

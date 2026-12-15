@@ -6,7 +6,9 @@ Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosin
 
 ## Current review
 
-**ER-PB-03 · Verify keyed metric inputs.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder at `73f6202`. Review [VIPER #53](https://github.com/pvd232/viper/pull/53/files) at `c7b0a96` against the first five results below. Check that a substituted row fails and that omitting one supported key prevents certification of the full lookup. ER-PB-05 covers delivery at metric entry.
+**ER-PB-04 · Mandatory signatures (in review).** ER-PB-01 through 03 are complete. [BAMI #6](https://github.com/pvd232/bami/pull/6) supplied the decoder and [VIPER #53](https://github.com/pvd232/viper/pull/53) installed verified resolution. [VIPER #54](https://github.com/pvd232/viper/pull/54) at `046eb0a` freezes argument order, the concrete input class, the scalar result and the joint key rule. Review [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean) and the [signature tests](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/tests/test_metric_signature.py) together.
+
+**Next is ER-PB-05.** Check the exact objects observed by the verifier at metric entry and preserve the identity of each invocation through reload and reuse. ER-PB-06 checks independent verification and outcomes. ER-PB-07 closes the contract with the saved fit.
 
 ## What the six results establish
 
@@ -43,64 +45,25 @@ lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof D
 | [Fit inventory check](../evidence/entity-resolution/ER-PB-01/fit-check.json) | A 4,863,170-byte NPZ matched the saved inventory. Each of 19 centers preserved all 2,000 weights and ordered IDs in the first candidate. | Use rows 7 and 8 for the numerical baseline. This local check carries no VIPER verification status. |
 | [Lean model](../contracts/entity-resolution/PairBlocks.lean) | Lean 4.28.0 checked the D2 modules and the specialized entry theorem. | Implementation checks must establish the premises on actual data. |
 
-Coordination stays in private BAMI. Keep local data, run credentials and private paths out of the public VIPER repository. The workspace binds the local macOS checkouts. On another host, record a workspace revision with its actual repositories and executables before running a candidate. A workspace change requires fresh evidence for affected gates.
+Coordination stays in private BAMI. Keep local data, run credentials and private paths out of the public VIPER repository. Use an isolated checkout and record the tested revision and environment with each substantive change.
 
 ## Coverage and current evidence
 
-One contract spans phases 1–7. Its eight design requirements and one end-to-end case each appear once below. The compiler derives all progress and dependency states.
+| Block | Obligations | Status | Evidence or remaining test |
+|---|---|---|---|
+| [ER-PB-01](#1-gene-program-value) | ER-04 | Complete | [Immutable gene program](https://github.com/pvd232/bami/pull/5) |
+| [ER-PB-02](#2-fit-interpretation) | ER-02 | Complete | [Admitted bank](https://github.com/pvd232/bami/pull/6) |
+| [ER-PB-03](#3-verified-selection) | ER-01, ER-03 | Complete | [VIPER #53](https://github.com/pvd232/viper/pull/53) verifies keyed selections and complete lookup claims separately. |
+| [ER-PB-04](#4-mandatory-signatures) | ER-05 | In review | [VIPER #54](https://github.com/pvd232/viper/pull/54) checks ordered roles and the joint rule. |
+| [ER-PB-05](#5-bound-measurements) | ER-06 | Next | Prove correspondence at entry and retain each original invocation. |
+| [ER-PB-06](#6-independent-verification) | ER-07, ER-08 | Planned | Reject invalid bindings before comparing values. Distinguish undefined results from failures. |
+| [ER-PB-07](#7-saved-fit-diagnostic) | ER-AC-01 | Planned | Reload the saved pair. Separately certify all 19 keys and reject one omission. |
 
-<!-- contract-protocol:generated:start -->
-**Resume here:** [Resume at ER-PB-03](../contracts/entity-resolution.md#er-pb-03)
+The [earlier generated checklist](https://github.com/pvd232/bami/blob/583b0283853d526f85b05eec0faae5fbad505c0c/checklists/entity-resolution.md) preserves the original review history.
 
+## Implementation and acceptance tests
 
-### Phase 1: Gene program value
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-04</code></nobr> | complete | [entity-resolution](../contracts/entity-resolution.md#er-04) | <nobr><code>ER-PB-01</code></nobr> | None |
-
-### Phase 2: Fit interpretation
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-02</code></nobr> | complete | [entity-resolution](../contracts/entity-resolution.md#er-02) | <nobr><code>ER-PB-02</code></nobr> | <nobr><code>ER-04</code></nobr> |
-
-### Phase 3: Verified selection
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-01</code></nobr> | in_progress | [entity-resolution](../contracts/entity-resolution.md#er-01) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
-| <nobr><code>ER-03</code></nobr> | in_progress | [entity-resolution](../contracts/entity-resolution.md#er-03) | <nobr><code>ER-PB-03</code></nobr> | <nobr><code>ER-02</code></nobr> |
-
-### Phase 4: Mandatory signatures
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-05</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-05) | <nobr><code>ER-PB-04</code></nobr> | <nobr><code>ER-01</code></nobr>, <nobr><code>ER-03</code></nobr> |
-
-### Phase 5: Bound measurements
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-06</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-06) | <nobr><code>ER-PB-05</code></nobr> | <nobr><code>ER-05</code></nobr> |
-
-### Phase 6: Independent verification
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-07</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-07) | <nobr><code>ER-PB-06</code></nobr> | <nobr><code>ER-06</code></nobr> |
-| <nobr><code>ER-08</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-08) | <nobr><code>ER-PB-06</code></nobr> | <nobr><code>ER-06</code></nobr> |
-
-### Phase 7: Saved-fit diagnostic
-
-| Requirement | Status | Contract | PairBlocks | Dependencies |
-|---|---|---|---|---|
-| <nobr><code>ER-AC-01</code></nobr> | planned | [entity-resolution](../contracts/entity-resolution.md#er-ac-01) | <nobr><code>ER-PB-07</code></nobr> | <nobr><code>ER-07</code></nobr>, <nobr><code>ER-08</code></nobr> |
-<!-- contract-protocol:generated:end -->
-
-## Phase gates and commit boundaries
-
-Each phase has one implementation commit after a passing candidate and human review. Run the focused command from the named repository with its environment active. Future tests are required deliverables of their owning blocks. Type-check first, then run the observing tests. Discover Python modules under each declared source and test root, require descriptions for definitions and schema fields, and review their accuracy. Finish with Ruff formatting and lint checks. Use the full current plan for the exact gate.
+Review one coherent change per PR. Run the affected tests, type checks and lint checks, replay changed proofs and use parallel CI for broader coverage. Keep human review for substantive changes. The requirements and executable checks below remain in force.
 
 ### 1. Gene program value
 
@@ -145,6 +108,8 @@ python -m pytest -q tests/test_entity_resolution.py
 ### 4. Mandatory signatures
 
 **ER-PB-04 · VIPER** · After ER-PB-03 · ER-05
+
+In [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean), `eligible_iff` relates the role and key check to `Delivery.Call.Eligible`. `authorization_iff` additionally requires a matching callable, successful batch verification and an exact projection of the observed arguments. The Python handoff of those objects remains an ER-PB-05 obligation.
 
 **ER-VR-05 · Eligibility.** [`Signature.correct` and `Call.Eligible`](../contracts/entity-resolution/Delivery.lean) require the ordered names and the joint predicate. `test_derive_ordered_roles` must inspect the pinned callable and round-trip the real parameter order and types. `test_reject_incomplete_signature` must reject ambiguity, unsupported call conventions and a joint constraint violation even when each argument passes individually. Test both alias policies.
 
@@ -207,7 +172,7 @@ python -m pytest -q tests/programs/test_bound_cosine.py &&
 python -m pytest -q tests
 ```
 
-Require the original source, the two independent bindings, a comparator pass at absolute tolerance 1e-12, the reloaded field, and a rejected equal-score substitution. Preserve the tested revisions, test results and reviewed diffs. Close only when the compiler reports all seven blocks and their requirements complete.
+Require the original source, the two independent bindings, a comparator pass at absolute tolerance 1e-12, the reloaded field, and a rejected equal-score substitution. Preserve the tested revisions, test results and reviewed diffs. Close only after all seven blocks meet their acceptance criteria and the integrated path passes human review.
 
 ## Owner actions and scope
 
