@@ -16,12 +16,12 @@ ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / ".venv/bin/viper-probe"
 PINS = {
     ("Linux", "x86_64"): FileIdentity(
-        bytes=5702224,
-        sha256="dafd29a61540426bf5488753e00e4a232d512c4558a89a68b72088a70ffee576",
+        bytes=5702664,
+        sha256="ec37c9a5ba147af5d1f2630161e4e130bf2cc5478f56e67185a80cfbfcc43cb0",
     ),
     ("Darwin", "arm64"): FileIdentity(
-        bytes=2582944,
-        sha256="64058c4251a1c391fcd4117c32fd3e4c99f5c7e8c3540f5d297251b380555d6e",
+        bytes=2583376,
+        sha256="205f13a17752eb60bad75ef1d1197b912ebf43e2207fa2d017032c640f995bb7",
     ),
 }
 
