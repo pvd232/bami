@@ -16,10 +16,10 @@ index 2b06b1d35179ab28765ed508c0b32f444e125bb4..8835edb0a770bc3e06b4b7a2b0f86867
          run: |
            python -m pytest tests -q -m "integration and not live_cuda" \
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-index f52a1640c582c50a62c8fe70a3ccf78500c36ce1..7b37662247f7c5c990fcc0578c90ea95c7bc93e2 100644
+index f52a1640c582c50a62c8fe70a3ccf78500c36ce1..43d7ab0a7bfbd9d84d20a573720c289effa59ec1 100644
 --- a/CONTRIBUTING.md
 +++ b/CONTRIBUTING.md
-@@ -26,6 +26,25 @@ Confirm that Python resolves from `.venv` before running project commands:
+@@ -26,6 +26,24 @@ Confirm that Python resolves from `.venv` before running project commands:
  python -c 'import sys; print(sys.executable)'
  ```
  
@@ -27,12 +27,11 @@ index f52a1640c582c50a62c8fe70a3ccf78500c36ce1..7b37662247f7c5c990fcc0578c90ea95
 +
 +Install [Elan](https://lean-lang.org/install/) for the compiled checker tests.
 +The [toolchain file](lean/lean-toolchain) selects the Lean release.
-+The session fixture builds the executable once before the first lookup.
-+
-+```bash
-+python -m pytest -q tests/test_entity_resolution.py
-+(cd lean && lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof Probe)
-+```
++The [entity resolution suite](tests/test_entity_resolution.py) builds the
++executable once before the first lookup. Run it with
++`python -m pytest -q tests/test_entity_resolution.py`. To replay the proofs,
++run `lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof Probe`
++from the [Lean project directory](lean/).
 +
 +Outputs can opt into a single-file interpretation with
 +[`EntitySpec`](src/viper/outputs.py). The worker checks the requested keys,
@@ -1192,19 +1191,20 @@ index 0000000000000000000000000000000000000000..4c685fa085fa1c66103533e992fc82c0
 +leanprover/lean4:v4.28.0
 diff --git a/src/viper/_entity_probe.py b/src/viper/_entity_probe.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..f8de74527db85d1febba1b580a979cbf629d7774
+index 0000000000000000000000000000000000000000..300aeac745a7360751733602f81aa7a842c3aa39
 --- /dev/null
 +++ b/src/viper/_entity_probe.py
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,70 @@
 +"""Run the pinned Lean checker on one immutable three-envelope frame."""
 +
 +from __future__ import annotations
 +
 +import json
 +import secrets
-+import subprocess
 +from pathlib import Path
 +from typing import Literal
++
++import viper._subprocess as subprocess
 +
 +from ._file_identity import file_observation, identify_path
 +from .references import FileIdentity
@@ -1743,7 +1743,7 @@ index 0ab69466397084dc70bebeffaccbe64c2acda851..9afdc1617cdfd02dcf572de3c75796c6
      "test_cli": "domain_application",
 diff --git a/tests/test_entity_resolution.py b/tests/test_entity_resolution.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..faa4a64e6e9dca9a60506816c0b3a1f248e02f7b
+index 0000000000000000000000000000000000000000..0b7bec39c9625dcde70200a0bc42f718c853c978
 --- /dev/null
 +++ b/tests/test_entity_resolution.py
 @@ -0,0 +1,392 @@
@@ -1751,7 +1751,6 @@ index 0000000000000000000000000000000000000000..faa4a64e6e9dca9a60506816c0b3a1f2
 +
 +from __future__ import annotations
 +
-+import subprocess
 +from contextlib import nullcontext
 +from dataclasses import dataclass, replace
 +from io import BytesIO
@@ -1764,6 +1763,7 @@ index 0000000000000000000000000000000000000000..faa4a64e6e9dca9a60506816c0b3a1f2
 +from numpy.typing import NDArray
 +
 +from viper import _entity_resolution as er
++from viper import _subprocess as subprocess
 +from viper._entity_probe import Probe, ResolutionError
 +from viper._file_identity import identify_path
 +from viper.artifact_values import FileObject

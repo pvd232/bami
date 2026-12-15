@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-**ER-PB-03 · Verified selection.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder. [VIPER #52](https://github.com/pvd232/viper/pull/52) puts the [worker](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/src/viper/_entity_resolution.py), [checker](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/lean/Profiles/ControlFit.lean) and [tests](https://github.com/pvd232/viper/blob/0eb415824f054bd9799a3ab5924139ab710598ad/tests/test_entity_resolution.py) up for review together. The [checklist](../checklists/entity-resolution.md#what-the-six-results-establish) maps the six results to implementation tests. The [Lean file](entity-resolution/PairBlocks.lean) checks the declarations and proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
+**ER-PB-03 · Verified selection.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder. [VIPER #53](https://github.com/pvd232/viper/pull/53) puts the [worker](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/src/viper/_entity_resolution.py), [checker](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/lean/Profiles/ControlFit.lean) and [tests](https://github.com/pvd232/viper/blob/c7b0a96f0391511ad311500152ae2f1dd1344724/tests/test_entity_resolution.py) up for review together. The [checklist](../checklists/entity-resolution.md#what-the-six-results-establish) maps the six results to implementation tests. The [Lean file](entity-resolution/PairBlocks.lean) checks the declarations and proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
 
 | ID | Implementation obligation |
 |---|---|
@@ -349,9 +349,9 @@ for root in argv[1:]:
 - Verify ordered roles, source identity, gene order, row witnesses and exact binary32 words against the original artifact with the compiled Lean checker.
 - Exercise false absence, incomplete coverage, stale scope, malformed replies and mismatched observations in Python, and replay the Lean proofs.
 
-**Plan deviations:** ER-01 and ER-03 cover verified resolution. The signature and delivery checks remain in ER-PB-04 and ER-PB-05. The integration job installs Elan for the pinned Lean toolchain.
+**Plan deviations:** ER-01 and ER-03 cover verified resolution. The signature and delivery checks remain in ER-PB-04 and ER-PB-05. The checker and its test build use VIPER’s spawn-safe launcher. The integration job installs Elan for the pinned Lean toolchain.
 
-**Start review:** [Open tested GitHub comparison](https://github.com/pvd2112/viper/compare/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2...0eb415824f054bd9799a3ab5924139ab710598ad)
+**Start review:** [Open tested GitHub comparison](https://github.com/pvd2112/viper/compare/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2...c7b0a96f0391511ad311500152ae2f1dd1344724)
 
 **Review these files**
 
@@ -361,7 +361,7 @@ for root in argv[1:]:
 - [Source admission and exact source theorem](../../viper/lean/Profiles/ControlFit.lean)
 - [Positive, absence and complete coverage tests](../../viper/tests/test_entity_resolution.py)
 
-**Evidence:** [Passing gate receipt](../evidence/entity-resolution/ER-PB-03/gate-5aac2f0f.json)
+**Evidence:** [Passing gate receipt](../evidence/entity-resolution/ER-PB-03/gate-50fe8834.json)
 
 **Decision:** Approve <nobr><code>ER-PB-03</code></nobr>, or return it with findings.
 
@@ -372,7 +372,7 @@ for root in argv[1:]:
 
 **Retained patch:** [candidate.diff](../plans/entity-resolution/ER-PB-03/candidate.diff)
 
-**Implementation roots:** [src](../../viper/src) · [pyproject.toml](../../viper/pyproject.toml) · [examples](../../viper/examples) · [lean](../../viper/lean) · [README.md](../../viper/README.md) · [tools](../../viper/tools) · [setup.py](../../viper/setup.py) · [uv.lock](../../viper/uv.lock) · [docs](../../viper/docs) · [CONTRIBUTING.md](../../viper/CONTRIBUTING.md) · [.github/workflows/ci.yml](../../viper/.github/workflows/ci.yml)
+**Implementation roots:** [src](../../viper/src) · [pyproject.toml](../../viper/pyproject.toml) · [examples](../../viper/examples) · [lean](../../viper/lean) · [README.md](../../viper/README.md) · [tools](../../viper/tools) · [setup.py](../../viper/setup.py) · [uv.lock](../../viper/uv.lock) · [docs](../../viper/docs) · [CHANGELOG.md](../../viper/CHANGELOG.md) · [Makefile](../../viper/Makefile) · [CONTRIBUTING.md](../../viper/CONTRIBUTING.md) · [.github/workflows/ci.yml](../../viper/.github/workflows/ci.yml)
 
 **Test roots:** [tests](../../viper/tests)
 
@@ -392,6 +392,8 @@ subprocess.run(["lake", "env", "leanchecker", "-v", "Resolution", "Artifact", "P
 (cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_output_paths.py tests/test_output_contract.py)
 # test
 (cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_artifact_validation.py tests/test_authoring.py)
+# test
+(cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/test_process_startup.py::test_repository_launch_sites_use_spawn_safe_subprocess tests/test_documentation.py::test_every_executable_document_fence_has_an_execution_test 'tests/test_documentation_shell.py::test_validation_boundaries_dispatch_owned_gates_and_expand_build_outputs[CONTRIBUTING.md-2]')
 # documentation
 (cd . && python -c 'import ast, sys
 from pathlib import Path

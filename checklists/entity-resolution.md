@@ -6,7 +6,7 @@ Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosin
 
 ## Current review
 
-**ER-PB-03 · Verify keyed metric inputs.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder at `73f6202`. Review [VIPER #52](https://github.com/pvd232/viper/pull/52/files) at `0eb4158` against the first five results below. Check that a substituted row fails and that omitting one supported key prevents certification of the full lookup. ER-PB-05 covers delivery at metric entry.
+**ER-PB-03 · Verify keyed metric inputs.** [BAMI #6](https://github.com/pvd232/bami/pull/6) installed the approved bank decoder at `73f6202`. Review [VIPER #53](https://github.com/pvd232/viper/pull/53/files) at `c7b0a96` against the first five results below. Check that a substituted row fails and that omitting one supported key prevents certification of the full lookup. ER-PB-05 covers delivery at metric entry.
 
 ## What the six results establish
 
