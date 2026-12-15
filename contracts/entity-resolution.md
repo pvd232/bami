@@ -256,17 +256,82 @@ for root in argv[1:]:
 
 #### <nobr><code>ER-PB-02</code></nobr>
 
-**Status:** drafting
+**Status:** review
 
 **Requirement contribution:** Decode GeneProgramBank beside GeneProgram in src/bami/programs.py. Preserve the original key, row and shared gene order required by Profiles.ControlFit.admit_iff.
 
-**Plan:** None
+**Review handoff**
 
-**Current receipt:** None
+**What changed**
+
+- Decode the three named NPZ fields into GeneProgramBank and preserve the ordered keys, gene axis and binary32 weights in immutable storage.
+- Exercise ER-VR-02 with a sparse permuted bank, invalid axes, nonfinite rows, duplicate keys, both signs of zero and mutation isolation. Retain all ER-VR-04 tests.
+
+**Plan deviations:** Profiles.ControlFit.admit_iff assumes faithful decoding. This block checks that premise. VIPER owns the lookup, row witnesses and key coverage in the subsequent blocks.
+
+**Start review:** [Open tested GitHub comparison](https://github.com/pvd232/bami/compare/007e9bb5ad6a2d0c48bbf5f94ceebaef7c0cf7d0...67ea3c2d78a08c0ad16820472feff5ee6e658d3e)
+
+**Review these files**
+
+- [Complete staged diff](../plans/entity-resolution/ER-PB-02/candidate.diff)
+- [GeneProgramBank and typed NPZ loader](../plans/entity-resolution/ER-PB-02/replace/src/bami/programs.py)
+- [Bank decoding and admission tests](../plans/entity-resolution/ER-PB-02/add/tests/programs/bank_cases.py)
+
+**Evidence:** [Passing gate receipt](../evidence/entity-resolution/ER-PB-02/gate-9acf540a.json)
+
+**Decision:** Approve <nobr><code>ER-PB-02</code></nobr>, or return it with findings.
+
+<details>
+<summary>Implementation details</summary>
+
+**Plan:** [plan.toml](../plans/entity-resolution/ER-PB-02/plan.toml)
+
+**Candidate files:** [src/bami/programs.py](../plans/entity-resolution/ER-PB-02/replace/src/bami/programs.py) · [tests/programs/test_bank.py](../plans/entity-resolution/ER-PB-02/add/tests/programs/bank_cases.py)
+
+**Implementation roots:** [src/bami/programs.py](../src/bami/programs.py) · [src/bami/__init__.py](../src/bami/__init__.py) · [pyproject.toml](../pyproject.toml)
+
+**Test roots:** [tests/programs](../tests/programs)
 
 **Dependencies:** <nobr><code>ER-PB-01</code></nobr>
 
-**Next action:** Run the current PairBlock plan.
+**Gate steps:**
+
+```bash
+# typecheck
+(cd . && pyrefly check --python-interpreter-path /Users/machina/Developer/bami/.venv/bin/python src/bami/programs.py tests/programs)
+# test
+(cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/programs)
+# documentation
+(cd . && python -c 'import ast
+from pathlib import Path
+from sys import argv
+for root in argv[1:]:
+    path = Path(root)
+    files = [path] if path.is_file() and path.suffix == '"'"'.py'"'"' else sorted(path.rglob('"'"'*.py'"'"'))
+    if not files:
+        raise SystemExit('"'"'No source files in '"'"' + root)
+    for path in files:
+        tree = ast.parse(path.read_text(), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                if not (ast.get_docstring(node) or '"'"''"'"').strip():
+                    raise SystemExit(f'"'"'{path} lacks documentation for {getattr(node, "name", "module")}'"'"')
+            if isinstance(node, ast.ClassDef):
+                for f in node.body:
+                    if not isinstance(f, ast.AnnAssign) or not isinstance(f.target, ast.Name):
+                        continue
+                    if f.target.id.startswith('"'"'_'"'"'):
+                        continue
+                    if not isinstance(f.value, ast.Call) or not any(k.arg in ('"'"'doc'"'"', '"'"'description'"'"') and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and k.value.value.strip() for k in f.value.keywords):
+                        raise SystemExit(f'"'"'{path} lacks documentation for {node.name}.{f.target.id}'"'"')
+        print(path)' src/bami/programs.py tests/programs)
+# lint
+(cd . && ruff format --check src/bami/programs.py tests/programs)
+# lint
+(cd . && ruff check src/bami/programs.py tests/programs)
+```
+
+</details>
 
 <a id="er-pb-03"></a>
 

@@ -1,0 +1,64 @@
+schema_version = 1
+contract_id = "entity-resolution"
+package_sha256 = "84d36d779b4304052edbe3f954839ed23daddbbbaf4205e43e9bc74570bca4c1"
+pair_block_id = "ER-PB-02"
+baseline_commit = "007e9bb5ad6a2d0c48bbf5f94ceebaef7c0cf7d0"
+change_summary = [
+  "Decode the three named NPZ fields into GeneProgramBank and preserve the ordered keys, gene axis and binary32 weights in immutable storage.",
+  "Exercise ER-VR-02 with a sparse permuted bank, invalid axes, nonfinite rows, duplicate keys, both signs of zero and mutation isolation. Retain all ER-VR-04 tests.",
+]
+deviation_summary = "Profiles.ControlFit.admit_iff assumes faithful decoding. This block checks that premise. VIPER owns the lookup, row witnesses and key coverage in the subsequent blocks."
+
+[[handoff_targets]]
+label = "Complete staged diff"
+source = "plan"
+path = "candidate.diff"
+
+[[handoff_targets]]
+label = "GeneProgramBank and typed NPZ loader"
+source = "plan"
+path = "replace/src/bami/programs.py"
+
+[[handoff_targets]]
+label = "Bank decoding and admission tests"
+source = "plan"
+path = "add/tests/programs/bank_cases.py"
+
+[[actions]]
+operation = "replace"
+source_path = "replace/src/bami/programs.py"
+target_path = "src/bami/programs.py"
+
+[[actions]]
+operation = "add"
+source_path = "add/tests/programs/bank_cases.py"
+target_path = "tests/programs/test_bank.py"
+
+[gate]
+source_roots = ["src/bami/programs.py", "src/bami/__init__.py", "pyproject.toml"]
+test_roots = ["tests/programs"]
+
+[[gate.steps]]
+role = "typecheck"
+working_directory = "."
+argv = ["pyrefly", "check", "--python-interpreter-path", "/Users/machina/Developer/bami/.venv/bin/python", "src/bami/programs.py", "tests/programs"]
+
+[[gate.steps]]
+role = "test"
+working_directory = "."
+argv = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "pythonpath=src", "tests/programs"]
+
+[[gate.steps]]
+role = "documentation"
+working_directory = "."
+argv = ["python", "-c", "import ast\nfrom pathlib import Path\nfrom sys import argv\nfor root in argv[1:]:\n    path = Path(root)\n    files = [path] if path.is_file() and path.suffix == '.py' else sorted(path.rglob('*.py'))\n    if not files:\n        raise SystemExit('No source files in ' + root)\n    for path in files:\n        tree = ast.parse(path.read_text(), filename=str(path))\n        for node in ast.walk(tree):\n            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):\n                if not (ast.get_docstring(node) or '').strip():\n                    raise SystemExit(f'{path} lacks documentation for {getattr(node, \"name\", \"module\")}')\n            if isinstance(node, ast.ClassDef):\n                for f in node.body:\n                    if not isinstance(f, ast.AnnAssign) or not isinstance(f.target, ast.Name):\n                        continue\n                    if f.target.id.startswith('_'):\n                        continue\n                    if not isinstance(f.value, ast.Call) or not any(k.arg in ('doc', 'description') and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and k.value.value.strip() for k in f.value.keywords):\n                        raise SystemExit(f'{path} lacks documentation for {node.name}.{f.target.id}')\n        print(path)", "src/bami/programs.py", "tests/programs"]
+
+[[gate.steps]]
+role = "lint"
+working_directory = "."
+argv = ["ruff", "format", "--check", "src/bami/programs.py", "tests/programs"]
+
+[[gate.steps]]
+role = "lint"
+working_directory = "."
+argv = ["ruff", "check", "src/bami/programs.py", "tests/programs"]
