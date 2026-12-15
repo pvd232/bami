@@ -1,0 +1,13 @@
+{
+  "edge_verdicts": 512,
+  "exact": "ba6912ba1fcf1a490d6119cfe4101552271a99cd477b4a4a3853115f0c26b42e",
+  "native": "95b0a12d1a1295abd4066e73885b75c25093704dba4ddb5b15d89ea6bc3bc3ec",
+  "common": "a162494d82a868496b1df88d7923a483e4cfdee0ce92c54d9bf60eb718390fa7",
+  "native_accepted": 21,
+  "common_accepted": 80,
+  "modified_rejected": 684,
+  "pair_hex": "0x3feccb3ae4138c53",
+  "pair": 0.8998083548180013,
+  "propose_ms": 57.316518,
+  "check_ms": 144.217592
+}

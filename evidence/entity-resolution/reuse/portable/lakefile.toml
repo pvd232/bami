@@ -1,0 +1,10 @@
+name = "portableCosine"
+defaultTargets = ["checkCosine"]
+
+[[lean_lib]]
+name = "Cosine"
+roots = ["Bounds", "Binary64", "Rounding", "Cosine"]
+
+[[lean_exe]]
+name = "checkCosine"
+root = "Main"
