@@ -3,7 +3,7 @@
 Use the recovered December 14 fit and approved checker from the README.
 
     uv run --locked python scripts/verify_center_cosine.py "$BAMI_SAVED_RUN" \
-        "$HOME/verified-diagnostics" --all-pairs
+        "$HOME/verified-diagnostics" --policy portable_cosine --all-pairs
 """
 
 from argparse import ArgumentParser
@@ -23,7 +23,9 @@ def main() -> None:
     parser.add_argument("run", type=Path)
     parser.add_argument("store", type=Path)
     parser.add_argument(
-        "--policy", choices=("bitwise", "absolute", "attribution"), default="bitwise"
+        "--policy",
+        choices=("bitwise", "absolute", "attribution", "portable_cosine"),
+        default="bitwise",
     )
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument(
@@ -40,7 +42,7 @@ def main() -> None:
     )
     # 2. Reserve a fresh run for measurement and independent verification.
     origin = diagnostics.new_origin("inspect_control_programs")
-    # Run cosine_similarity on control_programs.npz and capture its reference.
+    # Run the selected cosine metric on control_programs.npz and capture its reference.
     ref = diagnostics.execute(
         plan,
         root=ROOT,
@@ -59,7 +61,7 @@ def main() -> None:
     record = diagnostics.reload(
         plan, saved, root=ROOT, artifact=artifact, binary=BINARY, store=args.store
     )
-    # 5. Plot the reloaded fields without running cosine_similarity again.
+    # 5. Plot the reloaded fields without recomputing scores.
     report = parent / "diagnostic.svg"
     report.write_text(diagnostic_svg(record), encoding="utf-8")
     print(pointer)

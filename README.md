@@ -47,7 +47,7 @@ pairs among the 19 retained centers in original row order. Each cosine uses
 the shared gene order and fitted weights. The separate `mean_cosine` column
 measures stability across restarts.
 
-The lockfile pins [VIPER 0.7.6b4](https://github.com/pvd232/viper/commit/0fe4dd9900a65b3a29de1b44f787497fcb521ffe)
+The lockfile pins [VIPER 0.7.6b5](https://github.com/pvd232/viper/commit/98a93d281ff8bd4e3b2f9bf7a83f8109083fb441)
 and its source archive digest. Keep this version and the same checker for
 execution and reload. Install Lake with the Lean 4.28.0 toolchain. The
 [build command](src/bami/diagnostics/checker.py) checks the archive before
@@ -66,7 +66,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM
 uv run --locked python -m pytest -q tests/programs
 uv run --locked python scripts/verify_center_cosine.py \
     "$BAMI_SAVED_RUN" "$HOME/verified-diagnostics" \
-    --policy bitwise --all-pairs
+    --policy portable_cosine --all-pairs
 ```
 
 The command prints the saved `reference.json` and `diagnostic.svg` paths.
@@ -74,13 +74,23 @@ Open the SVG in a browser to inspect each measured pair. BAMI renders the
 verified record after reload, without rescoring. Use `--repetitions N` to
 repeat the entire selection and preserve every occurrence. Keep the frozen
 plan and reference in trusted storage separate from the measurement payload.
-`bitwise` requires exact binary64 parity. `absolute` requires agreement
+
+`portable_cosine` uses an integer proposal and a Lean checker. Both workers
+must produce the nearest binary64 value to the exact cosine of the source
+binary32 coordinates, with ties to even. A zero norm gives an undefined
+result. VIPER checks the certificate before writing and on independent
+reload. The same input words and ordered keys therefore give one accepted
+score across hosts. A warm session can reuse this decision while both
+workers keep reporting the verified words for the same plan.
+
+The default `bitwise` policy compares the two local NumPy results exactly.
+BLAS reductions can differ across machines. `absolute` requires agreement
 within 10⁻¹². `attribution` makes a provenance claim only. Every policy
 requires aligned inputs, correct original rows and valid execution evidence.
 
 The [integration tests](tests/programs/test_bound_cosine.py) independently
-compare the 171 distinct pairs with a direct float64 computation, reject
+compare all 171 pairs against local NumPy or the portable word digest, reject
 substitutions and check full lookup coverage separately from the saved pair.
 
 The [saved comparison matrix](reports/verified-centers-2026-12-15/README.md)
-shows all 171 scores from the bitwise run.
+shows all 171 scores from the earlier 0.7.6b4 bitwise run.

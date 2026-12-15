@@ -26,7 +26,7 @@ biological independence open.
 
 ## Reproduce the comparison
 
-Follow the [saved-fit instructions](../../README.md#verified-center-comparison)
+Follow the [saved-fit instructions](https://github.com/pvd232/bami/blob/d2641ae8e8465c1a3cb61b873b367467b67db380/README.md#verified-center-comparison)
 using the [matching VIPER revision](https://github.com/pvd232/viper/commit/0fe4dd9900a65b3a29de1b44f787497fcb521ffe).
 Use `--policy bitwise --all-pairs`. The CLI produces a row for each measurement in
 `diagnostic.svg`. This matrix summarizes the same recorded values. The two
