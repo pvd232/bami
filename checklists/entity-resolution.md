@@ -6,9 +6,9 @@ Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosin
 
 ## Current review
 
-**ER-PB-04 · Mandatory signatures (in review).** ER-PB-01 through 03 are complete. [BAMI #6](https://github.com/pvd232/bami/pull/6) supplied the decoder and [VIPER #53](https://github.com/pvd232/viper/pull/53) installed verified resolution. [VIPER #54](https://github.com/pvd232/viper/pull/54) at `046eb0a` freezes argument order, the concrete input class, the scalar result and the joint key rule. Review [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean) and the [signature tests](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/tests/test_metric_signature.py) together.
+**All seven blocks have implementations. ER-PB-01 through 03 are integrated. ER-PB-04 through 07 passed local acceptance and await review.** Review [VIPER #54](https://github.com/pvd232/viper/pull/54/files) at `7d54609` and [BAMI #7](https://github.com/pvd232/bami/pull/7/files) at `ed1bc66` together. The locked preview still needs the reviewed VIPER checkout on the import path.
 
-**Next is ER-PB-05.** Check the exact objects observed by the verifier at metric entry and preserve the identity of each invocation through reload and reuse. ER-PB-06 checks independent verification and outcomes. ER-PB-07 closes the contract with the saved fit.
+**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately. Keep the approved execution path through human review.
 
 ## What the six results establish
 
@@ -35,6 +35,32 @@ lake env lean -DwarningAsError=true PairBlocks.lean
 lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof Delivery Examples Bridge Probe
 ```
 
+## Reuse and parity
+
+| Claim | Lean result | Runtime evidence |
+|---|---|---|
+| Reuse a checked row | [`inherited_hits` and `entryFromBank_eq`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/CertifiedEntry.lean) | A new assignment still requires ordered roles, keys, scope and the joint rule. The first runtime checks each distinct assignment independently. |
+| Freeze one assignment | [`frozen_inputs` and `repeat_eq`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | [The worker](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/src/viper/_workers/diagnostic.py) retains a private tuple. [Entry tests](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_measurement.py) check object identity and order and reject an unsafe second projection. Each worker initializes independently. |
+| Change the computation | [`replacement_iff`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | The replacement needs the declared relation on reachable inputs. [BAMI](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/src/bami/diagnostics/center_cosine.py) reuses float64 conversion and norms with the scalar dot product in its original order. |
+| Retain each execution | [`accept_iff` and `two_wrong_rejected`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | [Verification tests](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_verification.py) reject two matching wrong assignments and substituted fields before numerical comparison. |
+| Compare once | [`first_iff` and `compare_representatives_iff`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | Each binding and outcome pair contributes one numerical check. The verifier validates every occurrence. A new word or binding receives a fresh decision. |
+
+**Bitwise** compares finite binary64 words including signed zero. **Absolute** allows at most 10⁻¹² with zero relative tolerance. **Attribution** requires eligible outcomes and exact provenance while leaving scalar agreement unspecified. Every policy requires the same correct assignment and the same input-derived undefinedness. The formal entry theorem assumes faithful decoding, stable objects and a trusted executor. The runtime tests exercise those premises.
+
+## Executed review
+
+The saved fit produced **0.8998083548180015** for IDs 13 and 15, rows 7 and 8. Both independent executions had identical binary64 words on this host. The archived reference **0.8998083548180011** differs by about 4.44 × 10⁻¹⁶. The historical comparison meets the absolute bound. A separate direct NumPy check matched all 171 distinct pairs bit for bit in the tested runtime. Full certification accepted 19 keys and rejected an omitted key.
+
+The CPU VM ran Python 3.14.6, NumPy 2.5.5 and Lean 4.28.0. Lean replayed 16 modules. The VIPER focused run passed 337 tests and 7 subtests. The unit and contract suite passed 1,147 tests and 18 subtests with 4 skips. The full BAMI run passed 65 tests including the 49 program tests. Counts overlap.
+
+Each row identifies a separate [offline diagnostic](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/scripts/verify_center_cosine.py) with ten measured occurrences and ten independent verification observations. The owner references and raw payloads remain outside Git.
+
+| Policy | Original diagnostic run | SHA-256 of the observation record |
+|---|---|---|
+| bitwise | `01M9WAVPGHX4VTFV5TN4Q1MVWZ` | `f0efd965058b7c786244a359e5a7aa38148d3c9849328fc0328d6d207a0f50f6` |
+| absolute | `01M9WAVTGCQYX81E07XTRJDBP6` | `48be0ec2a746b371f48b37b90a16646a0442e06492d1e769053c0cedae92eac3` |
+| attribution | `01M9WAVZP81P95QKE7BB26NDMJ` | `8c1e996f2e2314a27b407a68766e3aff37fe9b9d4dd6c96b73db338c2c20f089` |
+
 ## Baseline and ownership
 
 | Evidence | Verified fact | Consequence |
@@ -55,9 +81,9 @@ Coordination stays in private BAMI. Keep local data, run credentials and private
 | [ER-PB-02](#2-fit-interpretation) | ER-02 | Complete | [Admitted bank](https://github.com/pvd232/bami/pull/6) |
 | [ER-PB-03](#3-verified-selection) | ER-01, ER-03 | Complete | [VIPER #53](https://github.com/pvd232/viper/pull/53) verifies keyed selections and complete lookup claims separately. |
 | [ER-PB-04](#4-mandatory-signatures) | ER-05 | In review | [VIPER #54](https://github.com/pvd232/viper/pull/54) checks ordered roles and the joint rule. |
-| [ER-PB-05](#5-bound-measurements) | ER-06 | Next | Prove correspondence at entry and retain each original invocation. |
-| [ER-PB-06](#6-independent-verification) | ER-07, ER-08 | Planned | Reject invalid bindings before comparing values. Distinguish undefined results from failures. |
-| [ER-PB-07](#7-saved-fit-diagnostic) | ER-AC-01 | Planned | Reload the saved pair. Separately certify all 19 keys and reject one omission. |
+| [ER-PB-05](#5-bound-measurements) | ER-06 | In review | [Checked delivery and occurrence identity](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_measurement.py). |
+| [ER-PB-06](#6-independent-verification) | ER-07, ER-08 | In review | [Independent verification and failure cases](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_verification.py). |
+| [ER-PB-07](#7-saved-fit-diagnostic) | ER-AC-01 | In review | [Reload the pair and check all 19 keys](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/tests/programs/test_bound_cosine.py). |
 
 The [earlier generated checklist](https://github.com/pvd232/bami/blob/583b0283853d526f85b05eec0faae5fbad505c0c/checklists/entity-resolution.md) preserves the original review history.
 
@@ -109,7 +135,7 @@ python -m pytest -q tests/test_entity_resolution.py
 
 **ER-PB-04 · VIPER** · After ER-PB-03 · ER-05
 
-In [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean), `eligible_iff` relates the role and key check to `Delivery.Call.Eligible`. `authorization_iff` additionally requires a matching callable, successful batch verification and an exact projection of the observed arguments. The Python handoff of those objects remains an ER-PB-05 obligation.
+In [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean), `eligible_iff` relates the role and key check to `Delivery.Call.Eligible`. `authorization_iff` additionally requires a matching callable, successful batch verification and an exact projection of the observed arguments. ER-PB-05 checks that handoff in the actual worker.
 
 **ER-VR-05 · Eligibility.** [`Signature.correct` and `Call.Eligible`](../contracts/entity-resolution/Delivery.lean) require the ordered names and the joint predicate. `test_derive_ordered_roles` must inspect the pinned callable and round-trip the real parameter order and types. `test_reject_incomplete_signature` must reject ambiguity, unsupported call conventions and a joint constraint violation even when each argument passes individually. Test both alias policies.
 
@@ -163,9 +189,10 @@ BAMI_SAVED_RUN="${BAMI_SAVED_RUN:?Set the recovered run root}" python -m pytest 
 
 ## Integration gate
 
-On the verified VIPER integration revision run `make check` in its activated environment. In an isolated BAMI environment install that revision and verify the import location before the final check. Use the recovered run directory containing `gpu/experiments` and `stages`. Phase 7 must fail explicitly on missing input, a digest mismatch, a skipped saved-run case or an unresolved receipt. The offline fit alone establishes a numeric reference. Reconstruct original producer evidence from the immutable run and its authorized store if the local recovery copy lacks metadata.
+On the verified VIPER integration revision run `make check` in its activated environment. Follow the [review setup](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/README.md#verified-center-comparison) and verify the import location before the final check. Use the recovered run directory containing `gpu/experiments` and `stages`. Phase 7 must fail explicitly on missing input, a digest mismatch, a skipped saved-run case or an unresolved receipt. The offline fit alone establishes a numeric reference. Reconstruct original producer evidence from the immutable run and its authorized store if the local recovery copy lacks metadata.
 
 ```bash
+export VIPER_CHECKER="${VIPER_CHECKER:?Set the reviewed Lean executable}"
 export BAMI_SAVED_RUN="${BAMI_SAVED_RUN:?Set the recovered run root}"
 test -s "$BAMI_SAVED_RUN/stages/fit_control_programs/control_programs/control_programs.npz" &&
 python -m pytest -q tests/programs/test_bound_cosine.py &&

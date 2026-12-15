@@ -2,9 +2,9 @@
 
 ## 1. Status
 
-**ER-PB-04 · Mandatory signatures (in review).** ER-PB-01 through 03 are complete. [BAMI #6](https://github.com/pvd232/bami/pull/6) supplied the decoder and [VIPER #53](https://github.com/pvd232/viper/pull/53) installed verified resolution. [VIPER #54](https://github.com/pvd232/viper/pull/54) at `046eb0a` freezes argument order, the concrete input class, the scalar result and the joint key rule. Review [MetricSignature.lean](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/lean/MetricSignature.lean) and the [signature tests](https://github.com/pvd232/viper/blob/046eb0a7df24cc89e31149c1f061e97cb38776c3/tests/test_metric_signature.py) together.
+**All seven blocks have implementations. ER-PB-01 through 03 are integrated. ER-PB-04 through 07 passed local acceptance and await review.** Review [VIPER #54](https://github.com/pvd232/viper/pull/54/files) at `7d54609` and [BAMI #7](https://github.com/pvd232/bami/pull/7/files) at `ed1bc66` together. The locked preview still needs the reviewed VIPER checkout on the import path.
 
-**Next is ER-PB-05.** Check the exact objects observed by the verifier at metric entry and preserve the identity of each invocation through reload and reuse. ER-PB-06 checks independent verification and outcomes. ER-PB-07 closes the contract with the saved fit.
+**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately. Keep the approved execution path through human review.
 
 The [live checklist](../checklists/entity-resolution.md) maps the [six results](../checklists/entity-resolution.md#what-the-six-results-establish) to executable tests. [PairBlocks.lean](entity-resolution/PairBlocks.lean) proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
 
@@ -34,13 +34,13 @@ Here $A$ fixes the available artifact and its interpretation, $k$ is the request
 
 For BAMI, define the expected value independently from the decoded arrays. A row witness $j$ for key $k$ must satisfy `retained_cluster_ids[j] == k`. The observed program must reproduce `gene_ids` in order and every float32 bit of `programs[j, :]`. Check those fields directly against the source. A successful check for two requested keys establishes those selections. Certifying a lookup for every key also requires coverage of the entire supported domain and correct absence outside it.
 
-The separate Lean checker proves the decoded row and gene order in `Profiles.ControlFit.exact_source`. The delivery model describes parameter entry in `Delivery.Call.entry_iff`. The reviewed design calls for each worker to check the ordered arguments against the independent request and the signature’s joint rules, then call the pinned function with the same tuple. Production integration remains open. Faithful decoding, actual selection history and stable Python objects through entry remain runtime obligations.
+The separate Lean checker proves the decoded row and gene order in `Profiles.ControlFit.exact_source`. The delivery model describes parameter entry in `Delivery.Call.entry_iff`. The reviewed design calls for each worker to check the ordered arguments against the independent request and the signature’s joint rules, then call the pinned function with the same tuple. The opt-in worker implements this path pending review. Faithful decoding, actual selection history and stable Python objects through entry remain runtime obligations.
 
-## Current gap
+## Baseline before this change
 
 The current [BAMI diagnostic](../src/bami/diagnostics/control_programs.py) selects rows itself. The saved report describes stability within a cluster. This contract adds a comparison **between two retained centers**. The first missing connection is from a pinned artifact to an independently checkable local key and selected row. The [VIPER output declaration](https://github.com/pvd232/viper/blob/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2/src/viper/outputs.py#L16-L53) permits any loader return value. Its [ordinary validation path](https://github.com/pvd232/viper/blob/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2/src/viper/artifact_loaders.py#L163-L178) records loadability.
 
-**Current path** for requesting IDs 13 and 15.
+**Original path** for requesting IDs 13 and 15.
 
 ```mermaid
 flowchart TD
@@ -82,13 +82,13 @@ The producer supplies a fit. The diagnostic names the ordered pair. Each worker 
 
 | Model | Data and responsibility |
 |---|---|
-| BAMI `GeneProgram` · proposed | A frozen dataclass with `gene_ids: tuple[str, ...]` and `weights: NDArray[np.float32]`. For $n$ genes, one row has shape `(n,)`. Preserve order and scale in an independent snapshot backed by immutable bytes. VIPER keeps the source and key in the binding. |
-| BAMI `GeneProgramBank` · proposed | For $K$ retained programs and $n$ genes, read `retained_cluster_ids: int32[K]`, `programs: float32[K,n]` and `gene_ids: str[n]` from the [fit writer](../src/bami/data/control_programs.py). Validate distinct IDs, finite values and both axes. The decoder returns named columns. VIPER selects the row. |
-| VIPER `OutputSpec` · extend | Retain `loader: CallableRef`. Freeze the returned type, key column, row fields, shared fields and decoder dependencies with the consuming plan. Use the producer evidence already stored for this artifact. |
-| VIPER `MetricSpec` · extend | Require `signature` with ordered names, role types and result representation. For the proposed `cosine_similarity(left: GeneProgram, right: GeneProgram) -> float`, derive two roles from the annotated function. Freeze the zero-norm rule and comparator. |
-| VIPER `MetricBinding` · proposed use | For each ordered role store the originating producer reference, named output, file identity, frozen interpretation identity and typed local key. Encode references using VIPER's existing canonical serialization. Use the original producer through reuse. |
-| VIPER `Measurement` and worker receipts · extend | Carry `invocation_id` identifying the occurrence within the stage and metric, plus `binding` or its immutable reference. Both receipts commit their actual assignments. Preserve run, attempt, stage, metric, implementation and configuration. |
-| BAMI comparison field · proposed | The ordered pair keys the comparison. A measured field holds the scalar and exact occurrence locator. An undefined field holds the declared reason. Keep `mean_cosine` for restart consistency. |
+| BAMI `GeneProgram` | A frozen dataclass with `gene_ids: tuple[str, ...]` and `weights: NDArray[np.float32]`. For $n$ genes, one row has shape `(n,)`. Preserve order and scale in an independent snapshot backed by immutable bytes. VIPER keeps the source and key in the binding. |
+| BAMI `GeneProgramBank` | For $K$ retained programs and $n$ genes, read `retained_cluster_ids: int32[K]`, `programs: float32[K,n]` and `gene_ids: str[n]` from the [fit writer](../src/bami/data/control_programs.py). Validate distinct IDs, finite values and both axes. The decoder returns named columns. VIPER selects the row. |
+| VIPER `OutputSpec` | Retain `loader: CallableRef`. Freeze the returned type, key column, row fields, shared fields and decoder dependencies with the consuming plan. Use the producer evidence already stored for this artifact. |
+| VIPER `MetricSpec` | Require `signature` with ordered names, role types and result representation. For the proposed `cosine_similarity(left: GeneProgram, right: GeneProgram) -> float`, derive two roles from the annotated function. Freeze the zero-norm rule and comparator. |
+| VIPER `Observation.binding` | For each ordered role store the originating producer reference, named output, file identity, frozen interpretation identity and typed local key. Encode references using VIPER's existing canonical serialization. Use the original producer through reuse. |
+| VIPER `Observation` and `Execution` | Carry an ordinal identifying the occurrence within the stage and metric, plus `binding` or its immutable reference. Both receipts commit their actual assignments. Preserve run, attempt, stage, metric, implementation and configuration. |
+| BAMI comparison field | The ordered pair keys the comparison. A measured field holds the scalar and exact occurrence locator. An undefined field holds the declared reason. Keep `mean_cosine` for restart consistency. |
 
 At construction, reject a bare string before converting the axis to a tuple. Require at least one ID. Check that every element is a nonempty string before checking uniqueness so an unhashable element raises the same `ValueError` as other invalid IDs. A zero vector is a valid program. The metric owns the zero-norm rule.
 
@@ -102,15 +102,15 @@ At construction, reject a bare string before converting the axis to a tuple. Req
 
 ## 5. Persisted evidence
 
-Paths below are relative to the owning run. The proposed occurrence key augments the existing storage scheme. Each writer must preserve a unique address for repeated applications of the metric.
+The opt-in [diagnostic API](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/src/viper/diagnostics.py) keeps the measurement, verification and field projection together under one content identity. The existing context worker retains its original schema. See the [proof and parity checklist](../checklists/entity-resolution.md#reuse-and-parity).
 
-| Writer | Retained record | Reader and verification |
-|---|---|---|
-| Stage finalization | `stages/fit_control_programs/resolved.yaml` and the selected output in its immutable snapshot | Loader verifies the original stage, output, byte count and digest. |
-| Plan authoring | Frozen stage output or consumer input interpretation, function and metric declaration in the run plan and its referenced specifications | Both workers and the verifier resolve the same declaration. |
-| Measurement writer | `attempts/<attempt>/measurements/<stage>.<metric>.jsonl` with proposed per-record invocation ID and binding | The field locator selects an exact occurrence. Repeated equal values retain distinct locators. |
-| Verification writer | Proposed `attempts/<attempt>/metric_verification/<stage>.<metric>.<invocation>.yaml` with both receipts and their comparison | Reload verifies identity and assignment before the outcome. The verifier rejects stale or duplicated occurrences. |
-| Diagnostic evidence writer | The diagnostic signature links each component to a measurement and its occurrence. A declared undefined result retains its reason and binding separately. | Reconstruct the expected field from the ordered pair. Keep the journal link anchored to the same evidence. |
+| Record | Contents and verification |
+|---|---|
+| Original publication inventory and attempt | [Recovery](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/src/bami/diagnostics/saved_fit.py) authenticates the producer, snapshot, named output and exact bytes. |
+| `plan.json` | The source, interpretation, inventory identity, metric declaration, calls, runtime, checker pin and comparison policy are frozen before scoring. |
+| `attempts/<attempt>/<stage>/authorization.json` | The parent reserves the origin and two separate execution identities before entry. A crash can leave an indeterminate attempt. A retry needs a fresh origin. |
+| `attempts/<attempt>/<stage>/observations.json` | Every field addresses its own production execution and ordinal. Both batches retain ordered role, key and row witnesses with the original producer. |
+| `reference.json` | A trusted caller retains the original content identity and authorization independently. Reuse reloads and checks the original record. `select("center_cosine")` follows the exact field rather than searching by score. |
 
 ## 6. Verification
 
@@ -126,7 +126,7 @@ Paths below are relative to the owning run. The proposed occurrence key augments
 | <nobr><code>ER-VR-08</code></nobr> | A substituted participant in either or both workers yields zero comparator calls. |
 | <nobr><code>ER-VR-AC-01</code></nobr> | Reload the saved pair through the diagnostic field and reject a foreign occurrence. |
 
-The [package](entity-resolution.toml) names the planned tests and rejection predicates. Generated test links identify implementation targets. The ER-VR-04 cases passed on the installed revision. All later runtime tests remain implementation obligations.
+The [package](entity-resolution.toml) defines the rejection predicates. The [executed checklist](../checklists/entity-resolution.md#executed-review) identifies both tested revisions, the numerical policy and the original runs. Human review remains the integration decision.
 
 ## 7. Propagation
 
