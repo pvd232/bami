@@ -12,6 +12,26 @@ The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
+## Packed diagnostics and visualization
+
+**Ready for review.** [VIPER #56](https://github.com/pvd232/viper/pull/56) at `6aa235d` and [BAMI #8](https://github.com/pvd232/bami/pull/8) at `504b98a` implement the [packed prototype](https://github.com/pvd2112/viper/commit/bdb959aff158fd0293a4fd5130f61596abe8fc10) in the verified diagnostic path. The diagnostic belongs to the VIPER library version that wrote it. Reject older metric plans with missing signatures and require the pinned checker on reload.
+
+| Step | Acceptance evidence | Status |
+|---|---|---|
+| Freeze and check the complete plan | `MetricSignature.checkAll_iff` covers every ordered assignment. A wrong final role or an inadmissible pair permits zero calls. | Passed |
+| Encode and certify once per worker | `Codec.frame_roundtrip`, `Codec.encoded_ER01`, `Probe.header_roundtrip` and `Probe.packed_entry_eq` connect the bytes to complete coverage and slot reuse. Test independent axes, witnesses, truncated frames, stale replies and process exit. | Passed |
+| Execute and reload | `entryFromBank_eq`, `repeat_eq`, `accept_iff` and `compare_representatives_iff` support immutable reuse. Keep separate executions and every original field, role, key, row, outcome and ordinal. | Passed |
+| Render from the original measurement | Reload the recorded diagnostic and compare each plotted field and full precision score with its original occurrence. Show undefined outcomes explicitly. | Passed |
+| Quantify the benefit | Check every saved pair against direct float64 arithmetic and separate preparation, repeated scoring, two-worker execution, reload and rendering. | Passed |
+
+Independent numerical policies stay explicit. A successful check of one pair gives no coverage for other keys. The trusted runtime still owns source authentication, faithful encoding, actual argument delivery and rendering. Human review precedes integration.
+
+[All 171 results](https://github.com/pvd232/bami/blob/504b98af7b51b7d1c39bc0b8194508f868efcf78/reports/verified-centers-2026-12-15/README.md) matched direct NumPy bit for bit on the saved fit. [Execution and reload](../evidence/entity-resolution/reuse/packed/README.md) fell from 75.938 s to 2.152 s. Both numbers include independent measurement and verification. The plot takes another 5.08 ms.
+
+All 16 VIPER CI checks passed, including eight integration shards. Lean replayed 18 modules. The local VIPER check passed 1,147 tests with 4 skipped and 505 deselected. The Linux VM passed all 67 BAMI tests, the default comparison and all three policies for the full fit. The affected BAMI type check reported only a PyYAML stub warning. The wider check still reports errors in unrelated scripts.
+
+**Next decision.** Review the two changes together. The [Lean expansion plan](https://github.com/pvd232/viper/blob/6aa235d5233ca412954fe9981bf318d900234c68/docs/explanation/lean-provenance.md) starts by replacing the duplicate diagnostic score with an occurrence reference, then extends the same model to stages, artifacts and benchmarks. Measure each change against the saved sweep before retiring its predecessor.
+
 ## What the six results establish
 
 The [approved design](../contracts/entity-resolution/D2.md) and [executable Lean declarations and examples](../contracts/entity-resolution/PairBlocks.lean) define the model. The [acceptance criteria](../contracts/entity-resolution.toml) name the runtime tests for each premise. The [workspace](entity-resolution.toml) places those requirements in order.
