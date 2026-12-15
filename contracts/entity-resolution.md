@@ -2,9 +2,11 @@
 
 ## 1. Status
 
-**All seven blocks have implementations. ER-PB-01 through 03 are integrated. ER-PB-04 through 07 passed local acceptance and await review.** Review [VIPER #54](https://github.com/pvd232/viper/pull/54/files) at `7d54609` and [BAMI #7](https://github.com/pvd232/bami/pull/7/files) at `ed1bc66` together. The locked preview still needs the reviewed VIPER checkout on the import path.
+**All seven blocks passed review and are merged.** [VIPER #54](https://github.com/pvd232/viper/pull/54) integrated `7d54609` into `preview/0.7.6b2` at [`b54a7e5`](https://github.com/pvd232/viper/commit/b54a7e54f6245d237185b02705329009f7d573bc). [BAMI #7](https://github.com/pvd232/bami/pull/7) integrated `ed1bc66` into `manual/normalize-atlas` at [`484c1a0`](https://github.com/pvd232/bami/commit/484c1a0f442d8b22f7d58e04deaa6d63c74e688d). Both merge trees match the reviewed revisions.
 
-**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately. Keep the approved execution path through human review.
+The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API. Use the [checkout setup](https://github.com/pvd232/bami/blob/484c1a0f442d8b22f7d58e04deaa6d63c74e688d/README.md#verified-center-comparison) with the merged VIPER source.
+
+**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
 The [live checklist](../checklists/entity-resolution.md) maps the [six results](../checklists/entity-resolution.md#what-the-six-results-establish) to executable tests. [PairBlocks.lean](entity-resolution/PairBlocks.lean) proves the fit-specific entry guarantee against the [pinned D2 model](entity-resolution/D2.md).
 
@@ -34,7 +36,7 @@ Here $A$ fixes the available artifact and its interpretation, $k$ is the request
 
 For BAMI, define the expected value independently from the decoded arrays. A row witness $j$ for key $k$ must satisfy `retained_cluster_ids[j] == k`. The observed program must reproduce `gene_ids` in order and every float32 bit of `programs[j, :]`. Check those fields directly against the source. A successful check for two requested keys establishes those selections. Certifying a lookup for every key also requires coverage of the entire supported domain and correct absence outside it.
 
-The separate Lean checker proves the decoded row and gene order in `Profiles.ControlFit.exact_source`. The delivery model describes parameter entry in `Delivery.Call.entry_iff`. The reviewed design calls for each worker to check the ordered arguments against the independent request and the signature’s joint rules, then call the pinned function with the same tuple. The opt-in worker implements this path pending review. Faithful decoding, actual selection history and stable Python objects through entry remain runtime obligations.
+The separate Lean checker proves the decoded row and gene order in `Profiles.ControlFit.exact_source`. The delivery model describes parameter entry in `Delivery.Call.entry_iff`. The reviewed design calls for each worker to check the ordered arguments against the independent request and the signature’s joint rules, then call the pinned function with the same tuple. The merged opt-in worker implements this path. Faithful decoding, actual selection history and stable Python objects through entry remain runtime obligations.
 
 ## Baseline before this change
 
@@ -126,7 +128,7 @@ The opt-in [diagnostic API](https://github.com/pvd2112/viper/blob/7d546095e418ac
 | <nobr><code>ER-VR-08</code></nobr> | A substituted participant in either or both workers yields zero comparator calls. |
 | <nobr><code>ER-VR-AC-01</code></nobr> | Reload the saved pair through the diagnostic field and reject a foreign occurrence. |
 
-The [package](entity-resolution.toml) defines the rejection predicates. The [executed checklist](../checklists/entity-resolution.md#executed-review) identifies both tested revisions, the numerical policy and the original runs. Human review remains the integration decision.
+The [package](entity-resolution.toml) defines the rejection predicates. The [executed checklist](../checklists/entity-resolution.md#executed-review) identifies both tested revisions, the numerical policy and the original runs. The researcher approved both revisions before integration.
 
 ## 7. Propagation
 

@@ -4,11 +4,13 @@
 
 Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosine_similarity` and reload a diagnostic field linked to its exact measurement. The evidence must identify the original fit, lookup rule, ordered keys and both executions. Reversing the keys in both receipts must fail before any numerical comparison. The [contract](../contracts/entity-resolution.md) defines this guarantee.
 
-## Current review
+## Integration status
 
-**All seven blocks have implementations. ER-PB-01 through 03 are integrated. ER-PB-04 through 07 passed local acceptance and await review.** Review [VIPER #54](https://github.com/pvd232/viper/pull/54/files) at `7d54609` and [BAMI #7](https://github.com/pvd232/bami/pull/7/files) at `ed1bc66` together. The locked preview still needs the reviewed VIPER checkout on the import path.
+**All seven blocks passed review and are merged.** [VIPER #54](https://github.com/pvd232/viper/pull/54) integrated `7d54609` into `preview/0.7.6b2` at [`b54a7e5`](https://github.com/pvd232/viper/commit/b54a7e54f6245d237185b02705329009f7d573bc). [BAMI #7](https://github.com/pvd232/bami/pull/7) integrated `ed1bc66` into `manual/normalize-atlas` at [`484c1a0`](https://github.com/pvd232/bami/commit/484c1a0f442d8b22f7d58e04deaa6d63c74e688d). Both merge trees match the reviewed revisions.
 
-**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately. Keep the approved execution path through human review.
+The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API. Use the [checkout setup](https://github.com/pvd232/bami/blob/484c1a0f442d8b22f7d58e04deaa6d63c74e688d/README.md#verified-center-comparison) with the merged VIPER source.
+
+**Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
 ## What the six results establish
 
@@ -51,7 +53,7 @@ lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof D
 
 The saved fit produced **0.8998083548180015** for IDs 13 and 15, rows 7 and 8. Both independent executions had identical binary64 words on this host. The archived reference **0.8998083548180011** differs by about 4.44 × 10⁻¹⁶. The historical comparison meets the absolute bound. A separate direct NumPy check matched all 171 distinct pairs bit for bit in the tested runtime. Full certification accepted 19 keys and rejected an omitted key.
 
-The CPU VM ran Python 3.14.6, NumPy 2.5.5 and Lean 4.28.0. Lean replayed 16 modules. The VIPER focused run passed 337 tests and 7 subtests. The unit and contract suite passed 1,147 tests and 18 subtests with 4 skips. The full BAMI run passed 65 tests including the 49 program tests. Counts overlap.
+All 16 GitHub checks passed on [VIPER #54](https://github.com/pvd232/viper/pull/54/checks). The CPU VM ran Python 3.14.6, NumPy 2.5.5 and Lean 4.28.0. Lean replayed 16 modules. The VIPER focused run passed 337 tests and 7 subtests. The unit and contract suite passed 1,147 tests and 18 subtests with 4 skips. The full BAMI run passed 65 tests including the 49 program tests. Counts overlap.
 
 Each row identifies a separate [offline diagnostic](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/scripts/verify_center_cosine.py) with ten measured occurrences and ten independent verification observations. The owner references and raw payloads remain outside Git.
 
@@ -80,10 +82,10 @@ Coordination stays in private BAMI. Keep local data, run credentials and private
 | [ER-PB-01](#1-gene-program-value) | ER-04 | Complete | [Immutable gene program](https://github.com/pvd232/bami/pull/5) |
 | [ER-PB-02](#2-fit-interpretation) | ER-02 | Complete | [Admitted bank](https://github.com/pvd232/bami/pull/6) |
 | [ER-PB-03](#3-verified-selection) | ER-01, ER-03 | Complete | [VIPER #53](https://github.com/pvd232/viper/pull/53) verifies keyed selections and complete lookup claims separately. |
-| [ER-PB-04](#4-mandatory-signatures) | ER-05 | In review | [VIPER #54](https://github.com/pvd232/viper/pull/54) checks ordered roles and the joint rule. |
-| [ER-PB-05](#5-bound-measurements) | ER-06 | In review | [Checked delivery and occurrence identity](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_measurement.py). |
-| [ER-PB-06](#6-independent-verification) | ER-07, ER-08 | In review | [Independent verification and failure cases](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_verification.py). |
-| [ER-PB-07](#7-saved-fit-diagnostic) | ER-AC-01 | In review | [Reload the pair and check all 19 keys](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/tests/programs/test_bound_cosine.py). |
+| [ER-PB-04](#4-mandatory-signatures) | ER-05 | Complete | [VIPER #54](https://github.com/pvd232/viper/pull/54) checks ordered roles and the joint rule. |
+| [ER-PB-05](#5-bound-measurements) | ER-06 | Complete | [Checked delivery and occurrence identity](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_measurement.py). |
+| [ER-PB-06](#6-independent-verification) | ER-07, ER-08 | Complete | [Independent verification and failure cases](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_verification.py). |
+| [ER-PB-07](#7-saved-fit-diagnostic) | ER-AC-01 | Complete | [Reload the pair and check all 19 keys](https://github.com/pvd232/bami/blob/ed1bc66fa45e171ecc5710ce971142383042ff53/tests/programs/test_bound_cosine.py). |
 
 The [earlier generated checklist](https://github.com/pvd232/bami/blob/583b0283853d526f85b05eec0faae5fbad505c0c/checklists/entity-resolution.md) preserves the original review history.
 
