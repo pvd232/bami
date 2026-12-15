@@ -1,28 +1,30 @@
-# Portable metrics · Implementation checklist
+# Restart separation checklist
 
-[Contract and acceptance data](../contracts/portable-metrics.md) · [VIPER baseline](https://github.com/pvd232/viper/tree/530f34701ec74f22410120ba92fb415d94f57782/lean) · [BAMI baseline](https://github.com/pvd232/bami/tree/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9)
+[Scientific contract](../contracts/portable-metrics.md) · [VIPER implementation progress](https://github.com/pvd232/viper/blob/feat/portable-metrics/checklists/portable-metrics.md) · [Pinned placement rules](https://github.com/pvd232/viper/blob/64fb754e3d57e0495da70c60dd9d85e2784227cf/checklists/portable-metrics.md#where-files-go)
 
-**Start with PM-01.** The existing [cosine proof](https://github.com/pvd232/viper/blob/530f34701ec74f22410120ba92fb415d94f57782/lean/Portable/Cosine.lean) provides a worked example. These boxes track the new generalization. Work in order, keeping the current execution path available during development.
+The two repositories share step IDs. Only the application work is tracked here. A change in one repository leaves the other repository’s checks open until its own evidence is available.
 
-## Lean language and proofs
+## Work in private BAMI
 
-- [ ] **PM-01 · Typed expression language** — VIPER, proposed `lean/Portable/Expression.lean`. Represent the four prepared roles and the expanded separation formula. Accept squared distance using the same constructors. Reject a scalar in a dot product and incompatible axes. Keep all BAMI names in examples.
-- [ ] **PM-02 · Exact semantics** — VIPER, Lean evaluator. Check rational constants, signs, cancellation and every coordinate. For two different unit basis vectors, identical assignments across restarts give a gap of 1, a swap gives −1 and identical programs give 0. Reject a missing role.
-- [ ] **PM-03 · Compositional proof** — VIPER, Lean. Prove evaluator correctness for every constructor by induction. Replay the theorem for both example formulas and inspect its axioms. A changed subtraction order must fail on a signed example.
-- [ ] **PM-04 · Verified optimization** — VIPER, Lean. Prove the four-dot and one-dot forms agree for all aligned inputs in exact arithmetic. Exercise both gap-only and full-output requests. Reject a rewrite that drops a requested intermediate.
-- [ ] **PM-05 · Collections and restart means** — VIPER owns the mean and its proof. BAMI owns grouping and eligibility. Test unequal counts, repeated equal vectors at distinct positions, missing programs and a mean whose norm differs from one. Reject reordered axes and duplicate source positions.
-- [ ] **PM-06 · Portable encoding** — VIPER, Lean checker and numerical backend. Prove the acceptance equivalence, existence, uniqueness and cross-host parity. Check halfway ties, exact and signed zeros, subnormals, overflow and undefined reasons. Reject two matching proposals one representable step away from the correct answer.
+- [ ] **PM-05 · Select candidates.** Use the [source grouping rule](../contracts/portable-metrics.md#pm-05--candidate-selection) with the VIPER collection primitive. Compare candidate positions and counts against the original assignment matrix. Exercise unequal group sizes, absent programs, duplicate witnesses, distinct identical vectors and nonunit means. Reject reordered genes and renormalized means.
+- [ ] **PM-09 · Reproduce the comparison table.** After PM-08 and the BAMI part of PM-05, pin the implementing VIPER revision and both approved checker builds. Recheck all 171 portable center scores. Run the [three comparison rules](../contracts/portable-metrics.md#reference-and-comparison-rules) over the 51 pairs and 1,978 rows. Reject a missing comparison replaced by a duplicate. Reload independently on both hosts and retain the keyed comparison report.
 
-## Python and evidence
+## Where files go
 
-- [ ] **PM-07 · Python authoring** — VIPER. Compare extracted trees with independent Lean examples for separation and squared distance. Round-trip the versioned expression. Detect a changed role or constant and reject unsupported operations. Both examples use the same expression verifier.
-- [ ] **PM-08 · Provenance integration** — VIPER. Bind checked results to the plan and exact occurrences. Publish and reload in a fresh process. Reject swapped roles with an equal scalar, a changed expression, stale owner or substituted checker. Recheck the existing 171 portable center scores.
-- [ ] **PM-09 · Saved-fit reproduction** — BAMI. Pin the VIPER revision and both checker builds. Run the [three comparison rules](../contracts/portable-metrics.md#reference-and-comparison-rules) for all 51 pairs and 1,978 rows. Retain a keyed comparison report. Show that a duplicate replacing a missing row fails even when totals match.
+Use the same `portable-metrics` slug for the [contract](../contracts/portable-metrics.md), [checklist](portable-metrics.md) and evidence. Keep the scientific data, application-specific scripts and results in private BAMI. Work from the [application baseline](https://github.com/pvd232/bami/tree/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9) for executable changes.
 
-## Commit tracking
+| Purpose | Location and naming |
+|---|---|
+| Reusable assertions and small examples | [Program tests](https://github.com/pvd232/bami/tree/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9/tests/programs) using `test_<behavior>.py`. Use synthetic inputs for everyday regressions. |
+| Saved-fit verification and benchmarks | [Application scripts](https://github.com/pvd232/bami/tree/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9/scripts) using `verify_<behavior>.py` and `benchmark_<behavior>.py`. Include the reproduction command. Follow the [script conventions](../scripts/AGENTS.md). |
+| Retained evidence | `evidence/portable-metrics/PM-09/<run-id>/` for a small summary or manifest. Use `PM-05` for selection checks. Preserve a distinct run ID or attempt for each rerun. |
+| Scientific interpretation | [Reports](../reports/) link to the exact inputs, measurement addresses and verification records behind the displayed values. |
+| Large or generated outputs | Use the [configured VIPER storage](https://github.com/pvd232/bami/blob/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9/viper.toml) for durable run artifacts. Retain version pointers and digests in Git after verified publication. Keep local scratch and short-lived logs out of Git. |
 
-Use the step ID in each implementing commit subject, for example `[PM-04] Prove the separation rewrite`. For a combined commit, use one `PairBlock: PM-04` style trailer per covered step. A step may span several commits or repositories. Preserve its ID when squashing. These labels live in Git history and require no release tags.
+A step ID identifies the change. A run ID identifies an execution. The storage prefix belongs to the workspace configuration. Keep those three identities separate.
 
-Check a box when its listed checks pass. Append the repository and linked commit SHA, the check result and any evidence link to that item. Reopen it if a later change invalidates the evidence. A documentation commit alone leaves implementation boxes open.
+## Close a step
 
-Use normal Git review and the checks above. Skip the formal gate runner, generated plans, receipts and per-step approval rounds. Keep the scientific data and acceptance records in private BAMI.
+Use `[PM-05]` or `[PM-09]` in the implementing commit subject. A combined commit can carry one `PairBlock` trailer per step. Preserve IDs when squashing. Record the tested BAMI and VIPER commits, command, host, inputs, checker digest, result and evidence link beside each completed item or in its linked summary. Reopen the item when the evidence becomes stale.
+
+This work uses ordinary Git review, focused proofs and tests. The existing [reuse proof](../evidence/entity-resolution/reuse/production/MetricReuse.lean) stays at its historical address. New reusable checks live with source or tests.

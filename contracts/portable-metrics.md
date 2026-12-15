@@ -1,41 +1,14 @@
-# Portable metric expressions in VIPER
+# BAMI restart separation
 
-**Scope** · Nine planned steps, starting with Lean. [Implementation checklist](../checklists/portable-metrics.md) · [Existing entity resolution contract](entity-resolution.md)
+**Scientific acceptance contract** · [BAMI checklist](../checklists/portable-metrics.md) · [Entity resolution](entity-resolution.md) · [VIPER specification](https://github.com/pvd232/viper/blob/64fb754e3d57e0495da70c60dd9d85e2784227cf/contracts/portable-metrics.md)
 
-## Guarantee
+## Responsibility
 
-For the same versioned expression, authenticated inputs and numerical policy, every supported execution environment must produce **identical binary64 bits for each requested scalar or the same declared undefined reason**. VIPER must reject an incorrect answer even when two independent workers agree on it.
+BAMI must reproduce every eligible restart comparison for the frozen panel from its original candidate rows. For each field, retain enough evidence to recover its ordered source occurrences and check its exact value under the linked portable specification. A correct number with a substituted binding fails verification.
 
-A metric author composes typed operations. VIPER defines their mathematical meaning. Lean verifies the transformations and the numerical acceptance rule. BAMI supplies the first application, restart separation. A new formula composed entirely of supported operations must run through the same verifier without a new metric-specific branch or proof.
+VIPER owns the expression language, arithmetic, proofs, Python authoring and verification. Its [checklist](https://github.com/pvd232/viper/blob/64fb754e3d57e0495da70c60dd9d85e2784227cf/checklists/portable-metrics.md) tracks PM-01 through PM-08. The linked revision fixes the specification. The [existing BAMI pin](https://github.com/pvd232/bami/blob/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9/pyproject.toml#L13) establishes the cosine baseline. PM-09 will record the implementing library revision and checker digests separately.
 
-## Meaning of a portable result
-
-Let $e$ be the frozen typed expression, $x$ the ordered inputs including their axes and multiplicities, $p$ the output policy, and $o$ a proposed encoded outcome. Admission requires a supported expression, valid bindings and outputs within the declared domain and encoding range. For every admitted request, Lean must establish the following equivalence.
-
-$$
-\operatorname{accept}(e,x,p,o) \iff o = \operatorname{encode}_p(\operatorname{eval}(e,x)).
-$$
-
-Prove existence and uniqueness of the encoded outcome. Uniqueness implies parity between any two accepted executions. Each supported backend must also return the required result on admitted requests. A crash, timeout, unsupported operation or rejected claim counts as an execution failure. Two failures cannot establish portability.
-
-### Expression and arithmetic
-
-- **PM-01** · Begin with vector inputs identified by role, vector subtraction, dot product, scalar addition and subtraction, and multiplication by a rational constant. Each vector has an ordered axis. Require compatible axes even when lengths match. Keep application names and program IDs outside the language.
-- **PM-02** · Interpret finite binary32 input words exactly as rationals. Evaluate the expression without intermediate rounding. Coordinate operations cover the entire shared axis. Reject malformed inputs and invalid bindings before evaluation.
-- **PM-03** · Define the mathematical meaning of each operation independently of the execution algorithm. Prove by structural induction that the executable evaluator agrees with that meaning for every well-typed expression. Extend the proof with each new constructor. Include a second formula, squared distance, to exercise the same primitives independently of BAMI.
-- **PM-04** · For every enabled rewrite, prove that evaluation preserves every requested output. The optimizer may change the execution plan while the original expression and requested field identities remain available for verification.
-- **PM-05** · Add the componentwise arithmetic mean over a nonempty collection of aligned vectors. Retain the source occurrence of each member. Equal-valued candidates at different positions each count once. Reject missing, duplicated or substituted occurrences against the expected selection.
-- **PM-06** · Round each requested exact scalar once to nearest binary64, ties to even. Encode exact zero as positive zero and preserve the sign when a nonzero value rounds to zero. Support subnormals. Reject nonfinite inputs and binary64 overflow in this first profile. Allow undefined outcomes only for declared, input-derived reasons.
-
-### Authoring and execution
-
-- **PM-07** · Capture a typed expression from the supported Python operations. Freeze the language version, ordered roles, constants, operation tree, requested outputs and numerical policy. Reject unsupported Python behavior during authoring. A function name, type signature or sample output alone cannot establish its formula.
-- **PM-08** · Bind the expression and source interpretation to the trusted plan. Each worker independently resolves the authorized inputs. Verify roles, keys, source positions, multiplicities, owner and execution IDs before comparing values. Check proposed outcomes against the source and frozen expression before publication and on independent reload. Retain the original measurement address for each field. Reuse requires the [proved acceptance criterion](../evidence/entity-resolution/reuse/production/MetricReuse.lean) and fresh occurrence checks.
-- **PM-09** · Apply this path to the saved BAMI comparisons below. Preserve the existing portable cosine policy and the ability to read its records with their writing version. Keep the historical NumPy analysis separately identifiable.
-
-The proof applies to the admitted values and decoded expression. Runtime checks must establish faithful Python extraction, byte encoding, source authentication and use of the pinned checker. The initial host comparison covers macOS arm64 and Linux x86-64. Each additional backend must demonstrate the same behavior before claiming support.
-
-## BAMI acceptance case
+## PM-05 · Candidate selection
 
 Use the [pinned fit](https://github.com/pvd232/bami/blob/ad46ba5c1d91aa5bb7ed53f2ceb1b1a39af73ee9/src/bami/diagnostics/saved_fit.py) from run `01M9T4BSFRVMK5YZMV0935DDT6`, attempt 1, stage `fit_control_programs`, output `control_programs`. Freeze the 51 program pairs from the archived panel. For each pair $A,B$, enumerate each $r<s$ once among restarts where **both** programs occur. An absent program excludes that restart. A missing member of an eligible comparison invalidates the evidence.
 
@@ -49,7 +22,11 @@ T &= (A_r^\top B_s + B_r^\top A_s)/2, \\
 \end{aligned}
 $$
 
-Here $S$ scores the original assignment and $T$ scores the swapped assignment. A positive exact gap favors the original, a negative gap favors the swap and zero means a tie. The final equality is the first optimization to prove. A gap-only request may use one dot product. The full diagnostic must also expose all four dot products, $S$ and $T$. Compute each requested value from its exact expression. Never reconstruct the gap from rounded display fields.
+Here $S$ scores the original assignment and $T$ scores the swapped assignment. A positive exact gap favors the original, a negative gap favors the swap and zero means a tie. VIPER may use the factored expression for a gap-only request. The full diagnostic must also expose all four dot products, $S$ and $T$. Compute each requested value from its exact expression. Never reconstruct the gap from rounded display fields.
+
+## PM-09 · Saved-fit reproduction
+
+Link each comparison to the retained program IDs, both restart numbers, all four candidate groups and the originating measurements. Retain all seven fields in order — `a_r_a_s`, `b_r_b_s`, `a_r_b_s`, `b_r_a_s`, `same`, `swapped` and `same_minus_swapped`. Classify the exact gap before rounding. Apply the pinned verification rule independently to every field.
 
 ### Reference and comparison rules
 
