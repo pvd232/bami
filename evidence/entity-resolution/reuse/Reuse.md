@@ -1,6 +1,6 @@
 # When can a metric reuse certified inputs?
 
-The two theorems in [CertifiedEntry.lean](CertifiedEntry.lean) apply to a fixed admitted source, checker and observation function. They extend the [delivery model](../../../contracts/entity-resolution/Delivery.lean) as a research experiment. The approved [D2 rules](../../../contracts/entity-resolution/D2.md) still govern the production path.
+The theorems in [CertifiedEntry.lean](CertifiedEntry.lean) apply to a fixed admitted source, checker and observation function. They extend the [delivery model](../../../contracts/entity-resolution/Delivery.lean) as a research experiment. The approved [D2 rules](../../../contracts/entity-resolution/D2.md) still govern the production path.
 
 ## What can move to initialization
 
@@ -9,6 +9,12 @@ A private immutable bank contains the argument, source key and original row witn
 - `inherited_hits` proves that every such choice inherits its original successful witness check. The proof allows repetition and reordering.
 - `entryFromBank_eq` removes the per-value checker. It preserves the precise entry result, including rejection. The new call still checks the actual, planned and reported scope, nonempty request, unique names, ordered role and key assignments, signature and joint rule.
 - `prepared_score_eq` proves that scoring previously prepared inputs equals checking every witness and preparing the arguments again. It assumes a fixed pure preparation and scoring function. It leaves floating-point equivalence between different algorithms as a separate obligation.
+
+## What a fixed call can skip
+
+`freeze_rejects_iff` proves that initialization fails exactly when full entry would fail. On success, `FrozenInputs` ties the prepared list to that particular call, slot assignment and preparation function. For any fixed pure scoring function, `frozen_score_eq` proves that scoring the stored list yields the same result as checking every witness, checking all binding and signature rules and preparing every argument again. The score can read the prepared list directly.
+
+The distinction matters for cosine. Reversing the left and right keys can preserve the number and change the measurement. A request for the reversed pair requires its own authorization and assignment. The runtime must prevent the first call's frozen decision from being used for that second request.
 
 Coverage of every source key is necessary for a complete lookup claim under [Coverage.lean](../../../contracts/entity-resolution/Artifact/Coverage.lean). An individual call needs certified rows for its own picks. A missing required key must stop the call. A stale bank, a changed interpretation or a different computation policy requires a fresh decision. A Python implementation must enforce bank membership, immutability, the same observation and actual argument delivery, including the identity of the owning worker. Each invocation still needs its own occurrence record.
 

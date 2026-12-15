@@ -86,7 +86,56 @@ theorem prepared_score_eq
     subst args
     simp only [Option.map_some, List.map_map, Function.comp_def, choose, project, Prepared.valid]
 
+/-- Freeze a whole assignment after its last live check. The type indexes
+    the decision by the call and picks. Both are fixed at initialization. -/
+structure FrozenInputs (zs : List (String × Prepared bank prepare)) where
+  values : List Y
+  accepted : p.scoreFromBank zs id = some values
+
+/-- A rejected call never produces an executable collection of inputs. -/
+def freeze (zs : List (String × Prepared bank prepare)) : Option (p.FrozenInputs zs) :=
+  match h : p.scoreFromBank zs id with
+  | none => none
+  | some ys => some ⟨ys, h⟩
+
+/-- After a successful freeze, execution only reads already prepared values.
+    The result is the same as rechecking and preparing the fixed call afresh.
+    This concerns the score alone. Each occurrence still needs its own record. -/
+theorem frozen_score_eq
+    (checked : p.checker.values p.source (p.observed bank) = true)
+    {zs : List (String × Prepared bank prepare)} (ready : p.FrozenInputs zs)
+    (score : List Y → R) :
+    some (score ready.values) =
+      (p.entry ((zs.map choose).map project)).map (fun args => score (args.map prepare)) := by
+  have same := ready.accepted
+  rw [p.prepared_score_eq checked zs id] at same
+  cases h : p.entry ((zs.map choose).map project) with
+  | none => rw [h] at same; contradiction
+  | some args =>
+    rw [h] at same
+    have hv : args.map prepare = ready.values := Option.some.inj same
+    rw [← hv]
+    rfl
+
+/-- Fail at initialization precisely when the full checker would refuse entry. -/
+theorem freeze_rejects_iff
+    (checked : p.checker.values p.source (p.observed bank) = true)
+    (zs : List (String × Prepared bank prepare)) :
+    p.freeze zs = none ↔ p.entry ((zs.map choose).map project) = none := by
+  unfold freeze
+  split
+  · rename_i h
+    rw [p.prepared_score_eq checked zs id] at h
+    exact iff_of_true rfl (Option.map_eq_none_iff.mp h)
+  · rename_i h
+    rw [p.prepared_score_eq checked zs id] at h
+    constructor
+    · intro hbad; contradiction
+    · intro hbad; rw [hbad] at h; contradiction
+
 end Delivery.Call
 
 #print axioms Delivery.Call.entryFromBank_eq
 #print axioms Delivery.Call.prepared_score_eq
+#print axioms Delivery.Call.frozen_score_eq
+#print axioms Delivery.Call.freeze_rejects_iff
