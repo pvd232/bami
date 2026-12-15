@@ -21,7 +21,7 @@ def _prepare(snapshot: bytes) -> tuple[NDArray[np.float64], float]:
 @metric(metric_id="cosine_similarity", mode="stateless", joint="distinct_keys")
 def cosine_similarity(left: GeneProgram, right: GeneProgram) -> float:
     """Score two aligned centers, preserving the scalar dot and division order."""
-    if left.gene_ids != right.gene_ids:
+    if left.gene_ids is not right.gene_ids and left.gene_ids != right.gene_ids:
         raise ValueError("unaligned gene axis")
     x, a = _prepare(left.weight_bytes)
     y, b = _prepare(right.weight_bytes)

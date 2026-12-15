@@ -41,34 +41,39 @@ disk and network measurements through verified cloud publication.
 
 ## Verified center comparison
 
-The [saved-fit diagnostic](scripts/verify_center_cosine.py) compares the
-retained centers with IDs 13 and 15. The existing `mean_cosine` column
-measures stability across restarts. The new `center_cosine` field measures
-similarity between the two retained centers.
+The [saved-fit diagnostic](scripts/verify_center_cosine.py) compares retained
+centers 13 and 15 by default. Use `--all-pairs` to compare all 171 distinct
+pairs among the 19 retained centers in original row order. Each cosine uses
+the shared gene order and fitted weights. The separate `mean_cosine` column
+measures stability across restarts.
 
-This review uses [VIPER 7d54609](https://github.com/pvd2112/viper/tree/7d546095e418ac765025c75db227572f5229ac87)
-alongside the locked BAMI environment. Keep the reviewed VIPER checkout
-on the import path until a release includes the diagnostic API. Set
-`VIPER` to that checkout and `BAMI_SAVED_RUN` to the recovered directory
-for run `01M9T4BSFRVMK5YZMV0935DDT6`, including the original `gpu`
-records and `stages` payload. The offline test requires both.
+The lockfile pins [VIPER 0.7.6b4](https://github.com/pvd232/viper/commit/0fe4dd9900a65b3a29de1b44f787497fcb521ffe)
+and its source archive digest. Keep this version and the same checker for
+execution and reload. Install Lake with the Lean 4.28.0 toolchain. The
+[build command](src/bami/diagnostics/checker.py) checks the archive before
+building and the executable before installation. It supports Linux x86-64
+and macOS arm64. Run the build once per environment.
+
+Set `BAMI_SAVED_RUN` to the recovered directory for run
+`01M9T4BSFRVMK5YZMV0935DDT6`, with its original `gpu` records and
+`stages` payload. Run from the BAMI source root.
 
 ```bash
-export PYTHONPATH="$VIPER/src:$PWD/src"
-export VIPER_CHECKER="$VIPER/lean/.lake/build/bin/probe"
-(cd "$VIPER/lean" && lake build probe)
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv sync --locked
+export PYTHONPATH="$PWD/src"
+uv run --locked python -m bami.diagnostics.checker
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 uv run --locked python -m pytest -q tests/programs
 uv run --locked python scripts/verify_center_cosine.py \
     "$BAMI_SAVED_RUN" "$HOME/verified-diagnostics" \
-    --checker "$VIPER_CHECKER" --sha256 "$APPROVED_CHECKER_SHA256" \
-    --policy bitwise --repetitions 10
+    --policy bitwise --all-pairs
 ```
 
-Supply the independently trusted digest of the checker build for this host.
-The run writes the frozen plan, owner reference, two execution identities
-and per-occurrence measurements. The reference selects the original record
-on reload. Keep the reference in trusted storage separate from the payload.
+The command prints the saved `reference.json` and `diagnostic.svg` paths.
+Open the SVG in a browser to inspect each measured pair. BAMI renders the
+verified record after reload, without rescoring. Use `--repetitions N` to
+repeat the entire selection and preserve every occurrence. Keep the frozen
+plan and reference in trusted storage separate from the measurement payload.
 `bitwise` requires exact binary64 parity. `absolute` requires agreement
 within 10⁻¹². `attribution` makes a provenance claim only. Every policy
 requires aligned inputs, correct original rows and valid execution evidence.
@@ -76,3 +81,6 @@ requires aligned inputs, correct original rows and valid execution evidence.
 The [integration tests](tests/programs/test_bound_cosine.py) independently
 compare the 171 distinct pairs with a direct float64 computation, reject
 substitutions and check full lookup coverage separately from the saved pair.
+
+The [saved comparison matrix](reports/verified-centers-2026-12-15/README.md)
+shows all 171 scores from the bitwise run.

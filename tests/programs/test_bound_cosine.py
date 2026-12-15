@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import os
+import runpy
 import struct
+import sys
+import xml.etree.ElementTree as ET
 from io import BytesIO
 from itertools import combinations
 from pathlib import Path
@@ -22,6 +25,7 @@ from viper.evidence import VerificationError
 from viper.references import FileIdentity
 
 from bami.diagnostics.center_cosine import cosine_similarity
+from bami.diagnostics.checker import BINARY, checker_pin
 from bami.diagnostics.saved_fit import FIT, ROOT, diagnostic_plan, recover
 from bami.programs import GeneProgram
 
@@ -30,8 +34,7 @@ from bami.programs import GeneProgram
 def saved() -> tuple[Path, Path, FileIdentity]:
     """The offline integration target requires an actual run and a built checker."""
     folder = Path(os.environ["BAMI_SAVED_RUN"])
-    binary = Path(os.environ["VIPER_CHECKER"])
-    return folder, binary, FileIdentity.from_bytes(binary.read_bytes())
+    return folder, BINARY, checker_pin()
 
 
 def test_saved_center_cosine(
@@ -91,11 +94,11 @@ def test_reject_wrong_component(
         plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
     original = (tmp_path / ref.authorization.origin.file).read_bytes()
-    first, second = record.fields
-    wrong = record.model_copy(
-        update={"fields": (first.model_copy(update={"ordinal": 1}), second)}
-    )
-    for forged in (wrong, record.model_copy(update={"fields": (second, first)})):
+    first, second = record.measurement.observations
+    duplicate = first.model_copy(update={"ordinal": 1})
+    for rows in ((duplicate, second), (second, first)):
+        measurement = record.measurement.model_copy(update={"observations": rows})
+        forged = record.model_copy(update={"measurement": measurement})
         raw = forged.model_dump_json().encode()
         (tmp_path / ref.authorization.origin.file).write_bytes(raw)
         changed = ref.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
@@ -115,8 +118,7 @@ def test_reject_wrong_component(
 def test_certified_bank(saved: tuple[Path, Path, FileIdentity]) -> None:
     """Full support needs all 19 keys. The pair alone remains a valid partial batch."""
     folder, binary, pin = saved
-    source, _, path = recover(folder)
-    raw = path.read_bytes()
+    source, _, _, raw = recover(folder)
     file = FileObject(source.identity, lambda: BytesIO(raw))
     engine = EntityWorker(ROOT, Probe(binary, pin))
     with np.load(BytesIO(raw)) as data:
@@ -137,20 +139,71 @@ def test_certified_bank(saved: tuple[Path, Path, FileIdentity]) -> None:
     assert [s.row for s in selected] == [7, 8]
 
 
-def test_entry_and_all_pairs(saved: tuple[Path, Path, FileIdentity]) -> None:
-    """Observe the actual metric entry, then compare every pair to direct NumPy."""
+def test_all_pairs_report(
+    saved: tuple[Path, Path, FileIdentity],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Match each plotted occurrence to the original IDs, rows and NumPy bits."""
+    folder, binary, pin = saved
+    script = ROOT / "scripts/verify_center_cosine.py"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(script),
+            str(folder),
+            str(tmp_path),
+            "--all-pairs",
+        ],
+    )
+    runpy.run_path(str(script), run_name="__main__")
+    (pointer,) = tmp_path.glob("*/reference.json")
+    ref = d.DiagnosticRef.model_validate_json(pointer.read_bytes())
+    plan, path = diagnostic_plan(folder, pin, all_pairs=True)
+    assert (
+        d.DiagnosticPlan.model_validate_json(
+            pointer.with_name("plan.json").read_bytes()
+        )
+        == plan
+    )
+    record = d.reload(
+        plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
+    )
+    svg = ET.parse(pointer.with_name("diagnostic.svg")).getroot()
+    assert svg.attrib["data-execution"] == ref.authorization.measurement
+    with np.load(path) as data:
+        keys = data["retained_cluster_ids"].tolist()
+        rows = data["programs"]
+    assert len(record.fields) == 171
+    for ordinal, ((i, j), row, plotted) in enumerate(
+        zip(
+            combinations(range(len(keys)), 2),
+            record.measurement.observations,
+            svg.findall("{*}g"),
+            strict=True,
+        )
+    ):
+        assert row.binding == (("left", keys[i], i), ("right", keys[j], j))
+        assert plotted.attrib["data-ordinal"] == str(ordinal)
+        assert (
+            plotted.attrib["data-field"] == row.field == f"cosine_{keys[i]}_{keys[j]}"
+        )
+        x, y = rows[i].astype(np.float64), rows[j].astype(np.float64)
+        expected = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y)))
+        assert row.outcome.value is not None
+        assert struct.pack(">d", row.outcome.value) == struct.pack(">d", expected)
+        assert plotted.findtext("{*}text[@class='score']") == repr(expected)
+
+
+def test_certified_entry(saved: tuple[Path, Path, FileIdentity]) -> None:
+    """Check object identity at metric entry after full-bank certification."""
     folder, binary, pin = saved
     plan, path = diagnostic_plan(folder, pin, repetitions=3)
     with np.load(path) as data:
         genes = tuple(data["gene_ids"].tolist())
         rows = data["programs"]
-    raw = [r.astype(np.float64) for r in rows]
     programs = [GeneProgram(genes, r) for r in rows]
-    for i, j in combinations(range(19), 2):
-        x, y = raw[i], raw[j]
-        expected = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y)))
-        actual = cosine_similarity(programs[i], programs[j])
-        assert struct.pack(">d", actual) == struct.pack(">d", expected)
     # An independent in-process witness observes the same callable and source.
 
     auth = Authorization(
@@ -169,21 +222,76 @@ def test_entry_and_all_pairs(saved: tuple[Path, Path, FileIdentity]) -> None:
     )
 
     observe = er._observe
-    observed: list[GeneProgram] = []
+    observed: dict[int, GeneProgram] = {}
 
-    def capture(slot: MetricInput) -> tuple[object, ...]:
+    def capture(slot: MetricInput) -> tuple[tuple[str, ...], bytes]:
         """Keep the identities submitted to Lean."""
-        observed.append(slot.value)
+        assert slot.row not in observed
+        observed[slot.row] = slot.value
         return observe(slot)
 
     with patch.object(er, "_observe", capture):
         ready = worker._initialize(job)
     call = ready[plan.calls[0].request]
-    assert len(observed) == 2
-    for arg, seen, i in zip(call.args, observed, (7, 8), strict=True):
+    assert len(observed) == len(rows)
+    for arg, i in zip(call.args, (7, 8), strict=True):
         assert (
-            arg is seen
+            arg is observed[i]
             and arg.gene_ids == genes
             and arg.weights.tobytes() == rows[i].tobytes()
         )
     assert call.invoke().value == cosine_similarity(programs[7], programs[8])
+
+
+def test_altered_checker_rejected(
+    saved: tuple[Path, Path, FileIdentity], tmp_path: Path
+) -> None:
+    """Reject a changed executable using the committed pin."""
+    _, binary, pin = saved
+    copy = tmp_path / "probe"
+    copy.write_bytes(binary.read_bytes())
+    with copy.open("r+b") as stream:
+        stream.write(bytes([copy.read_bytes()[0] ^ 1]))
+    with pytest.raises(ResolutionError, match="executable"):
+        Probe(copy, pin)
+
+
+def test_repeated_sweeps(
+    saved: tuple[Path, Path, FileIdentity], tmp_path: Path
+) -> None:
+    """Keep one anchor and distinct observations for successive authorized requests."""
+    folder, binary, pin = saved
+    plan, path = diagnostic_plan(folder, pin, all_pairs=True)
+    with d.session(reuse_workers=True):
+        first, second = (
+            d.execute(
+                plan,
+                root=ROOT,
+                artifact=path,
+                binary=binary,
+                origin=d.new_origin("inspect_control_programs"),
+                store=tmp_path,
+            )
+            for _ in range(2)
+        )
+    assert first.bitwise_anchor is not None
+    assert first.bitwise_anchor == second.bitwise_anchor
+    assert first.authorization.origin != second.authorization.origin
+    assert (
+        len(
+            {
+                token
+                for ref in (first, second)
+                for token in (
+                    ref.authorization.measurement,
+                    ref.authorization.verification,
+                )
+            }
+        )
+        == 4
+    )
+    a, b = d.reload_many(
+        plan, (first, second), root=ROOT, artifact=path, binary=binary, store=tmp_path
+    )
+    assert len(a.measurement.observations) == 171
+    assert a.measurement.observations == b.measurement.observations

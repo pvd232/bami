@@ -10,6 +10,24 @@ from numpy.typing import NDArray
 from bami.programs import GeneProgram
 
 
+def test_reuse_only_the_validated_gene_axis() -> None:
+    """An equal tuple containing a str subclass still requires full admission."""
+
+    class Label(str):
+        pass
+
+    genes = ("A", "B")
+    weights = np.ones(2, dtype=np.float32)
+    GeneProgram(genes, weights)
+    assert GeneProgram(genes, weights).gene_ids is genes
+    lookalike = (Label("A"), "B")
+    assert lookalike == genes
+    with pytest.raises(ValueError, match="gene identifiers"):
+        GeneProgram(lookalike, weights)
+    with pytest.raises(ValueError, match="finite"):
+        GeneProgram(genes, np.array([0.0, np.nan], dtype=np.float32))
+
+
 def test_preserve_center() -> None:
     """Preserve gene order, original scale and the exact fitted weights."""
 
