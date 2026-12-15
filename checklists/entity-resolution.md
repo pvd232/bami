@@ -12,13 +12,24 @@ Open the frozen BAMI fit, select retained centers **13 and 15**, evaluate `cosin
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
+## Portable diagnostic review
+
+[VIPER #61](https://github.com/pvd232/viper/pull/61) and [BAMI #9](https://github.com/pvd232/bami/pull/9) are open for review. The [measurement report](../evidence/entity-resolution/reuse/production/README.md) includes proof boundaries, stress cases, timing controls and reproduction commands.
+
+- [x] Pin VIPER 0.7.6b5, the metric and both host checker builds. Rebuild from the locked archive. Replay 25 Lean modules per host and compare the generated schema.
+- [x] Exercise both execution paths, independent reload, the complete plot and negative cases. [All 16 VIPER checks](https://github.com/pvd232/viper/actions/runs/49598228278) passed. BAMI passed 71 Linux tests and 55 Mac program tests.
+- [x] Confirm all 171 portable scores match across hosts. Reproduce the subnormal failure with flushing enabled and accept the original record after the fix. Match 4,032 synthetic claims and reject 16 corruptions per host.
+- [x] [Prove the general reuse criterion](../evidence/entity-resolution/reuse/production/MetricReuse.lean) and show why tolerance alone permits multiple distinct answers.
+- [ ] Extend to a second metric only after defining its exact result, domain, undefinedness and comparison theorem. Keep its source checker independent of the proposing kernel.
+
 ## Warm Linux performance and numerical parity
 
 - [x] Compare four matched 32-request sessions on each platform. The [measurements and controls](../evidence/entity-resolution/reuse/platforms/README.md) isolate execution, reload and rendering. Linux spent 35.97 ms per warm sweep and the M1 spent 13.50 ms. The worker exchange alone took 12.19 and 3.38 ms in separate profiles. Moving Linux output to memory had little effect.
 - [x] [Isolate CPU placement and reply processing](../evidence/entity-resolution/reuse/cores/README.md) on the same EPYC VM. Separating the workers reduced 28.94 ms to 25.61 ms. An independent plan digest experiment reduced 24.66 ms to 22.54 ms. Both comparisons include fresh execution, publication, authenticated reload and rendering.
-- [ ] **Reach 13.50 ms on Linux.** Profile rebuilding 171 observations and revalidating the shared plan. Require equality with the canonical digest and session-local retention before adopting a faster encoding. Repeat with fresh owners and compare every resulting word and field.
+- [x] Encode plans and records in schema order for the new library version. Recheck all bindings and words on both hosts. Eight owners per group reached 13.00 ms per Linux sweep at 104.01 ms per group.
+- [ ] **Reach 13.50 ms for one warm Linux request.** The portable path took 21.34 ms on Linux and 9.89 ms on M1. Measure typed reply reconstruction and verified reload separately. Preserve occurrence checks, byte authentication and fresh-process replay.
 - [x] [Prove portable cosine after typed resolution](../evidence/entity-resolution/reuse/portable/README.md). Replay all eight Lean modules on both hosts. Compare all 171 exact score words through the two-worker pilot on M1 and EPYC. Reject a synchronized wrong result on first certification and reuse.
-- [ ] Bind the numerical checker and profile to the versioned plan, verify before publication and independently re-establish certification on reload. Keep the current BLAS metric distinct from the experimental single-rounding profile.
+- [x] Bind the portable checker to the frozen plan, verify both proposed words before publication and re-establish acceptance on independent reload. Keep the local BLAS metric distinct.
 - [x] Compare local bitwise agreement and cross-host results separately. Both hosts matched all 43,776 local reference scores. Across hosts 138 of 171 pairs differed, with maximum absolute error 8.88 × 10⁻¹⁶. A separate multiply and sum experiment matched across these two hosts but changed 144 original scores per host. Keep the approved metric.
 - [ ] Inspect the restart distributions of the 51 pairs whose center similarity exceeded both within-cluster means. Preserve the selected IDs and original fit.
 
@@ -111,7 +122,7 @@ lake env leanchecker -v Resolution Artifact Profiles.ControlFit Wire WireProof D
 | Retain each execution | [`accept_iff` and `two_wrong_rejected`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | [Verification tests](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/tests/test_bound_verification.py) reject two matching wrong assignments and substituted fields before numerical comparison. |
 | Compare once | [`first_iff` and `compare_representatives_iff`](https://github.com/pvd2112/viper/blob/7d546095e418ac765025c75db227572f5229ac87/lean/Diagnostic.lean) | Each binding and outcome pair contributes one numerical check. The verifier validates every occurrence. A new word or binding receives a fresh decision. |
 
-**Bitwise** compares finite binary64 words including signed zero. **Absolute** allows at most 10⁻¹² with zero relative tolerance. **Attribution** requires eligible outcomes and exact provenance while leaving scalar agreement unspecified. Every policy requires the same correct assignment and the same input-derived undefinedness. The formal entry theorem assumes faithful decoding, stable objects and a trusted executor. The runtime tests exercise those premises.
+**Portable cosine** requires the unique source-derived outcome. **Bitwise** compares the two local finite binary64 words including signed zero. **Absolute** allows at most 10⁻¹² with zero relative tolerance. **Attribution** requires eligible outcomes and exact provenance while leaving scalar agreement unspecified. Every policy requires the same correct assignment and the same input-derived undefinedness. The formal entry theorem assumes faithful decoding, stable objects and a trusted executor. The runtime tests exercise those premises.
 
 ## Executed review
 

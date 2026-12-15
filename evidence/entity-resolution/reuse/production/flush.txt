@@ -1,0 +1,2 @@
+old float any False integer True
+fresh process accepted original under FTZ/DAZ

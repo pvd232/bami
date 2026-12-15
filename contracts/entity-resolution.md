@@ -4,7 +4,7 @@
 
 **All seven blocks passed review and are merged.** [VIPER #54](https://github.com/pvd232/viper/pull/54) integrated `7d54609` into `preview/0.7.6b2` at [`b54a7e5`](https://github.com/pvd232/viper/commit/b54a7e54f6245d237185b02705329009f7d573bc). [BAMI #7](https://github.com/pvd232/bami/pull/7) integrated `ed1bc66` into `manual/normalize-atlas` at [`484c1a0`](https://github.com/pvd232/bami/commit/484c1a0f442d8b22f7d58e04deaa6d63c74e688d). Both merge trees match the reviewed revisions.
 
-The verified comparison is opt-in. BAMI’s locked VIPER wheel predates this API. Use the [checkout setup](https://github.com/pvd232/bami/blob/484c1a0f442d8b22f7d58e04deaa6d63c74e688d/README.md#verified-center-comparison) with the merged VIPER source.
+The [installed comparison](https://github.com/pvd232/bami/blob/d2641ae8e8465c1a3cb61b873b367467b67db380/README.md#verified-center-comparison) uses local BLAS. The [portable candidate](https://github.com/pvd232/bami/pull/9) pins [VIPER #61](https://github.com/pvd232/viper/pull/61) and adds a separate, source-certified numerical policy. Keep each artifact with its writing library version.
 
 **Execution plan.** Authenticate the original fit and freeze the metric and assignment. Initialize independent measurement and verification workers. Preserve each actual entry and verify every binding before comparing scores. Reload the original field by its occurrence. Test full lookup coverage separately.
 
@@ -37,6 +37,14 @@ Here $A$ fixes the available artifact and its interpretation, $k$ is the request
 For BAMI, define the expected value independently from the decoded arrays. A row witness $j$ for key $k$ must satisfy `retained_cluster_ids[j] == k`. The observed program must reproduce `gene_ids` in order and every float32 bit of `programs[j, :]`. Check those fields directly against the source. A successful check for two requested keys establishes those selections. Certifying a lookup for every key also requires coverage of the entire supported domain and correct absence outside it.
 
 The separate Lean checker proves the decoded row and gene order in `Profiles.ControlFit.exact_source`. The delivery model describes parameter entry in `Delivery.Call.entry_iff`. The reviewed design calls for each worker to check the ordered arguments against the independent request and the signature’s joint rules, then call the pinned function with the same tuple. The merged opt-in worker implements this path. Faithful decoding, actual selection history and stable Python objects through entry remain runtime obligations.
+
+### Portable numerical acceptance
+
+For a frozen source and ordered pair, define the expected score from the exact binary32 coordinates. With either norm zero, accept only `zero_norm`. Otherwise require the nearest binary64 word to the exact cosine, with even ties and positive zero for exact orthogonality. The [proofs and trials](../evidence/entity-resolution/reuse/production/README.md) connect row admission, numerical uniqueness and reuse to this policy.
+
+Under `portable_cosine`, the verifier checks both proposed words against the bound source before publishing any observation. A fresh reload re-establishes that judgment. Reuse inside a session requires an accepted decision for the same plan, executable observation, ordered bindings, witnesses, outcome tags and words. Each occurrence still needs its own authorization and delivery evidence. A changed result must face the checker again. The earlier local comparator remains a separate claim.
+
+For another metric, prove uniqueness for exact reuse, or prove coverage and preservation for the proposed comparison using [MetricReuse.comparison_iff](../evidence/entity-resolution/reuse/production/MetricReuse.lean). Prove existence for the supported domain separately. Reject two mutually consistent wrong results whenever the policy claims source-derived accuracy.
 
 ## Baseline before this change
 
@@ -99,7 +107,7 @@ At construction, reject a bare string before converting the axis to a tuple. Req
 1. Read the saved [fit declaration](../src/bami/pipeline.py). Supply its immutable producer reference as an input to a fresh diagnostic. Freeze the typed interpretation on the consumer for the existing NPZ, whose original output lacks a typed loader. Preserve the historical producer unchanged.
 2. Decode the declared arrays from verified bytes with object deserialization disabled. Validate the ID column before constructing a mapping so duplicate IDs cannot disappear. Verify the index in both directions against the source. Reuse only within a worker and immutable interpretation. Rebuild on each independent execution.
 3. Derive expected roles from the diagnostic key. Resolve each key against the original columns. Construct the value from the matching row, even if another row has identical weights. Keep the original gene order. Fail an absent key or changed axis before numerical evaluation.
-4. On finite aligned nonzero vectors, promote to float64 and compute the normalized dot product. An exact zero norm takes the declared `zero_norm` branch. Keep resolution, I/O, arithmetic and validation failures distinct.
+4. On finite aligned nonzero vectors, use the declared profile. The local implementation promotes to float64 and computes a normalized dot product. The portable implementation uses exact integer products and rounds once. An exact zero norm takes the declared `zero_norm` branch. Keep resolution, I/O, arithmetic and validation failures distinct.
 5. Check both executions against the independently derived expected binding, then their outcome tags, then the numerical comparator when applicable. Link the field to the single accepted occurrence. Fail duplicate or missing evidence.
 
 ## 5. Persisted evidence
@@ -146,7 +154,7 @@ Version changed persisted records explicitly. Reject incompatible evidence. Excl
 
 ### Success
 
-Use [the captured inventory and reference result](../evidence/entity-resolution/ER-PB-01/fit-check.json) for run `01M9T4BSFRVMK5YZMV0935DDT6`, attempt 1. Recover the producer `fit_control_programs` and its output `control_programs`. Rows 7 and 8, zero-based, represent **IDs 13 and 15** on the original 2,000-gene axis. The independently computed float64 cosine is **0.8998083548180011**. Allow absolute error at most $10^{-12}$ and zero relative tolerance. Require one linked occurrence, the exact pair and verification evidence after reopening the result. The [study summary](../reports/control-programs-2026-12-14/README.md) rounds this statistic to 0.900.
+Use [the captured inventory and reference result](../evidence/entity-resolution/ER-PB-01/fit-check.json) for run `01M9T4BSFRVMK5YZMV0935DDT6`, attempt 1. Recover the producer `fit_control_programs` and its output `control_programs`. Rows 7 and 8, zero-based, represent **IDs 13 and 15** on the original 2,000-gene axis. The portable candidate must return **0.8998083548180013** exactly. For the historical acceptance case, the independently computed Mac float64 cosine is **0.8998083548180011**. Allow absolute error at most $10^{-12}$ and zero relative tolerance. Require one linked occurrence, the exact pair and verification evidence after reopening the result. The [study summary](../reports/control-programs-2026-12-14/README.md) rounds this statistic to 0.900.
 
 ### Rejection
 
