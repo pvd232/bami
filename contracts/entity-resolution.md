@@ -1,0 +1,386 @@
+# Verified Entity Resolution for Diagnostic Metrics
+
+## 1. Status
+
+**Contract status:** The [execution checklist](../checklists/entity-resolution.md) and the [compiled record](#11-contract-owned-pairblocks) show the current evidence. The eight design decisions are frozen. The separate acceptance requirement exercises them together.
+
+| ID | Implementation obligation |
+|---|---|
+| <a id="er-01"></a><nobr><code>ER-01</code></nobr> | Resolve exactly the entity specified by the source and key. |
+| <a id="er-02"></a><nobr><code>ER-02</code></nobr> | Use a typed artifact loader and framework-controlled selection. |
+| <a id="er-03"></a><nobr><code>ER-03</code></nobr> | Scope a validated index to a fixed interpretation and immutable source. |
+| <a id="er-04"></a><nobr><code>ER-04</code></nobr> | Represent the observable program as an ordinary typed value. |
+| <a id="er-05"></a><nobr><code>ER-05</code></nobr> | Require a complete signature and derive it from sufficient annotations. |
+| <a id="er-06"></a><nobr><code>ER-06</code></nobr> | Retain each occurrence, its ordered role assignments and its origin. |
+| <a id="er-07"></a><nobr><code>ER-07</code></nobr> | Keep failure separate from declared mathematical undefinedness. |
+| <a id="er-08"></a><nobr><code>ER-08</code></nobr> | Verify bindings against the expected selection before comparison. |
+| <a id="er-ac-01"></a><nobr><code>ER-AC-01</code></nobr> | Recover one diagnostic field and its exact measurement from the saved fit. |
+
+## 2. Claim
+
+For a verified fit and a declared pair of retained program IDs, VIPER accepts a numerical diagnostic field only when both executions resolve the expected programs in their declared roles and the recomputed cosine agrees under the frozen comparator.
+
+$$
+\rho_A(k)=\operatorname{Some}(v)\quad\Longleftrightarrow\quad R_A(k,v).
+$$
+
+Here $A$ fixes the available artifact and its interpretation, $k$ is the requested key, $v$ is the observable value, $\rho_A$ is the lookup, and $R_A$ is the source relation. The relation selects the unique row whose stored ID equals $k$, with its original ordered gene IDs and unscaled weights. An absent key has no value. A malformed source fails admission.
+
+[Resolution.lean](entity-resolution/Resolution.lean) proves that this equivalence captures soundness, completeness and uniqueness. For a row $j$ and an index $I$, the certificate $I(k)=\operatorname{Some}(j)\iff\mathrm{ids}[j]=k$ implies row uniqueness and correctness of projection. The proof assumes faithful source decoding and a correct index certificate. The Python gates must check those premises.
+
+## Current gap
+
+The current [BAMI diagnostic](../src/bami/diagnostics/control_programs.py) selects rows itself. The saved report describes stability within a cluster. This contract adds a comparison **between two retained centers**. The first missing connection is from a pinned artifact to an independently checkable local key and selected row. The [VIPER output declaration](https://github.com/pvd232/viper/blob/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2/src/viper/outputs.py#L16-L53) permits any loader return value. Its [ordinary validation path](https://github.com/pvd232/viper/blob/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2/src/viper/artifact_loaders.py#L163-L178) records loadability.
+
+**Current path** for requesting IDs 13 and 15.
+
+```mermaid
+flowchart TD
+  F["Verified fit"] -->|arrays| D["BAMI diagnostic"]
+  P["Control panel"] -->|gene labels| D
+  D -->|within-cluster statistics| C["Stability CSV"]
+  F -->|file references| W["VIPER metric worker"]
+  W -->|scalar| M["Measurement without role bindings"]
+```
+
+**Proposed selection** under ER-01 through ER-05.
+
+```mermaid
+flowchart TD
+  F["Verified fit"] -->|named arrays| L["Proposed typed loader"]
+  K["Frozen field declaration"] -->|key and axes| I["Proposed validated index"]
+  L -->|aligned rows| I
+  I -->|program views| S["Proposed selection"]
+  B["Expected left and right keys"] -->|13 and 15| S
+```
+
+**Integrated verification** under ER-06 through ER-AC-01. Each worker starts with the original source and expected roles.
+
+```mermaid
+flowchart TD
+  F["Fit and frozen interpretation"] -->|verified bytes| P["Production selection"]
+  F -->|verified bytes| R["Independent selection"]
+  B["Declared pair"] -->|expected roles| V["Proposed binding verifier"]
+  P -->|observed roles| V
+  R -->|observed roles| V
+  V -->|agreement| C["Outcome and numerical checks"]
+  V -->|mismatch| X["Reject before comparison"]
+  C -->|accepted occurrence| D["Diagnostic field"]
+```
+
+## 3. Models
+
+The producer supplies a fit. The diagnostic names the ordered pair. Each worker loads a validated bank and emits the binding it actually used. The verifier rebuilds the expected pair from the declaration. Names below identify proposed fields where the baseline lacks them.
+
+| Model | Data and responsibility |
+|---|---|
+| BAMI `GeneProgram` · candidate | `gene_ids: tuple[str, ...]` and `weights: NDArray[np.float32]`. Preserve scale, order and the original values. Source and key remain in the binding. |
+| BAMI bank · proposed | Read `retained_cluster_ids: int32[n]`, `programs: float32[n,g]`, `gene_ids: str[g]` from the [fit writer](../src/bami/data/control_programs.py). Validate distinct IDs, finite values and both axes. The decoder returns named columns. VIPER selects the row. |
+| VIPER `OutputSpec` · extend | Retain `loader: CallableRef`. Freeze the returned type, key column, row fields, shared fields and decoder dependencies with the consuming plan. Use the producer evidence already stored for this artifact. |
+| VIPER `MetricSpec` · extend | Require `signature` with ordered names, role types and result representation. For the proposed `cosine_similarity(left: GeneProgram, right: GeneProgram) -> float`, derive two roles from the annotated function. Freeze the zero-norm rule and comparator. |
+| VIPER `MetricBinding` · proposed use | For each ordered role store the originating producer reference, named output, file identity, frozen interpretation identity and typed local key. Encode references using VIPER's existing canonical serialization. Use the original producer through reuse. |
+| VIPER `Measurement` and worker receipts · extend | Carry `invocation_id` identifying the occurrence within the stage and metric, plus `binding` or its immutable reference. Both receipts commit their actual assignments. Preserve run, attempt, stage, metric, implementation and configuration. |
+| BAMI comparison field · proposed | The ordered pair keys the comparison. A measured field holds the scalar and exact occurrence locator. An undefined field holds the declared reason. Keep `mean_cosine` for restart consistency. |
+
+## 4. Execution
+
+1. Read the saved [fit declaration](../src/bami/pipeline.py). Supply its immutable producer reference as an input to a fresh diagnostic. Freeze the typed interpretation on the consumer for the existing NPZ, whose original output lacks a typed loader. Preserve the historical producer unchanged.
+2. Decode the declared arrays from verified bytes with object deserialization disabled. Validate the ID column before constructing a mapping so duplicate IDs cannot disappear. Verify the index in both directions against the source. Reuse only within a worker and immutable interpretation. Rebuild on each independent execution.
+3. Derive expected roles from the diagnostic key. Resolve each key against the original columns. Construct the value from the matching row, even if another row has identical weights. Keep the original gene order. Fail an absent key or changed axis before numerical evaluation.
+4. On finite aligned nonzero vectors, promote to float64 and compute the normalized dot product. An exact zero norm takes the declared `zero_norm` branch. Keep resolution, I/O, arithmetic and validation failures distinct.
+5. Check both executions against the independently derived expected binding, then their outcome tags, then the numerical comparator when applicable. Link the field to the single accepted occurrence. Fail duplicate or missing evidence.
+
+## 5. Persisted evidence
+
+Paths below are relative to the owning run. The proposed occurrence key augments the existing storage scheme. Each writer must preserve a unique address for repeated applications of the metric.
+
+| Writer | Retained record | Reader and verification |
+|---|---|---|
+| Stage finalization | `stages/fit_control_programs/resolved.yaml` and the selected output in its immutable snapshot | Loader verifies the original stage, output, byte count and digest. |
+| Plan authoring | Frozen stage output or consumer input interpretation, function and metric declaration in the run plan and its referenced specifications | Both workers and the verifier resolve the same declaration. |
+| Measurement writer | `attempts/<attempt>/measurements/<stage>.<metric>.jsonl` with proposed per-record invocation ID and binding | The field locator selects an exact occurrence. Repeated equal values retain distinct locators. |
+| Verification writer | Proposed `attempts/<attempt>/metric_verification/<stage>.<metric>.<invocation>.yaml` with both receipts and their comparison | Reload verifies identity and assignment before the outcome. The verifier rejects stale or duplicated occurrences. |
+| Diagnostic evidence writer | The diagnostic signature links each component to a measurement and its occurrence. A declared undefined result retains its reason and binding separately. | Reconstruct the expected field from the ordered pair. Keep the journal link anchored to the same evidence. |
+
+## 6. Verification
+
+| Rule | Executable condition |
+|---|---|
+| <nobr><code>ER-VR-04</code></nobr> | Source mutation leaves the copied center unchanged. Reject malformed values at construction. |
+| <nobr><code>ER-VR-02</code></nobr> | A sparse, permuted bank preserves identity and alignment. Reject incompatible shapes and dtypes. |
+| <nobr><code>ER-VR-01</code></nobr> | Prove each key selects exactly its source row. A mislabeled or repeated ID fails. |
+| <nobr><code>ER-VR-03</code></nobr> | Count index construction and reject cross-source or stale reuse. |
+| <nobr><code>ER-VR-05</code></nobr> | Check roles and result type at definition and reload. Fail incomplete signatures. |
+| <nobr><code>ER-VR-06</code></nobr> | Two equal scores with different pairs retain two addresses. Fail ambiguous evidence. |
+| <nobr><code>ER-VR-07</code></nobr> | Exactly one declared reason permits undefinedness. Fail a missing or contradictory result. |
+| <nobr><code>ER-VR-08</code></nobr> | A substituted participant in either or both workers yields zero comparator calls. |
+| <nobr><code>ER-VR-AC-01</code></nobr> | Reload the saved pair through the diagnostic field and reject a foreign occurrence. |
+
+The [package](entity-resolution.toml) names the observing tests and rejection predicates. Links in the generated tables identify target paths in the bound repositories. Future targets appear when their blocks are implemented. The first two test functions are in the [review candidate](../plans/entity-resolution/ER-PB-01/add/tests/programs/gene_program_cases.py).
+
+## 7. Propagation
+
+| Surface | Required change |
+|---|---|
+| BAMI fit and diagnostic | Keep the writer, source run and stability CSV. Add a typed reading path for center comparisons. |
+| VIPER authoring and frozen plan | Extend loader contracts and signature validation together. Migrate declarations, examples, docs, fixtures and schemas in the owning change. Retire optional or ambiguous metric signatures. |
+| VIPER worker and receipts | Carry the expected selector and actual binding separately. Share selection code across workers, with independent reads and index construction. |
+| Verification, reuse and catalog | Replace the [one-measurement assumption](https://github.com/pvd232/viper/blob/b127d38ced6b1a97824ce7a1094bd2cf4e0a24f2/src/viper/_verification/metrics.py#L188-L211) in collection, addressing, reloading, comparison and reuse. Keep original producer evidence through remapping. |
+| Diagnostic and journal | A field must cite its verified occurrence. The journal consumes that evidence. Preserve distinct restart, separation and reconstruction meanings. |
+
+Version changed persisted records explicitly. Reject incompatible evidence. Exclude compatibility shims, a dedicated resolution stage, public resolver decorators, compulsory entity inheritance and per-program Merkle trees.
+
+## 8. Acceptance case
+
+### Success
+
+Use [the captured inventory and reference result](../evidence/entity-resolution/ER-PB-01/fit-check.json) for run `01M9T4BSFRVMK5YZMV0935DDT6`, attempt 1. Recover the producer `fit_control_programs` and its output `control_programs`. Rows 7 and 8, zero-based, represent **IDs 13 and 15** on the original 2,000-gene axis. The independently computed float64 cosine is **0.8998083548180011**. Allow absolute error at most $10^{-12}$ and zero relative tolerance. Require one linked occurrence, the exact pair and verification evidence after reopening the result. The [study summary](../reports/control-programs-2026-12-14/README.md) rounds this statistic to 0.900.
+
+### Rejection
+
+Request left 13 and right 15, reverse both worker bindings, and preserve the scalar. Symmetry preserves the score. At <nobr><code>ER-VR-08</code></nobr>, resolve the expected assignment from the frozen diagnostic declaration. Raise `VerificationError` matching `binding` before the comparator runs. Also reject the distinct substitution of 12 for 7 in the synthetic bank with rows 19 = (5,0,0), 7 = (3,4,0), 12 = (3,0,4). Both cosines equal 0.6. ID 12 belongs to this synthetic example alone.
+
+## 9. Implementation order
+
+1. Validate one plain program value against the stored axes.
+2. Describe the bank columns and their relationship in BAMI.
+3. Implement source-relative lookup and scoped index reuse in VIPER.
+4. Freeze the metric signature and migrate existing declarations.
+5. Persist bound occurrences through execution, storage and reuse.
+6. Verify binding identity and outcome eligibility before numerical agreement.
+7. Run the saved-fit comparison and reload its diagnostic evidence in BAMI.
+
+## 10. Master checklist
+
+The [master checklist](../checklists/entity-resolution.md) coordinates both repositories. The [workspace](../checklists/entity-resolution.toml) registers one contract and places each requirement once. Review the current candidate before editing the active checkout.
+
+## 11. Contract-owned PairBlocks
+
+The [local check](../evidence/entity-resolution/ER-PB-01/local-gate-35b0a376.json) records the isolated run for candidate `3273657`. The compiler recognizes a passing gate for formal review only after the tested commit is available on the designated remote branch. Approval, applying a change and independent implementation review require their own evidence.
+
+<!-- contract-protocol:generated:start -->
+**In progress.** [Jump to current PairBlock](#er-pb-01)
+
+**Checklist:** [From a saved BAMI fit to a verified diagnostic](../checklists/entity-resolution.md)
+
+### PairBlocks
+
+<a id="er-pb-01"></a>
+
+#### <nobr><code>ER-PB-01</code></nobr>
+
+**Status:** drafting
+
+**Requirement contribution:** Represent one program as an ordinary typed value with an ordered gene axis and an immutable copy of the stored weights.
+
+**Review handoff**
+
+**What changed**
+
+- Add a typed value for a retained center with a read-only float32 snapshot.
+- Check gene alignment, source mutation, invalid weights and zero-vector handling.
+
+**Plan deviations:** The candidate stays within ER-04. VIPER continues to own references.
+
+**Start work:** [Open current plan](../plans/entity-resolution/ER-PB-01/plan.toml)
+
+**Review these files**
+
+- [Complete candidate diff](../plans/entity-resolution/ER-PB-01/candidate.diff)
+- [Program value and validation](../plans/entity-resolution/ER-PB-01/add/src/bami/programs/__init__.py)
+- [Positive and rejection cases](../plans/entity-resolution/ER-PB-01/add/tests/programs/gene_program_cases.py)
+
+**Evidence:** No passing gate receipt.
+
+**Decision:** Run the current PairBlock plan.
+
+<details>
+<summary>Implementation details</summary>
+
+**Plan:** [plan.toml](../plans/entity-resolution/ER-PB-01/plan.toml)
+
+**Candidate files:** [src/bami/programs/__init__.py](../plans/entity-resolution/ER-PB-01/add/src/bami/programs/__init__.py) · [tests/programs/test_gene_program.py](../plans/entity-resolution/ER-PB-01/add/tests/programs/gene_program_cases.py)
+
+**Implementation roots:** [src/bami/programs](../src/bami/programs) · [src/bami/__init__.py](../src/bami/__init__.py) · [pyproject.toml](../pyproject.toml)
+
+**Test roots:** [tests/programs](../tests/programs)
+
+**Dependencies:** None
+
+**Gate steps:**
+
+```bash
+# typecheck
+(cd . && pyrefly check --python-interpreter-path /Users/machina/Developer/bami/.venv/bin/python src/bami/programs tests/programs)
+# test
+(cd . && python -m pytest -q -p no:cacheprovider -o pythonpath=src tests/programs)
+# documentation
+(cd . && python -c 'import ast
+from pathlib import Path
+from sys import argv
+for root in argv[1:]:
+    files = sorted(Path(root).rglob('"'"'*.py'"'"'))
+    if not files:
+        raise SystemExit('"'"'No source files in '"'"' + root)
+    for path in files:
+        tree = ast.parse(path.read_text(), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                if not (ast.get_docstring(node) or '"'"''"'"').strip():
+                    raise SystemExit(f'"'"'{path} lacks documentation for {getattr(node, "name", "module")}'"'"')
+            if isinstance(node, ast.ClassDef):
+                for f in node.body:
+                    if not isinstance(f, ast.AnnAssign) or not isinstance(f.target, ast.Name):
+                        continue
+                    if f.target.id.startswith('"'"'_'"'"'):
+                        continue
+                    if not isinstance(f.value, ast.Call) or not any(k.arg in ('"'"'doc'"'"', '"'"'description'"'"') and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and k.value.value.strip() for k in f.value.keywords):
+                        raise SystemExit(f'"'"'{path} lacks documentation for {node.name}.{f.target.id}'"'"')
+        print(path)' src/bami/programs tests/programs)
+# lint
+(cd . && ruff format --check src/bami/programs tests/programs)
+# lint
+(cd . && ruff check src/bami/programs tests/programs)
+```
+
+</details>
+
+<a id="er-pb-02"></a>
+
+#### <nobr><code>ER-PB-02</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Declare the NPZ key, shared gene axis and row-aligned weights on the BAMI side and check their shapes at the source.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-01</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+<a id="er-pb-03"></a>
+
+#### <nobr><code>ER-PB-03</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Freeze the decoder and field selection on the output, validate a key index once per immutable bank in each worker and resolve ordered views.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-02</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+<a id="er-pb-04"></a>
+
+#### <nobr><code>ER-PB-04</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Derive the two typed cosine roles at authoring, freeze them and reject incomplete or ambiguous declarations.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-03</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+<a id="er-pb-05"></a>
+
+#### <nobr><code>ER-PB-05</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Carry the expected role assignments into the metric worker, measurement, receipt and diagnostic evidence lookup.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-04</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+<a id="er-pb-06"></a>
+
+#### <nobr><code>ER-PB-06</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Separate undefined cases from errors and check source, interpretation and ordered assignments before comparing results.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-05</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+<a id="er-pb-07"></a>
+
+#### <nobr><code>ER-PB-07</code></nobr>
+
+**Status:** waiting
+
+**Requirement contribution:** Run one center comparison from the existing fit, reload its diagnostic field and trace both roles to their saved evidence.
+
+**Plan:** None
+
+**Current receipt:** None
+
+**Dependencies:** <nobr><code>ER-PB-06</code></nobr>
+
+**Next action:** Wait for the declared dependencies.
+
+
+### Requirements
+
+| Requirement | Claim | Progress | Verifiers | PairBlocks |
+|---|---|---|---|---|
+| <nobr><code>ER-01</code></nobr> | For a fixed verified source and interpretation, return a view exactly when the source relation specifies it. Reject ambiguous or absent keys, substituted rows and selectors from another source. | planned | <nobr><code>ER-VR-01</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
+| <nobr><code>ER-02</code></nobr> | Declare typed loading from verified NPZ fields. Bind retained_cluster_ids to rows of programs and share gene_ids in stored column order. Keep the original producer and named output. | planned | <nobr><code>ER-VR-02</code></nobr> | <nobr><code>ER-PB-02</code></nobr> |
+| <nobr><code>ER-03</code></nobr> | Reuse the validated index only within one worker and immutable materialization under the same source, decoder and field declaration. Preserve producer evidence independently of byte identity. | planned | <nobr><code>ER-VR-03</code></nobr> | <nobr><code>ER-PB-03</code></nobr> |
+| <nobr><code>ER-04</code></nobr> | Represent a GeneProgram as a plain typed value with unique ordered gene IDs and a finite float32 weight per ID. Keep the original scale and a read-only snapshot. Zero vectors reach the metric policy. | in_progress | <nobr><code>ER-VR-04</code></nobr> | <nobr><code>ER-PB-01</code></nobr> |
+| <nobr><code>ER-05</code></nobr> | Require one complete signature for every metric. Derive the ordered roles and return representation for a fully annotated function. Reject unresolved or ambiguous roles while freezing the plan. | planned | <nobr><code>ER-VR-05</code></nobr> | <nobr><code>ER-PB-04</code></nobr> |
+| <nobr><code>ER-06</code></nobr> | Persist each ordered role binding and its originating evidence with the measurement and both worker receipts. Distinguish separate invocations of the same metric within one stage. | planned | <nobr><code>ER-VR-06</code></nobr> | <nobr><code>ER-PB-05</code></nobr> |
+| <nobr><code>ER-07</code></nobr> | Keep resolution and execution failures separate from mathematical undefinedness. For aligned finite centers a zero norm alone selects the declared zero_norm reason. | planned | <nobr><code>ER-VR-07</code></nobr> | <nobr><code>ER-PB-06</code></nobr> |
+| <nobr><code>ER-08</code></nobr> | Reconstruct the expected binding from the diagnostic declaration and original source. Require both worker bindings to match that expectation before applying the frozen numerical comparator. | planned | <nobr><code>ER-VR-08</code></nobr> | <nobr><code>ER-PB-06</code></nobr> |
+| <nobr><code>ER-AC-01</code></nobr> | Expose cosine_similarity for retained centers through one typed diagnostic field on a saved fit. Reload the field and follow its evidence to both inputs without repeating fitting. | planned | <nobr><code>ER-VR-AC-01</code></nobr> | <nobr><code>ER-PB-07</code></nobr> |
+
+### Verification rules
+
+| Rule | Requirements | Acceptance conditions | Success case | Rejection cases |
+|---|---|---|---|---|
+| <nobr><code>ER-VR-01</code></nobr> | <nobr><code>ER-01</code></nobr> | Resolve each admitted key to the sole matching row and shared coordinates. A missing key yields no value and stops the requested invocation.<br>The framework selector raises a resolution error derived from ValueError matching entity resolution for missing keys, duplicates including identical rows, a wrong row under the right label, or a foreign source. | [test_resolve_unique_row](../../viper/tests/test_entity_resolution.py) | [test_reject_false_selection](../../viper/tests/test_entity_resolution.py) |
+| <nobr><code>ER-VR-02</code></nobr> | <nobr><code>ER-02</code></nobr> | Read a sparse, deliberately permuted ID vector. Match every row and the shared ordered panel to the original named arrays without normalization or casts.<br>Reject missing fields, wrong array types and either axis mismatch at the bank decoder with ValueError matching control program schema before constructing an index. | [test_decode_sparse_bank](../tests/programs/test_bank.py) | [test_reject_misaligned_bank](../tests/programs/test_bank.py) |
+| <nobr><code>ER-VR-03</code></nobr> | <nobr><code>ER-03</code></nobr> | Count one validation for repeated keys in one worker. A separate worker constructs an independent index and a second producer retains its own reference.<br>A changed source, interpretation or mutable buffer must miss the cache. A forced mismatched entry raises ValueError matching stale entity index before lookup. | [test_reuse_index_within_worker](../../viper/tests/test_entity_resolution.py) | [test_reject_stale_index](../../viper/tests/test_entity_resolution.py) |
+| <nobr><code>ER-VR-04</code></nobr> | <nobr><code>ER-04</code></nobr> | Construct a (3, 4) center on (B, A), mutate the source and observe unchanged order, values, dtype and read-only storage. Accept a zero center.<br>GeneProgram raises ValueError matching gene identifiers, one float32 weight or finite program for duplicate or empty IDs, rank, length, dtype or nonfinite violations. | [test_preserve_center](../tests/programs/test_gene_program.py) | [test_reject_invalid_center](../tests/programs/test_gene_program.py) |
+| <nobr><code>ER-VR-05</code></nobr> | <nobr><code>ER-05</code></nobr> | Freeze cosine_similarity with ordered, required GeneProgram roles left and right and a float result. Preserve the exact implementation and role types through a plan round trip.<br>Raise MetricError matching signature during authoring for missing roles, ambiguous annotations or conflicting metadata. Reject a corrupted frozen role declaration with VerificationError matching signature. | [test_derive_ordered_roles](../../viper/tests/test_metric_signature.py) | [test_reject_incomplete_signature](../../viper/tests/test_metric_signature.py) |
+| <nobr><code>ER-VR-06</code></nobr> | <nobr><code>ER-06</code></nobr> | Read two invocations with equal numerical values and different keys from one stage. Resolve each diagnostic component to its own occurrence, producer and binding after reload and verified reuse.<br>At receipt collection raise VerificationError matching invocation for duplicate occurrence IDs, missing binding evidence or links to another occurrence. | [test_roundtrip_bound_measurements](../../viper/tests/test_bound_measurement.py) | [test_reject_duplicate_invocation](../../viper/tests/test_bound_measurement.py) |
+| <nobr><code>ER-VR-07</code></nobr> | <nobr><code>ER-07</code></nobr> | A zero vector on an aligned panel yields exactly the zero_norm reason with a verified binding and no numerical measurement. Nonzero aligned inputs yield a finite value.<br>VerificationError matching outcome rejects a fabricated reason, a reason alongside a scalar or an unexplained absence. A mismatched panel or missing key fails before the zero-norm decision. | [test_zero_norm_reason](../../viper/tests/test_bound_verification.py) | [test_reject_failure_as_undefined](../../viper/tests/test_bound_verification.py) |
+| <nobr><code>ER-VR-08</code></nobr> | <nobr><code>ER-08</code></nobr> | Verify exact producer, output, interpretation, occurrence, ordered keys and outcome agreement. Invoke the comparator only for two eligible numerical outcomes.<br>VerificationError matching binding fires with zero comparator calls on a swapped role, wrong producer, altered decoder or changed key in either or both receipts, even at identical scores. A scalar outside tolerance then fails comparison. | [test_verify_expected_binding](../../viper/tests/test_bound_verification.py) | [test_reject_same_score_wrong_binding](../../viper/tests/test_bound_verification.py) |
+| <nobr><code>ER-VR-AC-01</code></nobr> | <nobr><code>ER-AC-01</code></nobr> | Use the pinned 19 by 2000 fit. Check ID 13 at row 7 and ID 15 at row 8, compare with the float64 reference within 1e-12 absolute error and reload the exact measurement occurrence, producing artifact and keys.<br>At diagnostic reload, raise VerificationError matching diagnostic binding for a different occurrence or pair, including an equal-valued reversal. Confirm the existing restart consistency field remains distinct. | [test_saved_center_cosine](../tests/programs/test_bound_cosine.py) | [test_reject_wrong_component](../tests/programs/test_bound_cosine.py) |
+<!-- contract-protocol:generated:end -->
+
+## 12. ContractTarget
+
+| Responsibility | Owner |
+|---|---|
+| Program representation | BAMI `src/bami/programs/__init__.py` · <nobr><code>ER-04</code></nobr> |
+| Source columns and field declaration | BAMI `src/bami/programs/bank.py`, `src/bami/pipeline.py` · <nobr><code>ER-02</code></nobr> |
+| Pinning and validated selection | VIPER `outputs.py`, `authoring.py`, `artifact_loaders.py`, `_workers/metrics.py` · <nobr><code>ER-01</code></nobr>, <nobr><code>ER-03</code></nobr> |
+| Signature and agent-facing documentation | VIPER `metrics.py`, `authoring.py`, `_verification/plan.py` · <nobr><code>ER-05</code></nobr> |
+| Invocation identity, storage, evidence and reuse | VIPER `metrics.py`, `execution/_metric.py`, `knowledge.py`, `reuse.py` · <nobr><code>ER-06</code></nobr> |
+| Eligibility and comparison | VIPER `_verification/metrics.py`, `metrics.py` · <nobr><code>ER-07</code></nobr>, <nobr><code>ER-08</code></nobr> |
+| Saved-run comparison and field | BAMI `src/bami/diagnostics/control_programs.py`, `scripts/inspect_control_programs.py` · <nobr><code>ER-AC-01</code></nobr> |
+
+VIPER source paths are relative to `src/viper/`. Use the corresponding named tests above for closure. Explicit trust covers source decoding and field semantics. Role verification establishes delivery of the specified arguments. Scientific review still owns the choice and interpretation of the metric.

@@ -1,0 +1,46 @@
+{
+  "scope": "Offline candidate and raw input cross-check only. Framework binding and replay belong to later gates.",
+  "run": "01M9T4BSFRVMK5YZMV0935DDT6",
+  "attempt": 1,
+  "source_inventory": "cf1cdc8b654240d717201594e0d8cd8264a4b98928f4dfc3b9a62c04af5cf763",
+  "artifact": {
+    "bytes": 4863170,
+    "path": "experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/artifacts/fit_control_programs/control_programs/control_programs.npz",
+    "sha256": "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf"
+  },
+  "baseline": "8f74a5d2afc65654717f562c99d353a5fc244d35",
+  "plan_sha256": "35b0a376ec69f56d40724661b383242a7df71c5353cebb1561c2ab11383bc245",
+  "numpy": "2.5.5",
+  "preserved_rows": 19,
+  "ordered_genes": 2000,
+  "retained_ids": [
+    0,
+    3,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    23,
+    24,
+    25,
+    26,
+    27
+  ],
+  "reference": {
+    "left": 13,
+    "right": 15,
+    "rows": [
+      7,
+      8
+    ],
+    "cosine_float64": 0.8998083548180011
+  }
+}

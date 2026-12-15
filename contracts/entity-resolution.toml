@@ -1,0 +1,203 @@
+schema_version = 1
+contract_id = "entity-resolution"
+title = "Verified entity resolution for diagnostic metrics"
+
+[[requirements]]
+id = "ER-04"
+claim = "Represent a GeneProgram as a plain typed value with unique ordered gene IDs and a finite float32 weight per ID. Keep the original scale and a read-only snapshot. Zero vectors reach the metric policy."
+depends_on = []
+verifier_ids = ["ER-VR-04"]
+
+[[verifiers]]
+id = "ER-VR-04"
+requirement_ids = ["ER-04"]
+acceptance_conditions = [
+  "Construct a (3, 4) center on (B, A), mutate the source and observe unchanged order, values, dtype and read-only storage. Accept a zero center.",
+  "GeneProgram raises ValueError matching gene identifiers, one float32 weight or finite program for duplicate or empty IDs, rank, length, dtype or nonfinite violations.",
+]
+success_case = { repository_id = "bami", path = "tests/programs/test_gene_program.py", symbol = "test_preserve_center" }
+rejection_cases = [{ repository_id = "bami", path = "tests/programs/test_gene_program.py", symbol = "test_reject_invalid_center" }]
+
+[[pair_blocks]]
+id = "ER-PB-01"
+repository_id = "bami"
+requirement_ids = ["ER-04"]
+depends_on = []
+requirement_contribution = "Represent one program as an ordinary typed value with an ordered gene axis and an immutable copy of the stored weights."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-02"
+claim = "Declare typed loading from verified NPZ fields. Bind retained_cluster_ids to rows of programs and share gene_ids in stored column order. Keep the original producer and named output."
+depends_on = ["ER-04"]
+verifier_ids = ["ER-VR-02"]
+
+[[verifiers]]
+id = "ER-VR-02"
+requirement_ids = ["ER-02"]
+acceptance_conditions = [
+  "Read a sparse, deliberately permuted ID vector. Match every row and the shared ordered panel to the original named arrays without normalization or casts.",
+  "Reject missing fields, wrong array types and either axis mismatch at the bank decoder with ValueError matching control program schema before constructing an index.",
+]
+success_case = { repository_id = "bami", path = "tests/programs/test_bank.py", symbol = "test_decode_sparse_bank" }
+rejection_cases = [{ repository_id = "bami", path = "tests/programs/test_bank.py", symbol = "test_reject_misaligned_bank" }]
+
+[[pair_blocks]]
+id = "ER-PB-02"
+repository_id = "bami"
+requirement_ids = ["ER-02"]
+depends_on = ["ER-PB-01"]
+requirement_contribution = "Declare the NPZ key, shared gene axis and row-aligned weights on the BAMI side and check their shapes at the source."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-01"
+claim = "For a fixed verified source and interpretation, return a view exactly when the source relation specifies it. Reject ambiguous or absent keys, substituted rows and selectors from another source."
+depends_on = ["ER-02"]
+verifier_ids = ["ER-VR-01"]
+
+[[verifiers]]
+id = "ER-VR-01"
+requirement_ids = ["ER-01"]
+acceptance_conditions = [
+  "Resolve each admitted key to the sole matching row and shared coordinates. A missing key yields no value and stops the requested invocation.",
+  "The framework selector raises a resolution error derived from ValueError matching entity resolution for missing keys, duplicates including identical rows, a wrong row under the right label, or a foreign source.",
+]
+success_case = { repository_id = "viper", path = "tests/test_entity_resolution.py", symbol = "test_resolve_unique_row" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_entity_resolution.py", symbol = "test_reject_false_selection" }]
+
+[[requirements]]
+id = "ER-03"
+claim = "Reuse the validated index only within one worker and immutable materialization under the same source, decoder and field declaration. Preserve producer evidence independently of byte identity."
+depends_on = ["ER-02"]
+verifier_ids = ["ER-VR-03"]
+
+[[verifiers]]
+id = "ER-VR-03"
+requirement_ids = ["ER-03"]
+acceptance_conditions = [
+  "Count one validation for repeated keys in one worker. A separate worker constructs an independent index and a second producer retains its own reference.",
+  "A changed source, interpretation or mutable buffer must miss the cache. A forced mismatched entry raises ValueError matching stale entity index before lookup.",
+]
+success_case = { repository_id = "viper", path = "tests/test_entity_resolution.py", symbol = "test_reuse_index_within_worker" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_entity_resolution.py", symbol = "test_reject_stale_index" }]
+
+[[pair_blocks]]
+id = "ER-PB-03"
+repository_id = "viper"
+requirement_ids = ["ER-01","ER-03"]
+depends_on = ["ER-PB-02"]
+requirement_contribution = "Freeze the decoder and field selection on the output, validate a key index once per immutable bank in each worker and resolve ordered views."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-05"
+claim = "Require one complete signature for every metric. Derive the ordered roles and return representation for a fully annotated function. Reject unresolved or ambiguous roles while freezing the plan."
+depends_on = ["ER-01","ER-03"]
+verifier_ids = ["ER-VR-05"]
+
+[[verifiers]]
+id = "ER-VR-05"
+requirement_ids = ["ER-05"]
+acceptance_conditions = [
+  "Freeze cosine_similarity with ordered, required GeneProgram roles left and right and a float result. Preserve the exact implementation and role types through a plan round trip.",
+  "Raise MetricError matching signature during authoring for missing roles, ambiguous annotations or conflicting metadata. Reject a corrupted frozen role declaration with VerificationError matching signature.",
+]
+success_case = { repository_id = "viper", path = "tests/test_metric_signature.py", symbol = "test_derive_ordered_roles" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_metric_signature.py", symbol = "test_reject_incomplete_signature" }]
+
+[[pair_blocks]]
+id = "ER-PB-04"
+repository_id = "viper"
+requirement_ids = ["ER-05"]
+depends_on = ["ER-PB-03"]
+requirement_contribution = "Derive the two typed cosine roles at authoring, freeze them and reject incomplete or ambiguous declarations."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-06"
+claim = "Persist each ordered role binding and its originating evidence with the measurement and both worker receipts. Distinguish separate invocations of the same metric within one stage."
+depends_on = ["ER-05"]
+verifier_ids = ["ER-VR-06"]
+
+[[verifiers]]
+id = "ER-VR-06"
+requirement_ids = ["ER-06"]
+acceptance_conditions = [
+  "Read two invocations with equal numerical values and different keys from one stage. Resolve each diagnostic component to its own occurrence, producer and binding after reload and verified reuse.",
+  "At receipt collection raise VerificationError matching invocation for duplicate occurrence IDs, missing binding evidence or links to another occurrence.",
+]
+success_case = { repository_id = "viper", path = "tests/test_bound_measurement.py", symbol = "test_roundtrip_bound_measurements" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_bound_measurement.py", symbol = "test_reject_duplicate_invocation" }]
+
+[[pair_blocks]]
+id = "ER-PB-05"
+repository_id = "viper"
+requirement_ids = ["ER-06"]
+depends_on = ["ER-PB-04"]
+requirement_contribution = "Carry the expected role assignments into the metric worker, measurement, receipt and diagnostic evidence lookup."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-07"
+claim = "Keep resolution and execution failures separate from mathematical undefinedness. For aligned finite centers a zero norm alone selects the declared zero_norm reason."
+depends_on = ["ER-06"]
+verifier_ids = ["ER-VR-07"]
+
+[[verifiers]]
+id = "ER-VR-07"
+requirement_ids = ["ER-07"]
+acceptance_conditions = [
+  "A zero vector on an aligned panel yields exactly the zero_norm reason with a verified binding and no numerical measurement. Nonzero aligned inputs yield a finite value.",
+  "VerificationError matching outcome rejects a fabricated reason, a reason alongside a scalar or an unexplained absence. A mismatched panel or missing key fails before the zero-norm decision.",
+]
+success_case = { repository_id = "viper", path = "tests/test_bound_verification.py", symbol = "test_zero_norm_reason" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_bound_verification.py", symbol = "test_reject_failure_as_undefined" }]
+
+[[requirements]]
+id = "ER-08"
+claim = "Reconstruct the expected binding from the diagnostic declaration and original source. Require both worker bindings to match that expectation before applying the frozen numerical comparator."
+depends_on = ["ER-06"]
+verifier_ids = ["ER-VR-08"]
+
+[[verifiers]]
+id = "ER-VR-08"
+requirement_ids = ["ER-08"]
+acceptance_conditions = [
+  "Verify exact producer, output, interpretation, occurrence, ordered keys and outcome agreement. Invoke the comparator only for two eligible numerical outcomes.",
+  "VerificationError matching binding fires with zero comparator calls on a swapped role, wrong producer, altered decoder or changed key in either or both receipts, even at identical scores. A scalar outside tolerance then fails comparison.",
+]
+success_case = { repository_id = "viper", path = "tests/test_bound_verification.py", symbol = "test_verify_expected_binding" }
+rejection_cases = [{ repository_id = "viper", path = "tests/test_bound_verification.py", symbol = "test_reject_same_score_wrong_binding" }]
+
+[[pair_blocks]]
+id = "ER-PB-06"
+repository_id = "viper"
+requirement_ids = ["ER-07","ER-08"]
+depends_on = ["ER-PB-05"]
+requirement_contribution = "Separate undefined cases from errors and check source, interpretation and ordered assignments before comparing results."
+completion_evidence = ["implementation_review"]
+
+[[requirements]]
+id = "ER-AC-01"
+claim = "Expose cosine_similarity for retained centers through one typed diagnostic field on a saved fit. Reload the field and follow its evidence to both inputs without repeating fitting."
+depends_on = ["ER-07","ER-08"]
+verifier_ids = ["ER-VR-AC-01"]
+
+[[verifiers]]
+id = "ER-VR-AC-01"
+requirement_ids = ["ER-AC-01"]
+acceptance_conditions = [
+  "Use the pinned 19 by 2000 fit. Check ID 13 at row 7 and ID 15 at row 8, compare with the float64 reference within 1e-12 absolute error and reload the exact measurement occurrence, producing artifact and keys.",
+  "At diagnostic reload, raise VerificationError matching diagnostic binding for a different occurrence or pair, including an equal-valued reversal. Confirm the existing restart consistency field remains distinct.",
+]
+success_case = { repository_id = "bami", path = "tests/programs/test_bound_cosine.py", symbol = "test_saved_center_cosine" }
+rejection_cases = [{ repository_id = "bami", path = "tests/programs/test_bound_cosine.py", symbol = "test_reject_wrong_component" }]
+
+[[pair_blocks]]
+id = "ER-PB-07"
+repository_id = "bami"
+requirement_ids = ["ER-AC-01"]
+depends_on = ["ER-PB-06"]
+requirement_contribution = "Run one center comparison from the existing fit, reload its diagnostic field and trace both roles to their saved evidence."
+completion_evidence = ["implementation_review"]

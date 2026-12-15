@@ -1,0 +1,61 @@
+schema_version = 1
+checklist_id = "entity-resolution"
+title = "From a saved BAMI fit to a verified diagnostic"
+coordination_repository_id = "bami"
+checklist_path = "checklists/entity-resolution.md"
+contract_paths = ["contracts/entity-resolution.toml"]
+
+[[phases]]
+number = 1
+title = "Gene program value"
+requirement_ids = ["ER-04"]
+
+[[phases]]
+number = 2
+title = "Fit interpretation"
+requirement_ids = ["ER-02"]
+
+[[phases]]
+number = 3
+title = "Verified selection"
+requirement_ids = ["ER-01","ER-03"]
+
+[[phases]]
+number = 4
+title = "Mandatory signatures"
+requirement_ids = ["ER-05"]
+
+[[phases]]
+number = 5
+title = "Bound measurements"
+requirement_ids = ["ER-06"]
+
+[[phases]]
+number = 6
+title = "Independent verification"
+requirement_ids = ["ER-07","ER-08"]
+
+[[phases]]
+number = 7
+title = "Saved-fit diagnostic"
+requirement_ids = ["ER-AC-01"]
+
+[[repository_bindings]]
+repository_id = "bami"
+checkout = "/Users/machina/Documents/ChatGPT/Bami/bami"
+executables = [
+  { command = "git", path = "/usr/bin/git" },
+  { command = "python", path = "/Users/machina/Developer/bami/.venv/bin/python" },
+  { command = "pyrefly", path = "/Users/machina/Developer/bami/.venv/bin/pyrefly" },
+  { command = "ruff", path = "/Users/machina/Developer/bami/.venv/bin/ruff" },
+]
+
+[[repository_bindings]]
+repository_id = "viper"
+checkout = "/Users/machina/Documents/ChatGPT/Bami/viper"
+executables = [
+  { command = "git", path = "/usr/bin/git" },
+  { command = "python", path = "/Users/machina/Documents/ChatGPT/Bami/viper/.venv/bin/python" },
+  { command = "pyrefly", path = "/Users/machina/Documents/ChatGPT/Bami/viper/.venv/bin/pyrefly" },
+  { command = "ruff", path = "/Users/machina/Documents/ChatGPT/Bami/viper/.venv/bin/ruff" },
+]
