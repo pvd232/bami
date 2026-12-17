@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from viper.references import LocalFileRef, ResolvedFileRef
+from viper.ontology import ArtifactRef, MetricResult
 
 from bami.diagnostics.portable_selection import Key, Panel, recover_panel
 from bami.diagnostics.scientific import questions
@@ -17,18 +17,20 @@ def panel() -> Panel:
     return recover_panel(Path(os.environ["BAMI_PORTABLE_INPUTS"]))
 
 
-def inventory(panel: Panel) -> dict[Key, ResolvedFileRef]:
-    """Use equal payloads at distinct addresses to isolate the membership check."""
+def inventory(panel: Panel) -> dict[Key, ArtifactRef[MetricResult]]:
+    """Provide distinct logical result references in original comparison order."""
     return {
-        key: ResolvedFileRef(
-            sha256="1" * 64,
-            bytes=1,
-            stored_at=LocalFileRef(
-                workspace="/tmp", commit="2" * 64, path=f"fixture/{i}.json"
-            ),
-        )
-        for i, (key, _) in enumerate(panel.entries)
+        key: ArtifactRef(digest=f"{i:064x}") for i, (key, _) in enumerate(panel.entries)
     }
+
+
+def test_field_cannot_replace_its_owner(panel: Panel) -> None:
+    """Selecting a scalar loses the remaining evidence required by a question."""
+    records = inventory(panel)
+    first = next(iter(records))
+    records[first] = records[first].select("same_minus_swapped")
+    with pytest.raises(ValueError, match="whole metric"):
+        questions(panel, records)
 
 
 def test_two_questions(panel: Panel) -> None:

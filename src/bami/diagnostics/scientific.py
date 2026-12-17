@@ -3,12 +3,11 @@
 from collections.abc import Mapping
 
 from viper import portable
-from viper.artifact_values import ArtifactPointer
-from viper.references import ResolvedFileRef
+from viper.ontology import ArtifactRef, MetricResult
 
 from bami.diagnostics.portable_selection import Key, Panel
 
-type Measurements = Mapping[Key, ResolvedFileRef | ArtifactPointer]
+type Measurements = Mapping[Key, ArtifactRef[MetricResult]]
 type Question = tuple[portable.Diagnostic, tuple[portable.Observation, ...]]
 
 PAIR = portable.Diagnostic(
@@ -32,6 +31,10 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
     keys = tuple(key for key, _ in panel.entries)
     if len(keys) != len(records) or set(keys) != records.keys():
         raise ValueError("expected the complete authorized comparison inventory")
+    if any(
+        not isinstance(ref, ArtifactRef) or ref.selector for ref in records.values()
+    ):
+        raise ValueError("expected a whole metric result for each comparison")
     if len(set(records.values())) != len(keys):
         raise ValueError("each comparison requires its own measurement")
     pairs: list[portable.Observation] = []
@@ -60,14 +63,14 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
 
 def save_findings(
     panel: Panel, records: Measurements
-) -> tuple[ResolvedFileRef, ResolvedFileRef]:
+) -> tuple[ArtifactRef, ArtifactRef]:
     """Keep the two result IDs independently addressable."""
     (_, pairs), (_, holdouts) = questions(panel, records)
     return PAIR.save(pairs), HOLDOUT.save(holdouts)
 
 
 def audit_findings(
-    panel: Panel, records: Measurements, ids: tuple[ResolvedFileRef, ResolvedFileRef]
+    panel: Panel, records: Measurements, ids: tuple[ArtifactRef, ArtifactRef]
 ) -> None:
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
     for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
