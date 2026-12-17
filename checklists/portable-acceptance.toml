@@ -1,0 +1,92 @@
+schema_version = 1
+checklist_id = "portable-acceptance"
+title = "BAMI scientific acceptance verification"
+coordination_repository_id = "bami"
+checklist_path = "checklists/portable-acceptance.md"
+contract_paths = ["contracts/portable-acceptance.toml"]
+
+[[phases]]
+number = 1
+title = "Authenticated selection"
+requirement_ids = ["BAMI-PM-05"]
+
+[[phases]]
+number = 2
+title = "Independent reference and workload"
+requirement_ids = ["BAMI-REF-01", "BAMI-CSE-01"]
+
+[[phases]]
+number = 3
+title = "Host acceptance"
+requirement_ids = ["BAMI-PM-09"]
+
+[[phases]]
+number = 4
+title = "Device evidence and reports"
+requirement_ids = ["BAMI-GPU-01", "REPORT-01"]
+
+[[phases]]
+number = 5
+title = "Frozen application reference"
+requirement_ids = ["BAMI-PERF-01"]
+
+[[phases]]
+number = 6
+title = "Recheck optimized application"
+requirement_ids = ["BAMI-PERF-02"]
+
+[[repository_bindings]]
+repository_id = "bami"
+checkout = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3"
+
+[[repository_bindings.executables]]
+command = "python"
+path = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3/.venv/bin/python"
+
+[[repository_bindings.executables]]
+command = "python3"
+path = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3/.venv/bin/python3"
+
+[[repository_bindings.executables]]
+command = "pyrefly"
+path = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3/.venv/bin/pyrefly"
+
+[[repository_bindings.executables]]
+command = "ruff"
+path = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3/.venv/bin/ruff"
+
+[[repository_bindings.executables]]
+command = "pytest"
+path = "/Users/machina/Documents/ChatGPT/Bami/overnight-4425aefe7f88/bami-w3/.venv/bin/pytest"
+
+[[repository_bindings.executables]]
+command = "lean"
+path = "/Users/machina/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean"
+
+[[repository_bindings.executables]]
+command = "lake"
+path = "/Users/machina/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lake"
+
+[[repository_bindings.executables]]
+command = "leanchecker"
+path = "/Users/machina/.elan/toolchains/leanprover--lean4---v4.37.0/bin/leanchecker"
+
+[[repository_bindings.executables]]
+command = "git"
+path = "/usr/bin/git"
+
+[[repository_bindings.executables]]
+command = "make"
+path = "/usr/bin/make"
+
+[[repository_bindings.executables]]
+command = "env"
+path = "/usr/bin/env"
+
+[[repository_bindings.executables]]
+command = "sh"
+path = "/bin/sh"
+
+[[repository_bindings.executables]]
+command = "aria2c"
+path = "/opt/homebrew/bin/aria2c"
