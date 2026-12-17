@@ -3,11 +3,11 @@
 from collections.abc import Mapping
 
 from viper import portable
-from viper.references import ArtifactRef
+from viper.ontology import ArtifactRef, ReferenceResult
 
 from bami.diagnostics.portable_selection import Key, Panel
 
-type Measurements = Mapping[Key, ArtifactRef]
+type Measurements = Mapping[Key, ArtifactRef[portable.MetricResult]]
 type Question = tuple[portable.Diagnostic, tuple[portable.Observation, ...]]
 
 PAIR = portable.Diagnostic(
@@ -59,21 +59,20 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
 
 def save_findings(
     panel: Panel, records: Measurements
-) -> tuple[ArtifactRef, ArtifactRef]:
+) -> tuple[ArtifactRef[ReferenceResult], ArtifactRef[ReferenceResult]]:
     """Keep the two result IDs independently addressable."""
     (_, pairs), (_, holdouts) = questions(panel, records)
     return PAIR.save(pairs), HOLDOUT.save(holdouts)
 
 
 def audit_findings(
-    panel: Panel, records: Measurements, ids: tuple[ArtifactRef, ArtifactRef]
+    panel: Panel,
+    records: Measurements,
+    ids: tuple[ArtifactRef[ReferenceResult], ArtifactRef[ReferenceResult]],
 ) -> None:
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
     for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
-        result = portable.audit(ref)
-        if not isinstance(result, portable.DiagnosticResult):
-            raise TypeError("expected a diagnostic result")
-        selections = result.selections()
+        selections = portable.selections(ref, verify=True)
         if any(plan.diagnostic != definition for plan in selections):
             raise ValueError("different scientific question")
         expected: dict[str, list[portable.Observation]] = {}
