@@ -64,3 +64,10 @@ The installed package produced both numerical streams byte for byte. Authenticat
 ## Wider library audit
 
 The [checkpoint receipts](library-parity.json) record the installed VIPER source, locked archive hash, full execution receipt and report digests for each subsequent reduction. Each CPU run starts from the same saved fit, replays its own registry and compares both streams to the original bytes. Each checkpoint also checks that all 1,982 owners are fresh relative to the preceding audit runs. The same-host digest retains the checker identity. Across hosts only the checker executable digest differs after owner normalization.
+
+The final checkpoint uses the registry directly through
+`Records.transaction`. The final installation also reopens two previously
+published graphs in read mode. The `prior_graph_replay` digests identify
+the original audit report (`finalreport`) and the report immediately before
+the catalog change (`report3`). Both match the prior canonical bytes with
+all original owner identities intact.

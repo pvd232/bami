@@ -73,11 +73,6 @@ PRESENTATION = digest(
 )
 
 
-def catalog(root: Path) -> o.Catalog:
-    """Keep records in the workspace registry, including the evidence for replay."""
-    return o.Catalog(ArtifactStore(root).registry)
-
-
 def _data(kind: str, value: Any) -> o.Data:
     return o.Data(format=f"bami/{kind}/1", content=canonical(value))
 
@@ -108,8 +103,8 @@ def _call(
     ).select(0)
 
 
-def _prepare(store: o.Catalog, panel: Panel, scope: str) -> o.ArtifactRef[Any, Any]:
-    with store.transaction(write=True) as r:
+def _prepare(store: ArtifactStore, panel: Panel, scope: str) -> o.ArtifactRef[Any, Any]:
+    with o.Records.transaction(store.registry, write=True) as r:
         metric = r.publish(METRIC)
         fit = r.publish(_data("fit", [FIT_PANEL, json.loads(panel.identity)]))
         calls = tuple(
@@ -221,9 +216,9 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
     if panel.fingerprint() != FIT_PANEL or not lean_decision(inputs, panel):
         raise ValueError("unauthorized restart selection")
     root.mkdir(exist_ok=True, parents=True)
-    store = catalog(root)
+    store = ArtifactStore(root)
     a = _prepare(store, panel, uuid4().hex)
-    with store.transaction(write=True) as r:
+    with o.Records.transaction(store.registry, write=True) as r:
         execution = r.start(
             o.Execution(assignment=a, starts=(uuid4().hex, uuid4().hex))
         )
@@ -234,7 +229,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
     projections(scores, panel.entries)
     if digest(checker.read_bytes()) != checker_digest:
         raise ValueError("checker changed")
-    with store.transaction(write=True) as r:
+    with o.Records.transaction(store.registry, write=True) as r:
         metrics = tuple(
             r.complete(o.MetricResult(producer=execution.select(i), fields=_words(row)))
             for i, (_, row) in enumerate(scores)
@@ -304,7 +299,7 @@ def replay(
     root: Path, receipt: dict[str, Any], *, export: bool = False
 ) -> dict[str, Any]:
     """Recover all exact values and check the pinned producer, membership and views."""
-    with catalog(root).transaction() as r:
+    with o.Records.transaction(ArtifactStore(root).registry) as r:
         _require(receipt["panel"] == FIT_PANEL and receipt["archive"] == ARCHIVE)
         report = r.read(o.ArtifactRef(digest=receipt["report"]), o.ReferenceResult)
         presentation = r.read(report.producer, o.Application)
