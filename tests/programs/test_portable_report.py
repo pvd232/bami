@@ -38,6 +38,17 @@ def test_production_replay() -> None:
     assert len(report["groups"]) == 64
     row = next(r for r in report["measurements"] if r["key"] == (13, 15, 5, 6))
     assert row["binary64"]["same_minus_swapped"] == 13814803572061720872
-    for key in ("execution", "checker", "verification", "diagnostic", "report"):
+    for key in (
+        "execution",
+        "checker",
+        "verification",
+        "diagnostic",
+        "report",
+        "reference",
+        "worker",
+        "panel",
+        "archive",
+        "exact_mismatches",
+    ):
         with pytest.raises((ValueError, PublicationError)):
             replay(root, {**receipt, key: "e" * 64})

@@ -16,6 +16,7 @@ from viper import _portable_radix as radix
 
 from .portable_selection import (
     COMPARISONS,
+    Entry,
     Key,
     Panel,
     canonical,
@@ -34,6 +35,8 @@ FIELDS = (
 )
 FIT_PANEL = "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2"
 ARCHIVE = "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99"
+REFERENCE = "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef"
+WORKER = "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
 type Row = tuple[Fraction, ...]
 type Scores = tuple[tuple[Key, Row], ...]
 type Summary = tuple[str, tuple[int, ...], int, int, Fraction, Fraction]
@@ -138,9 +141,40 @@ def summarize(scores: Scores) -> tuple[Summary, ...]:
         mean = sum(xs, Fraction()) / n
         variance = sum((q * q for q in xs), Fraction()) / n - mean * mean
         out.append(
-            (name, tuple(ix), sum(q < 0 for q in xs), xs.count(Fraction()), mean, variance)
+            (
+                name,
+                tuple(ix),
+                sum(q < 0 for q in xs),
+                xs.count(Fraction()),
+                mean,
+                variance,
+            )
         )
     return tuple(out)
+
+
+def projections(scores: Scores, entries: tuple[Entry, ...]) -> dict[str, bytes]:
+    """Reconstruct both archived serializations from measured values and original indices."""
+    exact = bytearray()
+    worker = bytearray()
+    for (key, fields), (source, groups) in zip(scores, entries, strict=True):
+        if key != source or len(fields) != len(FIELDS):
+            raise ValueError("different original position or field count")
+        words = [f"{bits(q):016x}" for q in fields]
+        sign = (fields[-1] > 0) - (fields[-1] < 0)
+        # The reference retains the loss from subtracting two rounded means
+        # separately. It always classifies by the exact gap.
+        rounded = struct.pack(">d", float(fields[4]) - float(fields[5])).hex()
+        exact.extend(
+            canonical(
+                (key, groups, FIELDS, list(map(str, fields)), words, sign, rounded)
+            )
+            + b"\n"
+        )
+        worker.extend(canonical((key, words, sign)) + b"\n")
+    if digest(bytes(exact)) != REFERENCE or digest(bytes(worker)) != WORKER:
+        raise ValueError("archived comparison bytes changed")
+    return {"reference.jsonl": bytes(exact), "measurement.records.jsonl": bytes(worker)}
 
 
 def compare(
@@ -203,7 +237,18 @@ def compare(
         )
         for i, name in enumerate(FIELDS)
     }
+    worst = {}
+    for i, name in enumerate(FIELDS):
+        differences = [
+            abs(float(values[i]) - float(old[name]))
+            for (_, values), old in zip(scores, rows, strict=True)
+        ]
+        index = max(range(len(differences)), key=differences.__getitem__)
+        worst[name] = {"key": list(scores[index][0]), "maximum": differences[index]}
     return {
+        "reference": REFERENCE,
+        "worker": WORKER,
+        "csv_worst": worst,
         "archive": ARCHIVE,
         "comparisons": n,
         "fields": n * len(FIELDS),

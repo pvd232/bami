@@ -23,7 +23,7 @@ def main() -> None:
     path = args.root / "receipt.json"
     if args.replay:
         # 1. Read the original root and resolve the full graph from the local catalog.
-        report = replay(args.root, json.loads(path.read_bytes()))
+        report = replay(args.root, json.loads(path.read_bytes()), export=True)
         (args.root / "report.json").write_bytes(canonical(report))
         (args.root / "report.html").write_text(render(report["views"]))
         print(report["views"]["overview"])

@@ -11,7 +11,14 @@ from uuid import uuid4
 from viper import ontology as o
 from viper.storage import ArtifactStore
 
-from .portable_selection import Panel, canonical, digest, lean_decision, recover_panel
+from .portable_selection import (
+    Entry,
+    Panel,
+    canonical,
+    digest,
+    lean_decision,
+    recover_panel,
+)
 from .restart_scores import (
     ARCHIVE,
     FIELDS,
@@ -21,6 +28,7 @@ from .restart_scores import (
     bits,
     compare,
     evaluate,
+    projections,
     summarize,
 )
 from .scientific import HOLDOUT, PAIR
@@ -221,6 +229,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
     scores = evaluate(inputs, panel, checker, execution.digest)
     groups = summarize(scores)
     parity = compare(scores, groups, archive, inputs)
+    projections(scores, panel.entries)
     if digest(checker.read_bytes()) != checker_digest:
         raise ValueError("checker changed")
     with store.transaction(write=True) as r:
@@ -233,7 +242,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
             for (k, _), ref in zip(scores, metrics, strict=True)
         )
         exact = r.publish(_exact(scores))
-        scope = r.publish(_data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE]))
+        scope = r.publish(_data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE, parity]))
         check = _call(
             r,
             "verification",
@@ -246,6 +255,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
                 producer=check, fields=o.Verdict(decision="passed", reason=GUARANTEE)
             )
         )
+        r.link_check(execution, verdict)
         selection = _call(
             r,
             "diagnostic",
@@ -288,9 +298,12 @@ def _require(test: bool) -> None:
         raise o.PublicationError("restart replay differs from its authorized evidence")
 
 
-def replay(root: Path, receipt: dict[str, Any]) -> dict[str, Any]:
+def replay(
+    root: Path, receipt: dict[str, Any], *, export: bool = False
+) -> dict[str, Any]:
     """Recover all exact values and check the pinned producer, membership and views."""
     with catalog(root).transaction() as r:
+        _require(receipt["panel"] == FIT_PANEL and receipt["archive"] == ARCHIVE)
         report = r.read(o.ArtifactRef(digest=receipt["report"]), o.ReferenceResult)
         presentation = r.read(report.producer, o.Application)
         diagnostic = o.ArtifactRef(digest=receipt["diagnostic"])
@@ -318,15 +331,27 @@ def replay(root: Path, receipt: dict[str, Any]) -> dict[str, Any]:
             == receipt["checker"]
         )
         (_, owner), (_, scope), (_, source) = verifier.arguments
+        roots = {
+            "execution",
+            "verification",
+            "report",
+            "checker",
+            "panel",
+            "diagnostic",
+        }
+        parity = {k: v for k, v in receipt.items() if k not in roots}
         _require(
-            r.read(scope, o.Data) == _data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE])
+            r.read(scope, o.Data)
+            == _data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE, parity])
         )
+        _require(proof in r.checks(owner))
         _require(owner == o.ArtifactRef(digest=receipt["execution"]))
         data = r.read(source, o.Data)
         scores: Scores = tuple(
             (tuple(k), tuple(map(Fraction, row))) for k, row in json.loads(data.content)
         )
         _require(_exact(scores) == data and len(scores) == len(gaps) == 1978)
+        entries: list[Entry] = []
         for i, ((key, row), (label, citation)) in enumerate(
             zip(scores, gaps, strict=True)
         ):
@@ -334,7 +359,9 @@ def replay(root: Path, receipt: dict[str, Any]) -> dict[str, Any]:
             _require(call.definition == o.reference(METRIC))
             (_, fit), (_, entry) = call.arguments
             _require(json.loads(r.read(fit, o.Data).content)[0] == FIT_PANEL)
-            _require(json.loads(r.read(entry, o.Data).content)[0] == list(key))
+            selected, groups = json.loads(r.read(entry, o.Data).content)
+            _require(selected == list(key))
+            entries.append((key, tuple(tuple(g) for g in groups)))
             _require(
                 label == "/".join(map(str, key)) and citation.selector == (FIELDS[-1],)
             )
@@ -344,21 +371,25 @@ def replay(root: Path, receipt: dict[str, Any]) -> dict[str, Any]:
                 producer=owner.select(i),
             )
             _require(metric.fields == _words(row))
-        groups = summarize(scores)
-        for group, (label, ref) in zip(groups, saved.fields, strict=True):
+        products = projections(scores, tuple(entries))
+        summaries = summarize(scores)
+        for group, (label, ref) in zip(summaries, saved.fields, strict=True):
             _require(
                 label == group[0]
                 and r.read(ref, o.Data) == _data("summary", [_group(group), group[1]])
             )
-        display = views(scores, groups, gaps)
+        display = views(scores, summaries, gaps)
         for (k, value), (label, ref) in zip(
             display.items(), report.fields, strict=True
         ):
             _require(k == label and r.read(ref, o.Data) == _data("view", value))
+    if export:
+        for filename, raw in products.items():
+            (root / filename).write_bytes(raw)
     return {
         "receipt": receipt,
         "views": display,
-        "groups": [(g[0], g[1]) for g in groups],
+        "groups": [(g[0], g[1]) for g in summaries],
         "measurements": [
             {
                 "key": key,

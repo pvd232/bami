@@ -50,18 +50,20 @@ def test_saved_center_cosine(
     ref = d.execute(
         plan, root=ROOT, artifact=path, binary=binary, origin=origin, store=tmp_path
     )
-    saved_ref = d.DiagnosticRef.model_validate_json(ref.model_dump_json())
+    saved_ref = d.ArtifactRef.model_validate_json(ref.model_dump_json())
     reloaded = d.reload(
         plan, saved_ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
     assert reloaded.fields[0].field == "center_cosine"
     selected = reloaded.select("center_cosine")
+    assert selected.citation == ref.select(0).select("center_cosine")
+    proof = d.receipt(ref, store=tmp_path)
     assert selected.measurement.ordinal == selected.verification.ordinal == 0
     assert selected.origin == origin and selected.source == plan.source
     with pytest.raises(KeyError):
         reloaded.select("mean_cosine")
     assert [f.ordinal for f in reloaded.fields] == [0, 1, 2]
-    assert ref.authorization.measurement != ref.authorization.verification
+    assert proof.authorization.measurement != proof.authorization.verification
     for row, other, field in zip(
         reloaded.measurement.observations,
         reloaded.verification.observations,
@@ -70,7 +72,7 @@ def test_saved_center_cosine(
     ):
         assert row.binding == other.binding == (("left", 13, 7), ("right", 15, 8))
         assert row.outcome == field.outcome == other.outcome
-        assert field.execution == ref.authorization.measurement
+        assert field.execution == proof.authorization.measurement
         assert field.outcome.value == pytest.approx(
             0.8998083548180011, rel=0, abs=1e-12
         )
@@ -95,20 +97,21 @@ def test_reject_wrong_component(
     record = d.reload(
         plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
-    original = (tmp_path / ref.authorization.origin.file).read_bytes()
+    proof = d.receipt(ref, store=tmp_path)
+    original = (tmp_path / proof.authorization.origin.file).read_bytes()
     first, second = record.measurement.observations
     duplicate = first.model_copy(update={"ordinal": 1})
     for rows in ((duplicate, second), (second, first)):
         measurement = record.measurement.model_copy(update={"observations": rows})
         forged = record.model_copy(update={"measurement": measurement})
         raw = forged.model_dump_json().encode()
-        (tmp_path / ref.authorization.origin.file).write_bytes(raw)
-        changed = ref.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
+        (tmp_path / proof.authorization.origin.file).write_bytes(raw)
+        changed = proof.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
         with pytest.raises(VerificationError, match="diagnostic binding"):
             d.reload(
                 plan, changed, root=ROOT, artifact=path, binary=binary, store=tmp_path
             )
-    (tmp_path / ref.authorization.origin.file).write_bytes(original)
+    (tmp_path / proof.authorization.origin.file).write_bytes(original)
     reverse = d.Invocation(field="center_cosine", request=(("left", 15), ("right", 13)))
     changed_plan = plan.model_copy(update={"calls": (reverse, plan.calls[1])})
     with pytest.raises(VerificationError, match="diagnostic binding"):
@@ -166,7 +169,7 @@ def test_all_pairs_report(
     )
     runpy.run_path(str(script), run_name="__main__")
     (pointer,) = tmp_path.glob("*/reference.json")
-    ref = d.DiagnosticRef.model_validate_json(pointer.read_bytes())
+    ref = d.ArtifactRef.model_validate_json(pointer.read_bytes())
     plan, path = diagnostic_plan(folder, pin, policy, all_pairs=True)
     assert plan.metric.metric_id == (
         "portable_cosine" if portable else "cosine_similarity"
@@ -181,7 +184,8 @@ def test_all_pairs_report(
         plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
     svg = ET.parse(pointer.with_name("diagnostic.svg")).getroot()
-    assert svg.attrib["data-execution"] == ref.authorization.measurement
+    proof = d.receipt(ref, store=tmp_path)
+    assert svg.attrib["data-execution"] == proof.authorization.measurement
     with np.load(path) as data:
         keys = data["retained_cluster_ids"].tolist()
         rows = data["programs"]
@@ -306,17 +310,19 @@ def test_repeated_sweeps(
             )
             for _ in range(2)
         )
-    assert first.bitwise_anchor is not None
-    assert first.bitwise_anchor == second.bitwise_anchor
-    assert first.authorization.origin != second.authorization.origin
+    left = d.receipt(first, store=tmp_path)
+    right = d.receipt(second, store=tmp_path)
+    assert left.bitwise_anchor is not None
+    assert left.bitwise_anchor == right.bitwise_anchor
+    assert left.authorization.origin != right.authorization.origin
     assert (
         len(
             {
                 token
-                for ref in (first, second)
+                for proof in (left, right)
                 for token in (
-                    ref.authorization.measurement,
-                    ref.authorization.verification,
+                    proof.authorization.measurement,
+                    proof.authorization.verification,
                 )
             }
         )

@@ -57,7 +57,7 @@ def main() -> None:
     pointer = parent / "reference.json"
     pointer.write_text(ref.model_dump_json(indent=2))
     # 4. Reload reference.json and verify its link to the stored observations.
-    saved = diagnostics.DiagnosticRef.model_validate_json(pointer.read_bytes())
+    saved = diagnostics.ArtifactRef.model_validate_json(pointer.read_bytes())
     record = diagnostics.reload(
         plan, saved, root=ROOT, artifact=artifact, binary=BINARY, store=args.store
     )
@@ -68,7 +68,10 @@ def main() -> None:
     print(report)
     print(plan.policy, len(record.fields), "measurements")
     if not args.all_pairs:
-        print(record.select("center_cosine").field.model_dump_json())
+        selected = record.select("center_cosine")
+        if selected.citation != saved.select(0).select("center_cosine"):
+            raise ValueError("wrong diagnostic occurrence")
+        print(selected.field.model_dump_json())
 
 
 if __name__ == "__main__":
