@@ -25,3 +25,9 @@ Each of the 64 panel, pair and omission summaries passed the Lean summary execut
 Two independent builds of the eight CSVs and their manifest matched byte for byte. The isolated standard-library check reproduced the full oracle digest from the exported comparison fields. Seven local report tests passed including altered bins, point identity and native labels. Formatting, Ruff, documentation and Pyrefly passed. Run `python -m pytest tests/programs/test_portable_report.py`. In lean, run `lake build Bami.Certification.Report`, `lake env leanchecker -v Bami.Certification.Report` and `lake env lean VerifyAxioms.lean`. The proofs cover ordered projection, exact interval membership and rejection of changed modeled points.
 
 These are offline study records. The shared VIPER registry, final scientific result IDs, full report correspondence, independent host replication and cross-package receipts remain separate acceptance work. BAMI-PM-09 and REPORT-01 stay open. The raw data, generated tables, draft and figures stay outside this Git tree.
+
+## One-command reproduction
+
+The example in [restart_study.py](../../../scripts/restart_study.py) runs the offline path. It requires the externally recorded receipt and executable digests. The explicit fresh mode initializes new evidence in an unused directory. The Mac offline command reproduced the original manifest. Three targeted checks rejected a changed receipt, a different executable digest and an occupied destination. The original launcher produced the live measurements. The new fresh-mode wrapper awaits the second host.
+
+The cross-host comparison target is the SHA-256 of canonical JSON for the manifest's tables mapping, `0e28343db6cc1b2000ce15f9864b10798234768c663891b85522a3d5f1a35dd5`. This includes all eight artifact digests. Execution-specific receipts and tool identities remain distinct. Equal tables support numerical agreement only.
