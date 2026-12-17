@@ -3,12 +3,11 @@
 from collections.abc import Mapping
 
 from viper import portable
-from viper.artifact_values import ArtifactPointer
-from viper.references import ResolvedFileRef
+from viper.references import ArtifactRef
 
 from bami.diagnostics.portable_selection import Key, Panel
 
-type Measurements = Mapping[Key, ResolvedFileRef | ArtifactPointer]
+type Measurements = Mapping[Key, ArtifactRef]
 type Question = tuple[portable.Diagnostic, tuple[portable.Observation, ...]]
 
 PAIR = portable.Diagnostic(
@@ -60,14 +59,14 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
 
 def save_findings(
     panel: Panel, records: Measurements
-) -> tuple[ResolvedFileRef, ResolvedFileRef]:
+) -> tuple[ArtifactRef, ArtifactRef]:
     """Keep the two result IDs independently addressable."""
     (_, pairs), (_, holdouts) = questions(panel, records)
     return PAIR.save(pairs), HOLDOUT.save(holdouts)
 
 
 def audit_findings(
-    panel: Panel, records: Measurements, ids: tuple[ResolvedFileRef, ResolvedFileRef]
+    panel: Panel, records: Measurements, ids: tuple[ArtifactRef, ArtifactRef]
 ) -> None:
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
     for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
@@ -81,7 +80,7 @@ def audit_findings(
         for row in rows:
             expected.setdefault(row.group, []).append(row)
         actual = [
-            (f.selection.group, [m.observation for m in f.selection.members])
+            (f.selection.group, [row for row, _ in f.selection.members])
             for f in result.findings
         ]
         if actual != list(expected.items()):

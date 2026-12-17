@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from viper.references import LocalFileRef, ResolvedFileRef
+from viper.references import ArtifactRef
 
 from bami.diagnostics.portable_selection import Key, Panel, recover_panel
 from bami.diagnostics.scientific import questions
@@ -17,17 +17,10 @@ def panel() -> Panel:
     return recover_panel(Path(os.environ["BAMI_PORTABLE_INPUTS"]))
 
 
-def inventory(panel: Panel) -> dict[Key, ResolvedFileRef]:
-    """Use equal payloads at distinct addresses to isolate the membership check."""
+def inventory(panel: Panel) -> dict[Key, ArtifactRef]:
+    """Use distinct result references to isolate the membership check."""
     return {
-        key: ResolvedFileRef(
-            sha256="1" * 64,
-            bytes=1,
-            stored_at=LocalFileRef(
-                workspace="/tmp", commit="2" * 64, path=f"fixture/{i}.json"
-            ),
-        )
-        for i, (key, _) in enumerate(panel.entries)
+        key: ArtifactRef(digest=f"{i:064x}") for i, (key, _) in enumerate(panel.entries)
     }
 
 

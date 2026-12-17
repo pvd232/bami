@@ -54,28 +54,29 @@ def test_saved_center_cosine(
     reloaded = d.reload(
         plan, saved_ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
     )
-    assert reloaded.fields[0].field == "center_cosine"
+    assert reloaded.measurement.observations[0].field == "center_cosine"
     selected = reloaded.select("center_cosine")
-    assert selected.citation == ref.select(0).select("center_cosine")
+    assert selected == ref.select(0).select("center_cosine")
     proof = d.receipt(ref, store=tmp_path)
-    assert selected.measurement.ordinal == selected.verification.ordinal == 0
-    assert selected.origin == origin and selected.source == plan.source
+    assert (
+        reloaded.measurement.observations[0].ordinal
+        == reloaded.verification.observations[0].ordinal
+        == 0
+    )
+    assert reloaded.measurement.origin == origin and reloaded.plan.source == plan.source
     with pytest.raises(KeyError):
         reloaded.select("mean_cosine")
-    assert [f.ordinal for f in reloaded.fields] == [0, 1, 2]
+    assert [f.ordinal for f in reloaded.measurement.observations] == [0, 1, 2]
     assert proof.authorization.measurement != proof.authorization.verification
-    for row, other, field in zip(
+    for row, other in zip(
         reloaded.measurement.observations,
         reloaded.verification.observations,
-        reloaded.fields,
         strict=True,
     ):
         assert row.binding == other.binding == (("left", 13, 7), ("right", 15, 8))
-        assert row.outcome == field.outcome == other.outcome
-        assert field.execution == proof.authorization.measurement
-        assert field.outcome.value == pytest.approx(
-            0.8998083548180011, rel=0, abs=1e-12
-        )
+        assert row.outcome == other.outcome
+        assert reloaded.measurement.execution == proof.authorization.measurement
+        assert row.outcome.value == pytest.approx(0.8998083548180011, rel=0, abs=1e-12)
     assert reloaded.measurement.origin == origin
     assert reloaded.measurement.source == reloaded.verification.source == plan.source
 
@@ -106,11 +107,8 @@ def test_reject_wrong_component(
         forged = record.model_copy(update={"measurement": measurement})
         raw = forged.model_dump_json().encode()
         (tmp_path / proof.authorization.origin.file).write_bytes(raw)
-        changed = proof.model_copy(update={"identity": FileIdentity.from_bytes(raw)})
-        with pytest.raises(VerificationError, match="diagnostic binding"):
-            d.reload(
-                plan, changed, root=ROOT, artifact=path, binary=binary, store=tmp_path
-            )
+        with pytest.raises(VerificationError, match="file changed"):
+            d.reload(plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path)
     (tmp_path / proof.authorization.origin.file).write_bytes(original)
     reverse = d.Invocation(field="center_cosine", request=(("left", 15), ("right", 13)))
     changed_plan = plan.model_copy(update={"calls": (reverse, plan.calls[1])})
@@ -189,7 +187,7 @@ def test_all_pairs_report(
     with np.load(path) as data:
         keys = data["retained_cluster_ids"].tolist()
         rows = data["programs"]
-    assert len(record.fields) == 171
+    assert len(record.measurement.observations) == 171
     scores = sha256()
     for ordinal, ((i, j), row, plotted) in enumerate(
         zip(

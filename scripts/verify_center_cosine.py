@@ -66,12 +66,12 @@ def main() -> None:
     report.write_text(diagnostic_svg(record), encoding="utf-8")
     print(pointer)
     print(report)
-    print(plan.policy, len(record.fields), "measurements")
+    print(plan.policy, len(record.measurement.observations), "measurements")
     if not args.all_pairs:
         selected = record.select("center_cosine")
-        if selected.citation != saved.select(0).select("center_cosine"):
+        if selected != saved.select(0).select("center_cosine"):
             raise ValueError("wrong diagnostic occurrence")
-        print(selected.field.model_dump_json())
+        print(selected.model_dump_json())
 
 
 if __name__ == "__main__":
