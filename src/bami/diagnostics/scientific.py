@@ -72,16 +72,13 @@ def audit_findings(
     for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
         result = portable.audit(ref)
         if not isinstance(result, portable.DiagnosticResult):
-            raise ValueError("expected a diagnostic result")
+            raise TypeError("expected a diagnostic result")
         selections = result.selections()
         if any(plan.diagnostic != definition for plan in selections):
             raise ValueError("different scientific question")
         expected: dict[str, list[portable.Observation]] = {}
         for row in rows:
             expected.setdefault(row.group, []).append(row)
-        actual = [
-            (plan.group, [row for row, _ in plan.members])
-            for plan in selections
-        ]
+        actual = [(plan.group, [row for row, _ in plan.members]) for plan in selections]
         if actual != list(expected.items()):
             raise ValueError("different comparison, group, exclusion or measurement")
