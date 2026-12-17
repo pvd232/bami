@@ -177,6 +177,27 @@ theorem independent_reference (is : List Input) (proposal : Option (List Result)
     ∃ rs, proposal = some rs ∧ inventory rs ∧ Aligned conforms is rs := by
   cases proposal <;> simp [verify,scan_iff]
 
+-- Alignment preserves every occurrence, so uniqueness transfers to the result.
+private theorem aligned_keys (is : List Input) (rs : List Result)
+    (h : Aligned conforms is rs) : rs.map Result.key = is.map Input.key := by
+  induction is generalizing rs with
+  | nil => cases rs <;> simp_all [Aligned]
+  | cons i is ih =>
+    cases rs with
+    | nil => simp [Aligned] at h
+    | cons r rs =>
+      change conforms i r ∧ Aligned conforms is rs at h
+      simp only [List.map_cons, h.1.2.1, ih rs h.2]
+
+/-- The fixed oracle and unique source order give complete ordered coverage. -/
+theorem panel_reconstructed (is : List Input) (rs : List Result)
+    (unique : (is.map Input.key).Nodup) (h : verify is (some rs) = true) :
+    inventory rs ∧ Aligned conforms is rs ∧ rs.map Result.key = is.map Input.key ∧
+      (rs.map Result.key).Nodup := by
+  simp only [verify, Bool.and_eq_true, decide_eq_true_eq, scan_iff] at h
+  have keys := aligned_keys is rs h.2
+  exact ⟨h.1, h.2, keys, keys.symm ▸ unique⟩
+
 theorem rejected (is : List Input) (proposal : Option (List Result)) :
     verify is proposal = false ↔
     ¬ ∃ rs, proposal = some rs ∧ inventory rs ∧ Aligned conforms is rs := by

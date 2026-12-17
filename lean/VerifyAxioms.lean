@@ -69,7 +69,7 @@ run_cmd do
       throwError "reference type changed: {actual.type}"
   let env ← getEnv
   let claims := #[target, ``validGroup_iff, ``wellFormed_iff, ``products_spec, ``fields_spec, ``rounding_iff,
-    ``row_iff, ``scan_iff, ``rejected, ``boundaries]
+    ``row_iff, ``scan_iff, ``panel_reconstructed, ``rejected, ``boundaries]
   unless (claims.filter (· == target)).size == 1 do
     throwError "expected exactly one axiom audit for {target}"
   for name in claims do
