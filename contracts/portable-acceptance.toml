@@ -36,7 +36,7 @@ verifier_ids = ["VR-PANEL"]
 id = "REPORT-01"
 claim = "Derive tables, distributions and charts from independently reloaded measurements. Link every displayed value to its contributing records, checked aggregation and verification status."
 depends_on = ["BAMI-PM-09"]
-verifier_ids = ["VR-REPORT"]
+verifier_ids = ["VR-REPORT", "VR-QUESTIONS"]
 
 [[requirements]]
 id = "BAMI-PERF-01"
@@ -187,6 +187,18 @@ rejection_cases = [
   {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_omitted_p95"},
   {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_cherry_picked_case"},
   {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_substituted_fast_answer"},
+]
+
+[[verifiers]]
+id = "VR-QUESTIONS"
+requirement_ids = ["REPORT-01"]
+acceptance_conditions = [
+  "Use the same ordered authorized comparison map for the pair and leave-one-restart-out questions. Exclude each endpoint restart with a reason. Require saved diagnostic IDs for all views. Check each selection against the independently recovered panel and reject missing, duplicated or exchanged IDs.",
+  "Lean 4.37.0 · REPORT-01 · Bami.Certification.Selection.withoutRestart_iff · VR-QUESTIONS. Prove the complete claim under section 6. Production check — Use the same ordered authorized comparison map for the pair and leave-one-restart-out questions. Exclude each endpoint restart with a reason. Require saved diagnostic IDs for all views. Check each selection against the independently recovered panel and reject missing, duplicated or exchanged IDs. Retain the production mapping, kernel replay, axiom audit and both case outcomes.",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_scientific.py", symbol = "test_two_questions"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_scientific.py", symbol = "test_reject_inventory"},
 ]
 
 [[pair_blocks]]

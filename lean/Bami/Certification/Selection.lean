@@ -203,3 +203,19 @@ theorem preserves_mean (src : Source) (keys : List Key) (entries : List Entry)
   simp [List.map_map, Function.comp_def]
 
 end Bami.Certification.Selection
+
+namespace Bami.Certification.Selection
+
+/-- Exclude both endpoint roles for each one-based omitted restart. -/
+def withoutRestart (held : Nat) (keys : List Key) : List Key :=
+  keys.filter fun k => k.r != held && k.s != held
+
+theorem withoutRestart_iff (held : Nat) (keys : List Key) (k : Key) :
+    k ∈ withoutRestart held keys ↔ k ∈ keys ∧ k.r ≠ held ∧ k.s ≠ held := by
+  simp [withoutRestart]
+
+theorem withoutRestart_order (held : Nat) (keys : List Key) :
+    (withoutRestart held keys).Sublist keys :=
+  List.filter_sublist
+
+end Bami.Certification.Selection
