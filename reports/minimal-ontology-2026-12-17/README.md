@@ -54,3 +54,9 @@ python scripts/check_restart_parity.py results/baseline results/fresh
 ```
 
 With the saved fit, pinned fit probe, portable checker, inputs and report available, `python -m pytest -q --tb=short` passed all 95 tests on both the generated wheel and the final source pin. The wheel run emitted a joblib warning about logical core detection.
+
+## Completed field-only audit
+
+The [locked VIPER revision](https://github.com/pvd232/viper/commit/dcd983aec99d1c6cc334f2ac9158593a69294d05) reproduced all 13,846 binary64 fields from the saved fit. The [receipt](lifecycle-receipt.json) records the independent Lean result, the archived packed comparison and the separate historical NumPy differences. The [parity record](lifecycle-parity.json) gives the exact digests.
+
+The installed package produced both numerical streams byte for byte. Authenticated replay checked 1,978 measurements and 41 reversal links. The candidate had 1,982 distinct owners, all fresh against the frozen baseline, the Linux control and a separate source run. After mapping fresh identities to their checked positions with [observations](../../src/bami/diagnostics/restart_parity.py), the entire report matched the Linux control and source run, including all 64 groups and four views. The earlier cross-host report differed only in the Lean checker executable digest. The same-host comparison retained that digest.
