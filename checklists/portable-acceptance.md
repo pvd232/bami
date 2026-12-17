@@ -2,7 +2,7 @@
 
 [Contract](../contracts/portable-acceptance.md) · [Typed workspace](portable-acceptance.toml) · [Original checklist](portable-metrics.md)
 
-Use this private checklist for W3. The formal VIPER compiler package with canonical digest `92d1ef118bcf000171cfe0bb065000a833eb64a659d84dccee5f3dade52a1395` defines the external IDs. Pin the eventual implementation and matching proof builds separately.
+Use this private checklist for W3. The Amendment A candidate VIPER package with canonical digest `8e9369f62940e1ec72b4701f063e619c7d37a2254538657bace24742351bb3a4` defines the external IDs. Pin the eventual implementation and matching proof builds separately.
 
 ## External evidence and order
 
@@ -13,7 +13,7 @@ Use this private checklist for W3. The formal VIPER compiler package with canoni
 | BAMI-CSE-01 | CSE-01 through CSE-05 and GPU-02 | Count work and original uses independently in both processes. |
 | BAMI-PM-09 | Existing PM-08, GPU-03, FE-05, FE-06, CERT-01 and ROUTE-03 | Earlier host and report results remain provisional. Recheck 171 baseline cosines and 1,978 comparisons on both CPU hosts. |
 | BAMI-GPU-01 | GPU-04 through GPU-06 and BE-01 | Run the real panel and verify all device traces, timings and answers. |
-| REPORT-01 | ROUTE-03 via BAMI-PM-09 | Reload every contributing result and verify summaries and plotted values. |
+| REPORT-01 | MR-01, DIAG-01, DIAG-02, RPT-01 and ROUTE-03 via BAMI-PM-09 | Reload every contributing result and verify summaries and plotted values. |
 | BAMI-PERF-01 | PERF-01 after API-03, CERT-01 and BE-02 | Lock old and current builds, raw arrays, studies and required cases before the first experiment. |
 | BAMI-PERF-02 | OPT-01 through OPT-04, PERF-02 and PERF-03 | Submit measured rows before the VIPER verdicts. Check the finalized receipts independently after those verdicts. |
 
@@ -69,3 +69,10 @@ Follow each linked requirement to its target and verifier IDs in the [contract t
 |---|---|---|---|---|
 | <nobr><code>BAMI-PERF-02</code></nobr> | planned | [portable-acceptance](../contracts/portable-acceptance.md#bami-perf-02) | <nobr><code>W3-PB-08</code></nobr> | <nobr><code>BAMI-PERF-01</code></nobr> |
 <!-- contract-protocol:generated:end -->
+
+## Amendment A · W3-PB-06
+
+- Compare 51 pair groups and twelve omission groups with the pinned comparison inventory.
+- Bind both questions to the same authoritative measurement map, then audit their saved selections against that map.
+- Reopen both views in a fresh process. Check the summary IDs, exact decisions, exclusions and denominator of each displayed group.
+- Retain provisional status until the full BAMI-PM-09 and REPORT-01 gates pass on the integrated revision.

@@ -491,3 +491,9 @@ The controller marks its first block as drafting. Every future test link is a pl
 | Full host comparison and dense device execution | VR-TABLE and VR-PANEL |
 | Reconstructible report | VR-REPORT |
 | Historical service, strongest native comparisons and final holdout | VR-ANCHORS and VR-HOLDOUT |
+
+## Amendment A · Scientific questions
+
+REPORT-01 retains ownership of the paper outputs. VR-QUESTIONS adds the pair and sensitivity selections to VR-REPORT. Use the independently reconstructed panel and the authorized run's comparison-to-result map. In panel order, collect each program pair's eligible comparisons. Separately, for each of the twelve restarts, exclude every comparison involving that restart and retain the reason. Both questions read the same exact gap field and preserve distinct measurement addresses.
+
+Save each diagnostic independently. Rebuild the paper table and figure from those saved IDs. Compare their ordered memberships and exclusions to the authorized inventory in addition to the recursive VIPER audit. A missing or exchanged address invalidates the finding even when the two values are equal. The selection proof covers endpoint exclusion and order. The full numerical panel, report acceptance and cross-host certification remain open.
