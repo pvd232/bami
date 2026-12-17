@@ -1,5 +1,6 @@
 import Bami.Certification.Reference
 import Bami.Certification.Selection
+import Bami.Certification.Report
 import Lean
 
 open Lean Elab Command
@@ -35,7 +36,7 @@ run_cmd do
   -- Require explicit registration as later PairBlocks add modules or targets.
   let modules ← System.FilePath.readDir "Bami/Certification"
   let files := modules.filter fun entry => entry.fileName.endsWith ".lean"
-  unless (files.map (·.fileName)).qsort (· < ·) == #["Reference.lean", "Selection.lean"] do
+  unless (files.map (·.fileName)).qsort (· < ·) == #["Reference.lean", "Report.lean", "Selection.lean"] do
     throwError "update the certification module inventory"
   let claims := #[target, ``ordered, ``present, ``select_spec, ``enumerate_spec,
     ``key_domain, ``unique_domain, ``unique_keys, ``rejected, ``boundaries, ``withoutRestart_iff, ``withoutRestart_order, ``panel_iff, ``eligible_iff, ``preserves_mean]
@@ -349,6 +350,20 @@ run_cmd do
   for name in claims do
     let some idx := env.getModuleIdxFor? name | throwError "missing origin {name}"
     unless env.header.moduleNames[idx.toNat]! == `Bami.Certification.Selection do
+      throwError "wrong module {name}"
+    let .thmInfo info ← getConstInfo name | throwError "expected theorem {name}"
+    let axs ← collectAxioms name
+    for ax in axs do
+      unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError "forbidden axiom {ax} in {name}"
+    logInfo m!"{name} : {info.type}\naxioms {axs}"
+
+run_cmd do
+  for name in #[``Bami.Certification.Report.report_lineage,
+      ``Bami.Certification.Report.bin_membership, ``Bami.Certification.Report.changed] do
+    let env ← getEnv
+    let some idx := env.getModuleIdxFor? name | throwError "missing origin {name}"
+    unless env.header.moduleNames[idx.toNat]! == `Bami.Certification.Report do
       throwError "wrong module {name}"
     let .thmInfo info ← getConstInfo name | throwError "expected theorem {name}"
     let axs ← collectAxioms name
