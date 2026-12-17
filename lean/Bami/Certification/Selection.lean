@@ -219,3 +219,35 @@ theorem withoutRestart_order (held : Nat) (keys : List Key) :
   List.filter_sublist
 
 end Bami.Certification.Selection
+
+namespace Bami.Certification.Selection
+
+/-- A finite binary32 word in units of the least positive subnormal. -/
+def units (w : Nat) : Option Int := do
+  guard (w < 2 ^ 32)
+  let exp := w / 2 ^ 23 % 256
+  guard (exp < 255)
+  let frac := w % 2 ^ 23
+  let n := if exp = 0 then frac else (2 ^ 23 + frac) <<< (exp - 1)
+  return if w < 2 ^ 31 then (n : Int) else -(n : Int)
+
+/-- One common factor of two in the denominator preserves the unrounded gap. -/
+def numerators (x y z w : Int) :=
+  [2*x, 2*y, 2*z, 2*w, x+y, z+w, x+y-(z+w)]
+
+theorem reversal_iff (x y z w : Int) :
+    (numerators x y z w)[6]? = some (x+y-(z+w)) ∧
+    (x+y-(z+w) < 0 ↔ x+y < z+w) := by
+  exact ⟨rfl, by omega⟩
+
+theorem factor_gap (x y z w : Int) :
+    (numerators x y z w)[6]? = some ((x-z)+(y-w)) := by
+  change some (x+y-(z+w)) = _
+  congr 1
+  omega
+
+theorem units_boundary :
+    units 1 = some 1 ∧ units (2^31+1) = some (-1) ∧
+    units (255*2^23) = none ∧ units (2^32) = none := by decide
+
+end Bami.Certification.Selection

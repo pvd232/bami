@@ -4,3 +4,7 @@ defaultTargets = ["Bami.Certification.Selection"]
 
 [[lean_lib]]
 name = "Bami"
+
+[[lean_exe]]
+name = "restartScores"
+root = "RestartScores"

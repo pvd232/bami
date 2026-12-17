@@ -38,7 +38,7 @@ run_cmd do
   if env.contains `Bami.Certification.Selection.panel_counts then
     throwError "register and type-check panel_counts before extending this audit"
   let claims := #[target, ``ordered, ``present, ``select_spec, ``enumerate_spec,
-    ``key_domain, ``unique_domain, ``unique_keys, ``rejected, ``boundaries, ``withoutRestart_iff, ``withoutRestart_order, ``panel_iff, ``eligible_iff, ``preserves_mean]
+    ``key_domain, ``unique_domain, ``unique_keys, ``rejected, ``boundaries, ``withoutRestart_iff, ``withoutRestart_order, ``panel_iff, ``eligible_iff, ``preserves_mean, ``reversal_iff, ``factor_gap, ``units_boundary]
   unless (claims.filter (· == target)).size == 1 do
     throwError "expected exactly one axiom audit for {target}"
   for name in claims do
