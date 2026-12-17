@@ -9,6 +9,7 @@ from typing import Any
 
 from bami.diagnostics.portable_selection import canonical
 from bami.diagnostics.restart_report import replay
+from bami.diagnostics.restart_scores import FIELDS
 
 BASELINE = "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959"
 OWNERS = ("execution", "verification", "diagnostic", "report")
@@ -21,14 +22,23 @@ def observations(report: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     if len(owners) != len(OWNERS):
         raise ValueError("shared execution or publication identity")
     rows = result["measurements"]
+    seen: set[int] = set()
     for item in result["views"]["reversals"]:
-        row = rows[item["position"]]
+        position = item["position"]
+        # A report position is a natural number. Python accepts negative
+        # offsets and booleans as list indices, so validate before lookup.
+        if type(position) is not int or not 0 <= position < len(rows):
+            raise ValueError("invalid original position")
+        if position in seen:
+            raise ValueError("duplicate reversal")
+        seen.add(position)
+        row = rows[position]
         if item["citation"] != row["citation"] or item["key"] != row["key"]:
             raise ValueError("reversal points to another observation")
         item["citation"]["digest"] = item["position"]
     for position, row in enumerate(rows):
         ref = row["citation"]
-        if ref["digest"] in owners or ref["selector"] != ["same_minus_swapped"]:
+        if ref["digest"] in owners or ref["selector"] != [FIELDS[-1]]:
             raise ValueError("reused owner or unexpected field")
         owners.add(ref["digest"])
         ref["digest"] = position

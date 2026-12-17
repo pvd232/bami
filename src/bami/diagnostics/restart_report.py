@@ -371,6 +371,9 @@ def replay(
                 producer=owner.select(i),
             )
             _require(metric.fields == _words(row))
+            # Check the actual selector through VIPER, including the owner
+            # and its original producing call, before rendering this view.
+            _require(r.resolve(citation) == metric.fields[-1][1])
         products = projections(scores, tuple(entries))
         summaries = summarize(scores)
         for group, (label, ref) in zip(summaries, saved.fields, strict=True):

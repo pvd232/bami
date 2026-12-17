@@ -10,7 +10,7 @@ dependencies = [
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
     "torch>=2.15.0",
-    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/1f2c24370bb22638416f2e6b2f55bba3aa9743be.tar.gz",
+    "viper-provenance[gcs]",
 ]
 
 [build-system]
@@ -19,6 +19,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.uv.sources]
+viper-provenance = { path = "../viper", editable = true }
 
 [[tool.uv.index]]
 name = "pypi"

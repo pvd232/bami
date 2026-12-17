@@ -49,3 +49,25 @@ def test_reject_substitution() -> None:
     second["citation"] = first["citation"]
     with pytest.raises(ValueError, match="reused owner"):
         observations(sample)
+
+
+@pytest.mark.parametrize("position", [-1, False, 2, 0.0])
+def test_only_original_positions(position: object) -> None:
+    """A Python index can select a real row while violating the citation type."""
+    report = pair("run")
+    item = report["views"]["reversals"][0]
+    if position == -1:
+        last = report["measurements"][-1]
+        item.update(key=last["key"], citation=last["citation"])
+    item["position"] = position
+    with pytest.raises(ValueError, match="invalid original position"):
+        observations(report)
+
+
+def test_duplicate_reversal() -> None:
+    """An exact copy of a citation cannot count as a second reversal."""
+    report = pair("run")
+    view = report["views"]["reversals"]
+    view.append(view[0].copy())
+    with pytest.raises(ValueError, match="duplicate reversal"):
+        observations(report)
