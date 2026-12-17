@@ -9,7 +9,11 @@ from viper.ontology import ArtifactRef, ReferenceResult
 from bami.diagnostics.portable_selection import Key, Panel
 
 type Measurements = Mapping[Key, ArtifactRef[portable.MetricResult]]
-type Question = tuple[Mapping[str, str], tuple[portable.Observation, ...]]
+type Binding = (
+    tuple[str, ArtifactRef[portable.MetricResult]]
+    | tuple[str, ArtifactRef[portable.MetricResult], str]
+)
+type Question = tuple[Mapping[str, str], dict[str, tuple[Binding, ...]]]
 
 FIELD = "same_minus_swapped"
 PAIR = MappingProxyType(
@@ -37,28 +41,26 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
         raise ValueError("expected the complete authorized comparison inventory")
     if len(set(records.values())) != len(keys):
         raise ValueError("each comparison requires its own measurement")
-    pairs: list[portable.Observation] = []
-    holdouts: list[portable.Observation] = []
+    pairs: dict[str, list[Binding]] = {}
+    holdouts: dict[str, list[Binding]] = {str(i): [] for i in range(1, 13)}
     for key in keys:
         a, b, r, s = key
         if not 1 <= r < s <= 12:
             raise ValueError("expected ordered, one-based restart indices")
         subject = f"{a}/{b}@{r}/{s}"
-        pairs.append(
-            portable.Observation(
-                subject=subject, group=f"{a}/{b}", metric_id=records[key]
-            )
-        )
+        measurement = records[key]
+        included = (subject, measurement)
+        pairs.setdefault(f"{a}/{b}", []).append(included)
         for omit in range(1, 13):
-            holdouts.append(
-                portable.Observation(
-                    subject=subject,
-                    group=str(omit),
-                    metric_id=records[key],
-                    exclusion=f"uses restart {omit}" if omit in (r, s) else None,
-                )
+            holdouts[str(omit)].append(
+                (subject, measurement, f"uses restart {omit}")
+                if omit in (r, s)
+                else included
             )
-    return (PAIR, tuple(pairs)), (HOLDOUT, tuple(holdouts))
+    return (
+        (PAIR, {name: tuple(group) for name, group in pairs.items()}),
+        (HOLDOUT, {name: tuple(group) for name, group in holdouts.items()}),
+    )
 
 
 def save_findings(
@@ -78,14 +80,11 @@ def audit_findings(
     ids: tuple[ArtifactRef[ReferenceResult], ArtifactRef[ReferenceResult]],
 ) -> None:
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
-    for ref, (expected_metadata, rows) in zip(
+    for ref, (expected_metadata, expected_groups) in zip(
         ids, questions(panel, records), strict=True
     ):
         field, metadata, groups = portable.selections(ref, verify=True)
         if field != FIELD or metadata != expected_metadata:
             raise ValueError("different scientific question")
-        expected: dict[str, list[portable.Observation]] = {}
-        for row in rows:
-            expected.setdefault(row.group, []).append(row)
-        if groups != tuple(tuple(group) for group in expected.values()):
+        if tuple(groups.items()) != tuple(expected_groups.items()):
             raise ValueError("different comparison, group, exclusion or measurement")

@@ -34,19 +34,19 @@ def test_two_questions(panel: Panel) -> None:
     )
     assert FIELD == "same_minus_swapped"
     assert pairs["group_by"] != sensitivity["group_by"]
-    assert [r.metric_id for r in rows] == list(records.values())
-    assert len(rows) == 1978 and len(groups) == 12 * len(rows)
-    assert len({r.group for r in rows}) == 51
-    assert all(r.exclusion is None for r in rows)
-    assert Counter(r.metric_id for r in groups if r.exclusion) == Counter(
-        dict.fromkeys(records.values(), 2)
-    )
+    assert len(rows) == 51 and sum(map(len, rows.values())) == 1978
+    for pair, members in rows.items():
+        assert members == tuple(
+            (f"{a}/{b}@{r}/{s}", ref)
+            for (a, b, r, s), ref in records.items()
+            if f"{a}/{b}" == pair
+        )
+    assert len(groups) == 12
+    assert Counter(
+        ref for group in groups.values() for _, ref, *reason in group if reason
+    ) == Counter(dict.fromkeys(records.values(), 2))
     for omitted in range(1, 13):
-        assert [
-            r.metric_id
-            for r in groups
-            if r.group == str(omitted) and r.exclusion is None
-        ] == [
+        assert [ref for _, ref, *reason in groups[str(omitted)] if not reason] == [
             ref
             for key, ref in records.items()
             if omitted != key[2] and omitted != key[3]
@@ -77,17 +77,8 @@ def test_audit_inventory(panel: Panel) -> None:
             call(rows, field=FIELD, metadata=pair),
             call(omissions, field=FIELD, metadata=holdout),
         ]
-    pairs = (
-        FIELD,
-        dict(pair),
-        tuple(
-            tuple(r for r in rows if r.group == group)
-            for group in dict.fromkeys(r.group for r in rows)
-        ),
-    )
-    groups = tuple(
-        tuple(r for r in omissions if r.group == str(i)) for i in range(1, 13)
-    )
+    pairs = FIELD, dict(pair), rows
+    groups = omissions
     holdouts = FIELD, dict(holdout), groups
     with patch("viper.portable.selections", side_effect=(pairs, holdouts)) as read:
         audit_findings(sample, records, ids)
@@ -98,7 +89,18 @@ def test_audit_inventory(panel: Panel) -> None:
             pytest.raises(ValueError, match="question"),
         ):
             audit_findings(sample, records, ids)
-    for wrong_groups in (groups[::-1], groups[1:], (groups[0][1:], *groups[1:])):
+    for wrong_groups in (
+        dict(reversed(tuple(groups.items()))),
+        dict(tuple(groups.items())[1:]),
+        {**groups, "1": groups["1"][1:]},
+        {
+            **groups,
+            "1": (
+                (groups["1"][0][0], groups["1"][0][1], "different reason"),
+                *groups["1"][1:],
+            ),
+        },
+    ):
         with (
             patch(
                 "viper.portable.selections",
