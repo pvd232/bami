@@ -3,7 +3,6 @@
 import platform
 import subprocess
 import tarfile
-import tomllib
 from hashlib import file_digest
 from importlib.metadata import version
 from pathlib import Path
@@ -14,6 +13,11 @@ from viper.references import FileIdentity
 
 ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / ".venv/bin/viper-probe"
+# The archived saved-fit evidence was certified by this exact checker.
+# Newer VIPER releases use a separate toolchain for portable arithmetic.
+PROBE_REVISION = "530f34701ec74f22410120ba92fb415d94f57782"
+PROBE_ARCHIVE = f"https://github.com/pvd232/viper/archive/{PROBE_REVISION}.tar.gz"
+PROBE_SHA256 = "fe0b635d6199dbca8233070540de8287a9c474d950a20ec63757bf9ed649c655"
 PINS = {
     ("Linux", "x86_64"): FileIdentity(
         bytes=5702664,
@@ -39,19 +43,16 @@ def checker_pin() -> FileIdentity:
 def install() -> None:
     """Build only from the hash-locked VIPER source and verify before installation."""
     pin = checker_pin()
-    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
-    (viper,) = (p for p in packages if p["name"] == "viper-provenance")
     BINARY.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=BINARY.parent) as tmp:
         archive = Path(tmp) / "viper.tar.gz"
-        with urlopen(viper["source"]["url"], timeout=60) as response:
+        with urlopen(PROBE_ARCHIVE, timeout=60) as response:
             archive.write_bytes(response.read())
         with archive.open("rb") as stream:
-            if (
-                "sha256:" + file_digest(stream, "sha256").hexdigest()
-                != viper["sdist"]["hash"]
-            ):
-                raise ValueError("VIPER source differs from uv.lock")
+            if file_digest(stream, "sha256").hexdigest() != PROBE_SHA256:
+                raise ValueError(
+                    "Saved-fit checker source differs from its pinned archive"
+                )
         with tarfile.open(archive) as source:
             source.extractall(tmp, filter="data")
         (lean,) = Path(tmp).glob("viper-*/lean")
