@@ -1,0 +1,50 @@
+{
+  "checker": "923ae320980113963f3e7b3cb1dc490c1a2c01fe237efc828e8283d2592745b0",
+  "controls": {
+    "float32": {
+      "rank_positions_changed": 12,
+      "sign_differences": 0
+    },
+    "float32_fortran": {
+      "rank_positions_changed": 16,
+      "sign_differences": 0
+    },
+    "float64": {
+      "rank_positions_changed": 0,
+      "sign_differences": 0
+    },
+    "float64_mean_to_float32": {
+      "rank_positions_changed": 12,
+      "sign_differences": 0
+    },
+    "float64_mean_to_float32_fortran": {
+      "rank_positions_changed": 16,
+      "sign_differences": 0
+    }
+  },
+  "counts": [
+    1937,
+    41,
+    0
+  ],
+  "distinct_processes": true,
+  "fields": 13846,
+  "layout": "direct",
+  "oracle": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+  "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+  "products": 4639,
+  "rank": "5ee0a0aef0e765670e65e1b92b3fa694a27fc4596aa8eac6607792acc2fcaf19",
+  "receipt": "0d71b8eae0b9cb997ea859af6e20dad8eaa6838e99c645d867f5c31c676ef339",
+  "status": "provisional-cpu",
+  "viper_candidate": "67e032439f93c6b0bb145268af7463e288f5fcf2",
+  "workers": [
+    {
+      "role": "measurement",
+      "scope_sha256": "fdb2cd7f7822f003d49cfc07ca8eb0bf3b65014d9ad8df1dc980838e206c2bbe"
+    },
+    {
+      "role": "verification",
+      "scope_sha256": "569ef001f54659ab6179f821beeb286db607a729c11d3edbf5b73c40df7b0bc9"
+    }
+  ]
+}
