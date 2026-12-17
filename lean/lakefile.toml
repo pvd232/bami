@@ -4,3 +4,7 @@ defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference"
 
 [[lean_lib]]
 name = "Bami"
+
+[[lean_exe]]
+name = "replayCounts"
+root = "ReplayCounts"
