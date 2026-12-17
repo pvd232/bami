@@ -4,6 +4,8 @@
 
 Use this private checklist for W3. The Amendment A candidate VIPER package with canonical digest `8e9369f62940e1ec72b4701f063e619c7d37a2254538657bace24742351bb3a4` defines the external IDs. Pin the eventual implementation and matching proof builds separately.
 
+The approved compiler revision `e5bc445782b172f90362192e3292e5c337d8ed20ae52c82fa616b94fa88048bd` supersedes `92d1ef118bcf000171cfe0bb065000a833eb64a659d84dccee5f3dade52a1395`. The approval covers independent execution, verified loads and audit in PB-04. PB-06 owns automatic plan selection and exact expression replay. Amendment A adds four obligations for metric selection, diagnostic membership, exact summary values and report projection. Its candidate digest above stays separate from the approved baseline. The paper run uses the lower-level checked expression interface. General standalone API-02 coverage remains a later deliverable.
+
 ## External evidence and order
 
 | W3 step | Dependency in VIPER | Evidence required |

@@ -37,7 +37,7 @@ requirement_ids = ["BAMI-PERF-02"]
 
 [[repository_bindings]]
 repository_id = "bami"
-checkout = "/Users/machina/Documents/ChatGPT/Bami 2/scientific-results/bami"
+checkout = "/Users/machina/Documents/ChatGPT/Bami 2/bami-paper"
 
 [[repository_bindings.executables]]
 command = "python"
