@@ -71,17 +71,17 @@ def audit_findings(
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
     for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
         result = portable.audit(ref)
-        if (
-            not isinstance(result, portable.DiagnosticResult)
-            or result.diagnostic != definition
-        ):
+        if not isinstance(result, portable.DiagnosticResult):
+            raise ValueError("expected a diagnostic result")
+        selections = result.selections()
+        if any(plan.diagnostic != definition for plan in selections):
             raise ValueError("different scientific question")
         expected: dict[str, list[portable.Observation]] = {}
         for row in rows:
             expected.setdefault(row.group, []).append(row)
         actual = [
-            (f.selection.group, [row for row, _ in f.selection.members])
-            for f in result.findings
+            (plan.group, [row for row, _ in plan.members])
+            for plan in selections
         ]
         if actual != list(expected.items()):
             raise ValueError("different comparison, group, exclusion or measurement")
