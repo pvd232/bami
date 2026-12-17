@@ -10,7 +10,7 @@ dependencies = [
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
     "torch>=2.15.0",
-    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/dcd983aec99d1c6cc334f2ac9158593a69294d05.tar.gz",
+    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/f55402cb29306e5496b475fee668b67714930aa0.tar.gz",
 ]
 
 [build-system]
