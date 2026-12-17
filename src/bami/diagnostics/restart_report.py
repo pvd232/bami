@@ -31,7 +31,7 @@ from .restart_scores import (
     projections,
     summarize,
 )
-from .scientific import HOLDOUT, PAIR
+from .scientific import FIELD, HOLDOUT, PAIR
 
 type Bindings = tuple[tuple[str, o.ArtifactRef[Any, Any]], ...]
 GUARANTEE = "Exact restart comparison against independent Lean evaluation and the pinned packed archive"
@@ -57,8 +57,10 @@ METRIC = o.Definition(
 DIAGNOSTIC = digest(
     canonical(
         [
-            PAIR.model_dump(),
-            HOLDOUT.model_dump(),
+            FIELD,
+            "negative-is-reversal",
+            dict(PAIR),
+            dict(HOLDOUT),
             "all, pairs, omissions",
             "population variance",
         ]

@@ -1,6 +1,7 @@
 """Ask two questions of the same authorized restart comparisons."""
 
 from collections.abc import Mapping
+from types import MappingProxyType
 
 from viper import portable
 from viper.ontology import ArtifactRef, ReferenceResult
@@ -8,21 +9,24 @@ from viper.ontology import ArtifactRef, ReferenceResult
 from bami.diagnostics.portable_selection import Key, Panel
 
 type Measurements = Mapping[Key, ArtifactRef[portable.MetricResult]]
-type Question = tuple[portable.Diagnostic, tuple[portable.Observation, ...]]
+type Question = tuple[Mapping[str, str], tuple[portable.Observation, ...]]
 
-PAIR = portable.Diagnostic(
-    question="How often do the programs exchange identities across restarts?",
-    field="same_minus_swapped",
-    group_by="program pair",
-    inclusion="Include every authorized common-restart comparison once.",
-    interpretation="A negative gap favors the swapped assignment. Ties stay eligible.",
+FIELD = "same_minus_swapped"
+PAIR = MappingProxyType(
+    {
+        "question": "How often do the programs exchange identities across restarts?",
+        "group_by": "program pair",
+        "inclusion": "Include every authorized common-restart comparison once.",
+        "interpretation": "A negative gap favors the swapped assignment. Ties stay eligible.",
+    }
 )
-HOLDOUT = portable.Diagnostic(
-    question="How sensitive is the overall reversal rate to each restart?",
-    field=PAIR.field,
-    group_by="omitted restart",
-    inclusion="Exclude a comparison if either restart is the omitted one.",
-    interpretation=PAIR.interpretation,
+HOLDOUT = MappingProxyType(
+    {
+        "question": "How sensitive is the overall reversal rate to each restart?",
+        "group_by": "omitted restart",
+        "inclusion": "Exclude a comparison if either restart is the omitted one.",
+        "interpretation": PAIR["interpretation"],
+    }
 )
 
 
@@ -62,7 +66,10 @@ def save_findings(
 ) -> tuple[ArtifactRef[ReferenceResult], ArtifactRef[ReferenceResult]]:
     """Keep the two result IDs independently addressable."""
     (_, pairs), (_, holdouts) = questions(panel, records)
-    return PAIR.save(pairs), HOLDOUT.save(holdouts)
+    return (
+        portable.diagnose(pairs, field=FIELD, metadata=PAIR),
+        portable.diagnose(holdouts, field=FIELD, metadata=HOLDOUT),
+    )
 
 
 def audit_findings(
@@ -71,13 +78,14 @@ def audit_findings(
     ids: tuple[ArtifactRef[ReferenceResult], ArtifactRef[ReferenceResult]],
 ) -> None:
     """Recheck the authoritative keys and policies in addition to VIPER's replay."""
-    for ref, (definition, rows) in zip(ids, questions(panel, records), strict=True):
-        selections = portable.selections(ref, verify=True)
-        if any(plan.diagnostic != definition for plan in selections):
+    for ref, (expected_metadata, rows) in zip(
+        ids, questions(panel, records), strict=True
+    ):
+        field, metadata, groups = portable.selections(ref, verify=True)
+        if field != FIELD or metadata != expected_metadata:
             raise ValueError("different scientific question")
         expected: dict[str, list[portable.Observation]] = {}
         for row in rows:
             expected.setdefault(row.group, []).append(row)
-        actual = [(plan.group, [row for row, _ in plan.members]) for plan in selections]
-        if actual != list(expected.items()):
+        if groups != tuple(tuple(group) for group in expected.values()):
             raise ValueError("different comparison, group, exclusion or measurement")

@@ -4,15 +4,13 @@ import os
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import call, patch
 
 import pytest
-from viper import portable
-from viper.references import ArtifactRef
+from viper.ontology import ArtifactRef, MetricResult
 
 from bami.diagnostics.portable_selection import Key, Panel, recover_panel
-from bami.diagnostics.scientific import audit_findings, questions
+from bami.diagnostics.scientific import FIELD, audit_findings, questions, save_findings
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +19,7 @@ def panel() -> Panel:
     return recover_panel(Path(os.environ["BAMI_PORTABLE_INPUTS"]))
 
 
-def inventory(panel: Panel) -> dict[Key, ArtifactRef[portable.MetricResult]]:
+def inventory(panel: Panel) -> dict[Key, ArtifactRef[MetricResult]]:
     """Use distinct result references to isolate the membership check."""
     return {
         key: ArtifactRef(digest=f"{i:064x}") for i, (key, _) in enumerate(panel.entries)
@@ -34,7 +32,8 @@ def test_two_questions(panel: Panel) -> None:
     (pairs, rows), (sensitivity, groups) = questions(
         panel, dict(reversed(records.items()))
     )
-    assert pairs.field == sensitivity.field == "same_minus_swapped"
+    assert FIELD == "same_minus_swapped"
+    assert pairs["group_by"] != sensitivity["group_by"]
     assert [r.metric_id for r in rows] == list(records.values())
     assert len(rows) == 1978 and len(groups) == 12 * len(rows)
     assert len({r.group for r in rows}) == 51
@@ -71,35 +70,40 @@ def test_audit_inventory(panel: Panel) -> None:
     records = inventory(sample)
     (pair, rows), (holdout, omissions) = questions(sample, records)
 
-    def plans(
-        policy: portable.Diagnostic, observations: tuple[portable.Observation, ...]
-    ) -> list[SimpleNamespace]:
-        return [
-            SimpleNamespace(
-                diagnostic=policy,
-                group=key,
-                members=[
-                    (row, "excluded" if row.exclusion else "positive")
-                    for row in observations
-                    if row.group == key
-                ],
-            )
-            for key in dict.fromkeys(row.group for row in observations)
-        ]
-
-    pairs = plans(pair, rows)
-    holdouts = plans(holdout, omissions)
     ids = ArtifactRef(digest="a" * 64), ArtifactRef(digest="b" * 64)
+    with patch("viper.portable.diagnose", side_effect=ids) as save:
+        assert save_findings(sample, records) == ids
+        assert save.call_args_list == [
+            call(rows, field=FIELD, metadata=pair),
+            call(omissions, field=FIELD, metadata=holdout),
+        ]
+    pairs = (
+        FIELD,
+        dict(pair),
+        tuple(
+            tuple(r for r in rows if r.group == group)
+            for group in dict.fromkeys(r.group for r in rows)
+        ),
+    )
+    groups = tuple(
+        tuple(r for r in omissions if r.group == str(i)) for i in range(1, 13)
+    )
+    holdouts = FIELD, dict(holdout), groups
     with patch("viper.portable.selections", side_effect=(pairs, holdouts)) as read:
         audit_findings(sample, records, ids)
         assert read.call_args_list == [call(ref, verify=True) for ref in ids]
-    with (
-        patch("viper.portable.selections", return_value=holdouts),
-        pytest.raises(ValueError, match="question"),
-    ):
-        audit_findings(sample, records, ids)
-    with (
-        patch("viper.portable.selections", side_effect=(pairs, holdouts[::-1])),
-        pytest.raises(ValueError, match="comparison"),
-    ):
-        audit_findings(sample, records, ids)
+    for wrong in (holdouts, ("other", dict(pair), pairs[2])):
+        with (
+            patch("viper.portable.selections", return_value=wrong),
+            pytest.raises(ValueError, match="question"),
+        ):
+            audit_findings(sample, records, ids)
+    for wrong_groups in (groups[::-1], groups[1:], (groups[0][1:], *groups[1:])):
+        with (
+            patch(
+                "viper.portable.selections",
+                side_effect=(pairs, (FIELD, dict(holdout), wrong_groups)),
+            ),
+            pytest.raises(ValueError, match="comparison"),
+        ):
+            audit_findings(sample, records, ids)
