@@ -1,0 +1,254 @@
+schema_version = 1
+contract_id = "portable-acceptance"
+title = "BAMI scientific acceptance"
+
+[[requirements]]
+id = "BAMI-PM-05"
+claim = "Recover the four exact candidate lists for every eligible restart comparison from the pinned fit and assignment matrix. Authenticate identities, multiplicities and column order before extracting a typed value."
+depends_on = []
+verifier_ids = ["VR-GROUPS"]
+
+[[requirements]]
+id = "BAMI-REF-01"
+claim = "Derive each of the seven fields exactly from the original input bits independently of the production expression translator, optimizer, evaluators and numerical encoder."
+depends_on = ["BAMI-PM-05"]
+verifier_ids = ["VR-ORACLE"]
+
+[[requirements]]
+id = "BAMI-CSE-01"
+claim = "Authorize one finite workload for the frozen panel. Reproduce the operation counts, original uses and role changes independently for each process before algebraic rewrites."
+depends_on = ["BAMI-PM-05"]
+verifier_ids = ["VR-COUNTS"]
+
+[[requirements]]
+id = "BAMI-PM-09"
+claim = "Reconstruct and independently check 1978 unique comparisons, 13846 ordered fields and every exact classification with original identities, on Linux and macOS."
+depends_on = ["BAMI-REF-01", "BAMI-CSE-01"]
+verifier_ids = ["VR-TABLE"]
+
+[[requirements]]
+id = "BAMI-GPU-01"
+claim = "Verify real dense execution on the original 19 vectors and actual GPU execution on all eligible restart comparisons. Require the same fields and signs as the accepted CPU reference."
+depends_on = ["BAMI-PM-09"]
+verifier_ids = ["VR-PANEL"]
+
+[[requirements]]
+id = "REPORT-01"
+claim = "Derive tables, distributions and charts from independently reloaded measurements. Link every displayed value to its contributing records, checked aggregation and verification status."
+depends_on = ["BAMI-PM-09"]
+verifier_ids = ["VR-REPORT"]
+
+[[requirements]]
+id = "BAMI-PERF-01"
+claim = "Reproduce the saved cosine baseline and freeze the private holdout and complete timing manifest before any optimization round."
+depends_on = ["BAMI-GPU-01", "REPORT-01"]
+verifier_ids = ["VR-ANCHORS"]
+
+[[requirements]]
+id = "BAMI-PERF-02"
+claim = "Reproduce the full panel, optimized comparison and independent study after four controlled rounds. Keep timing and accuracy verdicts separate."
+depends_on = ["BAMI-PERF-01"]
+verifier_ids = ["VR-HOLDOUT"]
+
+[[verifiers]]
+id = "VR-GROUPS"
+requirement_ids = ["BAMI-PM-05"]
+acceptance_conditions = [
+  "Bind the three SHA-256 digests, run, output, inventory and interpretation in the pinned scientific contract. Freeze the 51 program pairs. Enumerate eligible restarts and ordered keys independently. Compare the selected indices to all matching rows in the original assignment matrix. Keep original gene order, distinct equal rows, source location and mean magnitude.",
+  "Separate absent programs from missing members. Verify the 2, 2, 1, 1 case at (13, 15, 5, 6). Reject swapped equal-valued identities, a changed count, order, assignment or digest and premature renormalization. Require an accepted VIPER PROJ-01 receipt on the integrated candidate.",
+  "Lean 4.37.0 · BAMI-PM-05 · Bami.Certification.Selection.groups_complete · VR-GROUPS. Prove the complete claim under section 6. For each eligible key from the original fit, selection returns precisely the four ordered candidate groups with every original occurrence, multiplicity and label. Missing or substituted members reject. Absence has its specified meaning. Premises include Source. Production check — Re-enumerate all keys and original rows from pinned assignments independently. Verify all three source digests and the required projection receipt. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_recover_all_groups"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_wrong_assignment"},
+  {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_missing_member"},
+  {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_duplicate_member"},
+  {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_reordered_gene"},
+  {repository_id = "bami", path = "tests/programs/test_portable_selection.py", symbol = "test_renormalized_mean"},
+]
+
+[[verifiers]]
+id = "VR-ORACLE"
+requirement_ids = ["BAMI-REF-01"]
+acceptance_conditions = [
+  "Use independent integer or rational arithmetic, count denominators, explicit ties-to-even conversion and exact signs. Validate rounding against independent boundary fixtures. Emit all seven exact values and binary64 encodings per key. Compare the shortcut that subtracts two separately rounded scores to the exact gap.",
+  "For (13, 15, 5, 7) require 0x3fb705674be9f9ff and reject 0x3fb705674be9fa00. Reconcile the baseline count of 1616 shortcut discrepancies. Resolve a mismatch against the pinned inputs before accepting the reference. Keep CSV comparison separate.",
+  "Lean 4.37.0 · BAMI-REF-01 · Bami.Certification.Reference.independent_reference · VR-ORACLE. Prove the complete claim under section 6. The separate reference procedure derives all seven exact fields, signs and correctly encoded outputs from the original bits and correct denominators. Independence excludes the production translator, optimizer, evaluator and encoder. Premises include Source Execution. Production check — Audit reference dependencies and execution separately, compare integer arithmetic to exact fixtures and reproduce the pinned rounding discrepancy and shortcut count. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_reference.py", symbol = "test_exact_keyed_reference"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_reference.py", symbol = "test_premature_rounding"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reference.py", symbol = "test_mistaken_winner"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reference.py", symbol = "test_reused_evaluator"},
+]
+
+[[verifiers]]
+id = "VR-COUNTS"
+requirement_ids = ["BAMI-CSE-01"]
+acceptance_conditions = [
+  "Check the four count rows and source occurrences in section 8, including the same verified mean used at two different positions and in two batches. Expand every root. Exercise sharing disabled, per-call, within 57 group patterns and workload-wide, with fixed mathematical outputs.",
+  "Observe exactly one physical evaluation per resident shared nonsingleton mean per worker under the control policy. Track real retries and spills separately. Require accepted CSE-01 through CSE-05 and GPU-02 on the pinned candidate. Reject a trace reused by another process or a performance claim based only on graph counts.",
+  "For the seven-field request, distinguish four call-level group bindings from 24 expanded mean occurrences per comparison. Recover 7912 bindings and 47472 mean occurrences from the original seven-field requests before rewrites, including repeated paths.",
+  "Lean 4.37.0 · BAMI-CSE-01 · Bami.Certification.Selection.panel_counts · VR-COUNTS. Prove the complete claim under section 6. For the frozen workload, expanding each of the four sharing controls recovers exactly the original ordered paths and the specified counts. Prove the distinction between 7912 bindings and 47472 expanded mean occurrences across all seven fields. Premises include Source Execution. Production check — Check both workers against independent counts by group, role, row and pre-rewrite path. Separate logical counts from eviction and retries. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_match_graph_and_uses"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_dropped_consumer"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_reused_worker"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_cross_role_substitution"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_false_savings"},
+  {repository_id = "bami", path = "tests/programs/test_portable_reuse.py", symbol = "test_bindings_as_expanded_uses"},
+]
+
+[[verifiers]]
+id = "VR-TABLE"
+requirement_ids = ["BAMI-PM-09"]
+acceptance_conditions = [
+  "Require the integrated PM-08, GPU-03, FE-05 and ROUTE-03 evidence. Check the scalar one-dot route and four-dot seven-field diagnostic against the original canonical expressions through both workers. Recheck the 171 baseline center cosines with the existing checker. Compare reference, unoptimized, optimized and freshly reloaded records on both hosts.",
+  "Require exact key coverage, four matching multiplicities per key, 1937 original wins, 41 reversals and zero ties by key. Fail on a changed bit, missing or repeated row, changed sign, changed field order or reason, a status downgrade or native substitution. Separately report count of changed words, maximum absolute difference and worst key per field against archived NumPy values.",
+  "Require the matching VIPER FE-06 translation receipt before certified host closure, including the report dependency. Earlier replay remains provisional. Independent canonical host verification may establish the reference before accelerated CERT-01, which remains mandatory for independent accelerated verification.",
+  "Require the matching CERT-01 independent-checker receipt on the integrated candidate for final BAMI-PM-09 and dependent REPORT-01 closure. Host and report checks may proceed provisionally before FE-06 or CERT-01. Neither a host oracle nor numerical parity may close those steps early.",
+  "Lean 4.37.0 · BAMI-PM-09 · Bami.Certification.Reference.panel_reconstructed · VR-TABLE. Prove the complete claim under section 6. The accepted host records are a bijection with the eligible keys and seven ordered fields per key. On each required host all 1978 comparisons, 13846 fields, exact classifications and reload identities agree with the independent oracle. Provisional work cannot close the claim. Premises include Source Execution. Production check — Verify the Linux and macOS inventories independently from the fit, including the 1937 wins and 41 reversals, missing or duplicated rows, changed signs and matching external receipts. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_verify_every_field_and_sign"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_duplicate_instead_of_missing"},
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_native_row"},
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_one_changed_bit"},
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_stale_selection"},
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_host_closure_without_translation"},
+  {repository_id = "bami", path = "tests/programs/test_portable_comparison.py", symbol = "test_host_closure_without_checker"},
+]
+
+[[verifiers]]
+id = "VR-PANEL"
+requirement_ids = ["BAMI-GPU-01"]
+acceptance_conditions = [
+  "Bind GPU-04 through GPU-06 and BE-01 evidence to this candidate. From ordinary requests observe a single 19 by 2000 times 2000 by 19 GPU matrix multiplication. Check all 361 proposed entries after certification or exact retry. Recover 171 distinct unordered off-diagonal pairs in the original order. Check normalized cosines separately with both exact squared norms and the zero-norm policy.",
+  "Force exact multiword, certified fast and automatic paths on the restart panel. Recheck all answers, observed launches, retry counts, accepted intervals and reload. Require actual fast acceptance and ambiguous retry on controlled fixtures. No CPU-only trace or unverifiable arithmetic can close either device claim. Retain transfer, memory, cold, warm and end-to-end timings.",
+  "Observe one logical cuBLAS GEMM per independent forced worker and separate raw proposals for all 361 entries per worker. Count internal launches separately. Require independent verification or logged exact correction for every entry and preserve the two process identities.",
+  "Lean 4.37.0 · BAMI-GPU-01 · Bami.Certification.Panel.panel_device_checked · VR-PANEL. Prove the complete claim under section 6. Every required GPU path reconstructs the accepted host decisions. One logical dense product per forced worker yields 361 independently adjudicated entries and the 171 requested norm-aware pairs in order. Missing real device work rejects. Premises include Device Source. Production check — Join the actual 19 by 2000 inputs, worker-local proposals, independent normalization and all restart paths, checking forced acceptances, retries and fresh results. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_real_gram_and_restart_gpu"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_cpu_disguised_as_gpu"},
+  {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_dot_as_cosine"},
+  {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_missing_pair"},
+  {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_false_certificate"},
+  {repository_id = "bami", path = "tests/programs/test_portable_panel.py", symbol = "test_panel_reused_between_workers"},
+]
+
+[[verifiers]]
+id = "VR-REPORT"
+requirement_ids = ["REPORT-01"]
+acceptance_conditions = [
+  "Rebuild comparison rows, program-pair summaries, restart gap distributions, exact win and reversal counts, and the center-pair view from accepted records. Preserve field addresses, order, grouping and bin definitions, formulas, units and contributing IDs. Check numerical summaries and group membership against the independent reference. Bind the report schema and transformations to checked Lean semantics.",
+  "Reopen in a fresh process. Verify chart data and associated sources independent of display pixels. Fail on a substituted point, stale link, duplicated comparison, changed bin, changed aggregate or unjustified status. A separate mixed-report fixture must visibly retain each native label. Exclude native fields from certified scientific acceptance.",
+  "Preserve the requested ordered observation inventory independently of repeated diagnostic text. Reject dropped, duplicated or misaddressed fields, including two equal native values at different steps, in fresh readers and all contributing series. Reconcile report membership with the declared selection.",
+  "Lean 4.37.0 · REPORT-01 · Bami.Certification.Report.report_lineage · VR-REPORT. Prove the complete claim under section 6. Every accepted summary, distribution, chart datum and exported field is exactly its declared transformation of the selected reloaded observations with the right order, multiplicity, provenance and status. Altered lineage rejects. Premises include Source Execution. Production check — Rebuild every series, point, bin and aggregate independently from recorded addresses. Compare native duplicates at different steps and mixed guarantee labels. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_regenerate_from_verified_records"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_stale_point"},
+  {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_wrong_bucket"},
+  {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_substituted_field"},
+  {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_native_upgrade"},
+  {repository_id = "bami", path = "tests/programs/test_portable_report.py", symbol = "test_deduplicated_native_values"},
+]
+
+[[verifiers]]
+id = "VR-ANCHORS"
+requirement_ids = ["BAMI-PERF-01"]
+acceptance_conditions = [
+  "Require the stable VIPER PERF-01 candidate. On both CPU hosts pin the archived input, past Python and Lean revisions and every native variant. Retain all 171 words per variant. Distinguish numerical loops, cold execution, warm single-owner and grouped sessions, verified reload, chart rendering and whole studies. Run paired contemporary controls. Static historical times never decide a win.",
+  "Include the actual 19 by 2000 input and the 1978 restart comparisons with multiplicities and decisions. Register disjoint supplemental data for final evaluation. Lock placements, resources, sample budgets, seed, baseline source hashes, machine identities and invalid-case handling.",
+  "Lean 4.37.0 · BAMI-PERF-01 · Bami.Certification.Benchmark.anchors_complete · VR-ANCHORS. Prove the complete claim under section 6. The private lock covers the original panel, every agreed historical and native comparator and a disjoint holdout before any round. Each control reproduces its own designated arithmetic and service boundary. Premises include Source Timing Execution. Production check — Check pinned code, hosts, data, samples, setup exclusions and time order against independently recreated comparisons and the public baseline receipt. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_historical_baseline.py", symbol = "test_pin_both_hosts_and_all_timings"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_historical_baseline.py", symbol = "test_mixed_historical_samples"},
+  {repository_id = "bami", path = "tests/programs/test_portable_historical_baseline.py", symbol = "test_missing_prepared_norms"},
+  {repository_id = "bami", path = "tests/programs/test_portable_historical_baseline.py", symbol = "test_rendering_omitted"},
+  {repository_id = "bami", path = "tests/programs/test_portable_historical_baseline.py", symbol = "test_skipped_replay"},
+]
+
+[[verifiers]]
+id = "VR-HOLDOUT"
+requirement_ids = ["BAMI-PERF-02"]
+acceptance_conditions = [
+  "Record four round receipts and run fresh measurements on the same saved panel and reserved inputs. Submit all rows including missed goals before the generic verdict. Recompute the PERF-02 and PERF-03 decisions independently from raw sessions afterward. Require both receipts, including all applicable framework and device comparisons.",
+  "Recheck both independent workers, provenance, 361 Gram entries, 171 cosines, 1978 comparisons, 13846 fields, exact signs and fresh chart regeneration. Include all costs. No numeric-only shortcut or resource-budget excess can close the full service claim.",
+  "Lean 4.37.0 · BAMI-PERF-02 · Bami.Certification.Benchmark.holdout_decision_iff · VR-HOLDOUT. Prove the complete claim under section 6. The final audit passes exactly when all four round receipts, every required study comparison and both generic verdicts hold on the reserved inputs with full scientific parity. Timing and accuracy verdicts remain separate. Premises include Timing Execution Device. Production check — Recompute every decision from the submitted raw sessions after generic verdicts and independently reconstruct fields, signs, Gram decisions and reports. Reject reused tuning data or an omitted comparator. Require replay, audit and retained evidence under section 6 (SHA-256 6158632e918e0d2d11d8d3de84f877ee279868b8bd22a8beae0feb0826ac48c2).",
+]
+success_case = {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_audit_all_application_comparisons"}
+rejection_cases = [
+  {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_skipped_host"},
+  {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_unseen_regression"},
+  {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_omitted_p95"},
+  {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_cherry_picked_case"},
+  {repository_id = "bami", path = "tests/programs/test_portable_benchmark_holdout.py", symbol = "test_substituted_fast_answer"},
+]
+
+[[pair_blocks]]
+id = "W3-PB-01"
+requirement_ids = ["BAMI-PM-05"]
+depends_on = []
+repository_id = "bami"
+requirement_contribution = "W3 establishes the application input fixture and cross-checks its authenticated projection."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-02"
+requirement_ids = ["BAMI-REF-01"]
+depends_on = ["W3-PB-01"]
+repository_id = "bami"
+requirement_contribution = "W3 constructs the independent reference and rounding counterexample."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-03"
+requirement_ids = ["BAMI-CSE-01"]
+depends_on = ["W3-PB-01"]
+repository_id = "bami"
+requirement_contribution = "W3 checks graph counts and every original use against the independent enumeration."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-04"
+requirement_ids = ["BAMI-PM-09"]
+depends_on = ["W3-PB-02", "W3-PB-03"]
+repository_id = "bami"
+requirement_contribution = "W3 verifies the complete restart report on both CPU hosts."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-05"
+requirement_ids = ["BAMI-GPU-01"]
+depends_on = ["W3-PB-04"]
+repository_id = "bami"
+requirement_contribution = "W3 verifies the actual device execution using W2 evidence."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-06"
+requirement_ids = ["REPORT-01"]
+depends_on = ["W3-PB-04"]
+repository_id = "bami"
+requirement_contribution = "W3 rebuilds and validates the diagnostic report with links to its original evidence."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-07"
+requirement_ids = ["BAMI-PERF-01"]
+depends_on = ["W3-PB-05", "W3-PB-06"]
+repository_id = "bami"
+requirement_contribution = "W3 freezes the historical and native service comparisons and reserved application inputs."
+completion_evidence = ["implementation_review"]
+
+[[pair_blocks]]
+id = "W3-PB-08"
+requirement_ids = ["BAMI-PERF-02"]
+depends_on = ["W3-PB-07"]
+repository_id = "bami"
+requirement_contribution = "W3 replays private workloads, publishes results within the private evidence store and independently audits the final verdicts."
+completion_evidence = ["implementation_review"]
