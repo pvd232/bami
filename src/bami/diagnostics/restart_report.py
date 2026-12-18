@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from viper import compiler, diagnostics
 from viper import ontology as o
@@ -365,7 +365,10 @@ def _require(test: bool) -> None:
 
 
 def replay(
-    root: Path, receipt: dict[str, Any], *, export: bool = False
+    root: Path,
+    receipt: dict[str, Any],
+    *,
+    outputs: Literal["verify", "write"] | None = None,
 ) -> dict[str, Any]:
     """Recover all exact values and check the pinned producer, membership and views."""
     with diagnostics.read_batch(root=root) as r:
@@ -480,10 +483,7 @@ def replay(
             display.items(), report.fields, strict=True
         ):
             _require(k == label and r.read(ref, o.Data) == _data("view", value))
-    if export:
-        for filename, raw in products.items():
-            (root / filename).write_bytes(raw)
-    return {
+    result = {
         "receipt": receipt,
         "views": display,
         "groups": [(g[0], g[1]) for g in summaries],
@@ -497,3 +497,24 @@ def replay(
             for (key, row), (_, citation) in zip(scores, gaps, strict=True)
         ],
     }
+    if outputs is not None:
+        products["report.json"] = canonical(result)
+        products["report.html"] = render(display).encode()
+        if outputs == "verify":
+            _verify_files(root, products)
+        elif outputs == "write":
+            for filename, raw in products.items():
+                (root / filename).write_bytes(raw)
+        else:
+            raise ValueError("choose verify or write")
+    return result
+
+
+def _verify_files(root: Path, expected: dict[str, bytes]) -> None:
+    """Check every saved output against the independent replay without writing."""
+    for filename, raw in expected.items():
+        path = root / filename
+        if not path.is_file():
+            raise ValueError(f"missing report output: {filename}")
+        if path.read_bytes() != raw:
+            raise ValueError(f"{filename} differs from authenticated replay")

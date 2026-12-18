@@ -13,12 +13,19 @@ directory.
 ./scripts/dev_preview.sh -m pytest -q tests/programs/test_restart_batch.py
 ./scripts/dev_preview.sh scripts/restart_report.py results --inputs "$BAMI_PORTABLE_INPUTS" --archive "$ORIGINAL"
 ./scripts/dev_preview.sh scripts/restart_report.py results --replay
+./scripts/dev_preview.sh scripts/restart_report.py results --verify
 ```
 
 The first test uses constructed rows. Set BAMI_REPORT to a saved report
 directory to include the persisted statistics check. The report needs the
 original input directory and diagnostics.bin from the pinned restart study.
-Use a fresh output directory for each new run. For other Python commands
+Use a fresh output directory for each new run. The first report command saves
+the registry and receipt. Run `--replay` to write or replace the four outputs.
+Run `--verify` to check `report.json`, `report.html`, `reference.jsonl` and
+`measurement.records.jsonl` byte for byte against the authenticated replay.
+It leaves the files untouched and names any missing or changed output.
+
+For other Python commands
 on this branch, replace the Python invocation with ./scripts/dev_preview.sh.
 
 
