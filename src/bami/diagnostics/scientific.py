@@ -4,14 +4,12 @@ from collections.abc import Mapping
 from types import MappingProxyType
 
 from viper import diagnostics
-from viper.ontology import ArtifactRef, MetricResult, ReferenceResult
+from viper.ontology import ArtifactRef, ReferenceResult, Result
 
 from bami.diagnostics.restart_panel import Key, Panel
 
-type Measurements = Mapping[Key, ArtifactRef[MetricResult]]
-type Binding = (
-    tuple[str, ArtifactRef[MetricResult]] | tuple[str, ArtifactRef[MetricResult], str]
-)
+type Measurements = Mapping[Key, ArtifactRef[Result]]
+type Binding = tuple[str, ArtifactRef[Result]] | tuple[str, ArtifactRef[Result], str]
 type Question = tuple[Mapping[str, str], dict[str, tuple[Binding, ...]]]
 
 FIELD = "same_minus_swapped"
@@ -38,7 +36,9 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
     keys = tuple(key for key, _ in panel.entries)
     if len(keys) != len(records) or set(keys) != records.keys():
         raise ValueError("expected the complete authorized comparison inventory")
-    if any(not isinstance(ref, ArtifactRef) or ref.selector for ref in records.values()):
+    if any(
+        not isinstance(ref, ArtifactRef) or ref.selector for ref in records.values()
+    ):
         raise ValueError("expected a whole metric result for each comparison")
     if len(set(records.values())) != len(keys):
         raise ValueError("each comparison requires its own measurement")

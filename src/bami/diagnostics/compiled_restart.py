@@ -5,13 +5,13 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from viper import metrics
-from viper.ontology import MetricResult
+from viper.ontology import Result
 
 from .restart_panel import Key, Panel, recover_panel
 from .restart_scores import FIELDS
 
 
-@metrics.metric(metric_id="restart_separation")
+@metrics.observation(metric_id="restart_separation")
 def restart_metric(
     a_r: NDArray[np.float32],
     b_r: NDArray[np.float32],
@@ -37,7 +37,7 @@ def restart_metric(
     }
 
 
-def measure_restart(inputs: Path | Panel, key: Key) -> MetricResult:
+def measure_restart(inputs: Path | Panel, key: Key) -> Result:
     """Select the saved comparison and require every certified field."""
     fit = inputs if isinstance(inputs, Panel) else recover_panel(inputs)
     groups = fit.restart_groups(programs=key[:2], restarts=key[2:])

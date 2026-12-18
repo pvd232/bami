@@ -60,7 +60,7 @@ def create(root: Path) -> None:
     _verify(root, tuple(plan.checker for plan in plans))
 
 
-def _receipt(result: o.MetricResult, content: bytes, local: str) -> None:
+def _receipt(result: o.Result, content: bytes, local: str) -> None:
     """Check that another host retained its own verdict alongside the writer's."""
     with diagnostics.read_batch() as records:
         owner = o.ArtifactRef(digest=result.producer.digest)

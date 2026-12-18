@@ -11,7 +11,8 @@ from viper import _portable_tree as tree
 from viper._portable_types import Rational
 
 from bami.diagnostics.restart_panel import recover_panel
-from bami.diagnostics.restart_scores import FIELDS, bits as encode, measure
+from bami.diagnostics.restart_scores import FIELDS, measure
+from bami.diagnostics.restart_scores import bits as encode
 
 
 def _formulas() -> tuple[tree.Node, ...]:
@@ -82,9 +83,7 @@ def test_frozen_panel_columns() -> None:
     products = np.asarray([row[:4] for _, row in rows], dtype=object)
     values, signs, order = _evaluate(products, denominator)
     assert len(values) == len(rows) == 1978
-    assert values == [
-        tuple(Fraction(n, denominator) for n in row) for _, row in rows
-    ]
+    assert values == [tuple(Fraction(n, denominator) for n in row) for _, row in rows]
     gaps = [row[-1] for row in values]
     assert list(order) == sorted(range(len(gaps)), key=gaps.__getitem__)
     assert list(signs) == [(v > 0) - (v < 0) for v in gaps]

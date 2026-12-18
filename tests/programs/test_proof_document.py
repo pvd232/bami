@@ -10,11 +10,11 @@ import numpy as np
 import pytest
 from viper import metrics, publication
 from viper.evidence import VerificationError
-from viper.ontology import MetricResult
+from viper.ontology import Result
 
 from bami.diagnostics.cell_retention import cell_retention
 
-type Measurement = tuple[Callable[[], MetricResult], MetricResult, bytes]
+type Measurement = tuple[Callable[[], Result], Result, bytes]
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def measured(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Measurement:
     passed = np.array([True, False, False])
     plan = metrics.compile(cell_retention, controls, passed)
 
-    def measure() -> MetricResult:
+    def measure() -> Result:
         return metrics.load(metrics.evaluate(plan))
 
     result = measure()

@@ -5,7 +5,7 @@ from functools import lru_cache
 import numpy as np
 from numpy.typing import NDArray
 from viper.diagnostics import ZeroNorm
-from viper.metrics import metric
+from viper.metrics import observation
 
 from bami.programs import GeneProgram
 
@@ -18,7 +18,7 @@ def _prepare(snapshot: bytes) -> tuple[NDArray[np.float64], float]:
     return vector, float(np.linalg.norm(vector))
 
 
-@metric(metric_id="cosine_similarity", joint="distinct_keys")
+@observation(metric_id="cosine_similarity", joint="distinct_keys")
 def cosine_similarity(left: GeneProgram, right: GeneProgram) -> float:
     """Score two aligned centers, preserving the scalar dot and division order."""
     if left.gene_ids is not right.gene_ids and left.gene_ids != right.gene_ids:

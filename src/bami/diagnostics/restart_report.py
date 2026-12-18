@@ -248,7 +248,7 @@ def _check_summaries(
     proof: o.ArtifactRef[Any, Any],
     scores: Scores,
 ) -> None:
-    first = records.read(results[0][1], o.MetricResult)
+    first = records.read(results[0][1], o.Result)
     owner = o.ArtifactRef(digest=first.producer.digest)
     expected_scope = o.reference(
         _data("summary-scope", [ARCHIVE, proof.digest, DIAGNOSTIC])
@@ -269,7 +269,7 @@ def _check_summaries(
     for i, ((name, ref), group, exact) in enumerate(
         zip(results, groups, fields, strict=True)
     ):
-        result = records.read(ref, o.MetricResult, producer=owner.select(i))
+        result = records.read(ref, o.Result, producer=owner.select(i))
         request = records.read(result.producer, o.Application)
         _require(
             name == group[0]
@@ -453,7 +453,7 @@ def replay(
             )
             metric = r.read(
                 o.ArtifactRef(digest=citation.digest),
-                o.MetricResult,
+                o.Result,
                 producer=owner.select(i),
             )
             _require(metric.fields == _words(row))

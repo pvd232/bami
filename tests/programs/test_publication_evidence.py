@@ -43,7 +43,7 @@ def test_replay_rejects_false_exact_values(
     (tmp_path / "viper.toml").write_text("[workspace]\nschema_version = 2\n")
     genuine = metrics.load(metrics.evaluate(metric, *inputs))
     verified = publication.verify_result(metric=metric, result=genuine)
-    assert isinstance(verified, o.MetricResult)
+    assert isinstance(verified, o.Result)
     assert verified.ref == genuine.ref
     for field, value in expected:
         assert verified.exact(field) == value

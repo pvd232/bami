@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import call, patch
 
 import pytest
-from viper.ontology import ArtifactRef, MetricResult
+from viper.ontology import ArtifactRef, Result
 
 from bami.diagnostics.restart_panel import Key, Panel, recover_panel
 from bami.diagnostics.scientific import FIELD, audit_findings, questions, save_findings
@@ -19,7 +19,7 @@ def panel() -> Panel:
     return recover_panel(Path(os.environ["BAMI_PORTABLE_INPUTS"]))
 
 
-def inventory(panel: Panel) -> dict[Key, ArtifactRef[MetricResult]]:
+def inventory(panel: Panel) -> dict[Key, ArtifactRef[Result]]:
     """Use distinct result references to isolate the membership check."""
     return {
         key: ArtifactRef(digest=f"{i:064x}") for i, (key, _) in enumerate(panel.entries)
