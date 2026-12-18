@@ -58,7 +58,7 @@ def test_complete_boolean_domain():
         assert result.exact("exclusion") == 1 - expected
 
 
-def test_replay_and_display():
+def test_replay_and_display(published):
     a = np.array([True, True, False])
     b = np.array([True, False, False])
     plan = metrics.compile(cell_retention, a, b)
@@ -67,6 +67,10 @@ def test_replay_and_display():
     result = metrics.load(ref)
     assert result.exact("retention") == Fraction(2, 3)
     assert result.exact("exclusion") == Fraction(1, 3)
+    with pytest.raises(ValueError, match="verified stage measurement"):
+        publication.figure(computation=cell_retention, result=result)
+    result = published["cell_retention"]
+    ref = result.ref
     svg = publication.figure(computation=cell_retention, result=result)
     assert ElementTree.fromstring(svg).attrib["data-result"] == ref.digest
     assert ">2/3<" in svg and ">1/3<" in svg

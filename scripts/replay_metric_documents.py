@@ -4,7 +4,8 @@ From the BAMI root with the VIPER source preview on PYTHONPATH, run
     python scripts/replay_metric_documents.py create /tmp/preview
     python scripts/replay_metric_documents.py verify /tmp/preview
 
-Between commands, copy the entire workspace including .viper to the reader.
+Use an empty directory for creation. Copy the entire workspace, including the
+sealed run, .git, and .viper, to the reader before verification.
 Each machine uses its own VIPER compiler and the same BAMI declarations.
 """
 
@@ -15,9 +16,9 @@ from contextlib import chdir
 from fractions import Fraction
 from pathlib import Path
 
-import numpy as np
 from viper import diagnostics, metrics, publication
 from viper import ontology as o
+from viper.catalog import Catalog
 
 from bami.diagnostics.cell_retention import cell_retention
 from bami.diagnostics.population_rate import population_rate
@@ -27,27 +28,24 @@ METRICS = {"retention": cell_retention, "rate": population_rate}
 
 def create(root: Path) -> None:
     """Store both synthetic measurements and verify their generated HTML."""
-    # 1. Compile both declarations together before opening the isolated workspace.
+    from bami.diagnostics.synthetic import record
+
     root.mkdir(parents=True, exist_ok=True)
-    if any(root.iterdir()):
-        raise FileExistsError("choose an empty workspace")
+    record(root)
+    render(root)
+
+
+def render(root: Path) -> None:
+    """Generate documents only from the completed stage's recorded results."""
     plans = metrics.compile_many(*METRICS.values())
-    by_name = dict(zip(METRICS, plans, strict=True))
     with chdir(root):
-        Path("viper.toml").write_text("[workspace]\nschema_version = 2\n")
+        entries = Catalog().measurements().items
+        by_id = {item.metric_id: item.citation for item in entries}
+        if len(entries) != len(METRICS) or len(by_id) != len(entries):
+            raise ValueError("expected one recording per computation")
+        refs = {name: by_id[fn.__name__] for name, fn in METRICS.items()}
 
-        # 2. Each index denotes the same cell across both Boolean columns.
-        # Two cells survive, so the independent scalar program receives 2 and 3.
-        refs = {
-            "retention": metrics.evaluate(
-                by_name["retention"],
-                np.array([True, True, False]),
-                np.array([True, False, False]),
-            ),
-            "rate": metrics.evaluate(by_name["rate"], 2, 3),
-        }
-
-        # 3. Generate each document from the stored result. Transfer only the
+        # Generate each document from the stored result. Transfer only the
         # references in the index so the reader must recover the original evidence.
         for name, fn in METRICS.items():
             result = metrics.load(refs[name])
@@ -56,7 +54,7 @@ def create(root: Path) -> None:
         Path("results.json").write_text(
             json.dumps({k: ref.digest for k, ref in refs.items()}, indent=2) + "\n"
         )
-    # 4. Reopen the saved evidence using the checker identities from this batch.
+    # Reopen the saved evidence using the checker identities from this batch.
     _verify(root, tuple(plan.checker for plan in plans))
 
 

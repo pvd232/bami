@@ -11,9 +11,11 @@ from tempfile import mkdtemp
 import numpy as np
 from numpy.typing import NDArray
 from viper import metrics, publication
+from viper.catalog import Catalog
 
 from bami.diagnostics.cell_retention import cell_retention
 from bami.diagnostics.population_rate import population_rate
+from bami.diagnostics.synthetic import record
 from bami.proofs import CellRetention
 
 
@@ -30,7 +32,7 @@ def controls_only(
 def main() -> None:
     """Compile both rules and render the verified numerical result."""
     # 1. Check both functions before passing any sample values.
-    plan, rate_plan = metrics.compile_many(cell_retention, population_rate)
+    metrics.compile_many(cell_retention, population_rate)
     try:
         metrics.compile(controls_only)
     except ValueError as exc:
@@ -40,10 +42,9 @@ def main() -> None:
     else:
         raise AssertionError("expected rejection of the incorrect rule")
 
-    # 2. Each position refers to the same cell in both arrays.
-    controls = np.array([True, True, False])
-    passes = np.array([True, False, False])
-    result = metrics.load(metrics.evaluate(plan, controls, passes))
+    # Read the two original claims after the synthetic stage succeeds.
+    refs = {item.metric_id: item.citation for item in Catalog().measurements().items}
+    result = metrics.load(refs["cell_retention"])
 
     # 3. Both renderers replay the same saved result before displaying values.
     print(publication.method(computation=cell_retention, result=result))
@@ -59,7 +60,7 @@ def main() -> None:
     print("Verified SVG written to", Path("retention.svg").resolve())
 
     # 4. Verify the independent scalar program against its exact Lean definition.
-    ratio = metrics.load(metrics.evaluate(rate_plan, 2, 3))
+    ratio = metrics.load(refs["population_rate"])
     if ratio.exact("value") != result.exact("retention"):
         raise AssertionError("independent scalar and row calculations differ")
     content = publication.document(computation=population_rate, result=ratio)
@@ -70,6 +71,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     # Keep example artifacts separate from production measurements.
-    os.chdir(mkdtemp(prefix="cell-retention-"))
-    Path("viper.toml").write_text("[workspace]\nschema_version = 2\n")
+    root = Path(mkdtemp(prefix="cell-retention-"))
+    record(root)
+    os.chdir(root)
     main()

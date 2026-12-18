@@ -3,10 +3,8 @@
 import os
 import subprocess
 import sys
-from collections.abc import Callable
 from pathlib import Path
 
-import numpy as np
 import pytest
 from viper import metrics, publication
 from viper.evidence import VerificationError
@@ -14,28 +12,18 @@ from viper.ontology import Result
 
 from bami.diagnostics.cell_retention import cell_retention
 
-type Measurement = tuple[Callable[[], Result], Result, bytes]
+type Measurement = tuple[Result, bytes]
 
 
 @pytest.fixture
-def measured(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Measurement:
-    monkeypatch.chdir(tmp_path)
-    Path("viper.toml").write_text("[workspace]\nschema_version = 2\n")
-    controls = np.array([True, True, False])
-    passed = np.array([True, False, False])
-    plan = metrics.compile(cell_retention, controls, passed)
-
-    def measure() -> Result:
-        return metrics.load(metrics.evaluate(plan))
-
-    result = measure()
-    content = publication.document(computation=cell_retention, result=result)
-    return measure, result, content
+def measured(published) -> Measurement:
+    result = published["cell_retention"]
+    return result, publication.document(computation=cell_retention, result=result)
 
 
 def test_document_rejects_changed_bytes(measured: Measurement) -> None:
     """Catch altered numbers, decorative SVG edits and changed evidence."""
-    _, result, content = measured
+    result, content = measured
     assert publication.verify(content, computation=cell_retention, result=result)
     for before, after in (
         (b"<td>2/3</td>", b"<td>1/3</td>"),
@@ -53,10 +41,23 @@ def test_document_rejects_changed_bytes(measured: Measurement) -> None:
             )
 
 
-def test_same_values_distinct_occurrences(measured: Measurement) -> None:
+def test_same_values_distinct_occurrences(
+    measured: Measurement, tmp_path, monkeypatch
+) -> None:
     """Bind each claim to the expected occurrence even with identical inputs."""
-    measure, result, content = measured
-    other = measure()
+    from viper.catalog import Catalog
+
+    from bami.diagnostics.synthetic import record
+
+    result, content = measured
+    second = tmp_path / "second"
+    second.mkdir()
+    record(second)
+    monkeypatch.chdir(second)
+    (item,) = (
+        r for r in Catalog().measurements().items if r.metric_id == "cell_retention"
+    )
+    other = metrics.load(item.citation)
     assert other.fields == result.fields and other.ref != result.ref
     assert publication.document(computation=cell_retention, result=other) != content
     with pytest.raises(VerificationError, match="document differs"):
@@ -65,7 +66,7 @@ def test_same_values_distinct_occurrences(measured: Measurement) -> None:
 
 def test_expected_reference_in_fresh_process(measured: Measurement) -> None:
     """Pass the original reference separately from the submitted HTML."""
-    _, result, content = measured
+    result, content = measured
     Path("report.html").write_bytes(content)
     code = """
 import sys

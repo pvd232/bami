@@ -12,22 +12,28 @@ from viper.evidence import VerificationError
 
 
 def test_document_workspace_transfer(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recorded_run: Path
 ) -> None:
     script = Path(__file__).resolve().parents[2] / "scripts/replay_metric_documents.py"
     cli = runpy.run_path(str(script))
     source = tmp_path / "writer"
     reader = tmp_path / "reader"
-    cli["create"](source)
+    shutil.copytree(recorded_run, source)
+
+    def inventory() -> set[str]:
+        return {
+            p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()
+        }
+
+    original = inventory()
     assert {
-        p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()
-    } == {
         ".viper/store/registry.sqlite3",
         "viper.toml",
-        "results.json",
-        "retention.html",
-        "rate.html",
-    }
+        "measure.py",
+        "cells.json",
+    } <= original
+    cli["render"](source)
+    assert inventory() == original | {"results.json", "retention.html", "rate.html"}
     shutil.copytree(source, reader)
     shutil.rmtree(source)
 

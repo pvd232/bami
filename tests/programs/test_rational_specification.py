@@ -44,7 +44,7 @@ def workspace(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("fn", [population_rate, scaled])
-def test_exact_ratio_and_undefined_population(fn):
+def test_exact_ratio_and_undefined_population(fn, published):
     plan = metrics.compile(fn)
     assert plan.eligible
     assert plan.evaluate(1, 0) is None
@@ -55,12 +55,17 @@ def test_exact_ratio_and_undefined_population(fn):
     assert result.status == "certified"
     assert result.exact("value") == Fraction(2, 3)
     assert result.value == float(Fraction(2, 3))
-    content = publication.document(computation=fn, result=result)
+    with pytest.raises(ValueError, match="verified stage measurement"):
+        publication.document(computation=fn, result=result)
+    recorded = published["population_rate"]
+    content = publication.document(computation=population_rate, result=recorded)
     assert b"viperMatch" in content
-    assert publication.verify(content, computation=fn, result=result)
+    assert publication.verify(content, computation=population_rate, result=recorded)
     with pytest.raises(ValueError, match="document differs"):
         publication.verify(
-            content.replace(b"2/3", b"1/3"), computation=fn, result=result
+            content.replace(b"2/3", b"1/3"),
+            computation=population_rate,
+            result=recorded,
         )
     with pytest.raises(TypeError, match="exact integers or Fractions"):
         plan.evaluate(2.0, 3)

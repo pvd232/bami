@@ -2,7 +2,6 @@
 
 from collections.abc import Callable
 from fractions import Fraction
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -35,13 +34,14 @@ def test_replay_rejects_false_exact_values(
     metric: Callable[..., object],
     inputs: tuple[object, object],
     expected: tuple[tuple[str, Fraction], ...],
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    published,
 ) -> None:
     """Copy a genuine checker scope and change the values below binary64 precision."""
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "viper.toml").write_text("[workspace]\nschema_version = 2\n")
-    genuine = metrics.load(metrics.evaluate(metric, *inputs))
+    genuine = published[metric.__name__]
+    with pytest.raises(VerificationError, match="verified stage measurement"):
+        publication.verify_result(
+            computation=metric, result=metrics.load(metrics.evaluate(metric, *inputs))
+        )
     verified = publication.verify_result(computation=metric, result=genuine)
     assert isinstance(verified, o.Result)
     assert verified.ref == genuine.ref
