@@ -1,14 +1,14 @@
 """Measure consensus recovery across disjoint groups of NMF restarts."""
 
+from collections.abc import Iterator
 from hashlib import sha256
 from io import BytesIO
+from itertools import combinations
 
 import numpy as np
 from numpy.typing import NDArray
 
 from bami.diagnostics.restart_panel import FIT, PINS, TENSOR
-from collections.abc import Iterator
-from itertools import combinations
 
 type RestartGroup = tuple[int, ...]
 
@@ -27,6 +27,7 @@ def restart_partitions() -> Iterator[tuple[RestartGroup, RestartGroup]]:
         right = tuple(r for r in restarts if r not in left)
 
         yield left, right
+
 
 def restart_candidates(payload: bytes) -> NDArray[np.float32]:
     """Recover the original normalized candidates before consensus clustering.
