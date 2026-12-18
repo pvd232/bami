@@ -93,6 +93,7 @@ def _rank_control_genes(
     control_data = AnnData(X=counts)
 
     sc.pp.highly_variable_genes(
+        # pyrefly: ignore[bad-argument-count]
         control_data,
         n_top_genes=n_top_genes,
         flavor="seurat_v3",

@@ -3,19 +3,29 @@ name = "bami"
 version = "0.1.0"
 requires-python = ">=3.14.6"
 dependencies = [
-    "anndata>=0.12,<0.13",
-    "h5py>=3.16.0",
-    "scanpy[skmisc]>=1.13.0",
-    "scikit-learn>=1.10.0",
-    "scipy>=1.18.1",
-    "scipy-stubs>=1.18.1.1",
-    "torch>=2.15.0",
-    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/e916a29d376caa25edee35164bfd90d7ce0a8a5d.tar.gz",
+  "anndata>=0.12,<0.13",
+  "h5py>=3.16.0",
+  "scanpy[skmisc]>=1.13.0",
+  "scikit-learn>=1.10.0",
+  "scipy>=1.18.1",
+  "scipy-stubs>=1.18.1.1",
+  "torch>=2.15.0",
+  "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/e916a29d376caa25edee35164bfd90d7ce0a8a5d.tar.gz",
+]
+
+[dependency-groups]
+dev = [
+  "pyrefly>=1.5.2",
+  "pytest>=9.2.0",
+  "ruff>=0.17.6",
 ]
 
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
+
+[tool.pyrefly]
+preset = "strict"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,13 +37,3 @@ override-dependencies = ["aria2>=0.0.1b0; sys_platform != 'darwin'"]
 [[tool.uv.index]]
 name = "pypi"
 url = "https://pypi.org/simple"
-
-[dependency-groups]
-dev = [
-    "pyrefly>=1.5.2",
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
-]
-
-[tool.pyrefly]
-preset = "strict"

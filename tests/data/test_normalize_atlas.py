@@ -7,11 +7,13 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy.sparse import csr_matrix
+from viper import _metric_records
 from viper.artifact_values import Readable
+from viper.metrics import MeasurementSink, MetricHandle, _MetricInputs
 from viper.stages import StageContext
 
 from bami.data.fast_h5ad import FastH5ADLoader
-from bami.data.normalize import NormalizeConfig, normalize_atlas
+from bami.data.normalize import NormalizeConfig, NormalizeLog1p, normalize_atlas
 
 RAW = np.array(
     [
@@ -68,6 +70,13 @@ def _input(path: Path) -> Readable:
 def _make_context(
     source: Path, qc_path: Path, output: Path, chunk_size: int
 ) -> StageContext[NormalizeConfig]:
+    sink = MeasurementSink(
+        output.with_suffix(".jsonl"),
+        run_id="01JABCDEFGHJKMNPQRSTVWXYZ0",
+        attempt_id=1,
+        stage_id="normalize_atlas",
+        metric_id="normalize_log1p",
+    )
     return StageContext(
         config=NormalizeConfig(target_sum=100, chunk_size=chunk_size),
         inputs={
@@ -75,7 +84,9 @@ def _make_context(
             "cell_qc": _input(qc_path),
         },
         outputs={"slim_atlas": output},
-        metrics={},
+        metrics={
+            NormalizeLog1p: MetricHandle(NormalizeLog1p, sink, _MetricInputs(None))
+        },
         numpy_generators={},
     )
 
@@ -91,13 +102,17 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
     ad.AnnData(X=matrix, obs=OBS.copy(), var=VAR.copy()).write_h5ad(source)
     qc_path.write_text(json.dumps(QC_RECORD))
 
-    normalize_atlas(_make_context(source, qc_path, output, chunk_size))
+    with _metric_records.stage_results(tmp_path):
+        normalize_atlas(_make_context(source, qc_path, output, chunk_size))
+    lines = output.with_suffix(".jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    assert json.loads(lines[0])["fields"] == [["value", 0]]
 
     result = ad.read_h5ad(output)
     assert result.shape == (4, 3)
     assert isinstance(result.X, np.ndarray)
     assert result.X.dtype == np.dtype("float32")
-    np.testing.assert_allclose(result.X, EXPECTED, rtol=1e-6, atol=1e-7)
+    np.testing.assert_array_equal(result.X, EXPECTED, strict=True)
     assert isinstance(result.obs, pd.DataFrame)
     assert isinstance(result.var, pd.DataFrame)
     pd.testing.assert_frame_equal(result.obs, OBS.iloc[KEEP])
@@ -128,8 +143,26 @@ def test_empty_selection_retains_gene_axis(tmp_path: Path) -> None:
     )
 
     normalize_atlas(_make_context(source, selection, output, chunk_size=2))
+    assert not output.with_suffix(".jsonl").exists()
 
     result = ad.read_h5ad(output)
     assert result.shape == (0, RAW.shape[1])
     assert isinstance(result.var, pd.DataFrame)
     pd.testing.assert_frame_equal(result.var, VAR)
+
+
+def test_max_error_before_log_is_preserved_across_chunks() -> None:
+    metric = NormalizeLog1p()
+    first = np.array([[1, 2]], dtype=np.float32)
+    metric.update(first, 100.0)
+    metric.update(np.array([[1, 3]], dtype=np.float32), 100.0)
+    assert metric.compute() == 2.0**-18
+    np.testing.assert_array_equal(
+        first, np.log1p(np.array([[100 / 3, 200 / 3]], dtype=np.float32))
+    )
+
+
+@pytest.mark.parametrize("row", [[0, 0], [1, -1], [1, np.inf], [1, np.nan]])
+def test_invalid_counts(row: list[float]) -> None:
+    with pytest.raises(ValueError, match="invalid cell"):
+        NormalizeLog1p().update(np.array([row], dtype=np.float32), 100.0)

@@ -1,11 +1,15 @@
 """Select cells and report control-based quality metrics ."""
 
+import hashlib
 import json
+from dataclasses import dataclass
 from fractions import Fraction
+from pathlib import Path
 from typing import TypedDict
 
 import numpy as np
 from pydantic import Field
+from viper import _metric_records, ontology
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
@@ -48,17 +52,19 @@ def validate_qc_selection(
 
     return rows
 
-
-def _compute_cell_metrics(
+def _cell_columns(
     atlas: FastH5ADLoader,
     chunk_size: int,
-) -> dict[str, np.ndarray]:
+) -> tuple[dict[str, np.ndarray], str]:
     """Compute library size, gene detection, and concentration per atlas row ."""
     total_cnt = np.empty(atlas.n_obs, dtype=np.float64)
     detected_genes = np.empty(atlas.n_obs, dtype=np.float64)
     top20_percent = np.empty(atlas.n_obs, dtype=np.float64)
 
+    digest = hashlib.sha256()
     for rows, vals in atlas.iter_X_chunks(chunk_size=chunk_size):
+        # Hash decoded counts in original gene order before partition.
+        digest.update(np.ascontiguousarray(vals, dtype="<f4"))
         totals = vals.sum(axis=1, dtype=np.float64)
         if (totals <= 0).any():
             raise ValueError("Cells must have positive count totals")
@@ -75,7 +81,7 @@ def _compute_cell_metrics(
         "log1p_library": np.log1p(total_cnt),
         "log1p_detected_genes": np.log1p(detected_genes),
         "top20_count_percent": top20_percent,
-    }
+    }, digest.hexdigest()
 
 
 def _qc_decisions(
@@ -152,39 +158,140 @@ def _summarize_qc(
     return statistics, sensitivity
 
 
+@dataclass(frozen=True, slots=True)
+class QcResult:
+    """One QC occurrence, with read-only masks in the original cell order."""
+
+    ref: ontology.ArtifactRef
+    is_control: np.ndarray
+    passes_qc: np.ndarray
+    selection: str
+
+
+def qc(atlas: FastH5ADLoader, config: CellQcConfig) -> QcResult:
+    """Compute the global control bounds, cell decisions and selection together."""
+    metrics, digest = _cell_columns(atlas, config.chunk_size)
+    controls = control_mask(atlas)
+    passed, bounds = _qc_decisions(metrics, controls, config.median_absolute_deviations)
+    rows = np.flatnonzero((~controls) | passed)
+    statistics, sensitivity = _summarize_qc(metrics, controls, bounds)
+    record = {
+        "source_cell_count": atlas.n_obs,
+        "qc_cell_count": rows.size,
+        "qc_cell_indices": rows.tolist(),
+        "qc_cell_ids": atlas.obs_names[rows].tolist(),
+        "bounds": bounds,
+        "statistics": statistics,
+        "sensitivity": sensitivity,
+        "median_absolute_deviations": config.median_absolute_deviations,
+    }
+    selection = json.dumps(record, indent=2, allow_nan=False).encode()
+    ids = hashlib.sha256(json.dumps(atlas.obs_names.tolist()).encode()).hexdigest()
+    source = json.dumps([atlas.n_obs, atlas.n_vars, digest, ids]).encode()
+    # Use VIPER's existing stage transaction. The masks share the exact wire
+    # representation used by the Boolean-rate compiler.
+    with _metric_records._records(write=True) as store:
+
+        def save(fmt: str, content: bytes) -> ontology.ArtifactRef:
+            return store.publish(ontology.Data(format=fmt, content=content))
+
+        control = save("viper/boolean-column/1", controls.astype(np.uint8).tobytes())
+        producer = store.begin_call(
+            "diagnostic",
+            hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            (
+                ("atlas", save("bami/atlas-f32le-sha256/1", source)),
+                ("is_control", control),
+                ("config", save("bami/qc-config/1", config.model_dump_json().encode())),
+            ),
+            ("is_control", "passes_qc", "selection"),
+        )
+        ref = store.complete(
+            ontology.ReferenceResult(
+                producer=producer,
+                fields=(
+                    ("is_control", control),
+                    (
+                        "passes_qc",
+                        save(
+                            "viper/boolean-column/1", passed.astype(np.uint8).tobytes()
+                        ),
+                    ),
+                    ("selection", save("bami/cell-qc-json/1", selection)),
+                ),
+            )
+        )
+    return load_qc(ref)
+
+
+def load_qc(ref: ontology.ArtifactRef) -> QcResult:
+    """Read the original fields without rerunning selection."""
+    with _metric_records._records() as store:
+        result = store.read(ref, ontology.ReferenceResult)
+
+        def content(key: str, fmt: str) -> bytes:
+            data = store.read(dict(result.fields)[key], ontology.Data)
+            if data.format != fmt:
+                raise ValueError("unexpected QC field encoding")
+            return data.content
+
+        return QcResult(
+            ref,
+            np.frombuffer(content("is_control", "viper/boolean-column/1"), np.bool_),
+            np.frombuffer(content("passes_qc", "viper/boolean-column/1"), np.bool_),
+            content("selection", "bami/cell-qc-json/1").decode(),
+        )
+
+
+def _bind_retention(result: QcResult, retention: ontology.MetricResult) -> None:
+    """Link the exact QC occurrence after checking both ordered metric inputs."""
+    with _metric_records._records(write=True) as store:
+        call = store.read(retention.producer, ontology.Application)
+        selected = tuple(
+            (key, result.ref.select(key)) for key in ("is_control", "passes_qc")
+        )
+        if call.arguments[:2] != tuple((k, store.resolve(v)) for k, v in selected):
+            raise ValueError("retention inputs differ from the QC masks")
+        producer = store.begin_call(
+            "diagnostic",
+            hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            (*selected, ("retention", retention.ref)),
+            ("qc", "retention"),
+            owner="bami/qc-retention/" + retention.ref.digest,
+        )
+        store.complete(
+            ontology.ReferenceResult(
+                producer=producer,
+                fields=(("qc", result.ref), ("retention", retention.ref)),
+            )
+        )
+
+
+def qc_for_retention(ref: ontology.ArtifactRef) -> QcResult:
+    """Recover the exact QC occurrence associated with a retention citation."""
+    with _metric_records._records() as store:
+        assignment = store.lookup("assignment", "bami/qc-retention/" + ref.digest)
+        if assignment is None:
+            raise ValueError("missing QC provenance")
+        link = store.lookup("result", assignment.digest)
+        if link is None or store.resolve(link.select("retention")) != ref:
+            raise ValueError("different retention occurrence")
+        source = store.resolve(link.select("qc"))
+    return load_qc(source)
+
+
 @build(config=CellQcConfig)
 def select_cells(context: StageContext[CellQcConfig]) -> None:
-    """Write retained cell identities, selection bounds, and QC diagnostics ."""
-    with (
-        context.input_file("atlas").open() as stream,
-        FastH5ADLoader(stream) as atlas,
+    """Measure retention on the published QC masks and write the existing JSON."""
+    with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
+        result = qc(atlas, context.config)
+    retention = context.metrics[cell_retention].evaluate(
+        result.is_control, result.passes_qc, require_certified=True
+    )
+    record = json.loads(result.selection)
+    if retention.exact("retention") != Fraction(
+        record["qc_cell_count"], record["source_cell_count"]
     ):
-        metrics = _compute_cell_metrics(atlas, context.config.chunk_size)
-        controls = control_mask(atlas)
-        passes_qc, bounds = _qc_decisions(
-            metrics,
-            controls,
-            context.config.median_absolute_deviations,
-        )
-        # Keep the QC decision separate from the policy that retains noncontrols.
-        retention = context.metrics[cell_retention].evaluate(
-            controls, passes_qc, require_certified=True
-        )
-        rows = np.flatnonzero((~controls) | passes_qc)
-        if retention.exact("retention") != Fraction(rows.size, atlas.n_obs):
-            raise ValueError("certified retention differs from selected cell count")
-        statistics, sensitivity = _summarize_qc(metrics, controls, bounds)
-
-        record = {
-            "source_cell_count": atlas.n_obs,
-            "qc_cell_count": rows.size,
-            "qc_cell_indices": rows.tolist(),
-            "qc_cell_ids": atlas.obs_names[rows].tolist(),
-            "bounds": bounds,
-            "statistics": statistics,
-            "sensitivity": sensitivity,
-            "median_absolute_deviations": context.config.median_absolute_deviations,
-        }
-        context.outputs["cell_qc"].write_text(
-            json.dumps(record, indent=2, allow_nan=False)
-        )
+        raise ValueError("certified retention differs from selected cell count")
+    _bind_retention(result, retention)
+    context.outputs["cell_qc"].write_text(result.selection)

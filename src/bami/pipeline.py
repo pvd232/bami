@@ -24,7 +24,7 @@ from bami.data.gene_panels import (
     select_control_genes,
     select_response_genes,
 )
-from bami.data.normalize import normalize_atlas
+from bami.data.normalize import NormalizeLog1p, normalize_atlas
 from bami.data.qc import select_cells
 from bami.diagnostics.cell_retention import cell_retention
 from bami.diagnostics.control_programs import (
@@ -68,6 +68,7 @@ qc = stage(
 normalization = stage(
     normalize_atlas,
     stage_id="normalize_atlas",
+    metrics=(metrics.measure(NormalizeLog1p),),
     inputs=(atlas, qc.outputs["cell_qc"]),
     outputs={
         "slim_atlas": output(

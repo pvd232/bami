@@ -50,7 +50,7 @@ if __name__ == "__main__":
     # 2. Read the workspace settings and require cloud publication.
     storage = load_storage_settings()
 
-    if storage.destination.kind != "viper_cloud":
+    if storage.destination != "viper_cloud":
         raise RuntimeError("BAMI requires cloud publication")
 
     # 3. Plan the experiment on the available GPU.
