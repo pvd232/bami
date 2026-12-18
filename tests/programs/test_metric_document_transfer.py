@@ -3,6 +3,7 @@
 import json
 import runpy
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -35,6 +36,23 @@ def test_document_workspace_transfer(
 
     monkeypatch.setattr(metrics, "evaluate", fail_remeasurement)
     cli["verify"](reader)
+    # A paper can use its own layout. Validate the generated data independently.
+    export = script.with_name("paper_metrics.py")
+    digest = json.loads((reader / "results.json").read_bytes())["retention"]
+    with monkeypatch.context() as env:
+        env.chdir(reader)
+        argv = [str(export), "--result", digest]
+        env.setattr(sys, "argv", argv)
+        runpy.run_path(str(export), run_name="__main__")
+        data = Path("paper/latex/metrics.tex")
+        assert r"\newcommand{\CellRetentionRatio}{2/3}" in data.read_text()
+        assert r"\newcommand{\CellRetentionPercent}{66.67}" in data.read_text()
+        assert digest in data.read_text()
+        env.setattr(sys, "argv", [*argv, "--check"])
+        runpy.run_path(str(export), run_name="__main__")
+        data.write_text(data.read_text().replace("66.67", "99.99"))
+        with pytest.raises(SystemExit, match="differs from verified result"):
+            runpy.run_path(str(export), run_name="__main__")
     rate = reader / "rate.html"
     original = rate.read_bytes()
     rate.write_bytes(original.replace(b"2/3", b"1/3"))

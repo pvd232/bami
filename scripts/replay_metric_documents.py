@@ -26,11 +26,13 @@ METRICS = {"retention": cell_retention, "rate": population_rate}
 
 
 def create(root: Path) -> None:
-    """Store both synthetic measurements and the HTML derived from each one."""
-    # 1. Create an isolated VIPER workspace for the documents and their evidence.
+    """Store both synthetic measurements and verify their generated HTML."""
+    # 1. Compile both declarations together before opening the isolated workspace.
     root.mkdir(parents=True, exist_ok=True)
     if any(root.iterdir()):
         raise FileExistsError("choose an empty workspace")
+    plans = metrics.compile_many(*METRICS.values())
+    by_name = dict(zip(METRICS, plans, strict=True))
     with chdir(root):
         Path("viper.toml").write_text("[workspace]\nschema_version = 2\n")
 
@@ -38,11 +40,11 @@ def create(root: Path) -> None:
         # Two cells survive, so the independent scalar program receives 2 and 3.
         refs = {
             "retention": metrics.evaluate(
-                cell_retention,
+                by_name["retention"],
                 np.array([True, True, False]),
                 np.array([True, False, False]),
             ),
-            "rate": metrics.evaluate(population_rate, 2, 3),
+            "rate": metrics.evaluate(by_name["rate"], 2, 3),
         }
 
         # 3. Generate each document from the stored result. Transfer only the
@@ -54,6 +56,8 @@ def create(root: Path) -> None:
         Path("results.json").write_text(
             json.dumps({k: ref.digest for k, ref in refs.items()}, indent=2) + "\n"
         )
+    # 4. Reopen the saved evidence using the checker identities from this batch.
+    _verify(root, tuple(plan.checker for plan in plans))
 
 
 def _receipt(result: o.MetricResult, content: bytes, local: str) -> None:
@@ -94,6 +98,12 @@ def _receipt(result: o.MetricResult, content: bytes, local: str) -> None:
 
 def verify(root: Path) -> None:
     """Verify each document against its original occurrence on this machine."""
+    # Compile the reader's own declarations to identify the local checkers.
+    plans = metrics.compile_many(*METRICS.values())
+    _verify(root, tuple(plan.checker for plan in plans))
+
+
+def _verify(root: Path, checkers: tuple[str, ...]) -> None:
     with chdir(root):
         # 1. Resolve the transfer index using the expected functions in this source.
         index = json.loads(Path("results.json").read_bytes())
@@ -101,7 +111,7 @@ def verify(root: Path) -> None:
             raise ValueError("expected the retention and rate measurements")
 
         # 2. Reload both original results and verify every byte of each document.
-        for name, fn in METRICS.items():
+        for (name, fn), local in zip(METRICS.items(), checkers, strict=True):
             result = metrics.load(o.ArtifactRef(digest=index[name]))
             content = Path(f"{name}.html").read_bytes()
             publication.verify(content, metric=fn, result=result)
@@ -112,11 +122,7 @@ def verify(root: Path) -> None:
             )
             if tuple(result.exact(k) for k, _ in result.fields) != expected:
                 raise ValueError(f"unexpected synthetic values for {name}")
-            # 3. Compile the expected metric locally to identify the current checker.
-            # A new checker records its own receipt while preserving the original.
-            local = getattr(metrics.compile(fn), "checker", None)
-            if not isinstance(local, str):
-                raise TypeError("missing local Lean checker identity")
+            # 3. A new checker records its own receipt while preserving the original.
             _receipt(result, content, local)
             print(f"Verified {name}.html against {result.ref.digest}")
 
@@ -128,4 +134,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.command == "create":
         create(args.workspace)
-    verify(args.workspace)
+    else:
+        verify(args.workspace)

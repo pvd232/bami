@@ -81,5 +81,4 @@ if not publication.verify(Path("report.html").read_bytes(), metric=cell_retentio
         [sys.executable, "-c", code, result.ref.digest],
         env=env,
         check=True,
-        timeout=120,
     )

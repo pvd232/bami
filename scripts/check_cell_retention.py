@@ -30,7 +30,7 @@ def controls_only(
 def main() -> None:
     """Compile both rules and render the verified numerical result."""
     # 1. Check both functions before passing any sample values.
-    plan = metrics.compile(cell_retention)
+    plan, rate_plan = metrics.compile_many(cell_retention, population_rate)
     try:
         metrics.compile(controls_only)
     except ValueError as exc:
@@ -59,7 +59,7 @@ def main() -> None:
     print("Verified SVG written to", Path("retention.svg").resolve())
 
     # 4. Verify the independent scalar program against its exact Lean definition.
-    ratio = metrics.load(metrics.evaluate(population_rate, 2, 3))
+    ratio = metrics.load(metrics.evaluate(rate_plan, 2, 3))
     if ratio.exact("value") != result.exact("retention"):
         raise AssertionError("independent scalar and row calculations differ")
     content = publication.document(metric=population_rate, result=ratio)

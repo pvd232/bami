@@ -2,7 +2,7 @@
 
 ## Metric developer preview
 
-BAMI pins [VIPER 43e2d781](https://github.com/pvd232/viper/commit/43e2d7817ab874f2e423de98d097d7f7f7f1f998)
+BAMI pins [VIPER e916a29d](https://github.com/pvd232/viper/commit/e916a29d376caa25edee35164bfd90d7ce0a8a5d)
 in the project dependencies and lockfile. Run `uv sync --locked` from the
 BAMI root to install this revision. On macOS, use `brew install aria2` for
 the optional aria2 transport. For certified runs, the preview launcher
@@ -60,6 +60,39 @@ The bundled `results.json` serves as the index for this demonstration.
 
 After changing a Lean declaration, run `python scripts/export_metrics.py`
 and review the generated [bindings](src/bami/proofs.py) before committing.
+
+### Write with verified data
+
+Once a QC run finishes, export its measurement once from the BAMI root.
+Use the run ID printed by VIPER or pass a specific measurement digest
+with `--result` in place of `--run`.
+
+```sh
+source .venv/bin/activate
+python scripts/paper_metrics.py --run "$QC_RUN_ID"
+```
+
+The [exporter](scripts/paper_metrics.py) calls `publication.verify_result` on
+the selected measurement. It writes exact ratios, percentages rounded to two
+decimal places and the original result digest into `paper/latex/metrics.tex`.
+From the LaTeX directory, load the definitions once in the preamble.
+
+```tex
+\input{metrics}
+```
+
+Use the macros in your own prose, tables or graphics. For example, the following
+line belongs after the document begins.
+
+```tex
+We retained \CellRetentionPercent\% of cells ($\CellRetentionRatio$).
+```
+
+Edit and typeset normally. Before submission, run
+`python scripts/paper_metrics.py --run "$QC_RUN_ID" --check` from the BAMI
+root. This replays the source measurement and compares the generated file.
+Author-written captions, plots, formatting and the final PDF remain under
+author control. The example reports use synthetic inputs.
 
 ### Development VM
 

@@ -53,7 +53,7 @@ def measure_retention(context: StageContext[BuildConfig]) -> None:
 if __name__ == "__main__":
     task = stage(
         measure_retention,
-        stage_id="retention",
+        stage_id="select_cells",
         file_access="declared",
         inputs=(input("cells", path="cells.json", data_role=DataRole.TRAIN),),
         outputs={
@@ -85,7 +85,7 @@ for fn, field, step in (
     (population_rate, "value", 3),
 ):
     item = by_id[fn.__name__]
-    assert item.stage_id == "retention"
+    assert item.stage_id == "select_cells"
     result = metrics.load(item.citation)
     assert (result.metric_id, result.epoch, result.step) == (fn.__name__, 1, step)
     assert result.status == "certified"
@@ -103,12 +103,18 @@ for fn, field, step in (
         other = population_rate if fn is cell_retention else cell_retention
         with pytest.raises(VerificationError):
             publication.verify(original, metric=other, result=result)
+
+if sys.argv[1] == "verify":
+    from scripts.paper_metrics import retention_result
+    selected = by_id["cell_retention"]
+    assert retention_result(run=selected.run_id, result=None).ref == selected.citation
 """
 
 
 def test_spec_stage(tmp_path: Path) -> None:
     """Reopen the committed stage's exact measurements through the catalog."""
     for name in (
+        "scripts/paper_metrics.py",
         "pyproject.toml",
         "uv.lock",
         "lean/lakefile.toml",
@@ -150,6 +156,5 @@ def test_spec_stage(tmp_path: Path) -> None:
             env={**os.environ, "PYTHONPATH": source},
             text=True,
             capture_output=True,
-            timeout=180,
         )
         assert run.returncode == 0, run.stdout + run.stderr

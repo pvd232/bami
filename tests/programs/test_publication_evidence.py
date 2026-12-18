@@ -42,6 +42,14 @@ def test_replay_rejects_false_exact_values(
     monkeypatch.chdir(tmp_path)
     (tmp_path / "viper.toml").write_text("[workspace]\nschema_version = 2\n")
     genuine = metrics.load(metrics.evaluate(metric, *inputs))
+    verified = publication.verify_result(metric=metric, result=genuine)
+    assert isinstance(verified, o.MetricResult)
+    assert verified.ref == genuine.ref
+    for field, value in expected:
+        assert verified.exact(field) == value
+    other = population_rate if metric is cell_retention else cell_retention
+    with pytest.raises(VerificationError):
+        publication.verify_result(metric=other, result=genuine)
     assert "2/3" in publication.table(metric=metric, result=genuine)
 
     # Preserve the input references, metric definition and verification metadata.
@@ -61,6 +69,14 @@ def test_replay_rejects_false_exact_values(
         (name, value + (delta if i == 0 else -delta))
         for i, (name, value) in enumerate(expected)
     )
+    # Replace only the caller's cached exact values, leaving stored data intact.
+    spoofed = genuine.model_copy(update={"_exact": wrong})
+    assert spoofed.exact(expected[0][0]) == wrong[0][1]
+    recovered = publication.verify_result(metric=metric, result=spoofed)
+    assert recovered.ref == genuine.ref
+    for field, value in expected:
+        assert recovered.exact(field) == value
+
     request = diagnostics.issue_batch(
         metric=definition, arguments=(dict(call.arguments),), workers=1
     )
@@ -76,5 +92,7 @@ def test_replay_rejects_false_exact_values(
     assert forged.status == "certified"
     assert forged.fields == genuine.fields
     assert forged.exact(expected[0][0]) != genuine.exact(expected[0][0])
+    with pytest.raises(VerificationError):
+        publication.verify_result(metric=metric, result=forged)
     with pytest.raises(VerificationError):
         publication.table(metric=metric, result=forged)
