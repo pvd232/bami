@@ -6,7 +6,7 @@ The CPU run starts with the saved control fit, its 360 candidates and the 2,000 
 
 ## Evidence
 
-- [receipt.json](receipt.json) identifies this execution, its verification, diagnostic and report. [parity.json](parity.json) identifies the baseline and the ordered comparison after checking the correspondence of owners.
+- [receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/minimal-ontology-2026-12-17/receipt.json) identifies this execution, its verification, diagnostic and report. [parity.json](parity.json) identifies the baseline and the ordered comparison after checking the correspondence of owners.
 - [restart-report.zip](https://storage.cloud.google.com/bami-viper-495543090294/ontology/reports/baef1108b319781784dbf6263c5b749dec77262893db520933d1052744f76efd/restart-report.zip) contains the registry, receipt, numerical streams, HTML view and supporting JSON. Its SHA-256 is `f34eb83d13a985c5a743f85520666b9ce4de1de5569274a2d4f495b8736a788d`.
 - The [generated wheel](https://storage.cloud.google.com/bami-viper-495543090294/ontology/viper/2ac36ca14dff8dcdb9acead5146fe91313fd5a5e/c0ca42d3cd81307accd1e314cf47ca184aa667aa4176546bf71c9b33b0053147/viper_provenance-0.7.6b5-py3-none-any.whl) came from [VIPER 2ac36ca1](https://github.com/pvd232/viper/commit/2ac36ca14dff8dcdb9acead5146fe91313fd5a5e). Its SHA-256 is `c0ca42d3cd81307accd1e314cf47ca184aa667aa4176546bf71c9b33b0053147`. The linked wheel and the source installation agree on the syntax trees of all Python modules and on all other package bytes.
 - The [pre-reduction study](../restart-ontology-2026-12-17/README.md) gives the saved inputs, original report, archive hashes and field-by-field comparison to the historical NumPy CSV.
@@ -26,7 +26,7 @@ The historical NumPy CSV is a separate baseline. Its floating-point accumulation
 
 The locked environment uses [VIPER 1f2c2437](https://github.com/pvd232/viper/commit/1f2c24370bb22638416f2e6b2f55bba3aa9743be), which adds the converse Lean inventory check. Building again with `python tools/generate_library.py --dist dist` produced the same bytes for every one of the 154 wheel members, including distribution metadata. The [mapping](https://github.com/pvd232/viper/blob/1f2c24370bb22638416f2e6b2f55bba3aa9743be/docs/reference/ontology-reduction.csv) covers every source and the [proof](https://github.com/pvd232/viper/blob/1f2c24370bb22638416f2e6b2f55bba3aa9743be/lean/Ontology/Reduction.lean) checks the entire emitted inventory.
 
-A second CPU execution from the locked source pin has its own [source-receipt.json](source-receipt.json) and [source-parity.json](source-parity.json). Both runs gave the same observable report SHA-256, `58a27ac7c68ef54a214ff458f4fd4cf0f374d5d85febf45b2218b8fce2202f03`. The cloud registry belongs to the first run. Use its original [receipt.json](receipt.json) when restoring it.
+A second CPU execution from the locked source pin has its own [source-receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/minimal-ontology-2026-12-17/source-receipt.json) and [source-parity.json](source-parity.json). Both runs gave the same observable report SHA-256, `58a27ac7c68ef54a214ff458f4fd4cf0f374d5d85febf45b2218b8fce2202f03`. The cloud registry belongs to the first run. Use its original [receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/minimal-ontology-2026-12-17/receipt.json) when restoring it.
 
 ## What the comparison preserves
 
@@ -59,11 +59,11 @@ With the saved fit, pinned fit probe, portable checker, inputs and report availa
 
 The [locked VIPER revision](https://github.com/pvd232/viper/commit/dcd983aec99d1c6cc334f2ac9158593a69294d05) reproduced all 13,846 binary64 fields from the saved fit. The [receipt](lifecycle-receipt.json) records the independent Lean result, the archived packed comparison and the separate historical NumPy differences. The [parity record](lifecycle-parity.json) gives the exact digests.
 
-The installed package produced both numerical streams byte for byte. Authenticated replay checked 1,978 measurements and 41 reversal links. The candidate had 1,982 distinct owners, all fresh against the frozen baseline, the Linux control and a separate source run. After mapping fresh identities to their checked positions with [observations](../../src/bami/diagnostics/restart_parity.py), the entire report matched the Linux control and source run, including all 64 groups and four views. The earlier cross-host report differed only in the Lean checker executable digest. The same-host comparison retained that digest.
+The installed package produced both numerical streams byte for byte. Authenticated replay checked 1,978 measurements and 41 reversal links. The candidate had 1,982 distinct owners, all fresh against the frozen baseline, the Linux control and a separate source run. After mapping fresh identities to their checked positions with [observations](../../src/bami/diagnostics/restart_parity.py), the entire report matched the Linux control and source run, including all 64 groups and four views.
 
 ## Wider library audit
 
-The [checkpoint receipts](library-parity.json) record the installed VIPER source, locked archive hash, full execution receipt and report digests for each subsequent reduction. Each CPU run starts from the same saved fit, replays its own registry and compares both streams to the original bytes. Each checkpoint also checks that all 1,982 owners are fresh relative to the preceding audit runs. The same-host digest retains the checker identity. Across hosts only the checker executable digest differs after owner normalization.
+The [checkpoint receipts](library-parity.json) record the installed VIPER source, locked archive hash, full execution receipt and report digests for each subsequent reduction. Each CPU run starts from the same saved fit, replays its own registry and compares both streams to the original bytes. Each checkpoint also checks that all 1,982 owners are fresh relative to the preceding audit runs.
 
 The final checkpoint uses the registry directly through
 `Records.transaction`. The final installation also reopens two previously

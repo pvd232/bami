@@ -10,10 +10,11 @@ from bami.diagnostics.restart_parity import observations
 def pair(prefix: str) -> dict[str, Any]:
     """Build two equal gaps with distinct immutable producers."""
     refs = [{"digest": prefix + k, "selector": ["same_minus_swapped"]} for k in "ab"]
+    receipt = {
+        k: prefix + k for k in ("execution", "verification", "diagnostic", "report")
+    }
     return {
-        "receipt": {
-            k: prefix + k for k in ("execution", "verification", "diagnostic", "report")
-        },
+        "receipt": {**receipt, "checker": "a" * 64},
         "measurements": [
             {"key": [i], "gap": "-1", "citation": ref} for i, ref in enumerate(refs)
         ],
@@ -49,3 +50,15 @@ def test_reject_substitution() -> None:
     second["citation"] = first["citation"]
     with pytest.raises(ValueError, match="reused owner"):
         observations(sample)
+
+
+def test_verifier_is_local_to_the_authenticated_run() -> None:
+    """Compare outputs across builds while retaining each original receipt."""
+    first = pair("old")
+    second = pair("new")
+    second["receipt"]["checker"] = "b" * 64
+    assert observations(first)[0] == observations(second)[0]
+    assert first["receipt"]["checker"] == "a" * 64
+    assert second["receipt"]["checker"] == "b" * 64
+    second["receipt"]["panel"] = "c" * 64
+    assert observations(first)[0] != observations(second)[0]

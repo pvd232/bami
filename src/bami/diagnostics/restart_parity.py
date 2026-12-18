@@ -15,8 +15,11 @@ OWNERS = ("execution", "verification", "diagnostic", "report")
 
 
 def observations(report: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
-    """Replace fresh owners by occurrence positions after checking every link."""
+    """Compare authenticated results across runs using original occurrence positions."""
     result = json.loads(canonical(report))
+    # The baseline hash authenticates its verifier. Replay authenticates the
+    # candidate's verifier against its own registry before we compare results.
+    del result["receipt"]["checker"]
     owners = {result["receipt"].pop(field) for field in OWNERS}
     if len(owners) != len(OWNERS):
         raise ValueError("shared execution or publication identity")

@@ -8,7 +8,7 @@ This run starts from the pinned saved fit and the frozen comparison inventory. I
 
 The Python worker ran VIPER's packed dot products. A separate Lean executable read the source binary32 words and labels, reconstructed the groups and calculated the seven rational fields. They agreed at all **13,846** positions. The archived packed evidence also matched every exact field, sign, stable rank, and the membership, count, tie count, sum and centered sum of squares for all 64 groups. These groups comprise the overall panel, 51 program pairs and 12 leave-one-restart-out analyses.
 
-The files below were regenerated from the saved graph and compared byte for byte to the independent originals. Fresh runs mint distinct producer IDs. Compare the numerical streams across runs and preserve the [receipt.json](receipt.json) of each graph separately.
+The files below were regenerated from the saved graph and compared byte for byte to the independent originals. Fresh runs mint distinct producer IDs. Compare the numerical streams across runs and preserve the [receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/restart-ontology-2026-12-17/receipt.json) of each graph separately.
 
 | Output | SHA-256 |
 | --- | --- |
@@ -18,9 +18,9 @@ The files below were regenerated from the saved graph and compared byte for byte
 
 ## Reproduction from generated declarations
 
-The lockfile now selects [VIPER 1d0c968f](https://github.com/pvd232/viper/commit/1d0c968f3db89ba44045f467ab181265996273a1). This revision supports histories containing a mixture of independently published results and inline observations. The original [receipt.json](receipt.json) above retains its original producer and is replayable under this pin.
+The lockfile now selects [VIPER 1d0c968f](https://github.com/pvd232/viper/commit/1d0c968f3db89ba44045f467ab181265996273a1). This revision supports histories containing a mixture of independently published results and inline observations. The original [receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/restart-ontology-2026-12-17/receipt.json) above retains its original producer and is replayable under this pin.
 
-A second execution from the same saved fit used a separate installation of the [generated wheel](https://storage.cloud.google.com/bami-viper-495543090294/ontology/viper/1d0c968f3db89ba44045f467ab181265996273a1/62079a7d97a48b4b4fc7b4b9d36266555bdde09a9da6f1e075c0f219ad727264/viper_provenance-0.7.6b5-py3-none-any.whl). Its SHA-256 is `62079a7d97a48b4b4fc7b4b9d36266555bdde09a9da6f1e075c0f219ad727264`. Both numerical files matched the original bytes. Only the execution, verification, diagnostic and report references changed in [wheel-receipt.json](wheel-receipt.json). The original cloud archive corresponds to the first receipt. Keep each receipt with its own registry.
+A second execution from the same saved fit used a separate installation of the [generated wheel](https://storage.cloud.google.com/bami-viper-495543090294/ontology/viper/1d0c968f3db89ba44045f467ab181265996273a1/62079a7d97a48b4b4fc7b4b9d36266555bdde09a9da6f1e075c0f219ad727264/viper_provenance-0.7.6b5-py3-none-any.whl). Its SHA-256 is `62079a7d97a48b4b4fc7b4b9d36266555bdde09a9da6f1e075c0f219ad727264`. Both numerical files matched the original bytes. Only the execution, verification, diagnostic and report references changed in [wheel-receipt.json](https://github.com/pvd232/bami/blob/0572f45c76d34c33f56eb2c2466f635b869253cd/reports/restart-ontology-2026-12-17/wheel-receipt.json). The original cloud archive corresponds to the first receipt. Keep each receipt with its own registry.
 
 Run `python tools/generate_library.py --verify-history --wheel dist` in the [VIPER branch](https://github.com/pvd232/viper/tree/refactor/lean-ontology) to check the historical declarations and build from Lean. The wheel includes host code for validation, dispatch and numerical kernels. Running `python -m pytest -q` with the saved fit, historical checker, comparison panel and report available passed all 93 tests under both the source pin and the generated wheel.
 
