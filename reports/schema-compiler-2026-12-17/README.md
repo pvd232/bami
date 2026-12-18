@@ -30,3 +30,27 @@ python scripts/restart_report.py "$BAMI_REPORT" --replay
 python scripts/check_restart_parity.py results/baseline "$BAMI_REPORT"
 python -m pytest -q --tb=short tests/programs/test_{restart_parity,portable_report,scientific}.py
 ```
+
+## Developer preview on macOS
+
+The [CPU replay receipt](preview-replay.json) records the revisions used to
+verify a fresh report after extracting the archive. Both numerical streams
+matched the pinned baseline byte for byte. The 13,846 fields had zero exact
+mismatches against independent Lean evaluation. Across 1,978 comparisons,
+41 favored the swapped assignment (2.07%) and none tied. Fifteen of the 51
+program pairs had a reversal. Pair 7/21 had the most, with 9 in 36 comparisons.
+The comparisons share restarts, so these counts describe this panel.
+
+The parity check matched all 64 groups and four views under the correspondence
+between original and fresh occurrences. The 1,982 new owners were distinct
+and disjoint from the baseline. This check covers CPU replay. Formal host
+acceptance and device verification remain open.
+
+Extract the preview archive into `results/current` and the pinned baseline
+into `results/baseline`. With the matching preview checkouts, run the two
+read-only checks from the repository root.
+
+```sh
+./scripts/dev_preview.sh scripts/restart_report.py results/current --verify
+./scripts/dev_preview.sh scripts/check_restart_parity.py results/baseline results/current
+```
