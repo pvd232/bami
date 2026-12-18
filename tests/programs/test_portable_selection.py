@@ -12,7 +12,7 @@ from zipfile import ZipFile
 import numpy as np
 import pytest
 
-from bami.diagnostics.portable_selection import (
+from bami.diagnostics.restart_panel import (
     ASSIGNMENTS,
     FIT,
     PAIRS,
@@ -155,9 +155,7 @@ def test_absence_and_distinct_equal_rows(
     def synthetic_panel(_: Path) -> Panel:
         return synthetic
 
-    monkeypatch.setattr(
-        "bami.diagnostics.portable_selection.recover_panel", synthetic_panel
-    )
+    monkeypatch.setattr("bami.diagnostics.restart_panel.recover_panel", synthetic_panel)
     assert verify_selection(inputs, synthetic) == synthetic
     assert lean_decision(inputs, synthetic)
     _reject(inputs, _change_group(synthetic, (j, i)))
@@ -237,10 +235,10 @@ def test_viper_project_and_replay(
     import importlib
     import json
 
-    from bami.diagnostics.portable_projection import check_viper
-    from bami.diagnostics.portable_selection import canonical
+    from bami.diagnostics.restart_panel import canonical
+    from bami.diagnostics.restart_projection import check_viper
 
-    api = importlib.import_module("viper._portable_projection")
+    api = importlib.import_module("viper._restart_projection")
     checker = Path(os.environ["VIPER_CHECKER"])
     pin = os.environ["VIPER_CHECKER_SHA256"]
     result = check_viper(inputs, checker, pin)

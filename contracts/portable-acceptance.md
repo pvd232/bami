@@ -172,8 +172,8 @@ The controller marks its first block as drafting. Every future test link is a pl
 - [Inspect Replay.lean](../lean/Replay.lean)
 - [Inspect Selection.lean](../lean/Bami/Certification/Selection.lean)
 - [Inspect verify_portable_acceptance.py](../scripts/verify_portable_acceptance.py)
-- [Inspect portable_selection.py](../src/bami/diagnostics/portable_selection.py)
-- [Inspect portable_projection.py](../src/bami/diagnostics/portable_projection.py)
+- [Inspect restart_panel.py](../src/bami/diagnostics/restart_panel.py)
+- [Inspect restart_projection.py](../src/bami/diagnostics/restart_projection.py)
 - [Inspect test_portable_selection.py](../tests/programs/test_portable_selection.py)
 
 **Evidence:** [Passing gate receipt](../receipts/portable-acceptance/W3-PB-01/20261216T134356Z.json)

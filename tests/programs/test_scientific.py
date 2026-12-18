@@ -9,7 +9,7 @@ from unittest.mock import call, patch
 import pytest
 from viper.ontology import ArtifactRef, MetricResult
 
-from bami.diagnostics.portable_selection import Key, Panel, recover_panel
+from bami.diagnostics.restart_panel import Key, Panel, recover_panel
 from bami.diagnostics.scientific import FIELD, audit_findings, questions, save_findings
 
 
@@ -71,7 +71,7 @@ def test_audit_inventory(panel: Panel) -> None:
     (pair, rows), (holdout, omissions) = questions(sample, records)
 
     ids = ArtifactRef(digest="a" * 64), ArtifactRef(digest="b" * 64)
-    with patch("viper.portable.diagnose", side_effect=ids) as save:
+    with patch("viper.diagnostics.diagnose", side_effect=ids) as save:
         assert save_findings(sample, records) == ids
         assert save.call_args_list == [
             call(rows, field=FIELD, metadata=pair),
@@ -80,12 +80,12 @@ def test_audit_inventory(panel: Panel) -> None:
     pairs = FIELD, dict(pair), rows
     groups = omissions
     holdouts = FIELD, dict(holdout), groups
-    with patch("viper.portable.selections", side_effect=(pairs, holdouts)) as read:
+    with patch("viper.diagnostics.selections", side_effect=(pairs, holdouts)) as read:
         audit_findings(sample, records, ids)
         assert read.call_args_list == [call(ref, verify=True) for ref in ids]
     for wrong in (holdouts, ("other", dict(pair), pairs[2])):
         with (
-            patch("viper.portable.selections", return_value=wrong),
+            patch("viper.diagnostics.selections", return_value=wrong),
             pytest.raises(ValueError, match="question"),
         ):
             audit_findings(sample, records, ids)
@@ -103,7 +103,7 @@ def test_audit_inventory(panel: Panel) -> None:
     ):
         with (
             patch(
-                "viper.portable.selections",
+                "viper.diagnostics.selections",
                 side_effect=(pairs, (FIELD, dict(holdout), wrong_groups)),
             ),
             pytest.raises(ValueError, match="comparison"),

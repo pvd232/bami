@@ -9,8 +9,8 @@ import argparse
 import json
 from pathlib import Path
 
-from bami.diagnostics.portable_projection import check_viper
-from bami.diagnostics.portable_selection import lean_decision, recover_panel
+from bami.diagnostics.restart_panel import lean_decision, recover_panel
+from bami.diagnostics.restart_projection import check_viper
 
 
 def main() -> None:

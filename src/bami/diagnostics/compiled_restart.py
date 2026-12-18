@@ -1,18 +1,17 @@
 """Measure one saved restart comparison through VIPER's public compiler."""
 
-from io import BytesIO
 from pathlib import Path
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from viper import portable
-from viper.artifact_values import FileObject
-from viper.references import FileIdentity
+from viper import metrics
+from viper.ontology import MetricResult
 
-from .portable_selection import Key, recover_panel
+from .restart_panel import Key, Panel, recover_panel
 from .restart_scores import FIELDS
 
 
+@metrics.metric(metric_id="restart_separation")
 def restart_metric(
     a_r: NDArray[np.float32],
     b_r: NDArray[np.float32],
@@ -38,26 +37,15 @@ def restart_metric(
     }
 
 
-def measure_restart(inputs: Path, key: Key) -> portable.Result:
-    """Resolve a pinned comparison and require all seven certified fields."""
-    if any(type(i) is not int for i in key):
-        raise ValueError("expected integer program and restart identifiers")
-    panel = recover_panel(inputs)
-    rows = dict(panel.entries)[key]
-    raw = b"".join(panel.bits)
-    source = FileObject(FileIdentity.from_bytes(raw), lambda: BytesIO(raw))
-    table = np.frombuffer(raw, dtype="<f4").reshape(-1, len(panel.genes))
-
-    # Retain the original flat row numbers, including singleton groups.
-    groups = {
-        role: portable.Group(source, panel.genes, ids, table[list(ids)])
-        for role, ids in zip(("a_r", "b_r", "a_s", "b_s"), rows, strict=True)
-    }
-    plan = portable.compile(restart_metric, **groups)
-    if plan.route != "portable":
+def measure_restart(inputs: Path | Panel, key: Key) -> MetricResult:
+    """Select the saved comparison and require every certified field."""
+    fit = inputs if isinstance(inputs, Panel) else recover_panel(inputs)
+    groups = fit.restart_groups(programs=key[:2], restarts=key[2:])
+    plan = metrics.compile(restart_metric, **groups)
+    if not plan.eligible or plan.fields != FIELDS:
         raise ValueError(f"uncertified restart plan for {key}: {plan.reason}")
-
-    result = portable.evaluate(plan)
+    ref = metrics.evaluate(plan)
+    result = metrics.load(ref)
     if result.status != "certified" or tuple(k for k, _ in result.fields) != FIELDS:
         raise ValueError(f"invalid restart result for {key}")
     return result

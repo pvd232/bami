@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from bami.diagnostics.portable_selection import canonical
+from bami.diagnostics.restart_panel import canonical
 from bami.diagnostics.restart_report import render, replay, run
 
 

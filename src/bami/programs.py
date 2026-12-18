@@ -5,10 +5,10 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.lib.npyio import NpzFile
 from numpy.typing import NDArray
-from viper.artifact_values import FileObject
+from viper.artifact_values import Readable
 
 
-def load_gene_program_bank(source: FileObject) -> GeneProgramBank:
+def load_gene_program_bank(source: Readable) -> GeneProgramBank:
     """Decode the retained program bank from a verified control fit."""
 
     with source.open() as stream:

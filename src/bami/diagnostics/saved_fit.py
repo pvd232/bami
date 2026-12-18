@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from io import BytesIO
 from itertools import combinations
 from pathlib import Path
@@ -12,11 +13,10 @@ import yaml
 from viper import diagnostics
 from viper.metrics import measure
 from viper.outputs import EntitySpec, output
-from viper.references import FileIdentity
 from viper.roles import DataRole
 
 from bami.diagnostics.center_cosine import cosine_similarity
-from bami.diagnostics.portable_cosine import portable_cosine
+from bami.diagnostics.checked_cosine import checked_cosine
 from bami.programs import load_gene_program_bank
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -27,16 +27,14 @@ OUTPUT = "control_programs"
 INVENTORY = "cf1cdc8b654240d717201594e0d8cd8264a4b98928f4dfc3b9a62c04af5cf763"
 PUBLICATION = "2b4b543037363aa0a04f6d4f679ac3a3722782e57a365de60593fc93a4f00b14"
 ATTEMPT = "38147299d60b6e771282a704727fe9e42a2d21115a59bdcd4bf6e7d77231004f"
-FIT = FileIdentity(
-    bytes=4863170,
-    sha256="04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf",
-)
+FIT = (4863170, "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf")
 
 BANK = output(
     relative_path="control_programs.npz",
     data_role=DataRole.TRAIN,
     loader=load_gene_program_bank,
     entity=EntitySpec(
+        profile="control-fit/v1",
         bank_type="GeneProgramBank",
         value_type="GeneProgram",
         shared_field="gene_ids",
@@ -49,14 +47,14 @@ BANK = output(
 def _pinned(path: Path, sha: str) -> bytes:
     """Authenticate the original ownership record before interpreting it."""
     raw = path.read_bytes()
-    if FileIdentity.from_bytes(raw).sha256 != sha:
+    if sha256(raw).hexdigest() != sha:
         raise ValueError("saved producer record digest mismatch")
     return raw
 
 
 def recover(
     directory: Path,
-) -> tuple[diagnostics.EntitySource, FileIdentity, Path, bytes]:
+) -> tuple[diagnostics.EntitySource, tuple[int, str], Path, bytes]:
     """Cross-check the original stage snapshot, publication and recovered payload."""
     gpu = directory / "gpu"
     attempt = yaml.safe_load(
@@ -78,7 +76,7 @@ def recover(
         declaration=BANK,
         identity=FIT,
     )
-    expected = {"path": producer.declaration.path, **FIT.model_dump()}
+    expected = {"path": producer.declaration.path, "bytes": FIT[0], "sha256": FIT[1]}
     files = inventory["source_files"]
     if (
         attempt["attempt_id"] != 1
@@ -98,14 +96,14 @@ def recover(
         raise ValueError("saved fit lacks matching producer evidence")
     path = directory / "stages" / STAGE / OUTPUT / "control_programs.npz"
     payload = path.read_bytes()
-    if FileIdentity.from_bytes(payload) != FIT:
+    if (len(payload), sha256(payload).hexdigest()) != FIT:
         raise ValueError("saved fit digest mismatch")
-    return producer, FileIdentity.from_bytes(raw), path, payload
+    return producer, (len(raw), sha256(raw).hexdigest()), path, payload
 
 
 def diagnostic_plan(
     directory: Path,
-    checker: FileIdentity,
+    checker: tuple[int, str],
     policy: diagnostics.Policy = "bitwise",
     repetitions: int = 1,
     *,
@@ -129,7 +127,7 @@ def diagnostic_plan(
         for i in range(repetitions)
         for left, right in pairs
     )
-    metric = portable_cosine if policy == "portable_cosine" else cosine_similarity
+    metric = checked_cosine if policy == "checked_cosine" else cosine_similarity
     return diagnostics.plan(
         ROOT,
         producer=producer,

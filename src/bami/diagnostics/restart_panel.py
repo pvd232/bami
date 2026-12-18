@@ -3,11 +3,13 @@
 import csv
 import json
 import tarfile
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO, StringIO
 from itertools import combinations
 from pathlib import Path
+from types import MappingProxyType
 
 import numpy as np
 import yaml
@@ -30,6 +32,7 @@ ATTEMPT = "38147299d60b6e771282a704727fe9e42a2d21115a59bdcd4bf6e7d77231004f"
 PUBLICATION = "2b4b543037363aa0a04f6d4f679ac3a3722782e57a365de60593fc93a4f00b14"
 TENSOR = "normalized_restart_programs"
 ASSIGNMENTS = "cluster_assignments"
+FIT_PANEL = "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2"
 ROLES = ("a_r", "b_r", "a_s", "b_s")
 type Key = tuple[int, int, int, int]
 type Pair = tuple[int, int]
@@ -113,6 +116,35 @@ class Panel:
     bits: tuple[bytes, ...]
     pairs: tuple[Pair, ...]
     entries: tuple[Entry, ...]
+    _index: Mapping[Key, tuple[Group, ...]] | None = field(
+        default=None, init=False, compare=False, repr=False
+    )
+
+    def restart_groups(self, *, programs: Pair, restarts: Pair):
+        """Bind each program and original restart to its authorized row positions."""
+        from viper import metrics
+
+        key = (*programs, *restarts)
+        if (
+            len(programs) != 2
+            or len(restarts) != 2
+            or any(type(x) is not int for x in key)
+        ):
+            raise ValueError("expected integer program and restart identifiers")
+        # Only recovered panels carry the read-only index. Modified copies
+        # must establish their own authorization, even for a previously seen key.
+        if self._index is None:
+            if self.fingerprint() != FIT_PANEL:
+                raise ValueError("unauthorized restart panel")
+            members = dict(self.entries)[key]
+        else:
+            members = self._index[key]
+        return metrics.select_rows(
+            self.bits,
+            columns=self.genes,
+            selections=dict(zip(ROLES, members, strict=True)),
+            source=canonical([json.loads(self.identity), list(key)]).decode(),
+        )
 
     def fingerprint(self) -> str:
         """Commit to the source identity, ordered rows, panel and every selected occurrence."""
@@ -227,7 +259,11 @@ def recover_panel(inputs: Path) -> Panel:
             ],
         }
     ).decode()
-    return Panel(identity, genes, labels, bits, pairs, entries)
+    panel = Panel(identity, genes, labels, bits, pairs, entries)
+    if panel.fingerprint() != FIT_PANEL:
+        raise ValueError("unauthorized restart panel")
+    object.__setattr__(panel, "_index", MappingProxyType(dict(entries)))
+    return panel
 
 
 def verify_selection(inputs: Path, proposed: Panel) -> Panel:

@@ -1,11 +1,10 @@
 """Cross-check the private enumeration against a separately built VIPER projection."""
 
-import importlib
 import json
 import struct
 from pathlib import Path
 
-from bami.diagnostics.portable_selection import (
+from bami.diagnostics.restart_panel import (
     ARTIFACT,
     ASSIGNMENTS,
     FIT,
@@ -15,7 +14,6 @@ from bami.diagnostics.portable_selection import (
     RUN,
     STAGE,
     TENSOR,
-    canonical,
     digest,
     producer,
     recover_panel,
@@ -26,9 +24,10 @@ def check_viper(
     inputs: Path, checker: Path, checker_sha256: str
 ) -> dict[str, str | int]:
     """Measure agreement only. External PROJ-01 acceptance belongs to the controller."""
+    from viper import diagnostics
+
     from bami.diagnostics import saved_fit
 
-    api = importlib.import_module("viper._portable_projection")
     panel = recover_panel(inputs)
     artifact = (inputs / FIT).read_bytes()
     inventory_hash, inventory = producer(inputs, artifact)
@@ -50,23 +49,17 @@ def check_viper(
     )
     if source.declaration.path != ARTIFACT or source.identity.sha256 != PINS[FIT]:
         raise ValueError("producer declaration mismatch")
-    bound = api.Pin.from_producer(
-        source,
-        api.FileIdentity(bytes=len(inventory), sha256=PUBLICATION),
-        checker=checker,
-        expected_checker=api.FileIdentity(
-            bytes=checker.stat().st_size, sha256=checker_sha256
-        ),
-        interpretation="tensor-v1",
-        axis_field="gene_ids",
-        label_field=ASSIGNMENTS,
-        value_field=TENSOR,
-        axis=panel.genes,
-        shape=(12, 30, 2000),
-        label_dtype="<i4",
-        labels_sha256=digest(struct.pack("<360i", *panel.labels)),
-        values_sha256=digest(b"".join(panel.bits)),
-    )
+    options = {
+        "interpretation": "tensor-v1",
+        "axis_field": "gene_ids",
+        "label_field": ASSIGNMENTS,
+        "value_field": TENSOR,
+        "axis": panel.genes,
+        "shape": (12, 30, 2000),
+        "label_dtype": "<i4",
+        "labels_sha256": digest(struct.pack("<360i", *panel.labels)),
+        "values_sha256": digest(b"".join(panel.bits)),
+    }
     # One checked projection per distinct group. Keep every call and role in uses.
     uses = [
         (restart - 1, label, group)
@@ -78,18 +71,16 @@ def check_viper(
     indices = {
         q: i for i, q in enumerate(dict.fromkeys((r, label) for r, label, _ in uses))
     }
-    selection = tuple(api.Selection.tensor(r + 1, label) for r, label in indices)
-    first = api.project(bound, artifact, selection)
-    wire = canonical(first.model_dump(mode="json")) + b"\n"
-    replay = api.verify_projection(bound, artifact, selection, wire)
-    if (
-        first != replay
-        or replay.axis != panel.genes
-        or replay.selection != selection
-        or len(replay.groups) != len(indices)
-        or replay.identity
-        != digest(canonical(bound.pin.model_dump(mode="json")) + b"\n")
-    ):
+    replay, wire = diagnostics.project_tensor(
+        source,
+        artifact,
+        inventory=inventory,
+        checker=checker,
+        checker_sha256=checker_sha256,
+        selections=tuple((r + 1, label) for r, label in indices),
+        **options,
+    )
+    if replay.axis != panel.genes or len(replay.groups) != len(indices):
         raise ValueError("projection header or replay mismatch")
     for r, label, group in uses:
         pos = indices[r, label]

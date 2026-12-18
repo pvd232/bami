@@ -3,15 +3,14 @@
 from collections.abc import Mapping
 from types import MappingProxyType
 
-from viper import portable
-from viper.ontology import ArtifactRef, ReferenceResult
+from viper import diagnostics
+from viper.ontology import ArtifactRef, MetricResult, ReferenceResult
 
-from bami.diagnostics.portable_selection import Key, Panel
+from bami.diagnostics.restart_panel import Key, Panel
 
-type Measurements = Mapping[Key, ArtifactRef[portable.MetricResult]]
+type Measurements = Mapping[Key, ArtifactRef[MetricResult]]
 type Binding = (
-    tuple[str, ArtifactRef[portable.MetricResult]]
-    | tuple[str, ArtifactRef[portable.MetricResult], str]
+    tuple[str, ArtifactRef[MetricResult]] | tuple[str, ArtifactRef[MetricResult], str]
 )
 type Question = tuple[Mapping[str, str], dict[str, tuple[Binding, ...]]]
 
@@ -69,8 +68,8 @@ def save_findings(
     """Keep the two result IDs independently addressable."""
     (_, pairs), (_, holdouts) = questions(panel, records)
     return (
-        portable.diagnose(pairs, field=FIELD, metadata=PAIR),
-        portable.diagnose(holdouts, field=FIELD, metadata=HOLDOUT),
+        diagnostics.diagnose(pairs, field=FIELD, metadata=PAIR),
+        diagnostics.diagnose(holdouts, field=FIELD, metadata=HOLDOUT),
     )
 
 
@@ -83,7 +82,7 @@ def audit_findings(
     for ref, (expected_metadata, expected_groups) in zip(
         ids, questions(panel, records), strict=True
     ):
-        field, metadata, groups = portable.selections(ref, verify=True)
+        field, metadata, groups = diagnostics.selections(ref, verify=True)
         if field != FIELD or metadata != expected_metadata:
             raise ValueError("different scientific question")
         if tuple(groups.items()) != tuple(expected_groups.items()):

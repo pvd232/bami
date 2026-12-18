@@ -62,3 +62,13 @@ def test_verifier_is_local_to_the_authenticated_run() -> None:
     assert second["receipt"]["checker"] == "b" * 64
     second["receipt"]["panel"] = "c" * 64
     assert observations(first)[0] != observations(second)[0]
+
+
+@pytest.mark.parametrize("position", [-2, False, 2, 0])
+def test_invalid_reversal_position(position: int) -> None:
+    """Reject repeated chart links and Python index aliases."""
+    sample = pair("run")
+    links = sample["views"]["reversals"]
+    links.append({**links[0], "position": position})
+    with pytest.raises(ValueError, match="reversal position"):
+        observations(sample)

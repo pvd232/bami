@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from bami.diagnostics import portable_reference as ref
-from bami.diagnostics import portable_selection
+from bami.diagnostics import restart_panel
 
 PANEL_SHA256 = "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2"
 
@@ -43,7 +43,7 @@ def _proposal(line: bytes) -> ref.Record:
 
 def request(root: Path, proposal: bytes) -> bytes:
     """Expand authenticated source words and transport each proposed row independently."""
-    panel = portable_selection.recover_panel(root)
+    panel = restart_panel.recover_panel(root)
     if panel.fingerprint() != PANEL_SHA256:
         raise ValueError("panel fingerprint")
     data = io.BytesIO()

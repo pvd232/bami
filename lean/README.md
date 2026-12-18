@@ -30,11 +30,11 @@ Keep the command output private. The CLI reports a local comparison only. It req
 
 ## Source and selection
 
-[Python recovery](../src/bami/diagnostics/portable_selection.py) checks the three file digests, the original attempt and publication bytes, the snapshot's canonical digest and the full two-file inventory against both the source and expected copy. It reads the two metadata members in memory. The archive contains the resolved stage specification's identity, with the specification bytes held separately by the producer.
+[Python recovery](../src/bami/diagnostics/restart_panel.py) checks the three file digests, the original attempt and publication bytes, the snapshot's canonical digest and the full two-file inventory against both the source and expected copy. It reads the two metadata members in memory. The archive contains the resolved stage specification's identity, with the specification bytes held separately by the producer.
 
 The pair CSV fixes the 51 ordered pairs. Python buckets all 360 positions by assignment and restart, intersects the two restart sets and takes increasing pairs. The comparison CSV checks every key and count after enumeration. [Tests](../tests/programs/test_portable_selection.py) independently decode the NPY payloads and exhaustively scan the matrix. A flat position is 30 times the zero-based restart plus the zero-based candidate column. CSV keys and Lean row restarts are one-based. The groups for (13, 15, 5, 6) are (133, 146), (127, 147), (167) and (179).
 
-Each group references unmodified little-endian binary32 rows on the original 2,000-gene axis. The arithmetic mean divides by the number of members. The [projection adapter](../src/bami/diagnostics/portable_projection.py) binds the original producer declaration, publication, checker and tensor interpretation. It sends 145 distinct selectors through VIPER, verifies the canonical reply and compares every local member of all 7,912 role bindings with the private table. Equal bytes at separate positions retain both identities.
+Each group references unmodified little-endian binary32 rows on the original 2,000-gene axis. The arithmetic mean divides by the number of members. The [projection adapter](../src/bami/diagnostics/restart_projection.py) binds the original producer declaration, publication, checker and tensor interpretation. It sends 145 distinct selectors through VIPER, verifies the canonical reply and compares every local member of all 7,912 role bindings with the private table. Equal bytes at separate positions retain both identities.
 
 ## Proof and trust boundary
 

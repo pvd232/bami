@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 
 from bami.diagnostics import portable_reference as ref
-from bami.diagnostics import portable_selection
 from bami.diagnostics import reference_replay as proof
+from bami.diagnostics import restart_panel
 
 
 def _root() -> Path:
@@ -35,7 +35,7 @@ def saved() -> Saved:
 def test_exact_keyed_reference(saved: Saved):
     """Cross-check source bytes, ordered outputs, conversion and the proved decision."""
     src, rows = saved
-    panel = portable_selection.recover_panel(_root())
+    panel = restart_panel.recover_panel(_root())
     assert (src.genes, src.labels, src.rows, src.entries) == (
         panel.genes,
         panel.labels,

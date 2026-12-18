@@ -3,7 +3,7 @@
 Use the recovered December 14 fit and approved checker from the README.
 
     uv run --locked python scripts/verify_center_cosine.py "$BAMI_SAVED_RUN" \
-        "$HOME/verified-diagnostics" --policy portable_cosine --all-pairs
+        "$HOME/verified-diagnostics" --policy checked_cosine --all-pairs
 """
 
 from argparse import ArgumentParser
@@ -24,7 +24,7 @@ def main() -> None:
     parser.add_argument("store", type=Path)
     parser.add_argument(
         "--policy",
-        choices=("bitwise", "absolute", "attribution", "portable_cosine"),
+        choices=("bitwise", "absolute", "attribution", "checked_cosine"),
         default="bitwise",
     )
     parser.add_argument("--repetitions", type=int, default=1)

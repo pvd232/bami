@@ -1,5 +1,27 @@
 # BAMI
 
+## Metric developer preview
+
+Use this branch with the matching VIPER checkout on the same branch.
+The preview launcher uses the locked BAMI environment, imports both working
+trees and builds both Lean executables. The dependency lock still describes
+the earlier release. Run the commands below from the BAMI repository root.
+Set VIPER_SOURCE when the checkout is outside the adjacent viper or viper-numpy
+directory.
+
+```sh
+./scripts/dev_preview.sh -m pytest -q tests/programs/test_restart_batch.py
+./scripts/dev_preview.sh scripts/restart_report.py results --inputs "$BAMI_PORTABLE_INPUTS" --archive "$ORIGINAL"
+./scripts/dev_preview.sh scripts/restart_report.py results --replay
+```
+
+The first test uses constructed rows. Set BAMI_REPORT to a saved report
+directory to include the persisted statistics check. The report needs the
+original input directory and diagnostics.bin from the pinned restart study.
+Use a fresh output directory for each new run. For other Python commands
+on this branch, replace the Python invocation with ./scripts/dev_preview.sh.
+
+
 Run `bami-cpu` on your configured launch host. The private
 [cloud-dev repository](https://github.com/pvd232/cloud-dev) owns VM creation,
 Git setup, the terminal, and the job runner. Use `bami-cpu --branch BRANCH`
@@ -66,7 +88,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM
 uv run --locked python -m pytest -q tests/programs
 uv run --locked python scripts/verify_center_cosine.py \
     "$BAMI_SAVED_RUN" "$HOME/verified-diagnostics" \
-    --policy portable_cosine --all-pairs
+    --policy checked_cosine --all-pairs
 ```
 
 The command prints the saved `reference.json` and `diagnostic.svg` paths.
@@ -75,7 +97,7 @@ verified record after reload, without rescoring. Use `--repetitions N` to
 repeat the entire selection and preserve every occurrence. Keep the frozen
 plan and reference in trusted storage separate from the measurement payload.
 
-`portable_cosine` uses an integer proposal and a Lean checker. Both workers
+`checked_cosine` uses an integer proposal and a Lean checker. Both workers
 must produce the nearest binary64 value to the exact cosine of the source
 binary32 coordinates, with ties to even. A zero norm gives an undefined
 result. VIPER checks the certificate before writing and on independent

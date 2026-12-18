@@ -56,8 +56,8 @@ def _propose(a: bytes, b: bytes) -> float:
     return struct.unpack(">d", word.to_bytes(8, "big"))[0]
 
 
-@metric(metric_id="portable_cosine", mode="stateless", joint="distinct_keys")
-def portable_cosine(left: GeneProgram, right: GeneProgram) -> float:
+@metric(joint="distinct_keys")
+def checked_cosine(left: GeneProgram, right: GeneProgram) -> float:
     """Use the ordered immutable weights of the two verified centers."""
     if left.gene_ids is not right.gene_ids and left.gene_ids != right.gene_ids:
         raise ValueError("unaligned gene axis")

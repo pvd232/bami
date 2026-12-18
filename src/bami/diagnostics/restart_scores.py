@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from viper import _portable_radix as radix
+from viper import compiler
 
-from .portable_selection import (
+from .restart_panel import (
     COMPARISONS,
+    FIT_PANEL,
+    ROLES,
     Entry,
     Key,
     Panel,
@@ -33,7 +35,6 @@ FIELDS = (
     "swapped",
     "same_minus_swapped",
 )
-FIT_PANEL = "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2"
 ARCHIVE = "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99"
 REFERENCE = "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef"
 WORKER = "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
@@ -49,44 +50,52 @@ def bits(q: Fraction) -> int:
 
 def measure(panel: Panel) -> tuple[int, list[tuple[Key, list[int]]]]:
     """Share group means and symmetric products while retaining every ordered use."""
-    groups: dict[tuple[int, ...], int] = {}
-    edges: dict[tuple[int, int], int] = {}
-    jobs = []
-    for key, rows in panel.entries:
-        a, b, c, d = (groups.setdefault(g, len(groups)) for g in rows)
-        jobs.append(
-            (
-                key,
-                [
-                    edges.setdefault((min(i, j), max(i, j)), len(edges))
-                    for i, j in ((a, c), (b, d), (a, d), (b, c))
-                ],
-            )
-        )
-    # Rows are restart-major candidates. Columns retain the original gene order.
-    raw = np.frombuffer(b"".join(panel.bits), "<f4").reshape(
+    # The same typed expression drives the one-comparison and batched paths.
+    from .compiled_restart import restart_metric
+
+    matrix = np.frombuffer(b"".join(panel.bits), "<f4").reshape(
         len(panel.bits), len(panel.genes)
     )
-    bank = radix.prepare32(
-        raw, [(g, None) for g in groups], np.array(list(edges), np.int64), uses=64
+    fields, denominator, rows = compiler.evaluate_groups(
+        restart_metric,
+        matrix,
+        axis=panel.genes,
+        roles=ROLES,
+        selections=(groups for _, groups in panel.entries),
     )
-    products = tuple(bank.numerators())
-    scores = []
-    for key, indices in jobs:
-        x, y, z, w = (products[i] for i in indices)
-        scores.append(
-            (key, [2 * x, 2 * y, 2 * z, 2 * w, x + y, z + w, (x - z) + (y - w)])
-        )
-    return 2 * bank.denominator, scores
+    if fields != FIELDS:
+        raise ValueError("unexpected ordered metric fields")
+    return denominator, [
+        (key, row) for (key, _), row in zip(panel.entries, rows, strict=True)
+    ]
 
 
 def decode(raw: bytes) -> Scores:
     """Preserve keys, field order and exact denominators across the process boundary."""
-    d, rows = json.loads(raw)
-    if int(d) <= 0 or any(len(key) != 4 or len(row) != 7 for key, row in rows):
+
+    def integer(value: object) -> int:
+        # The Python worker emits JSON integers. Lean uses decimal strings.
+        if type(value) is int:
+            return value
+        if type(value) is str and str(int(value)) == value:
+            return int(value)
+        raise ValueError("expected an exact integer")
+
+    denominator, rows = json.loads(raw)
+    d = integer(denominator)
+    if (
+        d <= 0
+        or not rows
+        or any(
+            len(key) != 4
+            or any(type(i) is not int for i in key)
+            or len(row) != len(FIELDS)
+            for key, row in rows
+        )
+    ):
         raise ValueError("invalid restart results")
     return tuple(
-        (tuple(key), tuple(Fraction(int(v), int(d)) for v in row)) for key, row in rows
+        (tuple(key), tuple(Fraction(integer(v), d) for v in row)) for key, row in rows
     )
 
 
