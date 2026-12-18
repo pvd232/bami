@@ -36,13 +36,12 @@ def context(tmp_path: Path) -> Mock:
     stage = Mock(spec=StageContext)
     stage.config = CellQcConfig(chunk_size=2)
     stage.input_file.return_value.open.return_value = stream
-    stage.metrics = {cell_retention: Mock()}
     stage.outputs = {"cell_qc": tmp_path / "cell_qc.json"}
     return stage
 
 
 def test_retains_perturbed_cell_without_masking_qc_failure(context: Mock) -> None:
-    evaluate = context.metrics[cell_retention].evaluate
+    evaluate = context.evaluate
     evaluate.return_value.exact.return_value = Fraction(3, 4)
 
     with patch("bami.data.qc._bind_retention") as bind:
@@ -50,7 +49,8 @@ def test_retains_perturbed_cell_without_masking_qc_failure(context: Mock) -> Non
         bind.assert_called_once()
 
     evaluate.assert_called_once()
-    controls, passes_qc = evaluate.call_args.args
+    computation, controls, passes_qc = evaluate.call_args.args
+    assert computation is cell_retention
     np.testing.assert_array_equal(controls, [True, True, True, False], strict=True)
     np.testing.assert_array_equal(passes_qc, [True, True, False, False], strict=True)
     assert evaluate.call_args.kwargs == {"require_certified": True}
@@ -65,7 +65,7 @@ def test_rejects_inconsistent_rate_before_writing_selection(context: Mock) -> No
     # A comparison using rounded binary64 values would miss this discrepancy.
     wrong = Fraction(3, 4) + Fraction(1, 2**60)
     assert float(wrong) == 0.75
-    context.metrics[cell_retention].evaluate.return_value.exact.return_value = wrong
+    context.evaluate.return_value.exact.return_value = wrong
 
     with pytest.raises(ValueError, match="certified retention differs"):
         select_cells(context)

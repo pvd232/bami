@@ -1,4 +1,7 @@
+"""Exercise normalized output bytes and the certified pre-log error."""
+
 import json
+from fractions import Fraction
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -13,7 +16,12 @@ from viper.metrics import MeasurementSink, MetricHandle, _MetricInputs
 from viper.stages import StageContext
 
 from bami.data.fast_h5ad import FastH5ADLoader
-from bami.data.normalize import NormalizeConfig, NormalizeLog1p, normalize_atlas
+from bami.data.normalize import (
+    NormalizeConfig,
+    NormalizeLog1p,
+    normalize_atlas,
+    scaling_error,
+)
 
 RAW = np.array(
     [
@@ -75,7 +83,7 @@ def _make_context(
         run_id="01JABCDEFGHJKMNPQRSTVWXYZ0",
         attempt_id=1,
         stage_id="normalize_atlas",
-        metric_id="normalize_log1p",
+        metric_id="scaling_error",
     )
     return StageContext(
         config=NormalizeConfig(target_sum=100, chunk_size=chunk_size),
@@ -85,7 +93,7 @@ def _make_context(
         },
         outputs={"slim_atlas": output},
         metrics={
-            NormalizeLog1p: MetricHandle(NormalizeLog1p, sink, _MetricInputs(None))
+            scaling_error: MetricHandle(scaling_error, sink, _MetricInputs(None))
         },
         numpy_generators={},
     )
@@ -131,7 +139,7 @@ def test_normalize_atlas(tmp_path: Path, storage: str, chunk_size: int) -> None:
         )
 
 
-def test_empty_selection_retains_gene_axis(tmp_path: Path) -> None:
+def test_empty_selection_rejects_undefined_error(tmp_path: Path) -> None:
     source = tmp_path / "raw.h5ad"
     selection = tmp_path / "selection.json"
     output = tmp_path / "empty.h5ad"
@@ -142,21 +150,18 @@ def test_empty_selection_retains_gene_axis(tmp_path: Path) -> None:
         )
     )
 
-    normalize_atlas(_make_context(source, selection, output, chunk_size=2))
+    with pytest.raises(ValueError, match="requires a retained cell"):
+        normalize_atlas(_make_context(source, selection, output, chunk_size=2))
+    assert not output.exists()
     assert not output.with_suffix(".jsonl").exists()
-
-    result = ad.read_h5ad(output)
-    assert result.shape == (0, RAW.shape[1])
-    assert isinstance(result.var, pd.DataFrame)
-    pd.testing.assert_frame_equal(result.var, VAR)
 
 
 def test_max_error_before_log_is_preserved_across_chunks() -> None:
-    metric = NormalizeLog1p()
+    metric = NormalizeLog1p(100.0)
     first = np.array([[1, 2]], dtype=np.float32)
-    metric.update(first, 100.0)
-    metric.update(np.array([[1, 3]], dtype=np.float32), 100.0)
-    assert metric.compute() == 2.0**-18
+    metric.update(first)
+    metric.update(np.array([[1, 3]], dtype=np.float32))
+    assert scaling_error(*metric.error_endpoints()) == Fraction(1, 2**18)
     np.testing.assert_array_equal(
         first, np.log1p(np.array([[100 / 3, 200 / 3]], dtype=np.float32))
     )
@@ -165,4 +170,13 @@ def test_max_error_before_log_is_preserved_across_chunks() -> None:
 @pytest.mark.parametrize("row", [[0, 0], [1, -1], [1, np.inf], [1, np.nan]])
 def test_invalid_counts(row: list[float]) -> None:
     with pytest.raises(ValueError, match="invalid cell"):
-        NormalizeLog1p().update(np.array([row], dtype=np.float32), 100.0)
+        NormalizeLog1p(100.0).update(np.array([row], dtype=np.float32))
+
+@pytest.mark.parametrize("lo,hi", [(97, 101), (99, 103), (99, 101), (96, 97), (101, 102)])
+def test_extreme_selection(lo: int, hi: int) -> None:
+    """Either side of the target can determine the maximum, including ties."""
+    transform = NormalizeLog1p(100.0)
+    transform.minimum, transform.maximum = float(lo), float(hi)
+    upper, lower = transform.error_endpoints()
+    assert upper >= lower
+    assert scaling_error(upper, lower) == max(abs(x - 100) for x in (lo, hi))

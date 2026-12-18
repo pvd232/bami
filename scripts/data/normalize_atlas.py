@@ -19,12 +19,12 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import artifact, execution, metrics
+from viper import artifact, execution
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 
-from bami.data.normalize import NormalizeConfig, NormalizeLog1p, normalize_atlas
+from bami.data.normalize import NormalizeConfig, normalize_atlas, scaling_error
 
 # 1. Read the raw-atlas and QC run paths from the command line.
 parser = ArgumentParser()
@@ -36,7 +36,7 @@ args = parser.parse_args()
 normalization = stage(
     normalize_atlas,
     stage_id="normalize_atlas",
-    metrics=(metrics.measure(NormalizeLog1p),),
+    computations=(scaling_error,),
     config=NormalizeConfig(),
     inputs={
         "atlas": artifact(args.atlas_run),

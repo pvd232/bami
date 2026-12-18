@@ -11,7 +11,7 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import artifact, execution, metrics
+from viper import artifact, execution
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
@@ -29,7 +29,7 @@ atlas = artifact(parser.parse_args().atlas_run)
 qc = stage(
     select_cells,
     stage_id="select_cells",
-    metrics=(metrics.measure(cell_retention),),
+    computations=(cell_retention,),
     config=CellQcConfig(),
     inputs={"atlas": atlas},
     # DataRole.TRAIN marks the file as training data.

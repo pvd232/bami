@@ -29,3 +29,15 @@ class PopulationRate:
         sha256="92c492af09bc4d94bad15fae34bb6c9d209d60b3237bba52e74c78cf6ac3e36a",
         imports=('Bami.Metrics.CellRetention',),
     )
+
+
+class Normalize:
+    """Pre-log library-size deviation for the observed extreme."""
+
+    scaling_error: Final[RationalSpec] = RationalSpec(
+        root=Path(__file__).resolve().parents[2] / "lean",
+        module="Bami.Metrics.Normalize",
+        definition="Bami.Metrics.Normalize.scalingError",
+        inputs=('upper', 'lower'),
+        sha256="602c4685278bf837a3bdcf7180bd771a5ff6fa412c9719b6da522d38ae4caf6d",
+    )

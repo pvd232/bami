@@ -243,7 +243,7 @@ def load_qc(ref: ontology.ArtifactRef) -> QcResult:
         )
 
 
-def _bind_retention(result: QcResult, retention: ontology.MetricResult) -> None:
+def _bind_retention(result: QcResult, retention: ontology.Result) -> None:
     """Link the exact QC occurrence after checking both ordered metric inputs."""
     with _metric_records._records(write=True) as store:
         call = store.read(retention.producer, ontology.Application)
@@ -285,8 +285,8 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
     """Measure retention on the published QC masks and write the existing JSON."""
     with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
         result = qc(atlas, context.config)
-    retention = context.metrics[cell_retention].evaluate(
-        result.is_control, result.passes_qc, require_certified=True
+    retention = context.evaluate(
+        cell_retention, result.is_control, result.passes_qc, require_certified=True
     )
     record = json.loads(result.selection)
     if retention.exact("retention") != Fraction(

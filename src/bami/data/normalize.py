@@ -1,5 +1,6 @@
-"""Gene expression normalization"""
+"""Normalize expression and certify the largest pre-log library-size deviation."""
 
+from fractions import Fraction
 from math import isfinite
 from pathlib import Path
 
@@ -9,25 +10,32 @@ import pandas as pd
 from anndata.io import read_elem, write_elem
 from pydantic import Field, TypeAdapter
 from viper.config import BuildConfig
-from viper.metrics import MetricHandle, StatefulMetric, metric
+from viper.metrics import metric
 from viper.stages import StageContext, build
 
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.qc import CellQcSelection, validate_qc_selection
+from bami.proofs import Normalize
 
 
-@metric(metric_id="normalize_log1p")
-class NormalizeLog1p(StatefulMetric):
-    """Normalize each retained cell and measure the largest pre-log scaling error."""
+@metric(specification=Normalize.scaling_error)
+def scaling_error(upper: Fraction, lower: Fraction) -> Fraction:
+    """Subtract the ordered endpoints of the worst pre-log deviation exactly."""
+    return upper - lower
 
-    def __init__(self) -> None:
-        self.max_error = 0.0
-        self.cells = 0
 
-    def update(self, values: np.ndarray, target_sum: float) -> None:
-        """Transform the writable float32 chunk that will be written to X."""
-        if not isfinite(target_sum) or not (target_sum > 0):
+class NormalizeLog1p:
+    """Track the extreme scaled library sums while transforming chunks in place."""
+
+    def __init__(self, target_sum: float) -> None:
+        if not isfinite(target_sum) or target_sum <= 0:
             raise ValueError("target sum is invalid")
+        self.target = target_sum
+        self.minimum = float("inf")
+        self.maximum = float("-inf")
+
+    def update(self, values: np.ndarray) -> None:
+        """Scale the float32 chunk, observe row sums and apply log1p in place."""
         if not np.all(values >= 0) or not np.all(np.isfinite(values)):
             raise ValueError("invalid cell gene expression raw values")
 
@@ -35,22 +43,25 @@ class NormalizeLog1p(StatefulMetric):
         if not np.all(cell_lib > 0):
             raise ValueError("invalid cell library")
 
-        scale_factor = (target_sum / cell_lib).astype(np.float32)
+        scale_factor = (self.target / cell_lib).astype(np.float32)
         np.multiply(scale_factor, values, out=values)
         # Measure rounding after float32 multiplication, before log1p.
         scaled = values.sum(axis=1, dtype=np.float64)
-        error = float(np.max(np.abs(scaled - target_sum)))
-        if not isfinite(error):
+        if not np.all(np.isfinite(scaled)):
             raise ValueError("nonfinite scaled library")
-        self.max_error = max(self.max_error, error)
-        self.cells += len(values)
+        self.minimum = min(self.minimum, float(scaled.min()))
+        self.maximum = max(self.maximum, float(scaled.max()))
         np.log1p(values, out=values)
 
-    def compute(self) -> float:
-        """Return the worst absolute library-size error across the atlas."""
-        if not self.cells:
+    def error_endpoints(self) -> tuple[Fraction, Fraction]:
+        """Select the farther extreme using the exact ratios of the stored floats."""
+        if self.minimum > self.maximum:
             raise ValueError("normalization error requires a retained cell")
-        return self.max_error
+        lo, hi = Fraction(self.minimum), Fraction(self.maximum)
+        target = Fraction(self.target)
+        if target - lo >= hi - target:
+            return target, lo
+        return hi, target
 
 
 class NormalizeConfig(BuildConfig):
@@ -62,8 +73,7 @@ def _write_normalized_atlas(
     atlas: FastH5ADLoader,
     indices: np.ndarray,
     output_path: Path,
-    normalization: MetricHandle,
-    target_sum: float,
+    normalization: NormalizeLog1p,
     chunk_size: int,
 ) -> None:
     """Write QC-validated cells and the complete gene axis to a normalized H5AD"""
@@ -111,7 +121,7 @@ def _write_normalized_atlas(
             if selected.shape[0] == 0:
                 continue
 
-            normalization.update(selected, target_sum)
+            normalization.update(selected)
 
             stop = written + selected.shape[0]
             expression[written:stop, :] = selected
@@ -119,23 +129,26 @@ def _write_normalized_atlas(
 
         if written != indices.size:
             raise ValueError("normalized row count differs from QC selection")
-        if written:
-            normalization.evaluate()
 
 
 @build(config=NormalizeConfig)
 def normalize_atlas(context: StageContext[NormalizeConfig]) -> None:
-    """Validate the QC selection and write the normalized atlas ."""
+    """Write selected cells and evaluate the worst observed pre-log difference."""
     qc = TypeAdapter(CellQcSelection).validate_json(
         context.input_file("cell_qc").read_text()
     )
     with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
         indices = validate_qc_selection(atlas, qc)
+        if not indices.size:
+            raise ValueError("normalization error requires a retained cell")
+        normalization = NormalizeLog1p(context.config.target_sum)
         _write_normalized_atlas(
             atlas,
             indices,
             context.outputs["slim_atlas"],
-            context.metrics[NormalizeLog1p],
-            target_sum=context.config.target_sum,
+            normalization,
             chunk_size=context.config.chunk_size,
         )
+    context.evaluate(
+        scaling_error, *normalization.error_endpoints(), require_certified=True
+    )
