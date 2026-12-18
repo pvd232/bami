@@ -5,3 +5,8 @@ __pycache__/
 !.viper/pointers/
 !.viper/pointers/**
 experiments/**/artifacts/
+/inputs/diagnostics.bin
+/inputs/control_programs.npz
+/inputs/fit-metadata.tgz
+/inputs/program-pairs.csv
+/inputs/restart-comparisons.csv

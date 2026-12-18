@@ -42,4 +42,16 @@ url = "https://pypi.org/simple"
 viper-provenance = { path = "../viper", editable = true }
 
 [tool.dgcloud]
-viper-revision = "2898fd0b9a8e8b254ae8b14011f5c6f043ade977"
+viper-revision = "e3d9d7b6369cd405499fb70f8cbedf61b17cc168"
+hydrate = true
+lean-targets = ["restartScores", "Bami.Certification.Selection", "Bami.Certification.Reference",
+                "Bami.Metrics.CellRetention", "Bami.Metrics.PopulationRate",
+                "Bami.Metrics.Normalize", "Bami.Metrics.RestartCoverage"]
+viper-lean-targets = ["verifyPortableOutput", "verifyScreen", "probe"]
+
+[tool.dgcloud.inputs]
+"diagnostics.bin" = "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99"
+"control_programs.npz" = "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf"
+"fit-metadata.tgz" = "5f5ee29a9322c2c9435a336cce901d8fed08663ff992b87fe918fb65fc636343"
+"program-pairs.csv" = "717268ede0d32478bcbf42f3bf6c3cef1c7d7916089437eadf96f50ca7a08e65"
+"restart-comparisons.csv" = "cc291effaa5663eefca141e048e9d1ce2a29dbf9021342136a36579850166e16"

@@ -16,8 +16,8 @@ The preview launcher builds the Lean executables with Lake.
 ```
 
 The first test uses constructed rows. Set BAMI_REPORT to a saved report
-directory to include the persisted statistics check. The report needs the
-original input directory and diagnostics.bin from the pinned restart study.
+directory to include the persisted statistics check. On a provisioned worker, `BAMI_PORTABLE_INPUTS` points to `inputs/` and
+`ORIGINAL` points to `inputs/diagnostics.bin`.
 Use a fresh output directory for each new run. The first report command saves
 the registry and receipt. Run `--replay` to write or replace the four outputs.
 Run `--verify` to check `report.json`, `report.html`, `reference.jsonl` and
@@ -95,7 +95,11 @@ author control. The example reports use synthetic inputs.
 ### Development VM
 
 Run `dgcloud cpu bami` with the updated launcher to provision both
-repositories. Use `--branch BRANCH` to select a different BAMI branch.
+repositories. The launcher installs the Lean toolchain selected by
+`lean/lean-toolchain`, builds the listed Lake targets and restores the VIPER
+cache from the configured bucket. Allow roughly 24 GB for the unique payloads.
+The five pinned files under `inputs/` include the original restart archive.
+Use `--branch BRANCH` to select a different BAMI branch.
 
 ## Project environment
 
