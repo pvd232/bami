@@ -42,4 +42,4 @@ url = "https://pypi.org/simple"
 viper-provenance = { path = "../viper", editable = true }
 
 [tool.dgcloud]
-viper-revision = "0570eeb4441653437c6a99783d31734e9f37530e"
+viper-revision = "2898fd0b9a8e8b254ae8b14011f5c6f043ade977"
