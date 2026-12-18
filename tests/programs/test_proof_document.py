@@ -29,14 +29,14 @@ def measured(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Measurement:
         return metrics.load(metrics.evaluate(plan))
 
     result = measure()
-    content = publication.document(metric=cell_retention, result=result)
+    content = publication.document(computation=cell_retention, result=result)
     return measure, result, content
 
 
 def test_document_rejects_changed_bytes(measured: Measurement) -> None:
     """Catch altered numbers, decorative SVG edits and changed evidence."""
     _, result, content = measured
-    assert publication.verify(content, metric=cell_retention, result=result)
+    assert publication.verify(content, computation=cell_retention, result=result)
     for before, after in (
         (b"<td>2/3</td>", b"<td>1/3</td>"),
         (b">2/3</text>", b">1/3</text>"),
@@ -47,7 +47,9 @@ def test_document_rejects_changed_bytes(measured: Measurement) -> None:
         assert before in content
         with pytest.raises(VerificationError, match="document differs"):
             publication.verify(
-                content.replace(before, after, 1), metric=cell_retention, result=result
+                content.replace(before, after, 1),
+                computation=cell_retention,
+                result=result,
             )
 
 
@@ -56,9 +58,9 @@ def test_same_values_distinct_occurrences(measured: Measurement) -> None:
     measure, result, content = measured
     other = measure()
     assert other.fields == result.fields and other.ref != result.ref
-    assert publication.document(metric=cell_retention, result=other) != content
+    assert publication.document(computation=cell_retention, result=other) != content
     with pytest.raises(VerificationError, match="document differs"):
-        publication.verify(content, metric=cell_retention, result=other)
+        publication.verify(content, computation=cell_retention, result=other)
 
 
 def test_expected_reference_in_fresh_process(measured: Measurement) -> None:
@@ -73,7 +75,7 @@ from viper import metrics, publication
 from viper.ontology import ArtifactRef
 
 result = metrics.load(ArtifactRef(digest=sys.argv[1]))
-if not publication.verify(Path("report.html").read_bytes(), metric=cell_retention, result=result):
+if not publication.verify(Path("report.html").read_bytes(), computation=cell_retention, result=result):
     raise RuntimeError("fresh process rejected the report")
 """
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))

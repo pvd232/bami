@@ -55,11 +55,13 @@ def test_exact_ratio_and_undefined_population(fn):
     assert result.status == "certified"
     assert result.exact("value") == Fraction(2, 3)
     assert result.value == float(Fraction(2, 3))
-    content = publication.document(metric=fn, result=result)
+    content = publication.document(computation=fn, result=result)
     assert b"viperMatch" in content
-    assert publication.verify(content, metric=fn, result=result)
+    assert publication.verify(content, computation=fn, result=result)
     with pytest.raises(ValueError, match="document differs"):
-        publication.verify(content.replace(b"2/3", b"1/3"), metric=fn, result=result)
+        publication.verify(
+            content.replace(b"2/3", b"1/3"), computation=fn, result=result
+        )
     with pytest.raises(TypeError, match="exact integers or Fractions"):
         plan.evaluate(2.0, 3)
 

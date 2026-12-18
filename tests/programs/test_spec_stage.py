@@ -92,17 +92,17 @@ for fn, field, step in (
     assert result.exact(field) == Fraction(2, 3)
     report = Path(fn.__name__ + ".html")
     if sys.argv[1] == "render":
-        report.write_bytes(publication.document(metric=fn, result=result))
+        report.write_bytes(publication.document(computation=fn, result=result))
     else:
         original = report.read_bytes()
         assert result.ref.digest.encode() in original
         assert b"2/3" in original
-        assert publication.verify(original, metric=fn, result=result)
+        assert publication.verify(original, computation=fn, result=result)
         with pytest.raises(VerificationError):
-            publication.verify(original.replace(b"2/3", b"1/3"), metric=fn, result=result)
+            publication.verify(original.replace(b"2/3", b"1/3"), computation=fn, result=result)
         other = population_rate if fn is cell_retention else cell_retention
         with pytest.raises(VerificationError):
-            publication.verify(original, metric=other, result=result)
+            publication.verify(original, computation=other, result=result)
 
 if sys.argv[1] == "verify":
     from scripts.paper_metrics import retention_result

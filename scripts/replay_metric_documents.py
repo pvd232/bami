@@ -51,7 +51,7 @@ def create(root: Path) -> None:
         # references in the index so the reader must recover the original evidence.
         for name, fn in METRICS.items():
             result = metrics.load(refs[name])
-            content = publication.document(metric=fn, result=result)
+            content = publication.document(computation=fn, result=result)
             Path(f"{name}.html").write_bytes(content)
         Path("results.json").write_text(
             json.dumps({k: ref.digest for k, ref in refs.items()}, indent=2) + "\n"
@@ -114,7 +114,7 @@ def _verify(root: Path, checkers: tuple[str, ...]) -> None:
         for (name, fn), local in zip(METRICS.items(), checkers, strict=True):
             result = metrics.load(o.ArtifactRef(digest=index[name]))
             content = Path(f"{name}.html").read_bytes()
-            publication.verify(content, metric=fn, result=result)
+            publication.verify(content, computation=fn, result=result)
             expected = (
                 (Fraction(2, 3), Fraction(1, 3))
                 if name == "retention"

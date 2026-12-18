@@ -67,21 +67,23 @@ def test_replay_and_display():
     result = metrics.load(ref)
     assert result.exact("retention") == Fraction(2, 3)
     assert result.exact("exclusion") == Fraction(1, 3)
-    svg = publication.figure(metric=cell_retention, result=result)
+    svg = publication.figure(computation=cell_retention, result=result)
     assert ElementTree.fromstring(svg).attrib["data-result"] == ref.digest
     assert ">2/3<" in svg and ">1/3<" in svg
-    assert "2/3" in publication.table(metric=cell_retention, result=result)
-    assert "matches_rates" in publication.method(metric=cell_retention, result=result)
+    assert "2/3" in publication.table(computation=cell_retention, result=result)
+    assert "matches_rates" in publication.method(
+        computation=cell_retention, result=result
+    )
     with pytest.raises(ValueError, match="wrong metric"):
-        publication.figure(metric=equivalent, result=result)
+        publication.figure(computation=equivalent, result=result)
     with pytest.raises(ValueError):
         publication.figure(
-            metric=cell_retention, result=result.model_copy(update={"fields": ()})
+            computation=cell_retention, result=result.model_copy(update={"fields": ()})
         )
     with pytest.raises(TypeError):
-        publication.figure(metric=cell_retention, result={"retention": 1.0})
+        publication.figure(computation=cell_retention, result={"retention": 1.0})
     with pytest.raises(TypeError):
-        publication.figure(metric=cell_retention, result=result, values=[1, 0])
+        publication.figure(computation=cell_retention, result=result, values=[1, 0])
 
 
 def test_static_check():

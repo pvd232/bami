@@ -46,15 +46,15 @@ def main() -> None:
     result = metrics.load(metrics.evaluate(plan, controls, passes))
 
     # 3. Both renderers replay the same saved result before displaying values.
-    print(publication.method(metric=cell_retention, result=result))
-    report = publication.document(metric=cell_retention, result=result)
+    print(publication.method(computation=cell_retention, result=result))
+    report = publication.document(computation=cell_retention, result=result)
     Path("retention.html").write_bytes(report)
     publication.verify(
-        Path("retention.html").read_bytes(), metric=cell_retention, result=result
+        Path("retention.html").read_bytes(), computation=cell_retention, result=result
     )
     print("Verified document written to", Path("retention.html").resolve())
-    print(publication.table(metric=cell_retention, result=result))
-    svg = publication.figure(metric=cell_retention, result=result)
+    print(publication.table(computation=cell_retention, result=result))
+    svg = publication.figure(computation=cell_retention, result=result)
     Path("retention.svg").write_text(svg)
     print("Verified SVG written to", Path("retention.svg").resolve())
 
@@ -62,8 +62,8 @@ def main() -> None:
     ratio = metrics.load(metrics.evaluate(rate_plan, 2, 3))
     if ratio.exact("value") != result.exact("retention"):
         raise AssertionError("independent scalar and row calculations differ")
-    content = publication.document(metric=population_rate, result=ratio)
-    publication.verify(content, metric=population_rate, result=ratio)
+    content = publication.document(computation=population_rate, result=ratio)
+    publication.verify(content, computation=population_rate, result=ratio)
     Path("rate.html").write_bytes(content)
     print("Verified rational calculation and document", Path("rate.html").resolve())
 
