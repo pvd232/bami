@@ -8,3 +8,7 @@ name = "Bami"
 [[lean_exe]]
 name = "restartScores"
 root = "RestartScores"
+
+[[lean_exe]]
+name = "restartSimilarity"
+root = "RestartSimilarity"

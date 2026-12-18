@@ -14,7 +14,7 @@ class CellRetention:
         module="Bami.Metrics.CellRetention",
         exporter="ExportCellRetention.lean",
         definition="Bami.Metrics.CellRetention.rates",
-        sha256="1f532dfa7b8822a0ca3af7066496a244057db571d7bc644b5afc3e7e4bc569eb",
+        sha256="90d4f819a617b6d456b6c58e620a5af5ef5950d0fb38ec95b5ae9fafa5ad8433",
     )
 
 
@@ -26,7 +26,7 @@ class PopulationRate:
         module="Bami.Metrics.PopulationRate",
         definition="Bami.Metrics.PopulationRate.rate",
         inputs=('kept', 'total'),
-        sha256="92c492af09bc4d94bad15fae34bb6c9d209d60b3237bba52e74c78cf6ac3e36a",
+        sha256="b2efa05c30932a3ea88a83694b8dd41fd8749c74e2736449e75859e0c0817dc9",
         imports=('Bami.Metrics.CellRetention',),
     )
 
@@ -39,7 +39,7 @@ class Normalize:
         module="Bami.Metrics.Normalize",
         definition="Bami.Metrics.Normalize.scalingError",
         inputs=('upper', 'lower'),
-        sha256="602c4685278bf837a3bdcf7180bd771a5ff6fa412c9719b6da522d38ae4caf6d",
+        sha256="4daa61ec8ee774f31248452da81fbd87ee5d3f8e0ca04df558d05790fc258054",
     )
 
 
@@ -51,7 +51,7 @@ class RestartCoverage:
         module="Bami.Metrics.RestartCoverage",
         definition="Bami.Metrics.RestartCoverage.remaining",
         inputs=('total', 'excluded'),
-        sha256="ee34b91c75376fe9f43c2f9c7628cb4ff1b6b4363af1740900b0c734324f8166",
+        sha256="0ad271c22172c86aee1144677656b8fb1c24dd71b68a3ad68656157435ac983e",
     )
 
     mean: Final[RationalSpec] = RationalSpec(
@@ -59,5 +59,5 @@ class RestartCoverage:
         module="Bami.Metrics.RestartCoverage",
         definition="Bami.Metrics.RestartCoverage.meanCoverage",
         inputs=('observed', 'programs', 'restarts'),
-        sha256="525acbaa460729eadce44c0b3d288fce3007c17b2a3b469f9a80ae7e12296170",
+        sha256="1ad52099d7b1d3c189ac4ca8e622b3f700b30eee6382559a43a2047120e55189",
     )
