@@ -38,16 +38,15 @@ def check_viper(
     ):
         raise ValueError("projection source changed")
     source = saved_fit.diagnostics.source(
-        saved_fit.ROOT,
         run_root=saved_fit.RUN_ROOT,
         run=RUN,
         attempt=1,
         stage=STAGE,
         output=OUTPUT,
         declaration=saved_fit.BANK,
-        identity=saved_fit.FIT,
+        artifact=artifact,
     )
-    if source.declaration.path != ARTIFACT or source.identity.sha256 != PINS[FIT]:
+    if source.declaration.path != ARTIFACT or source.artifact_sha256 != PINS[FIT]:
         raise ValueError("producer declaration mismatch")
     options = {
         "interpretation": "tensor-v1",

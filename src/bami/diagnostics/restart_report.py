@@ -12,6 +12,7 @@ from viper import ontology as o
 
 from .restart_panel import (
     Entry,
+    Key,
     canonical,
     digest,
     lean_decision,
@@ -21,6 +22,7 @@ from .restart_scores import (
     ARCHIVE,
     FIELDS,
     FIT_PANEL,
+    Row,
     Scores,
     Summary,
     bits,
@@ -32,6 +34,7 @@ from .restart_scores import (
 from .scientific import FIELD, HOLDOUT, PAIR
 
 type Bindings = tuple[tuple[str, o.ArtifactRef[Any, Any]], ...]
+type ExactRows = tuple[tuple[tuple[str, Fraction], ...], ...]
 GUARANTEE = "Exact restart comparison against independent Lean evaluation and the pinned packed archive"
 VIEWS = ("overview", "program pairs", "omitted restarts", "reversals")
 # The full panel fingerprint includes the numerical rows. A standalone report
@@ -164,19 +167,7 @@ def _words(row: tuple[Fraction, ...]) -> tuple[tuple[str, int], ...]:
     return tuple(zip(FIELDS, map(bits, row), strict=True))
 
 
-def _exact(scores: Scores) -> o.Data:
-    return o.Data(
-        format="viper/metric-batch/1",
-        content=canonical([(key, list(map(str, row))) for key, row in scores]),
-    )
-
-
 STATISTICS = ("eligible", "reversals", "ties", "rate", "mean", "variance")
-
-
-def _statistics(group):
-    saved = _group(group)
-    return tuple((key, bits(Fraction(saved[key]))) for key in STATISTICS)
 
 
 def _summary_values(group: Summary) -> tuple[tuple[str, Fraction], ...]:
@@ -187,7 +178,7 @@ def _summary_values(group: Summary) -> tuple[tuple[str, Fraction], ...]:
 def _membership(group: Summary, count: int) -> o.Data:
     """Keep original eligible positions and explain every omitted restart."""
     name, positions = group[:2]
-    excluded = []
+    excluded: list[tuple[int, str]] = []
     policy = dict(PAIR)
     if name.startswith("omit "):
         omit = int(name.split()[1])
@@ -211,11 +202,13 @@ def _subjects(scores: Scores) -> o.Data:
     )
 
 
-def _summaries(batch, groups, scores):
+def _summaries(
+    batch: diagnostics.Publication, groups: tuple[Summary, ...], scores: Scores
+) -> Bindings:
     """Retain each statistic from the independently checked packed archive."""
     subjects = _subjects(scores)
 
-    def verify(rows):
+    def verify(rows: ExactRows) -> o.Data:
         # The packed comparison checked each group before publication.
         if any(
             row != _summary_values(group)
@@ -248,7 +241,13 @@ SUMMARY_GUARANTEE = (
 )
 
 
-def _check_summaries(records, results, groups, proof, scores):
+def _check_summaries(
+    records: o.Records,
+    results: Bindings,
+    groups: tuple[Summary, ...],
+    proof: o.ArtifactRef[Any, Any],
+    scores: Scores,
+) -> None:
     first = records.read(results[0][1], o.MetricResult)
     owner = o.ArtifactRef(digest=first.producer.digest)
     expected_scope = o.reference(
@@ -293,7 +292,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
         raise ValueError("unauthorized restart selection")
     fit = _data("fit", [FIT_PANEL, json.loads(panel.identity)])
     execution = diagnostics.issue_batch(
-        root,
+        root=root,
         metric=METRIC,
         arguments=(
             {"fit": fit, "comparison": _data("comparison", entry)}
@@ -306,7 +305,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
     groups = summarize(scores)
     parity = compare(scores, groups, archive, inputs)
 
-    def verify(rows):
+    def verify(rows: ExactRows) -> o.Data:
         # Check the exact publication payload against both frozen numerical streams.
         published = tuple(
             (key, tuple(q for _, q in row))
@@ -318,8 +317,8 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
         return _data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE, parity])
 
     with diagnostics.publish_batch(
-        root,
         execution,
+        root=root,
         values=(tuple(zip(FIELDS, row, strict=True)) for _, row in scores),
         checker=checker_digest,
         verify=verify,
@@ -369,7 +368,7 @@ def replay(
     root: Path, receipt: dict[str, Any], *, export: bool = False
 ) -> dict[str, Any]:
     """Recover all exact values and check the pinned producer, membership and views."""
-    with diagnostics.read_batch(root) as r:
+    with diagnostics.read_batch(root=root) as r:
         _require(receipt["panel"] == FIT_PANEL and receipt["archive"] == ARCHIVE)
         report = r.read(o.ArtifactRef(digest=receipt["report"]), o.ReferenceResult)
         presentation = r.read(report.producer, o.Application)
@@ -398,7 +397,7 @@ def replay(
             r.read(verifier.definition, o.Definition).implementation
             == receipt["checker"]
         )
-        (_, owner), (_, scope), (_, source) = verifier.arguments
+        (_, owner), (_, scope), _ = verifier.arguments
         roots = {
             "execution",
             "verification",
@@ -414,38 +413,14 @@ def replay(
         )
         _require(proof in r.checks(owner))
         _require(owner == o.ArtifactRef(digest=receipt["execution"]))
-        data = r.read(source, o.Data)
-        is_batch = data.format == "viper/metric-batch/2"
-        if is_batch:
-            values = compiler.exact_batch(r, owner, proof)
-            keys = []
-            for i, fields in enumerate(values):
-                _require(tuple(k for k, _ in fields) == FIELDS)
-                call = r.read(owner.select(i), o.Application)
-                entry = r.read(call.arguments[1][1], o.Data)
-                keys.append(tuple(json.loads(entry.content)[0]))
-            scores: Scores = tuple(
-                (key, tuple(q for _, q in fields))
-                for key, fields in zip(keys, values, strict=True)
-            )
-        else:
-            scores = tuple(
-                (tuple(k), tuple(map(Fraction, row)))
-                for k, row in json.loads(data.content)
-            )
-            _require(
-                data
-                in (
-                    _exact(scores),
-                    _data("exact", [(key, list(map(str, row))) for key, row in scores]),
-                )
-            )
-        _require(len(scores) == len(gaps) == 1978)
+        values = compiler.exact_batch(r, owner, proof)
+        _require(len(values) == len(gaps) == 1978)
         entries: list[Entry] = []
+        measured: list[tuple[Key, Row]] = []
         saved_fit = None
-        for i, ((key, row), (label, citation)) in enumerate(
-            zip(scores, gaps, strict=True)
-        ):
+        for i, (fields, (label, citation)) in enumerate(zip(values, gaps, strict=True)):
+            _require(tuple(k for k, _ in fields) == FIELDS)
+            row = tuple(q for _, q in fields)
             call = r.read(owner.select(i), o.Application)
             _require(call.definition == o.reference(METRIC))
             (_, fit), (_, entry) = call.arguments
@@ -461,7 +436,14 @@ def replay(
             _require(fit == saved_fit)
             record = r.read(entry, o.Data)
             selected, groups = json.loads(record.content)
-            _require(record.format == "bami/comparison/1" and selected == list(key))
+            _require(
+                record.format == "bami/comparison/1"
+                and isinstance(selected, list)
+                and len(selected) == 4
+                and all(type(index) is int for index in selected)
+            )
+            key: Key = tuple(selected)
+            measured.append((key, row))
             entries.append((key, tuple(tuple(g) for g in groups)))
             _require(
                 label == "/".join(map(str, key)) and citation.selector == (FIELDS[-1],)
@@ -472,46 +454,27 @@ def replay(
                 producer=owner.select(i),
             )
             _require(metric.fields == _words(row))
+        scores: Scores = tuple(measured)
         products = projections(scores, tuple(entries))
         summaries = summarize(scores)
-        current = is_batch or data.format == "viper/metric-batch/1"
-        _require(len(presentation.arguments) == (3 if current else 1))
-        if is_batch:
-            _check_summaries(r, saved.fields, summaries, proof, scores)
-        else:
-            for group, (label, ref) in zip(summaries, saved.fields, strict=True):
-                _require(label == group[0])
-                if current:
-                    result = r.read(ref, o.MetricResult)
-                    request = r.read(result.producer, o.Application)
-                    _require(
-                        result.fields == _statistics(group)
-                        and r.read(request.definition, o.Definition).implementation
-                        == DIAGNOSTIC
-                        and request.arguments[0] == ("verification", proof)
-                        and request.arguments[1][0] == "membership"
-                    )
-                    ref = request.arguments[1][1]
-                _require(
-                    r.read(ref, o.Data) == _data("summary", [_group(group), group[1]])
-                )
-        if current:
-            for (name, question), expected, policy, fields in zip(
-                presentation.arguments[1:],
-                ("program_pairs", "omitted_restarts"),
-                (PAIR, HOLDOUT),
-                (saved.fields[1:-12], saved.fields[-12:]),
-                strict=True,
-            ):
-                finding = r.read(question, o.ReferenceResult)
-                request = r.read(finding.producer, o.Application)
-                _require(
-                    name == expected
-                    and finding.fields == fields
-                    and request.arguments == (("verification", proof), *fields)
-                    and r.read(request.definition, o.Definition).implementation
-                    == digest(canonical(dict(policy)))
-                )
+        _require(len(presentation.arguments) == 3)
+        _check_summaries(r, saved.fields, summaries, proof, scores)
+        for (name, question), expected, policy, fields in zip(
+            presentation.arguments[1:],
+            ("program_pairs", "omitted_restarts"),
+            (PAIR, HOLDOUT),
+            (saved.fields[1:-12], saved.fields[-12:]),
+            strict=True,
+        ):
+            finding = r.read(question, o.ReferenceResult)
+            request = r.read(finding.producer, o.Application)
+            _require(
+                name == expected
+                and finding.fields == fields
+                and request.arguments == (("verification", proof), *fields)
+                and r.read(request.definition, o.Definition).implementation
+                == digest(canonical(dict(policy)))
+            )
         display = views(scores, summaries, gaps)
         for (k, value), (label, ref) in zip(
             display.items(), report.fields, strict=True

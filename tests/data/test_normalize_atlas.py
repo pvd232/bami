@@ -1,14 +1,13 @@
-import hashlib
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 import anndata as ad
 import numpy as np
 import pandas as pd
 import pytest
 from scipy.sparse import csr_matrix
-from viper.artifact_values import ArtifactObject, artifact_value, open_file
-from viper.references import FileIdentity
+from viper.artifact_values import Readable
 from viper.stages import StageContext
 
 from bami.data.fast_h5ad import FastH5ADLoader
@@ -57,10 +56,13 @@ QC_RECORD = {
 }
 
 
-def _input(path: Path) -> ArtifactObject:
-    raw = path.read_bytes()
-    identity = FileIdentity(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
-    return artifact_value({None: identity}, lambda ref: open_file(path, expected=ref))
+def _input(path: Path) -> Readable:
+    """Supply the same read methods offered by the stage context."""
+    reader = Mock(spec=Readable)
+    reader.open.side_effect = lambda: path.open("rb")
+    reader.read_text.side_effect = path.read_text
+    reader.read_bytes.side_effect = path.read_bytes
+    return reader
 
 
 def _make_context(

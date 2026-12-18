@@ -6,6 +6,7 @@ import os
 import runpy
 import struct
 import sys
+import tarfile
 import xml.etree.ElementTree as ET
 from hashlib import sha256
 from io import BytesIO
@@ -21,38 +22,67 @@ from viper._diagnostic import Authorization, Job, digest
 from viper._entity_probe import Probe, ResolutionError
 from viper._entity_resolution import EntityWorker, MetricInput
 from viper._workers import diagnostic as worker
-from viper.artifact_values import FileObject
+from viper.artifact_values import _FileObject
 from viper.evidence import VerificationError
+from viper.references import _FileIdentity
 
+from bami.diagnostics import saved_fit
 from bami.diagnostics.center_cosine import cosine_similarity
 from bami.diagnostics.checked_cosine import checked_cosine
 from bami.diagnostics.checker import BINARY, checker_pin
-from bami.diagnostics.saved_fit import FIT, ROOT, diagnostic_plan, recover
+from bami.diagnostics.saved_fit import FIT, diagnostic_plan, recover
 from bami.programs import GeneProgram
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
-def saved() -> tuple[Path, Path, tuple[int, str]]:
+def saved() -> tuple[Path, Path, _FileIdentity]:
     """The offline integration target requires an actual run and a built checker."""
     folder = Path(os.environ["BAMI_SAVED_RUN"])
-    return folder, BINARY, checker_pin()
+    size, sha = checker_pin()
+    return folder, BINARY, _FileIdentity(bytes=size, sha256=sha)
+
+
+def test_saved_source_rejects_checker_substitution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bind the original fit and reject a different local checker at planning."""
+    if "BAMI_PORTABLE_INPUTS" not in os.environ:
+        pytest.skip("set BAMI_PORTABLE_INPUTS to the archived reference directory")
+    inputs = Path(os.environ["BAMI_PORTABLE_INPUTS"])
+    with tarfile.open(inputs / "fit-metadata.tgz") as archive:
+        archive.extractall(tmp_path, filter="data")
+    target = (
+        tmp_path
+        / "stages"
+        / saved_fit.STAGE
+        / saved_fit.OUTPUT
+        / "control_programs.npz"
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes((inputs / "control_programs.npz").read_bytes())
+    source, inventory, _, _ = recover(tmp_path)
+    assert (source.artifact_bytes, source.artifact_sha256) == FIT
+    assert sha256(inventory).hexdigest() == saved_fit.PUBLICATION
+    replacement = tmp_path / "alternate-checker"
+    replacement.write_bytes(b"unapproved checker")
+    monkeypatch.setattr(saved_fit, "BINARY", replacement)
+    with pytest.raises(ValueError, match="approved platform build"):
+        diagnostic_plan(tmp_path)
 
 
 def test_saved_center_cosine(
-    saved: tuple[Path, Path, tuple[int, str]], tmp_path: Path
+    saved: tuple[Path, Path, _FileIdentity], tmp_path: Path
 ) -> None:
     """Recover the original field after two authorized worker executions."""
-    folder, binary, pin = saved
-    plan, path = diagnostic_plan(folder, pin, repetitions=3)
-    assert (plan.source.identity.bytes, plan.source.identity.sha256) == FIT
+    folder, binary, _ = saved
+    plan, path = diagnostic_plan(folder, repetitions=3)
+    assert (plan.source.artifact_bytes, plan.source.artifact_sha256) == FIT
     origin = d.new_origin("inspect_control_programs")
-    ref = d.execute(
-        plan, root=ROOT, artifact=path, binary=binary, origin=origin, store=tmp_path
-    )
+    ref = d.execute(plan, artifact=path, binary=binary, origin=origin, store=tmp_path)
     saved_ref = d.ArtifactRef.model_validate_json(ref.model_dump_json())
-    reloaded = d.reload(
-        plan, saved_ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
-    )
+    reloaded = d.reload(plan, saved_ref, artifact=path, binary=binary, store=tmp_path)
     assert reloaded.measurement.observations[0].field == "center_cosine"
     selected = reloaded.select("center_cosine")
     assert selected == ref.select(0).select("center_cosine")
@@ -81,22 +111,19 @@ def test_saved_center_cosine(
 
 
 def test_reject_wrong_component(
-    saved: tuple[Path, Path, tuple[int, str]], tmp_path: Path
+    saved: tuple[Path, Path, _FileIdentity], tmp_path: Path
 ) -> None:
     """Reversing a pair preserves its cosine and violates its original assignment."""
-    folder, binary, pin = saved
-    plan, path = diagnostic_plan(folder, pin, repetitions=2)
+    folder, binary, _ = saved
+    plan, path = diagnostic_plan(folder, repetitions=2)
     ref = d.execute(
         plan,
-        root=ROOT,
         artifact=path,
         binary=binary,
         origin=d.new_origin("inspect_control_programs"),
         store=tmp_path,
     )
-    record = d.reload(
-        plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
-    )
+    record = d.reload(plan, ref, artifact=path, binary=binary, store=tmp_path)
     proof = d.receipt(ref, store=tmp_path)
     original = (tmp_path / proof.authorization.origin.file).read_bytes()
     first, second = record.measurement.observations
@@ -107,21 +134,19 @@ def test_reject_wrong_component(
         raw = forged.model_dump_json().encode()
         (tmp_path / proof.authorization.origin.file).write_bytes(raw)
         with pytest.raises(VerificationError, match="file changed"):
-            d.reload(plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path)
+            d.reload(plan, ref, artifact=path, binary=binary, store=tmp_path)
     (tmp_path / proof.authorization.origin.file).write_bytes(original)
     reverse = d.Invocation(field="center_cosine", request=(("left", 15), ("right", 13)))
     changed_plan = plan.model_copy(update={"calls": (reverse, plan.calls[1])})
     with pytest.raises(VerificationError, match="diagnostic binding"):
-        d.reload(
-            changed_plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
-        )
+        d.reload(changed_plan, ref, artifact=path, binary=binary, store=tmp_path)
 
 
-def test_certified_bank(saved: tuple[Path, Path, tuple[int, str]]) -> None:
+def test_certified_bank(saved: tuple[Path, Path, _FileIdentity]) -> None:
     """Full support needs all 19 keys. The pair alone remains a valid partial batch."""
     folder, binary, pin = saved
     source, _, _, raw = recover(folder)
-    file = FileObject(source.identity, lambda: BytesIO(raw))
+    file = _FileObject(source._identity(), lambda: BytesIO(raw))
     engine = EntityWorker(ROOT, Probe(binary, pin))
     with np.load(BytesIO(raw)) as data:
         keys = data["retained_cluster_ids"].tolist()
@@ -143,13 +168,13 @@ def test_certified_bank(saved: tuple[Path, Path, tuple[int, str]]) -> None:
 
 @pytest.mark.parametrize("policy", ("bitwise", "checked_cosine"))
 def test_all_pairs_report(
-    saved: tuple[Path, Path, tuple[int, str]],
+    saved: tuple[Path, Path, _FileIdentity],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     policy: d.Policy,
 ) -> None:
     """Match the plot to the original rows and each policy's reference bits."""
-    folder, binary, pin = saved
+    folder, binary, _ = saved
     script = ROOT / "scripts/verify_center_cosine.py"
     portable = policy == "checked_cosine"
     flags = ["--policy", policy] if portable else []
@@ -167,7 +192,7 @@ def test_all_pairs_report(
     runpy.run_path(str(script), run_name="__main__")
     (pointer,) = tmp_path.glob("*/reference.json")
     ref = d.ArtifactRef.model_validate_json(pointer.read_bytes())
-    plan, path = diagnostic_plan(folder, pin, policy, all_pairs=True)
+    plan, path = diagnostic_plan(folder, policy, all_pairs=True)
     assert plan.metric.metric_id == (
         "checked_cosine" if portable else "cosine_similarity"
     )
@@ -177,9 +202,7 @@ def test_all_pairs_report(
         )
         == plan
     )
-    record = d.reload(
-        plan, ref, root=ROOT, artifact=path, binary=binary, store=tmp_path
-    )
+    record = d.reload(plan, ref, artifact=path, binary=binary, store=tmp_path)
     svg = ET.parse(pointer.with_name("diagnostic.svg")).getroot()
     proof = d.receipt(ref, store=tmp_path)
     assert svg.attrib["data-execution"] == proof.authorization.measurement
@@ -229,10 +252,10 @@ def test_checked_cosine_inputs() -> None:
         checked_cosine(left, GeneProgram(("b", "a"), left.weights))
 
 
-def test_certified_entry(saved: tuple[Path, Path, tuple[int, str]]) -> None:
+def test_certified_entry(saved: tuple[Path, Path, _FileIdentity]) -> None:
     """Check object identity at metric entry after full-bank certification."""
-    folder, binary, pin = saved
-    plan, path = diagnostic_plan(folder, pin, repetitions=3)
+    folder, binary, _ = saved
+    plan, path = diagnostic_plan(folder, repetitions=3)
     with np.load(path) as data:
         genes = tuple(data["gene_ids"].tolist())
         rows = data["programs"]
@@ -250,7 +273,7 @@ def test_certified_entry(saved: tuple[Path, Path, tuple[int, str]]) -> None:
         path=path,
         binary=binary,
         plan=plan,
-        authorization=auth,
+        authorizations=(auth,),
         purpose="measurement",
     )
 
@@ -277,7 +300,7 @@ def test_certified_entry(saved: tuple[Path, Path, tuple[int, str]]) -> None:
 
 
 def test_altered_checker_rejected(
-    saved: tuple[Path, Path, tuple[int, str]], tmp_path: Path
+    saved: tuple[Path, Path, _FileIdentity], tmp_path: Path
 ) -> None:
     """Reject a changed executable using the committed pin."""
     _, binary, pin = saved
@@ -290,16 +313,15 @@ def test_altered_checker_rejected(
 
 
 def test_repeated_sweeps(
-    saved: tuple[Path, Path, tuple[int, str]], tmp_path: Path
+    saved: tuple[Path, Path, _FileIdentity], tmp_path: Path
 ) -> None:
     """Keep one anchor and distinct observations for successive authorized requests."""
-    folder, binary, pin = saved
-    plan, path = diagnostic_plan(folder, pin, all_pairs=True)
+    folder, binary, _ = saved
+    plan, path = diagnostic_plan(folder, all_pairs=True)
     with d.session(reuse_workers=True):
         first, second = (
             d.execute(
                 plan,
-                root=ROOT,
                 artifact=path,
                 binary=binary,
                 origin=d.new_origin("inspect_control_programs"),
@@ -326,7 +348,7 @@ def test_repeated_sweeps(
         == 4
     )
     a, b = d.reload_many(
-        plan, (first, second), root=ROOT, artifact=path, binary=binary, store=tmp_path
+        plan, (first, second), artifact=path, binary=binary, store=tmp_path
     )
     assert len(a.measurement.observations) == 171
     assert a.measurement.observations == b.measurement.observations

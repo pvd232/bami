@@ -7,19 +7,19 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 from numpy.typing import NDArray
-from viper.artifact_values import FileObject
+from viper.artifact_values import Readable
 
 from bami.programs import GeneProgramBank, load_gene_program_bank
 
 
-def _fit(**arrays: NDArray[Any]) -> FileObject:
+def _fit(**arrays: NDArray[Any]) -> Readable:
     """Serialize named arrays using the same format as the fit producer."""
 
     stream = BytesIO()
     np.savez(stream, allow_pickle=False, **arrays)
     stream.seek(0)
 
-    source = Mock(spec=FileObject)
+    source = Mock(spec=Readable)
     source.open.return_value = stream
     return source
 

@@ -12,8 +12,8 @@ from pathlib import Path
 from viper import diagnostics
 from viper.visualization import diagnostic_svg
 
-from bami.diagnostics.checker import BINARY, checker_pin
-from bami.diagnostics.saved_fit import ROOT, diagnostic_plan
+from bami.diagnostics.checker import BINARY
+from bami.diagnostics.saved_fit import diagnostic_plan
 
 
 @diagnostics.session()
@@ -36,16 +36,14 @@ def main() -> None:
     args = parser.parse_args()
 
     # 1. Pin the checker and derive the ordered pairs from the saved fit.
-    pin = checker_pin()
     plan, artifact = diagnostic_plan(
-        args.run, pin, args.policy, args.repetitions, all_pairs=args.all_pairs
+        args.run, args.policy, args.repetitions, all_pairs=args.all_pairs
     )
     # 2. Reserve a fresh run for measurement and independent verification.
     origin = diagnostics.new_origin("inspect_control_programs")
     # Run the selected cosine metric on control_programs.npz and capture its reference.
     ref = diagnostics.execute(
         plan,
-        root=ROOT,
         artifact=artifact,
         binary=BINARY,
         origin=origin,
@@ -59,7 +57,7 @@ def main() -> None:
     # 4. Reload reference.json and verify its link to the stored observations.
     saved = diagnostics.ArtifactRef.model_validate_json(pointer.read_bytes())
     record = diagnostics.reload(
-        plan, saved, root=ROOT, artifact=artifact, binary=BINARY, store=args.store
+        plan, saved, artifact=artifact, binary=BINARY, store=args.store
     )
     # 5. Plot the reloaded fields without recomputing scores.
     report = parent / "diagnostic.svg"

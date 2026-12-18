@@ -17,9 +17,9 @@ from viper.roles import DataRole
 
 from bami.diagnostics.center_cosine import cosine_similarity
 from bami.diagnostics.checked_cosine import checked_cosine
+from bami.diagnostics.checker import BINARY, checker_pin
 from bami.programs import load_gene_program_bank
 
-ROOT = Path(__file__).resolve().parents[3]
 RUN = "01M9T4BSFRVMK5YZMV0935DDT6"
 RUN_ROOT = f"experiments/bami_preparation/runs/baseline/{RUN}"
 STAGE = "fit_control_programs"
@@ -54,7 +54,7 @@ def _pinned(path: Path, sha: str) -> bytes:
 
 def recover(
     directory: Path,
-) -> tuple[diagnostics.EntitySource, tuple[int, str], Path, bytes]:
+) -> tuple[diagnostics.EntitySource, bytes, Path, bytes]:
     """Cross-check the original stage snapshot, publication and recovered payload."""
     gpu = directory / "gpu"
     attempt = yaml.safe_load(
@@ -66,15 +66,18 @@ def recover(
     publication = json.loads(raw)
     inventory = publication["inventory"]
     (copy,) = publication["copies"]
+    path = directory / "stages" / STAGE / OUTPUT / "control_programs.npz"
+    payload = path.read_bytes()
+    if (len(payload), sha256(payload).hexdigest()) != FIT:
+        raise ValueError("saved fit digest mismatch")
     producer = diagnostics.source(
-        ROOT,
         run_root=RUN_ROOT,
         run=RUN,
         attempt=1,
         stage=STAGE,
         output=OUTPUT,
         declaration=BANK,
-        identity=FIT,
+        artifact=payload,
     )
     expected = {"path": producer.declaration.path, "bytes": FIT[0], "sha256": FIT[1]}
     files = inventory["source_files"]
@@ -94,16 +97,11 @@ def recover(
         )
     ):
         raise ValueError("saved fit lacks matching producer evidence")
-    path = directory / "stages" / STAGE / OUTPUT / "control_programs.npz"
-    payload = path.read_bytes()
-    if (len(payload), sha256(payload).hexdigest()) != FIT:
-        raise ValueError("saved fit digest mismatch")
-    return producer, (len(raw), sha256(raw).hexdigest()), path, payload
+    return producer, raw, path, payload
 
 
 def diagnostic_plan(
     directory: Path,
-    checker: tuple[int, str],
     policy: diagnostics.Policy = "bitwise",
     repetitions: int = 1,
     *,
@@ -128,13 +126,16 @@ def diagnostic_plan(
         for left, right in pairs
     )
     metric = checked_cosine if policy == "checked_cosine" else cosine_similarity
-    return diagnostics.plan(
-        ROOT,
+    plan = diagnostics.plan(
         producer=producer,
         inventory=inventory,
         metric=measure(metric),
-        checker=checker,
+        checker=BINARY,
         calls=calls,
         policy=policy,
         domain="zero_norm",
-    ), path
+    )
+    # The archived study approves the checker independently of the local path.
+    if (plan.checker_bytes, plan.checker_sha256) != checker_pin():
+        raise ValueError("saved fit checker differs from the approved platform build")
+    return plan, path
