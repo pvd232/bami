@@ -238,7 +238,7 @@ def test_viper_project_and_replay(
     from bami.diagnostics.restart_panel import canonical
     from bami.diagnostics.restart_projection import check_viper
 
-    api = importlib.import_module("viper._restart_projection")
+    api = importlib.import_module("viper._portable_projection")
     checker = Path(os.environ["VIPER_CHECKER"])
     pin = os.environ["VIPER_CHECKER_SHA256"]
     result = check_viper(inputs, checker, pin)
