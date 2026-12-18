@@ -457,6 +457,7 @@ def replay(
                 producer=owner.select(i),
             )
             _require(metric.fields == _words(row))
+            _require(r.resolve(citation) == metric.fields[-1][1])
         scores: Scores = tuple(measured)
         products = projections(scores, tuple(entries))
         summaries = summarize(scores)

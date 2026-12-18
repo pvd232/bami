@@ -59,6 +59,9 @@ def test_reject_inventory(panel: Panel) -> None:
     last, _ = records.popitem()
     with pytest.raises(ValueError, match="complete"):
         questions(panel, records)
+    records[last] = next(iter(records.values())).select(FIELD)
+    with pytest.raises(ValueError, match="whole metric"):
+        questions(panel, records)
     records[last] = next(iter(records.values()))
     with pytest.raises(ValueError, match="own measurement"):
         questions(panel, records)

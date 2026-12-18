@@ -38,6 +38,8 @@ def questions(panel: Panel, records: Measurements) -> tuple[Question, Question]:
     keys = tuple(key for key, _ in panel.entries)
     if len(keys) != len(records) or set(keys) != records.keys():
         raise ValueError("expected the complete authorized comparison inventory")
+    if any(not isinstance(ref, ArtifactRef) or ref.selector for ref in records.values()):
+        raise ValueError("expected a whole metric result for each comparison")
     if len(set(records.values())) != len(keys):
         raise ValueError("each comparison requires its own measurement")
     pairs: dict[str, list[Binding]] = {}
