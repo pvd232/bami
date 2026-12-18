@@ -71,8 +71,14 @@ def test_replay_rejects_false_exact_values(
     )
     # Replace only the caller's cached exact values, leaving stored data intact.
     spoofed = genuine.model_copy(update={"_exact": wrong})
-    assert spoofed.exact(expected[0][0]) == wrong[0][1]
-    recovered = publication.verify_result(computation=metric, result=spoofed)
+    assert spoofed.status == "unverified"
+    with pytest.raises(ValueError, match="verified numerical evidence"):
+        spoofed.exact(expected[0][0])
+    with pytest.raises(VerificationError, match="original metric result reference"):
+        publication.verify_result(computation=metric, result=spoofed)
+    recovered = publication.verify_result(
+        computation=metric, result=metrics.load(genuine.ref)
+    )
     assert recovered.ref == genuine.ref
     for field, value in expected:
         assert recovered.exact(field) == value
