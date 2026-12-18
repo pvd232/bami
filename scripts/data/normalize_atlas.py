@@ -23,7 +23,6 @@ from viper import artifact, execution
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.normalize import NormalizeConfig, normalize_atlas
 
@@ -50,11 +49,6 @@ normalization = stage(
 
 # 3. Set the thread count and NumPy randomness controls for normalization.
 # execution.run() runs normalize_atlas and saves the normalized atlas.
-result = execution.run(
-    plan=plan(
-        stage=normalization,
-        reproducibility=NumPyReproducibilitySpec(),
-    )
-)
+result = execution.run(plan=plan(stage=normalization, framework="numpy"))
 # 4. Print the saved run path for stages that read normalized expression.
 print(result.path)

@@ -13,7 +13,6 @@ from viper import artifact, execution
 from viper.authoring import input, plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.control_nuisance import prepare_control_nuisance
 
@@ -42,8 +41,6 @@ nuisance = stage(
     },
 )
 
-# 2. Calc the vars under NumPy reproducibility ctrls
-result = execution.run(
-    plan=plan(stage=nuisance, reproducibility=NumPyReproducibilitySpec())
-)
+# 2. Calculate the nuisance variables with NumPy and print the saved run path.
+result = execution.run(plan=plan(stage=nuisance, framework="numpy"))
 print(result.path)

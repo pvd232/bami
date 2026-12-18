@@ -1,5 +1,6 @@
 """Declare the BAMI data preparation and modeling pipeline."""
 
+from viper import metrics
 from viper.authoring import (
     StageDraft,
     StageInputDraft,
@@ -25,6 +26,7 @@ from bami.data.gene_panels import (
 )
 from bami.data.normalize import normalize_atlas
 from bami.data.qc import select_cells
+from bami.diagnostics.cell_retention import cell_retention
 from bami.diagnostics.control_programs import (
     ControlProgramDiagnosticConfig,
     inspect_control_programs,
@@ -51,6 +53,7 @@ gene_exclusions = input(
 qc = stage(
     select_cells,
     stage_id="select_cells",
+    metrics=(metrics.measure(cell_retention),),
     inputs=(atlas,),
     outputs={
         "cell_qc": output(

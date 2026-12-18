@@ -17,7 +17,6 @@ from viper import artifact, execution
 from viper.authoring import input, plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.gene_panels import ControlPanelConfig, select_control_genes
 
@@ -55,8 +54,6 @@ panel = stage(
 
 # 3. Set the thread count and NumPy randomness controls for gene selection.
 # execution.run() runs select_control_genes and saves the gene panel.
-result = execution.run(
-    plan=plan(stage=panel, reproducibility=NumPyReproducibilitySpec())
-)
+result = execution.run(plan=plan(stage=panel, framework="numpy"))
 # 4. Print the saved panel run path for stages that represent control cells.
 print(result.path)

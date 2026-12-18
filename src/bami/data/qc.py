@@ -1,6 +1,7 @@
 """Select cells and report control-based quality metrics ."""
 
 import json
+from fractions import Fraction
 from typing import TypedDict
 
 import numpy as np
@@ -10,6 +11,7 @@ from viper.stages import StageContext, build
 
 from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
+from bami.diagnostics.cell_retention import cell_retention
 
 
 class CellQcConfig(BuildConfig):
@@ -76,12 +78,12 @@ def _compute_cell_metrics(
     }
 
 
-def _select_qc_rows(
+def _qc_decisions(
     metrics: dict[str, np.ndarray],
     controls: np.ndarray,
     median_absolute_deviations: float,
 ) -> tuple[np.ndarray, dict[str, dict[str, float]]]:
-    """Apply median absolute deviation bounds to controls and retain perturbed cells ."""
+    """Test each cell against bounds estimated from the controls."""
     if np.count_nonzero(controls) == 0:
         raise ValueError("QC requires control cells")
 
@@ -101,9 +103,9 @@ def _select_qc_rows(
             "lower": lower,
             "upper": upper,
         }
-        qc_mask[controls] &= (control_vals >= lower) & (control_vals <= upper)
+        qc_mask &= (vals >= lower) & (vals <= upper)
 
-    return np.flatnonzero(qc_mask), bounds
+    return qc_mask, bounds
 
 
 def _summarize_qc(
@@ -159,11 +161,18 @@ def select_cells(context: StageContext[CellQcConfig]) -> None:
     ):
         metrics = _compute_cell_metrics(atlas, context.config.chunk_size)
         controls = control_mask(atlas)
-        rows, bounds = _select_qc_rows(
+        passes_qc, bounds = _qc_decisions(
             metrics,
             controls,
             context.config.median_absolute_deviations,
         )
+        # Keep the QC decision separate from the policy that retains noncontrols.
+        retention = context.metrics[cell_retention].evaluate(
+            controls, passes_qc, require_certified=True
+        )
+        rows = np.flatnonzero((~controls) | passes_qc)
+        if retention.exact("retention") != Fraction(rows.size, atlas.n_obs):
+            raise ValueError("certified retention differs from selected cell count")
         statistics, sensitivity = _summarize_qc(metrics, controls, bounds)
 
         record = {

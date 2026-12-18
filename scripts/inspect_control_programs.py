@@ -15,7 +15,6 @@ from argparse import ArgumentParser
 import pandas as pd
 from viper import artifact, execution
 from viper.authoring import plan
-from viper.runtime import NumPyReproducibilitySpec
 from viper.storage import publication_status
 
 from bami.pipeline import program_diagnostic_stage
@@ -37,12 +36,7 @@ diagnostic = program_diagnostic_stage(
 
 
 # 3. Execute the diagnostic with NumPy reproducibility controls.
-result = execution.run(
-    plan=plan(
-        stage=diagnostic,
-        reproducibility=NumPyReproducibilitySpec(),
-    )
-)
+result = execution.run(plan=plan(stage=diagnostic, framework="numpy"))
 
 
 # 4. Wait for VIPER to publish the diagnostic report.

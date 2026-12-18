@@ -16,7 +16,6 @@ from viper import artifact, execution
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.gene_panels import select_response_genes
 
@@ -43,7 +42,7 @@ panel = stage(
 )
 
 # 3. Set the thread count and NumPy randomness controls for the response run.
-run_plan = plan(stage=panel, reproducibility=NumPyReproducibilitySpec())
+run_plan = plan(stage=panel, framework="numpy")
 
 # 4. Run select_response_genes and print its saved run path.
 result = execution.run(plan=run_plan)

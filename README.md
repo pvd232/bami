@@ -2,7 +2,7 @@
 
 ## Metric developer preview
 
-BAMI pins [VIPER 8212ae21](https://github.com/pvd232/viper/commit/8212ae216ea987184db9ef043dbac90135375fd4)
+BAMI pins [VIPER 43e2d781](https://github.com/pvd232/viper/commit/43e2d7817ab874f2e423de98d097d7f7f7f1f998)
 in the project dependencies and lockfile. Run `uv sync --locked` from the
 BAMI root to install this revision. On macOS, use `brew install aria2` for
 the optional aria2 transport. For certified runs, the preview launcher
@@ -26,8 +26,42 @@ Run `--verify` to check `report.json`, `report.html`, `reference.jsonl` and
 `measurement.records.jsonl` byte for byte against the authenticated replay.
 It leaves the files untouched and names any missing or changed output.
 
-For other Python commands
-on this branch, replace the Python invocation with ./scripts/dev_preview.sh.
+### Certified cell retention
+
+The [QC stage](src/bami/data/qc.py) evaluates
+[cell retention](src/bami/diagnostics/cell_retention.py) against the
+[Lean definition](lean/Bami/Metrics/CellRetention.lean). The stage supplies
+the control mask and the result of the QC thresholds separately. It checks
+the exact retention fraction against the number of rows written to the
+selection. The proof covers the retention policy given these masks. The QC
+thresholds and the input data remain experimental choices.
+
+The locked VIPER wheel includes the checker. Use Lean 4.37 with Lake to
+compile project proofs. From the BAMI root, activate the environment and
+exercise both the Boolean and rational specifications on synthetic data.
+
+```sh
+source .venv/bin/activate
+python scripts/replay_metric_documents.py create /tmp/bami-report
+```
+
+Copy the entire new directory, including its hidden `.viper` store, to a
+second host with the same BAMI revision. From that checkout, run
+
+```sh
+source .venv/bin/activate
+python scripts/replay_metric_documents.py verify /tmp/bami-report
+```
+
+The reader reconstructs both reports from the saved evidence. A different
+checker records its own verification alongside the original. For external
+review, obtain the intended result references independently of the report.
+The bundled `results.json` serves as the index for this demonstration.
+
+After changing a Lean declaration, run `python scripts/export_metrics.py`
+and review the generated [bindings](src/bami/proofs.py) before committing.
+
+### Development VM
 
 
 Run `bami-cpu` on your configured launch host. The private

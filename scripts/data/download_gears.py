@@ -9,7 +9,6 @@ Run from the repository root::
 
 from viper import execution
 from viper.authoring import plan
-from viper.runtime import NumPyReproducibilitySpec
 
 # 1. Use the URL and output filename from bami.data.gears.
 from bami.data.gears import GEARS_K562_DOWNLOAD
@@ -17,11 +16,6 @@ from bami.data.gears import GEARS_K562_DOWNLOAD
 # 2. Create and run the GEARS download plan.
 # The plan records the thread count and NumPy randomness controls.
 # VIPER records the downloaded ZIP and the code used for the run.
-result = execution.run(
-    plan(
-        stage=GEARS_K562_DOWNLOAD,
-        reproducibility=NumPyReproducibilitySpec(),
-    )
-)
+result = execution.run(plan(stage=GEARS_K562_DOWNLOAD, framework="numpy"))
 # 3. Print the saved GEARS run path for select_response_genes.py.
 print(result.path)

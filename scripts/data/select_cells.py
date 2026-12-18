@@ -11,13 +11,13 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import artifact, execution
+from viper import artifact, execution, metrics
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.qc import CellQcConfig, select_cells
+from bami.diagnostics.cell_retention import cell_retention
 
 # 1. Read the raw-atlas run path from the command line.
 parser = ArgumentParser()
@@ -29,6 +29,7 @@ atlas = artifact(parser.parse_args().atlas_run)
 qc = stage(
     select_cells,
     stage_id="select_cells",
+    metrics=(metrics.measure(cell_retention),),
     config=CellQcConfig(),
     inputs={"atlas": atlas},
     # DataRole.TRAIN marks the file as training data.
@@ -37,6 +38,6 @@ qc = stage(
 
 # 3. Set the thread count and NumPy randomness controls for the QC run.
 # execution.run() runs select_cells and saves the QC result.
-result = execution.run(plan=plan(stage=qc, reproducibility=NumPyReproducibilitySpec()))
+result = execution.run(plan=plan(stage=qc, framework="numpy"))
 # 4. Print the QC run path for normalization and control-gene selection.
 print(result.path)

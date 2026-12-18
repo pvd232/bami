@@ -21,7 +21,6 @@ from viper import artifact, execution
 from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.runtime import NumPyReproducibilitySpec
 
 from bami.data.control_programs import prepare_control_expression
 
@@ -48,7 +47,7 @@ control_expression = stage(
 )
 
 # 3. Record the thread count and NumPy randomness controls for this run.
-run_plan = plan(stage=control_expression, reproducibility=NumPyReproducibilitySpec())
+run_plan = plan(stage=control_expression, framework="numpy")
 
 # 4. Extract and save the matrix, then print the run path for later fits.
 result = execution.run(plan=run_plan)
