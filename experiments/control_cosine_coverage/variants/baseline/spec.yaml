@@ -1,0 +1,7 @@
+schema_version: 3
+experiment_id: control_cosine_coverage
+variant_id: baseline
+levels: {}
+config_digests:
+  count_restarts: 3c02eecdc276e4df5d9c5bbe747fbfa9c9587ca97c0a13cbc35dc3eba1b19e10
+  summarize_restarts: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a

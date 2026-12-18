@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: bbcc4ec924041ff34c39d2739396e03ba0692e00fc6e920ec85401b413ba6263
+  bytes: 5039
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6ee7c45673f0df39bbc3d60a748c7c57afec5ef380021deb0055d5ee95adb3cc
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: ab250ac352e006bdb7381ed97ed7d30b9524e75a8206edf4376d6bbd8c57ac39
+  bytes: 3250
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 619f62f0aabb8a3a748d186823ffdc39fcf4fd45416311197039960878b527f3
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-18T19:56:56.451711Z'

@@ -1,0 +1,79 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-18T19:56:44.444208Z'
+completed_at: '2026-12-18T19:56:56.402341Z'
+resolved_stages:
+- stage_id: measure_similarity
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: d89b85bfe229d0ffdce8fb83ce76a86be83df7fdf7c7ecba57b7b64dba24356e
+  resolved_spec:
+    sha256: e553f98a73cb8ab1c2aaadb6985384d09d4be12b83e45ea658cc21c6c5918814
+    bytes: 8453
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/stages/measure_similarity/resolved.yaml
+invocations:
+- sha256: 101d0d7963f9a578319caafcae41cea3275baa406c6859076004cf226aeb964f
+  bytes: 2615
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ca643f2187ca4f7a56daa3c2c075e7331d3d5d8c895590d12e2c1d50e930c48c
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/invocations/measure_similarity.yaml
+  kind: stage_invocation
+journal:
+  sha256: dee53c4ea9e167210fa4d6b43c2e58b0358e07f5e1f7547efdd7ea535487aa0e
+  bytes: 1540
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ae211c217a89d9ab82f967938af9df5d16cb9d822197b3206a895327645363ca
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: b584684004b3717b116c55d9cc3831ed37415e22afdf6a90ba09150078ccbf5e
+  bytes: 1135
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ae211c217a89d9ab82f967938af9df5d16cb9d822197b3206a895327645363ca
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/measurements/measure_similarity.population_rate.jsonl
+- sha256: b8e70c0ff95995f935bf11ef87d22f8e09760d7f7eb54a88a086ebfadec7e4b5
+  bytes: 939
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ae211c217a89d9ab82f967938af9df5d16cb9d822197b3206a895327645363ca
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/measurements/measure_similarity.restart_summary.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ae211c217a89d9ab82f967938af9df5d16cb9d822197b3206a895327645363ca
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/logs/measure_similarity.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: ae211c217a89d9ab82f967938af9df5d16cb9d822197b3206a895327645363ca
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/attempts/1/logs/measure_similarity.stdout.log
+failure: null

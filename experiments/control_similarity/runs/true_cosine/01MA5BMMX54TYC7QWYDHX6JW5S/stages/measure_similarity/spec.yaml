@@ -1,0 +1,53 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids:
+- restart_summary
+- population_rate
+outputs:
+  similarity:
+    kind: file
+    path: experiments/control_similarity/runs/true_cosine/01MA5BMMX54TYC7QWYDHX6JW5S/artifacts/measure_similarity/similarity/similarity.json
+    relative_path: similarity.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/restart_similarity.py
+  symbol: measure_similarity
+  sha256: 0926c8a72d2ac83debfc2ea260b7e99662cace7cb71dea121d83877ae51ec88f
+  bytes: 7677
+  dependencies:
+  - sha256: 9910ef0a0687b4ffdb45609d62d58c05ac999dbe04633e092933fd1f2d3cc90b
+    bytes: 364
+    path: src/bami/diagnostics/population_rate.py
+  - sha256: 33c69a2a5b86ee210e949294fb103127986c5881b3d6033f3d465ba4179f1f13
+    bytes: 9357
+    path: src/bami/diagnostics/portable_reference.py
+  - sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+    bytes: 4827
+    path: src/bami/diagnostics/restart_coverage.py
+  - sha256: 6a1517e94bfcbdaabcce394b3b8a1c985a39cf23ee345ff1646223ac706400ba
+    bytes: 12046
+    path: src/bami/diagnostics/restart_panel.py
+config_type:
+  owner: viper
+  path: config.py
+  symbol: DiagnosticConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: 5818e729099b562053916883339bd89b9d830e5f5a6e8ec87725c67b0ea20785
+  schema_sha256: 283096a1ec2bdd966dc3e80e26d5e4e6b7e642f27861d7c4c24c3eb34793e23d
+reuse: never
+file_access: declared
+inputs:
+  fit:
+    kind: external
+    source: inputs/control_programs.npz
+    data_role: train
+  pairs:
+    kind: external
+    source: inputs/program-pairs.csv
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2

@@ -1,0 +1,135 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-18T19:57:58.519371Z'
+completed_at: '2026-12-18T19:58:16.920293Z'
+resolved_stages:
+- stage_id: count_restarts
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 45197df8ee09ab1be9b268d3966a782f529342cb8c031d30761693f9302cbf2c
+  resolved_spec:
+    sha256: 8de2905ff407bbfb03b948cb0517b8060b08299b2d91cedf79b420cf54af078e
+    bytes: 8173
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/stages/count_restarts/resolved.yaml
+- stage_id: summarize_restarts
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 754ce9a92b4eb313fd108d02f98cebbed6ab4627221076bd4c3f4f0c2653d431
+  resolved_spec:
+    sha256: 0761916e64c4a75f9fe68f9f4ee2860d6ecc8183be5edeb2ece86d94bb649fc4
+    bytes: 8506
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/stages/summarize_restarts/resolved.yaml
+invocations:
+- sha256: 0bd84de58e07f1a95bb1ec1236cacadfdced6b8964ed8f93dbbab345ef690dfb
+  bytes: 1804
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 354a258a61dbe13d3c30bf4dd0184c0eef953721249522c316997e52ccd8a38d
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/invocations/count_restarts.yaml
+  kind: stage_invocation
+- sha256: e3e25d5a9c3228a88c650da0386db1f0b45719b226befb4297bbd4c4f234d40a
+  bytes: 1899
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: a56da5887191de03f7f3a691c12176c4743ce9c4546fdcf4751ac3e486fd6aa6
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/invocations/summarize_restarts.yaml
+  kind: stage_invocation
+journal:
+  sha256: 79724147019218131e7480f57fddfaeabf315d68f3b49e5f439bd48ebdbe202b
+  bytes: 1870
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 8de28a13e6f790df8d9da98785f94707f5fc9479f84cb57622243db50e7ba624
+  bytes: 1221
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/measurements/count_restarts.complete_programs.jsonl
+- sha256: 0cb88b4078212b984691cf6c7b12feb8e6251a550a9b0ab9f2041a73329be962
+  bytes: 1132
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/measurements/count_restarts.retained_programs.jsonl
+- sha256: a376ec6b8faf14051a87de92a6f508e77f3177e12e157755fc0f12754dcf2258
+  bytes: 1309
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/measurements/summarize_restarts.complete_share.jsonl
+- sha256: cfb4643913463c9b6607c257538ff9bd76aadca0cb1ed26230c7cce3588b7826
+  bytes: 1233
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/measurements/summarize_restarts.mean_coverage.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/logs/count_restarts.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/logs/count_restarts.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/logs/summarize_restarts.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: dca454ae902de9f52e15f25fe46c4d6bd44e5cda4f49afe12ff8ce0b5ce98fea
+    path: experiments/control_cosine_coverage/runs/baseline/01MA5BPWJE4D9H7H5GM9SKDDR4/attempts/1/logs/summarize_restarts.stdout.log
+failure: null

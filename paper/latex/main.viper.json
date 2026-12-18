@@ -2,7 +2,7 @@
   "bindings": [
     {
       "computation": "complete_programs",
-      "digest": "57b8a63e9760f650f9101c020e349428b1a278188ba0815d5147becbcd7f39ee",
+      "digest": "08c1d75a525ef697f68b77ba76cef5f74770097bda527db5c05cf8d781f09815",
       "field": "value",
       "format": "exact",
       "name": "CompletePrograms",
@@ -10,7 +10,7 @@
     },
     {
       "computation": "complete_share",
-      "digest": "9c3425d90f266ec044674bdd8814f24ebcb2ac423ebb78f978f5bf4e0ee354dc",
+      "digest": "7e4bbcb460278ed625ba7beea6153ce7e45c58a528dd4300ba7f56e2cc1f4f0a",
       "field": "value",
       "format": ".1%",
       "name": "CompleteShare",
@@ -18,28 +18,39 @@
     },
     {
       "computation": "mean_coverage",
-      "digest": "025d864ac64eec22e080de4387547417ccbfc2451d509e2dae05e31e04769f60",
+      "digest": "a1ea3da5d2086498232c258e096902707583d898f31db73bb0fa1cdfefae54ac",
       "field": "value",
       "format": ".1%",
       "name": "MeanCoverage",
       "value": "103/114"
     },
     {
+      "computation": "population_rate",
+      "digest": "458279549a9ab4d175f1d55197bcf5a81baa4b997fca55d2f9f57e7488633613",
+      "field": "value",
+      "format": ".2%",
+      "name": "OriginalShare",
+      "value": "1937/1978"
+    },
+    {
       "computation": "retained_programs",
-      "digest": "9cac3ec8b0170d80f2b678b9222cf8bb791695e71fb6f7bf713fa00c58e7ab69",
+      "digest": "e069b2904189506ffdece400af35d7e57731a9b74982f988eaa661e5a7007859",
       "field": "value",
       "format": "exact",
       "name": "RetainedPrograms",
       "value": "19"
     }
   ],
+  "evidence_sha256": "8a44f26ac0ac055021bc6ea8312b2b2dfba1b301e85de620feed82febefa69d8",
   "inputs": {
-    "main.tex": "13e03c0cbf906611c65d820246d3b89d8611c80b3581d804190b48e30b9f155c",
+    "main.tex": "146bb1ae722a9c7fac0b77bb4cb2162606bbacb92d94d99cef85087679811bab",
     "neurips_2023.sty": "eb93f61e73bcf40b1d355da8c464951b513e8f531026f162ac80d51fce921abd",
-    "refs.bib": "af3bd6639b70c8f6a072e18980d172a74730e3b79e02092b0468255fd91ecc6b"
+    "refs.bib": "af3bd6639b70c8f6a072e18980d172a74730e3b79e02092b0468255fd91ecc6b",
+    "similarity.tex": "24635534cd14f6b6754c402387922cd42ed8f8d0b0b875eeb0cc948a3f8aa1cf"
   },
-  "metrics_sha256": "642fc701564ef74a64e4a3292158719ec8006dcb3da678b59dcaac1a741b3522",
-  "pdf_sha256": "539155284842ad44a3d580ae1604befa7a49316d5feade6dce7e222985bdb3d8",
+  "metrics_sha256": "fbde3f9dfab7d9cc3cafdc0c92d8600a90ecf809151fc56ffca1b0804027c415",
+  "pdf_sha256": "880a886b3a15de106cdaecf962d151785cec7f65d953ae6bae32f715c21c1b3a",
   "source": "main.tex",
-  "version": 1
+  "version": 2,
+  "viper_version": "0.7.6b5"
 }
