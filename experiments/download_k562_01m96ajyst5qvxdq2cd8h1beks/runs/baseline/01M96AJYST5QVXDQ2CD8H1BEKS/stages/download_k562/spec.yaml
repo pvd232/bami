@@ -1,0 +1,46 @@
+kind: download
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  atlas:
+    kind: file
+    path: experiments/download_k562_01m96ajyst5qvxdq2cd8h1beks/runs/baseline/01M96AJYST5QVXDQ2CD8H1BEKS/artifacts/download_k562/atlas/k562.h5ad
+    relative_path: k562.h5ad
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+inputs:
+  atlas:
+    kind: http
+    method: GET
+    url: https://ndownloader.figshare.com/files/35773219
+    headers: {}
+    version: figshare-file-35773219
+    credentials: null
+http:
+  kind: builtin
+  id: aria2
+  executables:
+  - executable_id: aria2c
+    command: aria2c
+    sha256: 86d88cbee95351235729d6884bb4ecda465b9ab8b10fe59cc53cbd3d6e412c29
+    bytes: 14584
+policy:
+  allowed_schemes:
+  - https
+  allowed_hosts:
+  - ndownloader.figshare.com
+  allowed_ports:
+  - 443
+  accepted_statuses:
+  - 200
+  max_redirects: 5
+  max_body_bytes: 17179869184
+  timeout_seconds: 21600.0
+  request_scope: probe
+  allow_https_cross_origin_redirects: true
+  inactivity_timeout_seconds: 60

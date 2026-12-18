@@ -1,0 +1,72 @@
+[
+  {
+    "chunks": [
+      128,
+      134
+    ],
+    "codec": null,
+    "fraction": 1.0022,
+    "encode_s": 0.2779,
+    "selection_s": 0.433,
+    "sample_shape": [
+      8192,
+      8563
+    ]
+  },
+  {
+    "chunks": [
+      1,
+      8563
+    ],
+    "codec": null,
+    "fraction": 1.0014,
+    "encode_s": 0.2958,
+    "selection_s": 0.3358,
+    "sample_shape": [
+      8192,
+      8563
+    ]
+  },
+  {
+    "chunks": [
+      1,
+      8563
+    ],
+    "codec": "gzip",
+    "fraction": 0.1733,
+    "encode_s": 2.6921,
+    "selection_s": 0.3736,
+    "sample_shape": [
+      8192,
+      8563
+    ]
+  },
+  {
+    "chunks": [
+      8,
+      8563
+    ],
+    "codec": "gzip",
+    "fraction": 0.1709,
+    "encode_s": 2.8515,
+    "selection_s": 0.6829,
+    "sample_shape": [
+      8192,
+      8563
+    ]
+  },
+  {
+    "chunks": [
+      8,
+      8563
+    ],
+    "codec": "lzf",
+    "fraction": 0.3224,
+    "encode_s": 2.0695,
+    "selection_s": 0.7615,
+    "sample_shape": [
+      8192,
+      8563
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "shape": [
+    310156,
+    8563
+  ],
+  "dtype": "float32",
+  "chunks": [
+    1,
+    8563
+  ],
+  "compression": "gzip",
+  "sha256": "850f9e570e93069cc2337e291114befa7e94b604eae6d3c50809d03e9dd67c97"
+}

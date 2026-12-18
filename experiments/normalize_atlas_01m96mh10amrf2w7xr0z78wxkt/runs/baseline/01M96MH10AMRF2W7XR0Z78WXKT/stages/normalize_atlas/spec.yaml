@@ -1,0 +1,78 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  slim_atlas:
+    kind: file
+    path: experiments/normalize_atlas_01m96mh10amrf2w7xr0z78wxkt/runs/baseline/01M96MH10AMRF2W7XR0Z78WXKT/artifacts/normalize_atlas/slim_atlas/slim_atlas.h5ad
+    relative_path: slim_atlas.h5ad
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+implementation:
+  path: src/bami/data/normalize.py
+  symbol: normalize_atlas
+  sha256: 55838ed478ec52f3f32a6d91404043a8e8ed3378c2de1c969618522d3e34e02e
+  bytes: 5231
+  dependencies:
+  - path: src/bami/data/fast_h5ad.py
+    sha256: d78be5ec64d17204fdc83800392585f2167d78f289ff137485cae5798bde1e98
+    bytes: 19214
+config_type:
+  owner: workspace
+  path: src/bami/data/normalize.py
+  symbol: NormalizeConfig
+  sha256: 55838ed478ec52f3f32a6d91404043a8e8ed3378c2de1c969618522d3e34e02e
+  bytes: 5231
+  definition_sha256: 12bd9473bc35a21c9d5922e52c4be1e70ea8982ed26b11b38928dfeb1667dccd
+  schema_sha256: 0ec23afb2500c69c049176b97c88f0fefec84399c236d8d6ca54300cba3f6b0e
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: stored
+    pointer:
+      sha256: 0e93fc6bba9ac454b34f6e47be752bb9bddfa2f381071cc0331ec78a662dfecf
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: 7340e0aca8092f148322de9aee23cf763dd7b961047a7de69a982da37be803cf
+        path: .viper/pointers/5b19492c7c0e8edf5a6f6216e720a5ed58d1c234ded55a62bf921265865dc19c/download_k562/atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/atlas/k562.h5ad
+    data_role: train
+    materialization: attempt_workspace
+  cell_qc:
+    kind: stored
+    pointer:
+      sha256: 759db22bda294722ec44fbb5a43182cf9943e9d767a9cfcd03b7d3c4881e319e
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: ca7ba60db17fe0213ec8494d72c693b3ad108d3d7c592124b63d443d89a3b495
+        path: .viper/pointers/33271aee878d731ffe68d28345c7e551d8c59df1917e4ff03b854a7285fa9c41/select_cells/cell_qc.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/cell_qc/cell_qc.json
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  target_sum: 10000.0
+  chunk_size: 2014
+  obs_fields:
+  - gene
+  - gene_id
+  - gene_transcript
+  - sgID_AB
+  - mitopercent
+  var_fields:
+  - gene_name

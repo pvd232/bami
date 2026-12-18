@@ -1,0 +1,56 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_programs:
+    kind: file
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/artifacts/fit_control_programs/control_programs/control_programs.npz
+    relative_path: control_programs.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/control_programs.py
+  symbol: fit_ctrl_programs
+  sha256: cb22eb509d609de554fe8768ca6f6bd17385a8f0651a4e1dbb35b138a4b30712
+  bytes: 31423
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/control_programs.py
+  symbol: ControlProgramFitConfig
+  sha256: cb22eb509d609de554fe8768ca6f6bd17385a8f0651a4e1dbb35b138a4b30712
+  bytes: 31423
+  definition_sha256: 667192a7345ec716548bab72a8550b1276331eba4478aac15f4f6f778b3151bb
+  schema_sha256: ed2792d41140a75b4f6e7767d759a1d99f95d8f128cdd7926f096767e1785341
+reuse: verified
+file_access: unrestricted
+inputs:
+  control_expression:
+    kind: future
+    producer_stage_id: prepare_control_expression
+    name: control_expression
+  control_nuisance_variables:
+    kind: future
+    producer_stage_id: prepare_control_nuisance
+    name: control_nuisance_variables
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 10.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1

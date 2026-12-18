@@ -1,0 +1,24 @@
+schema_version: 2
+spec:
+  sha256: 78033ae4c0f640ffa680c338f068e23eaa3ef71b4c057caf3ceed2642545ad14
+  bytes: 5105
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 86ed27145204a27838dfbeb1f4fa1471fd39173be5660210a6fec959b694cb5f
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 019a41b73ab769e43a79e2c39cba54754f421c9e2041e0cda633e5e0c080e07c
+  bytes: 2519
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 03d64bd4b64b1238bd846ed0308fd0a37e560f0c02ed52805a7017f56f82f192
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-12T12:39:42.111914Z'

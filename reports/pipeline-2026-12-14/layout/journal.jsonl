@@ -1,0 +1,25 @@
+{"sequence":1,"state":"allocated","recorded_at":"2026-12-14T15:27:10.360837Z","event":"attempt allocated","details":{}}
+{"sequence":2,"state":"preflighting","recorded_at":"2026-12-14T15:27:11.004210Z","event":"preflight completed and immutable plan located","details":{}}
+{"sequence":3,"state":"running_stage","recorded_at":"2026-12-14T15:27:11.009549Z","event":"stage execution started","details":{"stage_id":"download_k562"}}
+{"sequence":4,"state":"publishing_stage","recorded_at":"2026-12-14T15:28:46.706214Z","event":"stage snapshot publication started","details":{"stage_id":"download_k562"}}
+{"sequence":5,"state":"running_stage","recorded_at":"2026-12-14T15:28:46.743720Z","event":"stage execution started","details":{"stage_id":"download_gears_k562"}}
+{"sequence":6,"state":"publishing_stage","recorded_at":"2026-12-14T15:28:54.163767Z","event":"stage snapshot publication started","details":{"stage_id":"download_gears_k562"}}
+{"sequence":7,"state":"running_stage","recorded_at":"2026-12-14T15:28:54.205560Z","event":"stage execution started","details":{"stage_id":"select_cells"}}
+{"sequence":8,"state":"publishing_stage","recorded_at":"2026-12-14T15:29:22.797029Z","event":"stage snapshot publication started","details":{"stage_id":"select_cells"}}
+{"sequence":9,"state":"running_stage","recorded_at":"2026-12-14T15:29:22.865151Z","event":"stage execution started","details":{"stage_id":"normalize_atlas"}}
+{"sequence":10,"state":"publishing_stage","recorded_at":"2026-12-14T15:31:31.865214Z","event":"stage snapshot publication started","details":{"stage_id":"normalize_atlas"}}
+{"sequence":11,"state":"running_stage","recorded_at":"2026-12-14T15:31:33.185595Z","event":"stage execution started","details":{"stage_id":"select_control_genes"}}
+{"sequence":12,"state":"publishing_stage","recorded_at":"2026-12-14T15:31:47.301907Z","event":"stage snapshot publication started","details":{"stage_id":"select_control_genes"}}
+{"sequence":13,"state":"running_stage","recorded_at":"2026-12-14T15:31:47.383600Z","event":"stage execution started","details":{"stage_id":"select_response_genes"}}
+{"sequence":14,"state":"publishing_stage","recorded_at":"2026-12-14T15:32:15.269658Z","event":"stage snapshot publication started","details":{"stage_id":"select_response_genes"}}
+{"sequence":15,"state":"running_stage","recorded_at":"2026-12-14T15:32:15.320727Z","event":"stage execution started","details":{"stage_id":"prepare_control_expression"}}
+{"sequence":16,"state":"publishing_stage","recorded_at":"2026-12-14T15:32:53.747569Z","event":"stage snapshot publication started","details":{"stage_id":"prepare_control_expression"}}
+{"sequence":17,"state":"running_stage","recorded_at":"2026-12-14T15:32:54.149408Z","event":"stage execution started","details":{"stage_id":"prepare_control_nuisance"}}
+{"sequence":18,"state":"publishing_stage","recorded_at":"2026-12-14T15:33:21.843463Z","event":"stage snapshot publication started","details":{"stage_id":"prepare_control_nuisance"}}
+{"sequence":19,"state":"running_stage","recorded_at":"2026-12-14T15:33:21.897827Z","event":"stage execution started","details":{"stage_id":"fit_control_programs"}}
+{"sequence":20,"state":"publishing_stage","recorded_at":"2026-12-14T15:33:53.217306Z","event":"stage snapshot publication started","details":{"stage_id":"fit_control_programs"}}
+{"sequence":21,"state":"running_stage","recorded_at":"2026-12-14T15:33:53.262987Z","event":"stage execution started","details":{"stage_id":"inspect_control_programs"}}
+{"sequence":22,"state":"publishing_stage","recorded_at":"2026-12-14T15:33:57.927164Z","event":"stage snapshot publication started","details":{"stage_id":"inspect_control_programs"}}
+{"sequence":23,"state":"closing_attempt","recorded_at":"2026-12-14T15:33:57.966648Z","event":"all planned stages completed","details":{}}
+{"sequence":24,"state":"publishing_attempt_files","recorded_at":"2026-12-14T15:33:57.968186Z","event":"attempt evidence publication started","details":{}}
+{"sequence":25,"state":"terminal","recorded_at":"2026-12-14T15:33:57.969568Z","event":"attempt succeeded","details":{}}

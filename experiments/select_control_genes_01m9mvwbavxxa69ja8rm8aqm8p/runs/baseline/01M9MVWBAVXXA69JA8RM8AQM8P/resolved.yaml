@@ -1,0 +1,24 @@
+schema_version: 2
+spec:
+  sha256: 12c61b4fc20eb2bf2ad6b6484efbe20120c3578d3ec0497596715f7a7e8c5fa5
+  bytes: 5070
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: d1a5630d5e1ff1bad7ef85acba18401cb25a0c10468e5d02ce4da6cd97934a72
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: da65a2629410740f54f8e60927943dff18a53a8692eadac527b985b2366dfa17
+  bytes: 2459
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: f28ed7d73f29caf95f6905c76148c6178549ffcf048becae8dd74c4b675cef17
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-12T10:18:16.320391Z'

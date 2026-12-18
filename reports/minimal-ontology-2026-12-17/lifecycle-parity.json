@@ -1,0 +1,25 @@
+{
+  "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+  "binary64_fields": 13846,
+  "byte_identical_streams_sha256": {
+    "measurement.records.jsonl": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970",
+    "reference.jsonl": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef"
+  },
+  "comparisons": 1978,
+  "cross_host_observable_differences": [
+    "receipt.checker"
+  ],
+  "distinct_fresh_owners": 1982,
+  "exact_mismatches": 0,
+  "groups": 64,
+  "installed_checker_sha256": "33f98750788b9064cd7047f3a2f8e4651cdf49d78e7d15f9e9825f44fee9c87f",
+  "observable_sha256": "46614bece182a501ce69786c75262e2cf8218c6849108956a0a8f944aad01968",
+  "receipt_sha256": "80973fe759dca57e81fb70f027e45f89e194b190d24a620a17fd51f6091de6b4",
+  "report": "d66d0c2cb2a36867115f867b45b0ba4c6ffd6c0774085a8fdb1eb0fe3a076dd2",
+  "report_sha256": "45dfbe618c23cbc482fb4a5082d48646a61d4cee43b30d862d76adf9893c13cb",
+  "reversal_links": 41,
+  "same_host_control_report_sha256": "e59c28ecd00bf7743da3cb5bcced22c0485a819aab115a551c16ad11466e8182",
+  "same_host_observable_match": true,
+  "views": 4,
+  "viper_commit": "dcd983aec99d1c6cc334f2ac9158593a69294d05"
+}

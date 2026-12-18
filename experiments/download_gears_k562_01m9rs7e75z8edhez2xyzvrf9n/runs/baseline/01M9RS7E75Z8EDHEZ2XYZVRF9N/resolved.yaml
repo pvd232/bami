@@ -1,0 +1,24 @@
+schema_version: 2
+spec:
+  sha256: 29e8a2f083e22afe0f73a5639dc6b733c7e3c61dfdb9afa7e9966989ac6cd8e5
+  bytes: 6373
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: d356d7aef5406e38952755fabedef587b7972201f6979135deda873463cf2952
+    path: experiments/download_gears_k562_01m9rs7e75z8edhez2xyzvrf9n/runs/baseline/01M9RS7E75Z8EDHEZ2XYZVRF9N/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 73b0940a7ba9cb16387ae66df4c94db1b76a8fea51ea2f91cea2cfb045ac1800
+  bytes: 1165
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a9f3f5f76ad2c1614e28fd1b002f6aea3bb2cbb56fccc8aa7909bb4d04dc9ca5
+    path: experiments/download_gears_k562_01m9rs7e75z8edhez2xyzvrf9n/runs/baseline/01M9RS7E75Z8EDHEZ2XYZVRF9N/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-13T22:44:06.013443Z'

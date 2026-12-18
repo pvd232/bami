@@ -1,0 +1,46 @@
+kind: download
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  gears_archive:
+    kind: file
+    path: experiments/download_gears_k562_01m9rs7e75z8edhez2xyzvrf9n/runs/baseline/01M9RS7E75Z8EDHEZ2XYZVRF9N/artifacts/download_gears_k562/gears_archive/replogle_k562_essential.zip
+    relative_path: replogle_k562_essential.zip
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+inputs:
+  gears_archive:
+    kind: http
+    method: GET
+    url: https://dataverse.harvard.edu/api/access/datafile/7458695
+    headers: {}
+    version: harvard-dataverse-file-7458695
+    credentials: null
+http:
+  kind: builtin
+  id: aria2
+  executables:
+  - executable_id: aria2c
+    command: aria2c
+    sha256: 86d88cbee95351235729d6884bb4ecda465b9ab8b10fe59cc53cbd3d6e412c29
+    bytes: 14584
+policy:
+  allowed_schemes:
+  - https
+  allowed_hosts:
+  - dataverse.harvard.edu
+  allowed_ports:
+  - 443
+  accepted_statuses:
+  - 200
+  max_redirects: 5
+  max_body_bytes: 17179869184
+  timeout_seconds: 21600.0
+  request_scope: probe
+  allow_https_cross_origin_redirects: true
+  inactivity_timeout_seconds: 60

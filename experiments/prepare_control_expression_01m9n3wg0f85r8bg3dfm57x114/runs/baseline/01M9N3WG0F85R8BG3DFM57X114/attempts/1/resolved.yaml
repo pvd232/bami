@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-12T12:38:25.691131Z'
+completed_at: '2026-12-12T12:39:42.048995Z'
+resolved_stages:
+- stage_id: prepare_control_expression
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a41146a276848896fb3e47f167ff6d73e4eeee1bbcd03accfd61a45d0080ffaa
+  resolved_spec:
+    sha256: a974e48bb084dc5185504ef83c301a16091a05bf4c878fbb24111bd500abbd08
+    bytes: 10082
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/stages/prepare_control_expression/resolved.yaml
+invocations:
+- sha256: 78e23eff3001243176bb9e68ba51e05c0221e736064f0c247909b467eb2da503
+  bytes: 1825
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 4e85b45bbc06eee1e188094e7b3196d451292ebe1a5a65e456e303d52e30a3bd
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/attempts/1/invocations/prepare_control_expression.yaml
+  kind: stage_invocation
+journal:
+  sha256: d8aaeb90d356615b8d6fac2824095d6e7f51dbe03f013d20399163eb5a02c876
+  bytes: 1579
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 20dab7d57584e6001cd0485c9b30339d412e5954ee9aa5855c33f5be1d63b4bc
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 20dab7d57584e6001cd0485c9b30339d412e5954ee9aa5855c33f5be1d63b4bc
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/attempts/1/logs/prepare_control_expression.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 20dab7d57584e6001cd0485c9b30339d412e5954ee9aa5855c33f5be1d63b4bc
+    path: experiments/prepare_control_expression_01m9n3wg0f85r8bg3dfm57x114/runs/baseline/01M9N3WG0F85R8BG3DFM57X114/attempts/1/logs/prepare_control_expression.stdout.log
+failure: null

@@ -1,0 +1,54 @@
+{
+  "copies": 23,
+  "different_from_original": [
+    "slim_atlas.h5ad"
+  ],
+  "members": 81,
+  "outputs": {
+    "cell_qc.json": {
+      "bytes": 11931250,
+      "sha256": "e7f2683c5116dd7979433918bc82580cc4b996b2f506dd472fb4e45951ed5efb"
+    },
+    "control_expression.npz": {
+      "bytes": 84611882,
+      "sha256": "fedcb553c21fef4fd3e14f48425fd16eadaad353c6437b24d625fb1249d4926a"
+    },
+    "control_nuisance_variables.npz": {
+      "bytes": 1049370,
+      "sha256": "dc525d1a378147b310ca1b109be0cf11584540cbd9312cd95868a3c7796884b4"
+    },
+    "control_panel.json": {
+      "bytes": 92704,
+      "sha256": "e4ef3485ff9a876c37a4083dc00353b8e6e7a109e7cbe1c67e0a2bf1b8869a1b"
+    },
+    "control_program_diagnostics.csv": {
+      "bytes": 2163,
+      "sha256": "642819820299e9320dbfe8b987f9b9deb07ba8e9fc24de566dccdcab49422951"
+    },
+    "control_programs.npz": {
+      "bytes": 4863170,
+      "sha256": "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf"
+    },
+    "k562.h5ad": {
+      "bytes": 10661879995,
+      "sha256": "3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee"
+    },
+    "replogle_k562_essential.zip": {
+      "bytes": 669703049,
+      "sha256": "e769c89aa876061fdb3ac02a8de274f19a741a4f95decf14a52fd621d1eea319"
+    },
+    "response_panel.json": {
+      "bytes": 232061,
+      "sha256": "af72d6fd9e57dd4f2a5ddc74818df90ba1ffa1f31419b9763fc4cdbe412c0474"
+    },
+    "slim_atlas.h5ad": {
+      "bytes": 1836513182,
+      "sha256": "9c4122526e50c8f2689275e85295a3392d02eb060d9658e65e1dcceaf2a4be33"
+    }
+  },
+  "readback": {
+    "control_program_diagnostics.csv": "642819820299e9320dbfe8b987f9b9deb07ba8e9fc24de566dccdcab49422951",
+    "control_programs.npz": "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf"
+  },
+  "run_id": "01M9TJMCVBG8K0FAWF0AAE3MRC"
+}

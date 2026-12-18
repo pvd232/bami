@@ -1,0 +1,322 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-14T15:13:28.397300Z'
+completed_at: '2026-12-14T15:22:26.753544Z'
+resolved_stages:
+- stage_id: download_k562
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: e25c7b4aaee80d2346bfad98ff6b26e4d035f52a2296882bd33d0cc97c9bd094
+  resolved_spec:
+    sha256: 71ba28a6861f602b0b2ac8b3bcd7b4b682fef649f07c73ae4ad9810f3f8fd1a6
+    bytes: 9281
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/download_k562/resolved.yaml
+- stage_id: download_gears_k562
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: b7dfa5a9134bc50442d9451e33b7fbdda7cbdd85770c73a45442b7fbfe87bc73
+  resolved_spec:
+    sha256: 21ad0f00df0aecefedbd53bdc150c157601a019b9b9949ca5c120ae13be2ab0a
+    bytes: 9519
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/download_gears_k562/resolved.yaml
+- stage_id: select_cells
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: ddaf60c015b6e86b73497c642635a3119cb57137f2aa208a5bf68575e4b90576
+  resolved_spec:
+    sha256: 0b9744bc797478dc8f174259d2c6a23c957be361f61e1d88603e2965d57cb315
+    bytes: 11620
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/select_cells/resolved.yaml
+- stage_id: normalize_atlas
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 6156a638e684baac9feddc4526d87eec2d484e1a0e227187f8193c72f312efb5
+  resolved_spec:
+    sha256: b5f8649dc815d7699e291388a715c390abbdc6f51a1df6282e88478f63295efc
+    bytes: 12193
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/normalize_atlas/resolved.yaml
+- stage_id: select_control_genes
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 1fc8ab4026038d8e539b6faba9f51008b759b3f8b2f26d550efcc1ef1be70b48
+  resolved_spec:
+    sha256: bfd60506b0220c8072c06e02b1ec736dc6f7e20307b4555133a62694a10803c9
+    bytes: 12834
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/select_control_genes/resolved.yaml
+- stage_id: select_response_genes
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: e8d10e8aae0cfa55818d2503da58a7d161764d118a251430bc2dc559f6830e92
+  resolved_spec:
+    sha256: 65d2fe57917d0b87646713494e13a0d48c37b9463a3fd12f98d81af94cdcdff9
+    bytes: 12249
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/select_response_genes/resolved.yaml
+- stage_id: prepare_control_expression
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 63c9114346b3c339b5790313770a8ad22724298cfa6d4b4230f8effcb2d6665f
+  resolved_spec:
+    sha256: 5b652b3021d79f694bd63d83de5555ad9645fb96b9f6061a729aef655c10c030
+    bytes: 12304
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/prepare_control_expression/resolved.yaml
+- stage_id: prepare_control_nuisance
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 699906b3e7fca5774cd9e1c9fefc1dc1863ac8f728bb48ee66a222d20f11ea64
+  resolved_spec:
+    sha256: 3ab7cc4097247ab364e0843e5e9508e86dfdc8125ab3f8a0c4301aa327a71d86
+    bytes: 12668
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/prepare_control_nuisance/resolved.yaml
+- stage_id: fit_control_programs
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: ca8657986121d5a6d196dde830a9a56bf901f7e90275fa46f87b26ca2414d2cf
+  resolved_spec:
+    sha256: 55cb8eb59cf755da22f36b1b382de18e97f05f6d0d6ad455fbddfcc2e9bb5746
+    bytes: 12349
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/fit_control_programs/resolved.yaml
+- stage_id: inspect_control_programs
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9cfd690146598fe127a1d4d5913ad74ec878c5102f2e9dc5752e701c1eeeb942
+  resolved_spec:
+    sha256: 6fcd01431a0920155e2fa3fd52884b02c4b64ad31eaa85791d5196fcc101c1c7
+    bytes: 12321
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/stages/inspect_control_programs/resolved.yaml
+invocations:
+- sha256: d18c833c14a56462ce544f499a92556f06d882939d96af51568144f7147a3c61
+  bytes: 1491
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 384c266c2f3e446ee96936c1351a2dcc9992e41061ce965d707f03529b320486
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/select_cells.yaml
+  kind: stage_invocation
+- sha256: 53a6163eb66ce095abc16b31c8b2d5aabfe6ea45669df5886c13c7e2648c7baf
+  bytes: 1651
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 75e8f365f14487546f2b3bb98c463f0cd64039cde857450c24333c2eb3ddf638
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/normalize_atlas.yaml
+  kind: stage_invocation
+- sha256: d7e7302c89fd9b0b916966c0d04c260965d8e0dff4df5c68a5120833ec730449
+  bytes: 2069
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: eba0425aae6dd1c5c85a72cf8016dc2635d5974a5c193cc59260c4da40a61162
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/select_control_genes.yaml
+  kind: stage_invocation
+- sha256: 339bc9579c2de3f4e81ef405d3e59a1aa93693231350298323ef17e346ce5a60
+  bytes: 1569
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 5c1a352c12c0f5816e043534a4e1680c364c918de01567b809b7de243072b32e
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/select_response_genes.yaml
+  kind: stage_invocation
+- sha256: d45973393ea5f7965b1ab14a0a16d523063e0c3b7628d0b4d021443810914201
+  bytes: 1868
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: bba22d8321cbb2d9cf04c7d1a1dd556681679cbe21f52d4122ac8edc57a80041
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/prepare_control_expression.yaml
+  kind: stage_invocation
+- sha256: 5820a5009621a41b9a3f858ed372eaf808752290af300c99231d76dba0668d63
+  bytes: 1914
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 3c6fc16496413f6282aebc3fa9a5621143e40e952220317f627193f675cd8387
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/prepare_control_nuisance.yaml
+  kind: stage_invocation
+- sha256: 18b0e9566dbef7a66882cb6f62ad276ebbf320b3fd224b3e6b209c3eeac8d741
+  bytes: 1573
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 655c58418ac7c409dcc9d3140bd7dde19972e92bbfa0aa379698198dc5da7193
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/fit_control_programs.yaml
+  kind: stage_invocation
+- sha256: 5fcbc758d1fd7b05e29328dc7c5d3909f6cdf5de50a9b4bede0251880065ab02
+  bytes: 1544
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9be46eb414611cf5f0aa83599aabced30d4bc0d9528cc9f119eac88f41e79aec
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/invocations/inspect_control_programs.yaml
+  kind: stage_invocation
+journal:
+  sha256: e9bc033b7d810869def97ffbe702aac98fa0639320a468c9f72d8758d086bcb3
+  bytes: 4590
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: 5d02b9d2545862b7fda0305265e013736a5f2957dbb715443949f6043aceb51b
+  bytes: 558
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/fit_control_programs.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/fit_control_programs.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/inspect_control_programs.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/inspect_control_programs.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/normalize_atlas.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/normalize_atlas.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/prepare_control_expression.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/prepare_control_expression.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/prepare_control_nuisance.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/prepare_control_nuisance.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_cells.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_cells.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_control_genes.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_control_genes.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_response_genes.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9632df5d8cfb73e51c84f5071bb2733b2bb45a290bbc4579f99d1085fc7a94c6
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/attempts/1/logs/select_response_genes.stdout.log
+failure: null

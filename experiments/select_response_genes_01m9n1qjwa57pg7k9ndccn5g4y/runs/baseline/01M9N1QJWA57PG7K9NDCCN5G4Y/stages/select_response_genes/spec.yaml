@@ -1,0 +1,70 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  response_panel:
+    kind: file
+    path: experiments/select_response_genes_01m9n1qjwa57pg7k9ndccn5g4y/runs/baseline/01M9N1QJWA57PG7K9NDCCN5G4Y/artifacts/select_response_genes/response_panel/response_panel.json
+    relative_path: response_panel.json
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+implementation:
+  path: src/bami/data/gene_panels.py
+  symbol: select_response_genes
+  sha256: c5bdb90bec81d13f2ffed0e1ed1a164179175a56289701b929ba98c4918090b1
+  bytes: 7336
+  dependencies:
+  - path: src/bami/data/fast_h5ad.py
+    sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+config_type:
+  owner: workspace
+  path: src/bami/data/gene_panels.py
+  symbol: ResponsePanelConfig
+  sha256: c5bdb90bec81d13f2ffed0e1ed1a164179175a56289701b929ba98c4918090b1
+  bytes: 7336
+  definition_sha256: 52b51fe3198befd3147987cf9c5f921f03b455fb2a0e7935eec67c91ba71ac8e
+  schema_sha256: 157a90bc51ad87c7028c57bdfc2d6d5117d74f9f1c91528064ad72966960c0ff
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: stored
+    pointer:
+      sha256: 0e93fc6bba9ac454b34f6e47be752bb9bddfa2f381071cc0331ec78a662dfecf
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: 7340e0aca8092f148322de9aee23cf763dd7b961047a7de69a982da37be803cf
+        path: .viper/pointers/5b19492c7c0e8edf5a6f6216e720a5ed58d1c234ded55a62bf921265865dc19c/download_k562/atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/atlas/k562.h5ad
+    data_role: train
+    materialization: attempt_workspace
+  gears_archive:
+    kind: stored
+    pointer:
+      sha256: bb8aed8da10cf0d746e5b61090cd17b52a5a5ca627d6916d299743f204514191
+      bytes: 529
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: 0ce0ced7215c78ed658baf0dde90799f62e7da9a1fa3aa9c0d3578af18eeaa27
+        path: .viper/pointers/b97612332794f5b07e0ae8d84cd12c5e7ac6a89e104c69d7adb54ba321183f44/download_gears_k562/gears_archive.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/gears_archive/replogle_k562_essential.zip
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  archive_member: replogle_k562_essential/perturb_processed.h5ad
+  expected_gene_count: 5000

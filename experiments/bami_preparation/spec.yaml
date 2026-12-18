@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: bami_preparation
+factors: []
+variant_ids:
+- baseline
+replicates:
+- replicate_id: seed_9
+  seed: 9
+metrics: []

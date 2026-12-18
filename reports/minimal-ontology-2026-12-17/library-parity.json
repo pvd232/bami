@@ -1,0 +1,434 @@
+[
+  {
+    "archive_lock": "sha256:c3b830ff07540ea3dd4d324b0358ec65da9c91420db5c9dbc19e75b05be3d588",
+    "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+    "cross_host_differences": [
+      "receipt.checker"
+    ],
+    "fresh_owners": 1982,
+    "observable_sha256": "46614bece182a501ce69786c75262e2cf8218c6849108956a0a8f944aad01968",
+    "open_declarations": 137,
+    "raw_report_sha256": "51a2684ca4a835354538b2c7b89b2b4f2126316159b99ec39684c43266c6428f",
+    "receipt": {
+      "archive": "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99",
+      "checker": "33f98750788b9064cd7047f3a2f8e4651cdf49d78e7d15f9e9825f44fee9c87f",
+      "comparisons": 1978,
+      "csv_sign_differences": 0,
+      "csv_word_differences": {
+        "a_r_a_s": 1659,
+        "a_r_b_s": 1876,
+        "b_r_a_s": 1887,
+        "b_r_b_s": 1642,
+        "same": 1555,
+        "same_minus_swapped": 1956,
+        "swapped": 1832
+      },
+      "csv_worst": {
+        "a_r_a_s": {
+          "key": [
+            8,
+            20,
+            3,
+            12
+          ],
+          "maximum": 3.3306690738754696e-15
+        },
+        "a_r_b_s": {
+          "key": [
+            7,
+            21,
+            1,
+            2
+          ],
+          "maximum": 3.885780586188048e-15
+        },
+        "b_r_a_s": {
+          "key": [
+            13,
+            19,
+            3,
+            6
+          ],
+          "maximum": 3.4416913763379853e-15
+        },
+        "b_r_b_s": {
+          "key": [
+            19,
+            27,
+            1,
+            12
+          ],
+          "maximum": 3.774758283725532e-15
+        },
+        "same": {
+          "key": [
+            20,
+            27,
+            1,
+            12
+          ],
+          "maximum": 2.55351295663786e-15
+        },
+        "same_minus_swapped": {
+          "key": [
+            8,
+            13,
+            2,
+            11
+          ],
+          "maximum": 3.552713678800501e-15
+        },
+        "swapped": {
+          "key": [
+            7,
+            19,
+            1,
+            6
+          ],
+          "maximum": 2.1094237467877974e-15
+        }
+      },
+      "diagnostic": "92e932308b6b25a54b1b266fede46dc11279ee51b8c726aa626c351c00a1ff58",
+      "exact_mismatches": 0,
+      "execution": "542c00d3475207131e23767677bb02e28e1e9c08085ae979e70dadc5e750c77c",
+      "fields": 13846,
+      "groups": 64,
+      "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+      "ranks": 1978,
+      "reference": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+      "report": "c45e1f8676ea34ad624af8e6fd468fd122c0e723fa64f771c878762e9f54ddde",
+      "signs": 1978,
+      "verification": "7f6a3b1f948dbb9d7c7541305fa3107e60b94b588f8b56695e4eec2c865d7e4f",
+      "worker": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
+    },
+    "reversal_links": 41,
+    "same_host_control_sha256": "e59c28ecd00bf7743da3cb5bcced22c0485a819aab115a551c16ad11466e8182",
+    "views": 4,
+    "viper_commit": "f55402cb29306e5496b475fee668b67714930aa0"
+  },
+  {
+    "archive_lock": "sha256:010eac6bf273cf966de36d0c0e76f1cb3b7364654938c74a925b0208f781bc32",
+    "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+    "cross_host_differences": [
+      "receipt.checker"
+    ],
+    "fresh_owners": 1982,
+    "observable_sha256": "46614bece182a501ce69786c75262e2cf8218c6849108956a0a8f944aad01968",
+    "open_declarations": 76,
+    "raw_report_sha256": "9ee3e72d745f74997249961f8188c9cd2cf928c85bc929fded5afa697f0004a6",
+    "receipt": {
+      "archive": "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99",
+      "checker": "33f98750788b9064cd7047f3a2f8e4651cdf49d78e7d15f9e9825f44fee9c87f",
+      "comparisons": 1978,
+      "csv_sign_differences": 0,
+      "csv_word_differences": {
+        "a_r_a_s": 1659,
+        "a_r_b_s": 1876,
+        "b_r_a_s": 1887,
+        "b_r_b_s": 1642,
+        "same": 1555,
+        "same_minus_swapped": 1956,
+        "swapped": 1832
+      },
+      "csv_worst": {
+        "a_r_a_s": {
+          "key": [
+            8,
+            20,
+            3,
+            12
+          ],
+          "maximum": 3.3306690738754696e-15
+        },
+        "a_r_b_s": {
+          "key": [
+            7,
+            21,
+            1,
+            2
+          ],
+          "maximum": 3.885780586188048e-15
+        },
+        "b_r_a_s": {
+          "key": [
+            13,
+            19,
+            3,
+            6
+          ],
+          "maximum": 3.4416913763379853e-15
+        },
+        "b_r_b_s": {
+          "key": [
+            19,
+            27,
+            1,
+            12
+          ],
+          "maximum": 3.774758283725532e-15
+        },
+        "same": {
+          "key": [
+            20,
+            27,
+            1,
+            12
+          ],
+          "maximum": 2.55351295663786e-15
+        },
+        "same_minus_swapped": {
+          "key": [
+            8,
+            13,
+            2,
+            11
+          ],
+          "maximum": 3.552713678800501e-15
+        },
+        "swapped": {
+          "key": [
+            7,
+            19,
+            1,
+            6
+          ],
+          "maximum": 2.1094237467877974e-15
+        }
+      },
+      "diagnostic": "287b88d086fd8256637788dd2fbebf5381644adfa51cbd5082ff5791a2f50822",
+      "exact_mismatches": 0,
+      "execution": "2caf0559f26b856c6cd5824083107fbd96d41a6cd07ead72c40173a332bff8f9",
+      "fields": 13846,
+      "groups": 64,
+      "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+      "ranks": 1978,
+      "reference": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+      "report": "693a36bc1a43d3c5bc9dc15834dabad340d318a1791308d54b7f63b75ef67543",
+      "signs": 1978,
+      "verification": "bc5dadbb0fdea26711bcaeacc6cf58820868da395dea5408dc1840deba5c3480",
+      "worker": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
+    },
+    "reversal_links": 41,
+    "same_host_control_sha256": "e59c28ecd00bf7743da3cb5bcced22c0485a819aab115a551c16ad11466e8182",
+    "views": 4,
+    "viper_commit": "38458c72b8c24483179bb4b057ce9228fa4cc6da"
+  },
+  {
+    "archive_lock": "sha256:8e5cd8bbe0a94e02945782a302ef4b6f0da3f87cf8a71cac81f9ad3014390789",
+    "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+    "cross_host_differences": [
+      "receipt.checker"
+    ],
+    "fresh_owners": 1982,
+    "observable_sha256": "46614bece182a501ce69786c75262e2cf8218c6849108956a0a8f944aad01968",
+    "open_declarations": 34,
+    "raw_report_sha256": "68fac11a1693f314d67e444e904ad8e184fa485335fab2a2e0720653927f7a6c",
+    "receipt": {
+      "archive": "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99",
+      "checker": "33f98750788b9064cd7047f3a2f8e4651cdf49d78e7d15f9e9825f44fee9c87f",
+      "comparisons": 1978,
+      "csv_sign_differences": 0,
+      "csv_word_differences": {
+        "a_r_a_s": 1659,
+        "a_r_b_s": 1876,
+        "b_r_a_s": 1887,
+        "b_r_b_s": 1642,
+        "same": 1555,
+        "same_minus_swapped": 1956,
+        "swapped": 1832
+      },
+      "csv_worst": {
+        "a_r_a_s": {
+          "key": [
+            8,
+            20,
+            3,
+            12
+          ],
+          "maximum": 3.3306690738754696e-15
+        },
+        "a_r_b_s": {
+          "key": [
+            7,
+            21,
+            1,
+            2
+          ],
+          "maximum": 3.885780586188048e-15
+        },
+        "b_r_a_s": {
+          "key": [
+            13,
+            19,
+            3,
+            6
+          ],
+          "maximum": 3.4416913763379853e-15
+        },
+        "b_r_b_s": {
+          "key": [
+            19,
+            27,
+            1,
+            12
+          ],
+          "maximum": 3.774758283725532e-15
+        },
+        "same": {
+          "key": [
+            20,
+            27,
+            1,
+            12
+          ],
+          "maximum": 2.55351295663786e-15
+        },
+        "same_minus_swapped": {
+          "key": [
+            8,
+            13,
+            2,
+            11
+          ],
+          "maximum": 3.552713678800501e-15
+        },
+        "swapped": {
+          "key": [
+            7,
+            19,
+            1,
+            6
+          ],
+          "maximum": 2.1094237467877974e-15
+        }
+      },
+      "diagnostic": "b79f6c50187c950cb052936e8c6d4901e2fb662c7f19b52b06e532e887e77bb3",
+      "exact_mismatches": 0,
+      "execution": "d6d87cee724c80db12b59d30dffd82c676d9749778479e50c3ae573c7ce1b41a",
+      "fields": 13846,
+      "groups": 64,
+      "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+      "ranks": 1978,
+      "reference": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+      "report": "119fd38e3befbaecc0bd322ab9157a7c740214d98bdddc00f192ea42a8f6d959",
+      "signs": 1978,
+      "verification": "4838e2d9bf1df148dfd4880233c2d4c1d9e80ffcce9def61192aecabdb002a59",
+      "worker": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
+    },
+    "reversal_links": 41,
+    "same_host_control_sha256": "e59c28ecd00bf7743da3cb5bcced22c0485a819aab115a551c16ad11466e8182",
+    "views": 4,
+    "viper_commit": "b3857decdcfcfd0996041f05e41834588cd8f355"
+  },
+  {
+    "archive_lock": "sha256:b7ce92ec08839cbc035d186f0ac493260721848052f3e8e563cde6d635750593",
+    "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+    "cross_host_differences": [
+      "receipt.checker"
+    ],
+    "fresh_owners": 1982,
+    "observable_sha256": "46614bece182a501ce69786c75262e2cf8218c6849108956a0a8f944aad01968",
+    "open_declarations": 0,
+    "prior_graph_replay": {
+      "finalreport": "45dfbe618c23cbc482fb4a5082d48646a61d4cee43b30d862d76adf9893c13cb",
+      "report3": "68fac11a1693f314d67e444e904ad8e184fa485335fab2a2e0720653927f7a6c"
+    },
+    "raw_report_sha256": "8b821b16a3ba6e860ff3fc33394c89297c8ed7d056a7ff24c4a4e41204cb5c01",
+    "receipt": {
+      "archive": "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99",
+      "checker": "33f98750788b9064cd7047f3a2f8e4651cdf49d78e7d15f9e9825f44fee9c87f",
+      "comparisons": 1978,
+      "csv_sign_differences": 0,
+      "csv_word_differences": {
+        "a_r_a_s": 1659,
+        "a_r_b_s": 1876,
+        "b_r_a_s": 1887,
+        "b_r_b_s": 1642,
+        "same": 1555,
+        "same_minus_swapped": 1956,
+        "swapped": 1832
+      },
+      "csv_worst": {
+        "a_r_a_s": {
+          "key": [
+            8,
+            20,
+            3,
+            12
+          ],
+          "maximum": 3.3306690738754696e-15
+        },
+        "a_r_b_s": {
+          "key": [
+            7,
+            21,
+            1,
+            2
+          ],
+          "maximum": 3.885780586188048e-15
+        },
+        "b_r_a_s": {
+          "key": [
+            13,
+            19,
+            3,
+            6
+          ],
+          "maximum": 3.4416913763379853e-15
+        },
+        "b_r_b_s": {
+          "key": [
+            19,
+            27,
+            1,
+            12
+          ],
+          "maximum": 3.774758283725532e-15
+        },
+        "same": {
+          "key": [
+            20,
+            27,
+            1,
+            12
+          ],
+          "maximum": 2.55351295663786e-15
+        },
+        "same_minus_swapped": {
+          "key": [
+            8,
+            13,
+            2,
+            11
+          ],
+          "maximum": 3.552713678800501e-15
+        },
+        "swapped": {
+          "key": [
+            7,
+            19,
+            1,
+            6
+          ],
+          "maximum": 2.1094237467877974e-15
+        }
+      },
+      "diagnostic": "c336b0b05020fd4ab233ce701ad3dc5ccc20c0479b31acaada2f13d8a40de31b",
+      "exact_mismatches": 0,
+      "execution": "37fddd387d9f324efa67ba395649d4e908911f1c2a60ed29fc57324d59d55618",
+      "fields": 13846,
+      "groups": 64,
+      "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+      "ranks": 1978,
+      "reference": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+      "report": "b6c5556d8909ece7194346425956aded39e59e2cdd604b824111e7c5c9435c9e",
+      "signs": 1978,
+      "verification": "28b11b8d0e135ac77f32c1cb983e6e1dccf3397cc1760aca6765448986c601c3",
+      "worker": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
+    },
+    "reversal_links": 41,
+    "same_host_control_sha256": "e59c28ecd00bf7743da3cb5bcced22c0485a819aab115a551c16ad11466e8182",
+    "views": 4,
+    "viper_commit": "6025b7078906875da17c8e00ef79f7bb06986df1"
+  }
+]

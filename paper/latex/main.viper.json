@@ -1,0 +1,45 @@
+{
+  "bindings": [
+    {
+      "computation": "complete_programs",
+      "digest": "57b8a63e9760f650f9101c020e349428b1a278188ba0815d5147becbcd7f39ee",
+      "field": "value",
+      "format": "exact",
+      "name": "CompletePrograms",
+      "value": "6"
+    },
+    {
+      "computation": "complete_share",
+      "digest": "9c3425d90f266ec044674bdd8814f24ebcb2ac423ebb78f978f5bf4e0ee354dc",
+      "field": "value",
+      "format": ".1%",
+      "name": "CompleteShare",
+      "value": "6/19"
+    },
+    {
+      "computation": "mean_coverage",
+      "digest": "025d864ac64eec22e080de4387547417ccbfc2451d509e2dae05e31e04769f60",
+      "field": "value",
+      "format": ".1%",
+      "name": "MeanCoverage",
+      "value": "103/114"
+    },
+    {
+      "computation": "retained_programs",
+      "digest": "9cac3ec8b0170d80f2b678b9222cf8bb791695e71fb6f7bf713fa00c58e7ab69",
+      "field": "value",
+      "format": "exact",
+      "name": "RetainedPrograms",
+      "value": "19"
+    }
+  ],
+  "inputs": {
+    "main.tex": "13e03c0cbf906611c65d820246d3b89d8611c80b3581d804190b48e30b9f155c",
+    "neurips_2023.sty": "eb93f61e73bcf40b1d355da8c464951b513e8f531026f162ac80d51fce921abd",
+    "refs.bib": "af3bd6639b70c8f6a072e18980d172a74730e3b79e02092b0468255fd91ecc6b"
+  },
+  "metrics_sha256": "642fc701564ef74a64e4a3292158719ec8006dcb3da678b59dcaac1a741b3522",
+  "pdf_sha256": "539155284842ad44a3d580ae1604befa7a49316d5feade6dce7e222985bdb3d8",
+  "source": "main.tex",
+  "version": 1
+}

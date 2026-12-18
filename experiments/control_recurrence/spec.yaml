@@ -1,0 +1,146 @@
+schema_version: 2
+experiment_id: control_recurrence
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - seed_0
+  - 0
+metrics:
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - total
+    - excluded
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.remaining
+      specification_sha256: ee34b91c75376fe9f43c2f9c7628cb4ff1b6b4363af1740900b0c734324f8166
+      plan: 67fd8c7bc234105e24e56d867c06de5678373d97952cafd7b8624d9e5ec6ad7a
+  metric_id: complete_programs
+  implementation:
+    path: src/bami/diagnostics/restart_coverage.py
+    symbol: complete_programs
+    sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+    bytes: 4827
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - kept
+    - total
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.PopulationRate.rate
+      specification_sha256: 92c492af09bc4d94bad15fae34bb6c9d209d60b3237bba52e74c78cf6ac3e36a
+      plan: 6a5a5b50098cafb15ec690c4fad3e04466b0a29b76d5a64b56a20c3969809554
+  metric_id: complete_share
+  implementation:
+    path: src/bami/diagnostics/restart_coverage.py
+    symbol: complete_share
+    sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+    bytes: 4827
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - observed
+    - programs
+    - restarts
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.meanCoverage
+      specification_sha256: 525acbaa460729eadce44c0b3d288fce3007c17b2a3b469f9a80ae7e12296170
+      plan: f73687cc55648b867ef0dfacba110697122407ccb2745206055fa66b6f1e04f2
+  metric_id: mean_coverage
+  implementation:
+    path: src/bami/diagnostics/restart_coverage.py
+    symbol: mean_coverage
+    sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+    bytes: 4827
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - total
+    - excluded
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.remaining
+      specification_sha256: ee34b91c75376fe9f43c2f9c7628cb4ff1b6b4363af1740900b0c734324f8166
+      plan: 96c9a8b9152ffff7f3729998fd5a78881d12843984763a8546e6c5530220c484
+  metric_id: retained_programs
+  implementation:
+    path: src/bami/diagnostics/restart_coverage.py
+    symbol: retained_programs
+    sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+    bytes: 4827
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null

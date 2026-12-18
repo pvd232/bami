@@ -1,0 +1,128 @@
+{
+  "archive_sha256": "246412def3b8232d23b9d80640a63864bc272bc60af25a52e4b3cca20ba94013",
+  "baseline_report_sha256": "736cd5dcc64808368b1bebff624b5d42017f398da41d9bcb7a4c457a8cdc2959",
+  "comparisons": 1978,
+  "distinct_fresh_owners": 1982,
+  "files_sha256": {
+    "measurement.records.jsonl": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970",
+    "receipt.json": "11b91fd0cc316f725226dd0577745c087f868fe4fc0c4887c1c3fdc374238b0f",
+    "reference.jsonl": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+    "report.html": "446bbb86e5156240eae47cce654ce36e8d218088a479c4165fb04f5b48c870dd",
+    "report.json": "ff3ce06a12e97b01ca8dc723e9ba26014be01464f07b31bd38478e02c8c9e688"
+  },
+  "groups": 64,
+  "most_reversals": {
+    "eligible": 36,
+    "name": "7/21",
+    "reversals": 9
+  },
+  "observable_sha256": "e45754d0443dc38714e30883ac09277eb59addee0fb5cd757df21d882e03a0d1",
+  "overall": {
+    "eligible": 1978,
+    "reversals": 41,
+    "ties": 0
+  },
+  "pairs_with_reversals": 15,
+  "receipt": {
+    "archive": "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99",
+    "checker": "cdadc795119de2e8f20ecf87050532fb886c8383a1a2fbe49718afc9bb4de114",
+    "comparisons": 1978,
+    "csv_sign_differences": 0,
+    "csv_word_differences": {
+      "a_r_a_s": 1659,
+      "a_r_b_s": 1876,
+      "b_r_a_s": 1887,
+      "b_r_b_s": 1642,
+      "same": 1555,
+      "same_minus_swapped": 1956,
+      "swapped": 1832
+    },
+    "csv_worst": {
+      "a_r_a_s": {
+        "key": [
+          8,
+          20,
+          3,
+          12
+        ],
+        "maximum": 3.3306690738754696e-15
+      },
+      "a_r_b_s": {
+        "key": [
+          7,
+          21,
+          1,
+          2
+        ],
+        "maximum": 3.885780586188048e-15
+      },
+      "b_r_a_s": {
+        "key": [
+          13,
+          19,
+          3,
+          6
+        ],
+        "maximum": 3.4416913763379853e-15
+      },
+      "b_r_b_s": {
+        "key": [
+          19,
+          27,
+          1,
+          12
+        ],
+        "maximum": 3.774758283725532e-15
+      },
+      "same": {
+        "key": [
+          20,
+          27,
+          1,
+          12
+        ],
+        "maximum": 2.55351295663786e-15
+      },
+      "same_minus_swapped": {
+        "key": [
+          8,
+          13,
+          2,
+          11
+        ],
+        "maximum": 3.552713678800501e-15
+      },
+      "swapped": {
+        "key": [
+          7,
+          19,
+          1,
+          6
+        ],
+        "maximum": 2.1094237467877974e-15
+      }
+    },
+    "diagnostic": "2a2d9d05589ceae29ba084b644c879a08f869a2e63117ebd380e2b93ec45f249",
+    "exact_mismatches": 0,
+    "execution": "cdb59795322da2b01ab9dbf8ff18c5c6bb79461acfe7bf9586c2a1cf53c62277",
+    "fields": 13846,
+    "groups": 64,
+    "panel": "2a5e2e0f017385bc39a9a3b5fa762c91b2a403cfb1732e2e8a1de4e63417efa2",
+    "ranks": 1978,
+    "reference": "46a659d3e09619824778f191056d1a5687266088ec81c833dd0ec2b2593e46ef",
+    "report": "4d40ec62b88bd875bf42efcb2d4ff8eafe15d75cb7b19c5d79995a334c85a2b1",
+    "signs": 1978,
+    "verification": "a6fd6e64d72f629fbe8baddb7d86145090d2f81b968e0eec9e965ce731b0992a",
+    "worker": "31f50f8532d72f2368e58f8eb6e6d7045067d87ba211cdbe9ac192b22964c970"
+  },
+  "report": "4d40ec62b88bd875bf42efcb2d4ff8eafe15d75cb7b19c5d79995a334c85a2b1",
+  "reversal_links": 41,
+  "verified_with": {
+    "architecture": "arm64",
+    "bami": "61c72156b7efd84a501a1e3071d259900623c7e4",
+    "python": "3.14.6",
+    "system": "Darwin",
+    "viper": "90269f04df710dcc93586ca64f986bc494def372"
+  },
+  "views": 4
+}

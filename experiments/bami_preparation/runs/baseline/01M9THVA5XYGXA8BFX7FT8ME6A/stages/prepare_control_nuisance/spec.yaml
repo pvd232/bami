@@ -1,0 +1,51 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_nuisance_variables:
+    kind: file
+    path: experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/artifacts/prepare_control_nuisance/control_nuisance_variables/control_nuisance_variables.npz
+    relative_path: control_nuisance_variables.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/control_nuisance.py
+  symbol: prepare_control_nuisance
+  sha256: a6ee49411fd055b1edfc209efad6263957013978e6ff6a122f63a4eaa44832a1
+  bytes: 3845
+  dependencies:
+  - path: src/bami/data/atlas.py
+    sha256: 69207296f033cbef6ab767100cfcff001984932e660976eef9ccd35535b78760
+    bytes: 955
+  - path: src/bami/data/fast_h5ad.py
+    sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: verified
+file_access: unrestricted
+inputs:
+  slim_atlas:
+    kind: future
+    producer_stage_id: normalize_atlas
+    name: slim_atlas
+  control_expression:
+    kind: future
+    producer_stage_id: prepare_control_expression
+    name: control_expression
+  immediate_early_genes:
+    kind: external
+    source:
+      kind: local
+      path: config/immediate_early_genes.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2

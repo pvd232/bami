@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-12T10:17:40.254276Z'
+completed_at: '2026-12-12T10:18:16.246387Z'
+resolved_stages:
+- stage_id: select_control_genes
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a3997ac0e09b34d144a138f81d6fc2a082710c22848aa2b9e2cfdc165b64cebe
+  resolved_spec:
+    sha256: 94e1e7e698a04eabd8f03971e5c985a8f2502e59a978fb17b2a375befcccd5fa
+    bytes: 10250
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/stages/select_control_genes/resolved.yaml
+invocations:
+- sha256: 075db4bfe0be44e4ec6a9d89c66ff451efbc14b1653e57cf0076b3d6c5e15024
+  bytes: 1708
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 8553dc843201c5ef55e926705cf5a10186a2a18684c84637ab9fa30b111ee2a8
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/attempts/1/invocations/select_control_genes.yaml
+  kind: stage_invocation
+journal:
+  sha256: cd3030362f2bfdc1e2610bce44ebe5efa164fdd5e93f04ecf46dc0be0c299fc8
+  bytes: 1561
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9f6b13318a9895bda910de2e60f5bcfdd0d50e491a10a297b22cd4074f74fe9a
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9f6b13318a9895bda910de2e60f5bcfdd0d50e491a10a297b22cd4074f74fe9a
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/attempts/1/logs/select_control_genes.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9f6b13318a9895bda910de2e60f5bcfdd0d50e491a10a297b22cd4074f74fe9a
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/attempts/1/logs/select_control_genes.stdout.log
+failure: null

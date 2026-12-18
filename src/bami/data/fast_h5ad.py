@@ -6,7 +6,6 @@ import contextlib
 import signal
 from collections.abc import Generator, Iterator, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import BinaryIO, Self, cast
 
 import h5py
@@ -31,14 +30,10 @@ class SelectedH5ADData:
 class FastH5ADLoader:
     """Read H5AD axes, dense matrices, and CSR matrices through HDF5."""
 
-    def __init__(self, h5_path: str | Path | None, h5_stream: BinaryIO | None) -> None:
+    def __init__(self, h5_stream: BinaryIO) -> None:
         """Store the H5AD path and initialize lazy HDF5 caches."""
-        if h5_path is not None:
-            self.h5_path = Path(h5_path)
-            self.h5_stream = b""
-        else:
-            self.h5_path = ""
-            self.h5_stream = h5_stream
+
+        self.h5_stream = h5_stream
         self.file: h5py.File | None = None
         self._shape: tuple[int, int] | None = None
         self._obs_names: np.ndarray | None = None
@@ -48,10 +43,7 @@ class FastH5ADLoader:
     def open(self) -> Self:
         """Open the H5AD and validate its matrix against both named axes."""
         if self.file is None:
-            if self.h5_path != "":
-                self.file = h5py.File(self.h5_path, "r")
-            else:
-                self.file = h5py.File(self.h5_stream, "r")
+            self.file = h5py.File(self.h5_stream, "r")
             try:
                 self._shape = self._matrix_shape(self._matrix_node("X"))
                 self._obs_names = self._read_axis_index("obs")
@@ -476,11 +468,10 @@ class FastH5ADLoader:
 
 
 def read_selected(
-    h5_path: str | Path | None,
-    h5_stream: BinaryIO | None,
+    h5_stream: BinaryIO,
     row_idx: IndexLike,
     gene_ids: Sequence[str],
 ) -> SelectedH5ADData:
     """Read selected rows and genes from one H5AD through the fast path."""
-    with FastH5ADLoader(h5_path, h5_stream) as loader:
+    with FastH5ADLoader(h5_stream) as loader:
         return loader.read_selected(row_idx=row_idx, gene_ids=gene_ids)

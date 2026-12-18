@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-13T04:51:29.327637Z'
+completed_at: '2026-12-13T04:52:39.957251Z'
+resolved_stages:
+- stage_id: prepare_control_nuisance
+  snapshot:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a10508637732ffe276e1fb9ced4861753ecf6a8977285697b62f4e3ec3f54e97
+  resolved_spec:
+    sha256: ccd28ff96cfb3d52c133d8205c95d491904437671be9e6012021eb1fc90c7184
+    bytes: 11872
+    path: experiments/prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq/runs/baseline/01M9PVJ1Q4AJCV9ED1TT9YDHHQ/stages/prepare_control_nuisance/resolved.yaml
+invocations:
+- sha256: 6b970c88127b37f3f7953ffff1e54168e1fba1dbd25f05c05621eb0d81d55be8
+  bytes: 1950
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: a9dd78b087c10a9b587f9dd0ee24cc21a160b0bc3edb744970be74b47791a0e4
+    path: experiments/prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq/runs/baseline/01M9PVJ1Q4AJCV9ED1TT9YDHHQ/attempts/1/invocations/prepare_control_nuisance.yaml
+  kind: stage_invocation
+journal:
+  sha256: 5abeeeb3e5d1784481a8662a68bca51a594cf1995f45b1d6adcb68e41bfd20e7
+  bytes: 1573
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9d584f528f03249b8b0588768085714b275d00ff87788e467a09539f6ef6ed3a
+    path: experiments/prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq/runs/baseline/01M9PVJ1Q4AJCV9ED1TT9YDHHQ/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9d584f528f03249b8b0588768085714b275d00ff87788e467a09539f6ef6ed3a
+    path: experiments/prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq/runs/baseline/01M9PVJ1Q4AJCV9ED1TT9YDHHQ/attempts/1/logs/prepare_control_nuisance.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    kind: local
+    workspace: /home/pvd2112_columbia_edu/bami
+    store: .viper/store
+    commit: 9d584f528f03249b8b0588768085714b275d00ff87788e467a09539f6ef6ed3a
+    path: experiments/prepare_control_nuisance_01m9pvj1q4ajcv9ed1tt9ydhhq/runs/baseline/01M9PVJ1Q4AJCV9ED1TT9YDHHQ/attempts/1/logs/prepare_control_nuisance.stdout.log
+failure: null

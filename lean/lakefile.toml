@@ -1,0 +1,10 @@
+name = "bami"
+version = "0.1.0"
+defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference"]
+
+[[lean_lib]]
+name = "Bami"
+
+[[lean_exe]]
+name = "restartScores"
+root = "RestartScores"

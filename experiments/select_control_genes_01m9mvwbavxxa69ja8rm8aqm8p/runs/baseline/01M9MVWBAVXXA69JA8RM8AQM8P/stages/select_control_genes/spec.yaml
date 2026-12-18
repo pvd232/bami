@@ -1,0 +1,77 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_panel:
+    kind: file
+    path: experiments/select_control_genes_01m9mvwbavxxa69ja8rm8aqm8p/runs/baseline/01M9MVWBAVXXA69JA8RM8AQM8P/artifacts/select_control_genes/control_panel/control_panel.json
+    relative_path: control_panel.json
+    loader:
+      path: src/bami/loaders/file.py
+      symbol: load
+      sha256: 10c98829988e129805ca3a35eaf6ab970c12b96360eda7e5923fca2a971f24f2
+      bytes: 140
+    data_role: train
+implementation:
+  path: src/bami/data/gene_panels.py
+  symbol: select_control_genes
+  sha256: 9880d8eea5762894a307b759e99c1795448c8490a0b649043f95f70b1eb51c21
+  bytes: 5291
+  dependencies:
+  - path: src/bami/data/fast_h5ad.py
+    sha256: d78be5ec64d17204fdc83800392585f2167d78f289ff137485cae5798bde1e98
+    bytes: 19214
+config_type:
+  owner: workspace
+  path: src/bami/data/gene_panels.py
+  symbol: ControlPanelConfig
+  sha256: 9880d8eea5762894a307b759e99c1795448c8490a0b649043f95f70b1eb51c21
+  bytes: 5291
+  definition_sha256: 0fe742b7518307d94f816c27cb080ec2215cadd273b0fd5a8656f54c53d1e484
+  schema_sha256: 937628be68cfbf743813b7bf5023c8447926f308f37232bc725c8f35e0e386be
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: stored
+    pointer:
+      sha256: 0e93fc6bba9ac454b34f6e47be752bb9bddfa2f381071cc0331ec78a662dfecf
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: 7340e0aca8092f148322de9aee23cf763dd7b961047a7de69a982da37be803cf
+        path: .viper/pointers/5b19492c7c0e8edf5a6f6216e720a5ed58d1c234ded55a62bf921265865dc19c/download_k562/atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/atlas/k562.h5ad
+    data_role: train
+    materialization: attempt_workspace
+  cell_qc:
+    kind: stored
+    pointer:
+      sha256: d0af876fa36ee19453990935b283f1361170895a148881e17f5eb97c7ea191c0
+      bytes: 509
+      stored_at:
+        kind: local
+        workspace: /home/pvd2112_columbia_edu/bami
+        store: .viper/store
+        commit: ddd0487fb595be0899078dad3d4817bd3e873a5ad5cbbe2bb992372430bd8d1f
+        path: .viper/pointers/3aad74c2cdf1b08e969c06a122d6850ee55d7b939bb034dbf16297d8d4bcfa32/select_cells/cell_qc.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/cell_qc/cell_qc.json
+    data_role: train
+    materialization: attempt_workspace
+  gene_exclusions:
+    kind: external
+    source:
+      kind: local
+      path: config/control_gene_exclusions.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  control_label: non-targeting
+  n_top_genes: 2000
+  span: 0.3

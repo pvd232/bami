@@ -3,26 +3,43 @@ name = "bami"
 version = "0.1.0"
 requires-python = ">=3.14.6"
 dependencies = [
-    "anndata>=0.12,<0.13",
-    "h5py>=3.16.0",
-    "scipy>=1.18.1",
-    "scipy-stubs>=1.18.1.1",
-    "viper-provenance[gcs]==0.7.1",
+  "anndata>=0.12,<0.13",
+  "h5py>=3.16.0",
+  "scanpy[skmisc]>=1.13.0",
+  "scikit-learn>=1.10.0",
+  "scipy>=1.18.1",
+  "scipy-stubs>=1.18.1.1",
+  "torch>=2.15.0",
+  "viper-provenance[gcs]",
+]
+
+[dependency-groups]
+dev = [
+  "pyrefly>=1.5.2",
+  "pytest>=9.2.0",
+  "ruff>=0.17.6",
 ]
 
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
+[tool.pyrefly]
+preset = "strict"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.uv.sources]
-viper-provenance = { url = "https://github.com/pvd232/viper/releases/download/preview-0.7.2b1/viper_provenance-0.7.2b1-py3-none-any.whl" }
+[tool.uv]
+# macOS supplies aria2c through Homebrew. The Python binary package targets Linux and Windows.
+override-dependencies = ["aria2>=0.0.1b0; sys_platform != 'darwin'"]
 
-[dependency-groups]
-dev = [
-    "pyrefly>=1.5.2",
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
-]
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[tool.uv.sources]
+viper-provenance = { path = "../viper", editable = true }
+
+[tool.dgcloud]
+viper-revision = "0570eeb4441653437c6a99783d31734e9f37530e"
