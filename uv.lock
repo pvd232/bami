@@ -107,7 +107,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "scipy-stubs", specifier = ">=1.18.1.1" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/archive/bdba7c74aacf9e8fd3454009b0b8c3bc650b8e3f.tar.gz" },
+    { name = "viper-provenance", extras = ["gcs"], url = "https://github.com/pvd232/viper/archive/8212ae216ea987184db9ef043dbac90135375fd4.tar.gz" },
 ]
 
 [package.metadata.requires-dev]
@@ -2321,7 +2321,7 @@ wheels = [
 [[package]]
 name = "viper-provenance"
 version = "0.7.6b5"
-source = { url = "https://github.com/pvd232/viper/archive/bdba7c74aacf9e8fd3454009b0b8c3bc650b8e3f.tar.gz" }
+source = { url = "https://github.com/pvd232/viper/archive/8212ae216ea987184db9ef043dbac90135375fd4.tar.gz" }
 dependencies = [
     { name = "aria2", marker = "sys_platform != 'darwin'" },
     { name = "httpx" },
@@ -2329,7 +2329,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { hash = "sha256:5d95cee6be65043d4c7e19f51c510d99bac414f6343b137fda26ac2127dc90c0" }
+sdist = { hash = "sha256:a4af45231915d3d28d5a6508059093882519c486d865f04cadb5df3c9832563c" }
 
 [package.optional-dependencies]
 gcs = [
