@@ -12,7 +12,7 @@ def test_multiple_candidates_give_one_vote() -> None:
 
 
 @pytest.mark.parametrize("labels", [[[-1]], [[2]], [[0.5]], [[True]], [], [0, 1]])
-def test_invalid_labels(labels: list) -> None:
+def test_invalid_labels(labels: list[object]) -> None:
     with pytest.raises(ValueError, match="invalid restart assignments"):
         restart_counts(np.array(labels), 2)
 
