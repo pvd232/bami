@@ -6,15 +6,12 @@ import json
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
-from viper import compiler, visualization
+from viper import compiler, diagnostics
 from viper import ontology as o
-from viper.storage import ArtifactStore
 
 from .restart_panel import (
     Entry,
-    Panel,
     canonical,
     digest,
     lean_decision,
@@ -79,23 +76,6 @@ PRESENTATION = digest(
 
 def _data(kind: str, value: Any) -> o.Data:
     return o.Data(format=f"bami/{kind}/1", content=canonical(value))
-
-
-def _prepare(store: ArtifactStore, panel: Panel, scope: str) -> o.ArtifactRef[Any, Any]:
-    with o.Records.transaction(store.registry, write=True) as r:
-        metric = r.publish(METRIC)
-        fit = r.publish(_data("fit", [FIT_PANEL, json.loads(panel.identity)]))
-        calls = tuple(
-            o.Application(
-                definition=metric,
-                arguments=(
-                    ("fit", fit),
-                    ("comparison", r.publish(_data("comparison", entry))),
-                ),
-            )
-            for entry in panel.entries
-        )
-        return r.issue(o.Assignment(scope=scope, calls=calls))
 
 
 def _group(g: Summary) -> dict[str, Any]:
@@ -231,58 +211,35 @@ def _subjects(scores: Scores) -> o.Data:
     )
 
 
-def _summaries(records, proof, groups, scores):
+def _summaries(batch, groups, scores):
     """Retain each statistic from the independently checked packed archive."""
-    subjects = records.publish(_subjects(scores))
-    definition = records.publish(
-        o.Definition(
+    subjects = _subjects(scores)
+
+    def verify(rows):
+        # The packed comparison checked each group before publication.
+        if any(
+            row != _summary_values(group)
+            for row, group in zip(rows, groups, strict=True)
+        ):
+            raise ValueError("summary differs from the packed comparison")
+        return _data("summary-scope", [ARCHIVE, batch.verification.digest, DIAGNOSTIC])
+
+    refs = batch.summaries(
+        metric=o.Definition(
             purpose="metric",
             implementation=DIAGNOSTIC,
             inputs=("verification", "subjects", "membership"),
             outputs=STATISTICS,
-        )
-    )
-    calls = tuple(
-        o.Application(
-            definition=definition,
-            arguments=(
-                ("verification", proof),
-                ("subjects", subjects),
-                ("membership", records.publish(_membership(group, len(scores)))),
-            ),
-        )
-        for group in groups
-    )
-    assignment = records.issue(o.Assignment(scope=uuid4().hex, calls=calls))
-    owner = records.start(o.Execution(assignment=assignment, starts=(uuid4().hex,)))
-    refs = tuple(
-        records.complete(
-            o.MetricResult(producer=owner.select(i), fields=_statistics(group))
-        )
-        for i, group in enumerate(groups)
-    )
-    evidence = compiler.batch_evidence(
-        records,
-        owner,
-        (
-            (ref, _summary_values(group))
-            for ref, group in zip(refs, groups, strict=True)
         ),
+        arguments=(
+            {"subjects": subjects, "membership": _membership(group, len(scores))}
+            for group in groups
+        ),
+        values=map(_summary_values, groups),
+        checker=ARCHIVE,
+        verify=verify,
+        reason=SUMMARY_GUARANTEE,
     )
-    scope = records.publish(_data("summary-scope", [ARCHIVE, proof.digest, DIAGNOSTIC]))
-    check = records.begin_call(
-        "verification",
-        ARCHIVE,
-        (("subject", owner), ("scope", scope), ("evidence", evidence)),
-        ("verdict",),
-    )
-    verified = records.complete(
-        o.VerificationResult(
-            producer=check,
-            fields=o.Verdict(decision="passed", reason=SUMMARY_GUARANTEE),
-        )
-    )
-    records.link_check(owner, verified)
     return tuple((group[0], ref) for group, ref in zip(groups, refs, strict=True))
 
 
@@ -329,89 +286,61 @@ def _check_summaries(records, results, groups, proof, scores):
         )
 
 
-def _question(r, proof, policy, fields):
-    """Cite a single question independently of the other presentation views."""
-    producer = r.begin_call(
-        "diagnostic",
-        digest(canonical(dict(policy))),
-        (("verification", proof), *fields),
-        tuple(name for name, _ in fields),
-    )
-    return r.complete(o.ReferenceResult(producer=producer, fields=fields))
-
-
 def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any]:
     """Issue before dispatch and publish all dependent results in one transaction."""
     panel = recover_panel(inputs)
     if panel.fingerprint() != FIT_PANEL or not lean_decision(inputs, panel):
         raise ValueError("unauthorized restart selection")
-    root.mkdir(exist_ok=True, parents=True)
-    # Give the standalone catalog its own workspace for every public reader.
-    marker = root / "viper.toml"
-    if not marker.exists():
-        with marker.open("x") as workspace:
-            workspace.write("[workspace]\nschema_version = 2\n")
-    store = ArtifactStore(root)
-    a = _prepare(store, panel, uuid4().hex)
-    with o.Records.transaction(store.registry, write=True) as r:
-        execution = r.start(
-            o.Execution(assignment=a, starts=(uuid4().hex, uuid4().hex))
-        )
+    fit = _data("fit", [FIT_PANEL, json.loads(panel.identity)])
+    execution = diagnostics.issue_batch(
+        root,
+        metric=METRIC,
+        arguments=(
+            {"fit": fit, "comparison": _data("comparison", entry)}
+            for entry in panel.entries
+        ),
+        workers=2,
+    )
     checker_digest = digest(checker.read_bytes())
     scores = evaluate(inputs, panel, checker, execution.digest)
     groups = summarize(scores)
     parity = compare(scores, groups, archive, inputs)
-    projections(scores, panel.entries)
-    if digest(checker.read_bytes()) != checker_digest:
-        raise ValueError("checker changed")
-    with o.Records.transaction(store.registry, write=True) as r:
-        metrics = tuple(
-            r.complete(o.MetricResult(producer=execution.select(i), fields=_words(row)))
-            for i, (_, row) in enumerate(scores)
+
+    def verify(rows):
+        # Check the exact publication payload against both frozen numerical streams.
+        published = tuple(
+            (key, tuple(q for _, q in row))
+            for (key, _), row in zip(panel.entries, rows, strict=True)
         )
+        projections(published, panel.entries)
+        if published != scores or digest(checker.read_bytes()) != checker_digest:
+            raise ValueError("checker or measured rows changed")
+        return _data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE, parity])
+
+    with diagnostics.publish_batch(
+        root,
+        execution,
+        values=(tuple(zip(FIELDS, row, strict=True)) for _, row in scores),
+        checker=checker_digest,
+        verify=verify,
+        reason=GUARANTEE,
+    ) as batch:
         gaps = tuple(
             ("/".join(map(str, k)), ref.select(FIELDS[-1]))
-            for (k, _), ref in zip(scores, metrics, strict=True)
+            for (k, _), ref in zip(scores, batch.measurements, strict=True)
         )
-        exact = compiler.batch_evidence(
-            r,
-            execution,
-            (
-                (ref, tuple(zip(FIELDS, row, strict=True)))
-                for ref, (_, row) in zip(metrics, scores, strict=True)
-            ),
+        results = _summaries(batch, groups, scores)
+        diagnostic = batch.diagnostic(
+            implementation=DIAGNOSTIC, sources=gaps, fields=results
         )
-        scope = r.publish(_data("scope", [FIT_PANEL, GUARANTEE, ARCHIVE, parity]))
-        check = r.begin_call(
-            "verification",
-            checker_digest,
-            (("subject", execution), ("scope", scope), ("evidence", exact)),
-            ("verdict",),
+        by_pair = batch.diagnostic(
+            implementation=digest(canonical(dict(PAIR))), fields=results[1:-12]
         )
-        verdict = r.complete(
-            o.VerificationResult(
-                producer=check, fields=o.Verdict(decision="passed", reason=GUARANTEE)
-            )
+        omissions = batch.diagnostic(
+            implementation=digest(canonical(dict(HOLDOUT))), fields=results[-12:]
         )
-        r.link_check(execution, verdict)
-        selection = r.begin_call(
-            "diagnostic",
-            DIAGNOSTIC,
-            (("verification", verdict), *gaps),
-            tuple(g[0] for g in groups),
-        )
-        diagnostic = r.complete(
-            o.ReferenceResult(
-                producer=selection,
-                fields=_summaries(r, verdict, groups, scores),
-            )
-        )
-        results = r.read(diagnostic, o.ReferenceResult).fields
-        by_pair = _question(r, verdict, PAIR, results[1:-12])
-        omissions = _question(r, verdict, HOLDOUT, results[-12:])
         display = views(scores, groups, gaps)
-        report = visualization.save_views(
-            r,
+        report = batch.report(
             implementation=PRESENTATION,
             diagnostics={
                 "diagnostic": diagnostic,
@@ -427,7 +356,7 @@ def run(inputs: Path, archive: Path, root: Path, checker: Path) -> dict[str, Any
         checker=checker_digest,
         panel=FIT_PANEL,
         diagnostic=diagnostic.digest,
-        verification=verdict.digest,
+        verification=batch.verification.digest,
     )
 
 
@@ -440,7 +369,7 @@ def replay(
     root: Path, receipt: dict[str, Any], *, export: bool = False
 ) -> dict[str, Any]:
     """Recover all exact values and check the pinned producer, membership and views."""
-    with o.Records.transaction(ArtifactStore(root).registry) as r:
+    with diagnostics.read_batch(root) as r:
         _require(receipt["panel"] == FIT_PANEL and receipt["archive"] == ARCHIVE)
         report = r.read(o.ArtifactRef(digest=receipt["report"]), o.ReferenceResult)
         presentation = r.read(report.producer, o.Application)
