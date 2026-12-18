@@ -2,7 +2,7 @@
 
 ## Metric developer preview
 
-BAMI pins [VIPER 90269f04](https://github.com/pvd232/viper/commit/90269f04df710dcc93586ca64f986bc494def372)
+BAMI pins [VIPER bdba7c74](https://github.com/pvd232/viper/commit/bdba7c74aacf9e8fd3454009b0b8c3bc650b8e3f)
 in the project dependencies and lockfile. Run `uv sync --locked` from the
 BAMI root to install this revision. On macOS, use `brew install aria2` for
 the optional aria2 transport. For certified runs, the preview launcher

@@ -19,8 +19,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -38,10 +38,9 @@ normalization = stage(
     normalize_atlas,
     stage_id="normalize_atlas",
     config=NormalizeConfig(),
-    # run_artifact() identifies each file through the run that created it.
     inputs={
-        "atlas": run_artifact(args.atlas_run),
-        "cell_qc": run_artifact(args.qc_run),
+        "atlas": artifact(args.atlas_run),
+        "cell_qc": artifact(args.qc_run),
     },
     # DataRole.TRAIN marks the file as training data.
     outputs={

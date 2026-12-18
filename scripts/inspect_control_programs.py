@@ -11,12 +11,10 @@ Run from the repository root::
 """
 
 from argparse import ArgumentParser
-from collections.abc import Mapping
 
 import pandas as pd
-from viper import execution
-from viper.artifacts import artifact
-from viper.authoring import plan, run_artifact
+from viper import artifact, execution
+from viper.authoring import plan
 from viper.runtime import NumPyReproducibilitySpec
 from viper.storage import publication_status
 
@@ -32,8 +30,8 @@ args = parser.parse_args()
 
 # 2. Bind the two saved artifacts to the diagnostic stage.
 diagnostic = program_diagnostic_stage(
-    run_artifact(args.fit_run),
-    run_artifact(args.control_panel_run),
+    artifact(args.fit_run),
+    artifact(args.control_panel_run),
     top_genes=args.top,
 )
 
@@ -56,12 +54,7 @@ if result.publication_path is not None:
 
 
 # 5. Read and display the saved report.
-report = artifact(result.path)
-
-if isinstance(report, Mapping):
-    raise TypeError("Expected a single diagnostic report")
-
-with report.open() as stream:
+with result.output.open() as stream:
     table = pd.read_csv(stream)
 
 print(

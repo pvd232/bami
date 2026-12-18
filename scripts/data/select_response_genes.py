@@ -12,8 +12,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -30,10 +30,9 @@ args = parser.parse_args()
 panel = stage(
     select_response_genes,
     stage_id="select_response_genes",
-    # run_artifact() identifies each file through the run that created it.
     inputs={
-        "atlas": run_artifact(args.atlas_run),
-        "gears_archive": run_artifact(args.gears_run),
+        "atlas": artifact(args.atlas_run),
+        "gears_archive": artifact(args.gears_run),
     },
     # DataRole.TRAIN marks the file as training data.
     outputs={

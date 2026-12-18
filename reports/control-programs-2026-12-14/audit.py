@@ -4,23 +4,19 @@ import csv
 import json
 
 import numpy as np
-from viper.artifact_values import FileObject
-from viper.artifacts import artifact
+from viper import Artifact, artifact
 
 RUN = "experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml"
 
 
-def saved(stage: str, name: str) -> FileObject:
-    """Open one file from this run, using its pinned source and version."""
-    item = artifact(
+def saved(stage: str, name: str) -> Artifact:
+    """Select the exact stage output from the pinned run."""
+    return artifact(
         RUN,
-        stage,
         name,
+        stage=stage,
         trusted_source_repositories=frozenset({"https://github.com/pvd232/bami"}),
     )
-    if not isinstance(item, FileObject):
-        raise TypeError(f"Expected a file for {stage}/{name}")
-    return item
 
 
 def load(stage: str, name: str):

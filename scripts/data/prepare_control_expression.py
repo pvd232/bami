@@ -17,8 +17,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -35,10 +35,9 @@ args = parser.parse_args()
 control_expression = stage(
     prepare_control_expression,
     stage_id="prepare_control_expression",
-    # run_artifact() reuses the files produced by the two completed runs.
     inputs={
-        "slim_atlas": run_artifact(args.slim_atlas_run),
-        "control_panel": run_artifact(args.control_panel_run),
+        "slim_atlas": artifact(args.slim_atlas_run),
+        "control_panel": artifact(args.control_panel_run),
     },
     # The NPZ stores expression, cell_ids, and gene_ids as separate arrays.
     outputs={

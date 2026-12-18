@@ -13,8 +13,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import input, plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import input, plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -34,10 +34,9 @@ panel = stage(
     select_control_genes,
     stage_id="select_control_genes",
     config=ControlPanelConfig(),
-    # run_artifact() identifies each file through the run that created it.
     inputs={
-        "atlas": run_artifact(args.atlas_run),
-        "cell_qc": run_artifact(args.qc_run),
+        "atlas": artifact(args.atlas_run),
+        "cell_qc": artifact(args.qc_run),
         # Track the local exclusion JSON as an input to this run.
         "gene_exclusions": input(
             "gene_exclusions", path=args.exclusions, data_role=DataRole.TRAIN

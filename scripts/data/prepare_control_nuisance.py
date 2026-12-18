@@ -9,8 +9,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import input, plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import input, plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -27,8 +27,8 @@ nuisance = stage(
     prepare_control_nuisance,
     stage_id="prepare_control_nuisance",
     inputs={
-        "slim_atlas": run_artifact(args.slim_atlas_run),
-        "control_expression": run_artifact(args.control_expression_run),
+        "slim_atlas": artifact(args.slim_atlas_run),
+        "control_expression": artifact(args.control_expression_run),
         "immediate_early_genes": input(
             "immediate_early_genes",
             path="config/immediate_early_genes.json",

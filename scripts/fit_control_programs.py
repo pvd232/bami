@@ -12,8 +12,8 @@ prepare_control_expression.py and prepare_control_nuisance.py.
 from argparse import ArgumentParser
 
 import torch
-from viper import execution
-from viper.authoring import plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
@@ -34,8 +34,8 @@ fit = stage(
     stage_id="fit_control_programs",
     config=ControlProgramFitConfig(),
     inputs={
-        "control_expression": run_artifact(args.control_expression_run),
-        "control_nuisance_variables": run_artifact(args.control_nuisance_run),
+        "control_expression": artifact(args.control_expression_run),
+        "control_nuisance_variables": artifact(args.control_nuisance_run),
     },
     outputs={
         "control_programs": output(

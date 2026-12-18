@@ -11,8 +11,8 @@ Run from the repository root::
 
 from argparse import ArgumentParser
 
-from viper import execution
-from viper.authoring import plan, run_artifact, stage
+from viper import artifact, execution
+from viper.authoring import plan, stage
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import NumPyReproducibilitySpec
@@ -23,7 +23,7 @@ from bami.data.qc import CellQcConfig, select_cells
 parser = ArgumentParser()
 parser.add_argument("atlas_run", help="Completed atlas run's resolved.yaml")
 # The saved run identifies the raw atlas file for VIPER.
-atlas = run_artifact(parser.parse_args().atlas_run)
+atlas = artifact(parser.parse_args().atlas_run)
 
 # 2. Give VIPER the QC function, its atlas input, and cell_qc.json output.
 qc = stage(
