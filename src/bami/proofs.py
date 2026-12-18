@@ -41,3 +41,23 @@ class Normalize:
         inputs=('upper', 'lower'),
         sha256="602c4685278bf837a3bdcf7180bd771a5ff6fa412c9719b6da522d38ae4caf6d",
     )
+
+
+class RestartCoverage:
+    """Counts and average coverage for consensus programs."""
+
+    remaining: Final[RationalSpec] = RationalSpec(
+        root=Path(__file__).resolve().parents[2] / "lean",
+        module="Bami.Metrics.RestartCoverage",
+        definition="Bami.Metrics.RestartCoverage.remaining",
+        inputs=('total', 'excluded'),
+        sha256="ee34b91c75376fe9f43c2f9c7628cb4ff1b6b4363af1740900b0c734324f8166",
+    )
+
+    mean: Final[RationalSpec] = RationalSpec(
+        root=Path(__file__).resolve().parents[2] / "lean",
+        module="Bami.Metrics.RestartCoverage",
+        definition="Bami.Metrics.RestartCoverage.meanCoverage",
+        inputs=('observed', 'programs', 'restarts'),
+        sha256="525acbaa460729eadce44c0b3d288fce3007c17b2a3b469f9a80ae7e12296170",
+    )

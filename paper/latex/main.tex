@@ -20,6 +20,7 @@
 \author{}
 
 \usepackage{xspace}
+\input{metrics.tex}
 \begin{document}
 \maketitle
 
@@ -29,6 +30,25 @@ Genetic perturbations are noisy.
 
 
 \section{Introduction}
+
+\section{Recurrence of control programs}
+\label{sec:control-recurrence}
+
+We assessed how often the same expression programs emerged across
+independent initializations of the factorization on K562 control cells.
+Each of 12 restarts contributed 30 candidate programs. We grouped the
+candidates into 30 consensus clusters and counted a restart once per
+cluster, even if it contributed several candidates. We retained clusters
+represented in at least 70\% of restarts, which required at least 9 of 12.
+
+Among the \RetainedPrograms{} retained programs, \CompletePrograms{}
+(\CompleteShare{}) appeared in every restart. Across retained programs,
+the mean fraction of restarts represented was \MeanCoverage{}.
+Thus, most retained programs were absent from at least one restart,
+even though the average coverage was high. These estimates describe
+recurrence conditional on the coverage threshold. They leave open how
+closely the gene weights agree within each cluster and how well the
+programs generalize to held-out cells.
 
 \begin{thebibliography}{99}
 \raggedright

@@ -40,7 +40,24 @@ error = RationalSpec(
 )
 ratio = replace(ratio, sha256=ratio.fingerprint())
 error = replace(error, sha256=error.fingerprint())
-verify_projects(spec, ratio, error)
+coverage_module = "Bami.Metrics.RestartCoverage"
+remaining = RationalSpec(
+    root / "lean",
+    coverage_module,
+    coverage_module + ".remaining",
+    ("total", "excluded"),
+    "",
+)
+mean = RationalSpec(
+    root / "lean",
+    coverage_module,
+    coverage_module + ".meanCoverage",
+    ("observed", "programs", "restarts"),
+    "",
+)
+remaining = replace(remaining, sha256=remaining.fingerprint())
+mean = replace(mean, sha256=mean.fingerprint())
+verify_projects(spec, ratio, error, remaining, mean)
 checked_contract(spec)
 # 3. Emit the typed declarations after all project proofs pass.
 (root / "src/bami/proofs.py").write_text(
@@ -87,6 +104,26 @@ checked_contract(spec)
             definition="{error.definition}",
             inputs={error.inputs!r},
             sha256="{error.sha256}",
+        )
+
+
+    class RestartCoverage:
+        """Counts and average coverage for consensus programs."""
+
+        remaining: Final[RationalSpec] = RationalSpec(
+            root=Path(__file__).resolve().parents[2] / "lean",
+            module="{coverage_module}",
+            definition="{remaining.definition}",
+            inputs={remaining.inputs!r},
+            sha256="{remaining.sha256}",
+        )
+
+        mean: Final[RationalSpec] = RationalSpec(
+            root=Path(__file__).resolve().parents[2] / "lean",
+            module="{coverage_module}",
+            definition="{mean.definition}",
+            inputs={mean.inputs!r},
+            sha256="{mean.sha256}",
         )
     ''')
 )
