@@ -579,7 +579,113 @@ class ControlProgramConsensus:
     restart_coverage: NDArray[np.float32]
     retained_cluster_ids: NDArray[np.int32]
 
+def build_control_program_consensus(
+    programs: torch.Tensor,
+    config: ControlProgramFitConfig,
+    *,
+    seed: int,
+) -> ControlProgramConsensus:
+    """Normalize freshly fitted NMF programs and construct their consensus."""
 
+    # Normalize each candidate across its gene coordinates.
+    # This removes differences in magnitude between fitted programs.
+    program_array = programs.detach().cpu().numpy()
+    lengths = np.linalg.norm(program_array, axis=2, keepdims=True)
+
+    if np.any(~np.isfinite(lengths) | (lengths <= 0.0)):
+        raise FloatingPointError("Program lengths must be finite and positive")
+
+    normalized_programs = np.ascontiguousarray(
+        program_array / lengths,
+        dtype=np.float32,
+    )
+
+    return cluster_normalized_programs(
+        normalized_programs,
+        config,
+        seed=seed,
+    )
+
+
+def cluster_normalized_programs(
+    normalized_programs: NDArray[np.float32],
+    config: ControlProgramFitConfig,
+    *,
+    seed: int,
+) -> ControlProgramConsensus:
+    """Construct consensus programs from normalized NMF candidates.
+
+    Input axes identify restart, candidate program and gene.
+    Coverage is calculated over the supplied restarts, allowing
+    independent consensus recovery from subsets of an archived fit.
+    """
+    restarts, programs_per_restart, genes = normalized_programs.shape
+
+    if restarts < 2 or programs_per_restart != config.n_programs or genes == 0:
+        raise ValueError("Invalid candidate program dimensions")
+
+    if normalized_programs.dtype != np.float32:
+        raise ValueError("Expected float32 candidate programs")
+
+    # 1. Pool candidates across the supplied restarts.
+    # Row r*K + k identifies candidate k from restart r.
+    candidates = normalized_programs.reshape(
+        restarts * programs_per_restart,
+        genes,
+    )
+
+    clustering = KMeans(
+        n_clusters=config.n_programs,
+        init="k-means++",
+        n_init=config.consensus_initializations,
+        max_iter=config.consensus_max_iterations,
+        tol=config.consensus_tolerance,
+        algorithm="lloyd",
+        random_state=seed,
+    ).fit(candidates)
+
+    assignments = np.asarray(
+        clustering.labels_,
+        dtype=np.int32,
+    ).reshape(restarts, programs_per_restart)
+
+    centers = np.asarray(
+        clustering.cluster_centers_,
+        dtype=np.float32,
+    )
+
+    # 2. Each restart contributes at most one vote per cluster,
+    # regardless of how many candidates receive the same assignment.
+    coverage = np.zeros(config.n_programs, dtype=np.float32)
+
+    for restart_assignments in assignments:
+        coverage[np.unique(restart_assignments)] += 1.0
+
+    coverage /= restarts
+
+    retained_cluster_ids = np.flatnonzero(
+        coverage >= config.minimum_restart_coverage
+    ).astype(np.int32)
+
+    if retained_cluster_ids.size == 0:
+        raise ValueError("Restart coverage filtering retained zero programs")
+
+    # 3. Preserve cluster-ID order and remove tiny negative roundoff
+    # before these centers enter nonnegative cell-weight fitting.
+    retained_programs = np.clip(
+        centers[retained_cluster_ids],
+        0.0,
+        None,
+    ).astype(np.float32, copy=False)
+
+    return ControlProgramConsensus(
+        programs=retained_programs,
+        normalized_restart_programs=normalized_programs,
+        cluster_assignments=assignments,
+        restart_coverage=coverage,
+        retained_cluster_ids=retained_cluster_ids,
+    )
+    
 def build_control_program_consensus(
     programs: torch.Tensor,
     config: ControlProgramFitConfig,
