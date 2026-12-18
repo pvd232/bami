@@ -35,7 +35,7 @@ FIT = Path("inputs/control_programs.npz")
 PAPER = Path("paper/latex/main.tex")
 
 
-def run_analysis() -> str:
+def run_analysis(*, experiment_id: str = "control_recurrence") -> str:
     """Record counts, then measure coverage using those exact occurrences."""
     # 1. The fit stores one cluster label per candidate within each restart.
     counts = stage(
@@ -62,7 +62,7 @@ def run_analysis() -> str:
         reuse="never",
     )
     study = experiment(
-        experiment_id="control_recurrence",
+        experiment_id=experiment_id,
         variants=(
             variant(
                 "baseline",
