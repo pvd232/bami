@@ -1,0 +1,36 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids:
+- complete_share
+- mean_coverage
+outputs:
+  summary:
+    kind: file
+    path: experiments/control_recurrence_cosine/runs/baseline/01MA5BNRGQE96K43JFAJ22XJEX/artifacts/summarize_restarts/summary/summary.json
+    relative_path: summary.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/restart_coverage.py
+  symbol: summarize_restarts
+  sha256: 334701f4b9417d4833a0ecd8e7f1e370e6491192ea6d944316a30e338265d532
+  bytes: 4827
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: DiagnosticConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: 5818e729099b562053916883339bd89b9d830e5f5a6e8ec87725c67b0ea20785
+  schema_sha256: 283096a1ec2bdd966dc3e80e26d5e4e6b7e642f27861d7c4c24c3eb34793e23d
+reuse: never
+file_access: declared
+inputs:
+  counts:
+    stage_id: count_restarts
+    artifact_name: counts
+input_roots: any
+config:
+  schema_version: 2

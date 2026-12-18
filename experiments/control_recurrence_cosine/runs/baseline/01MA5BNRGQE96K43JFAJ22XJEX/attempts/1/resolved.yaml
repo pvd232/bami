@@ -1,0 +1,57 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-18T19:57:18.673938Z'
+completed_at: '2026-12-18T19:57:25.683727Z'
+resolved_stages: []
+invocations:
+- sha256: 639f51cb4dd1048bb5b7cc1f97628b57459854468d2bc00e08b23c5e57d058ae
+  bytes: 1267
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: a7e7b444867bae73d89a9a922f65cec8f2918e985b2bee7b2e9d698e153bd088
+    path: experiments/control_recurrence_cosine/runs/baseline/01MA5BNRGQE96K43JFAJ22XJEX/attempts/1/invocations/count_restarts.yaml
+  kind: stage_invocation
+journal:
+  sha256: 18fc1f6b6ea4539d3a564960185d0c0d09c9b4ebca89068fb7214ec011537fbd
+  bytes: 1152
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: b14c3e2e1ff0148f3428886d93be6ce7385a477eae627a8103054cc329663d88
+    path: experiments/control_recurrence_cosine/runs/baseline/01MA5BNRGQE96K43JFAJ22XJEX/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: b14c3e2e1ff0148f3428886d93be6ce7385a477eae627a8103054cc329663d88
+    path: experiments/control_recurrence_cosine/runs/baseline/01MA5BNRGQE96K43JFAJ22XJEX/attempts/1/logs/count_restarts.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: b14c3e2e1ff0148f3428886d93be6ce7385a477eae627a8103054cc329663d88
+    path: experiments/control_recurrence_cosine/runs/baseline/01MA5BNRGQE96K43JFAJ22XJEX/attempts/1/logs/count_restarts.stdout.log
+failure:
+  code: execution_failed
+  stage_id: count_restarts
+  message: 'stage command exited with status 1: CalledProcessError: Command ''(''git'',
+    ''-C'', ''/home/machina/projects/bami'', ''diff'', ''--quiet'', ''6599b82c1cf4acb95d91a7f686248b48e0d64f2c'',
+    ''--'', ''*.py'')'' returned non-zero exit status 1.'
+  occurred_at: '2026-12-18T19:57:25.639216Z'
