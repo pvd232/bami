@@ -7,7 +7,26 @@ import numpy as np
 from numpy.typing import NDArray
 
 from bami.diagnostics.restart_panel import FIT, PINS, TENSOR
+from collections.abc import Iterator
+from itertools import combinations
 
+type RestartGroup = tuple[int, ...]
+
+
+def restart_partitions() -> Iterator[tuple[RestartGroup, RestartGroup]]:
+    """Yield every unique balanced partition of the 12 archived restarts.
+
+    Each group contains six zero-based indices into the restart axis.
+    Fixing restart zero in the first group eliminates complementary
+    duplicates while preserving every distinct partition.
+    """
+    restarts = range(12)
+
+    for remaining in combinations(range(1, 12), 5):
+        left = (0, *remaining)
+        right = tuple(r for r in restarts if r not in left)
+
+        yield left, right
 
 def restart_candidates(payload: bytes) -> NDArray[np.float32]:
     """Recover the original normalized candidates before consensus clustering.
