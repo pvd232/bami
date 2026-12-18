@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run BAMI with the adjacent VIPER developer checkout, including subprocesses.
 # From the BAMI root run ./scripts/dev_preview.sh -m pytest tests/programs/test_restart_batch.py
-# Set VIPER_SOURCE for a different VIPER checkout. The release lock stays intact.
+# Set VIPER_SOURCE for a different VIPER checkout. Use the revision pinned in pyproject.toml.
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD

@@ -2,12 +2,13 @@
 
 ## Metric developer preview
 
-Use this branch with the matching VIPER checkout on the same branch.
-The preview launcher uses the locked BAMI environment, imports both working
-trees and builds both Lean executables. The dependency lock still describes
-the earlier release. Run the commands below from the BAMI repository root.
-Set VIPER_SOURCE when the checkout is outside the adjacent viper or viper-numpy
-directory.
+BAMI pins [VIPER 90269f04](https://github.com/pvd232/viper/commit/90269f04df710dcc93586ca64f986bc494def372)
+in the project dependencies and lockfile. Run `uv sync --locked` from the
+BAMI root to install this revision. On macOS, use `brew install aria2` for
+the optional aria2 transport. For certified runs, the preview launcher
+uses the matching VIPER source checkout and builds both Lean executables.
+Keep that checkout in an adjacent `viper` or `viper-numpy` directory, or set
+`VIPER_SOURCE` to its path.
 
 ```sh
 ./scripts/dev_preview.sh -m pytest -q tests/programs/test_restart_batch.py

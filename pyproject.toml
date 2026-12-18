@@ -10,7 +10,7 @@ dependencies = [
     "scipy>=1.18.1",
     "scipy-stubs>=1.18.1.1",
     "torch>=2.15.0",
-    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/f3be66aa8bdee522e2f9cd0db4bbed42a0435552.tar.gz",
+    "viper-provenance[gcs] @ https://github.com/pvd232/viper/archive/90269f04df710dcc93586ca64f986bc494def372.tar.gz",
 ]
 
 [build-system]
@@ -19,6 +19,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.uv]
+# macOS supplies aria2c through Homebrew. The Python binary package targets Linux and Windows.
+override-dependencies = ["aria2>=0.0.1b0; sys_platform != 'darwin'"]
 
 [[tool.uv.index]]
 name = "pypi"
