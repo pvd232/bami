@@ -2,7 +2,7 @@
 
 From the repository root:
 
-    uv run --locked python scripts/control_preprocessing.py
+    uv run --locked python scripts/preprocessing.py
 
 Both arms consume the archived control expression and nuisance
 measurements from BAMI preparation run 01M9T4BSFRVMK5YZMV0935DDT6.
@@ -12,8 +12,11 @@ import json
 from typing import Literal
 
 import torch
-from viper import artifact, execution
-from viper.authoring import StageDraft, experiment, plan, replicate, stage, variant
+from hashlib import file_digest
+from pathlib import Path
+
+from viper import execution
+from viper.authoring import StageDraft, experiment, input, plan, replicate, stage, variant
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
@@ -40,17 +43,31 @@ type PreprocessingCondition = Literal[
 
 
 def main() -> None:
-    # 1. Resolve the original preparation artifacts.
-    expression = artifact(
-        PREPARATION_RUN,
+    # 1. Bind the exact original preparation payloads under the current schema.
+    # The historical preparation record uses the superseded local reference
+    # schema. Preserve the original payload identities before admitting them
+    # as declared external inputs to this run.
+    expression_path = "inputs/control_expression.npz"
+    nuisance_path = "inputs/control_nuisance_variables.npz"
+    for path, expected in (
+        (expression_path, "fedcb553c21fef4fd3e14f48425fd16eadaad353c6437b24d625fb1249d4926a"),
+        (nuisance_path, "dc525d1a378147b310ca1b109be0cf11584540cbd9312cd95868a3c7796884b4"),
+    ):
+        with Path(path).open("rb") as stream:
+            digest = file_digest(stream, "sha256").hexdigest()
+        if digest != expected:
+            raise ValueError(f"Preparation payload differs from {PREPARATION_RUN}: {path}")
+
+    expression = input(
         "control_expression",
-        stage="prepare_control_expression",
+        path=expression_path,
+        data_role=DataRole.TRAIN,
     )
 
-    nuisance = artifact(
-        PREPARATION_RUN,
+    nuisance = input(
         "control_nuisance_variables",
-        stage="prepare_control_nuisance",
+        path=nuisance_path,
+        data_role=DataRole.TRAIN,
     )
 
     # 2. Declare the two paired fits.
@@ -144,13 +161,7 @@ def main() -> None:
         raise RuntimeError(publication.error)
 
     # 7. Retrieve the saved comparison.
-    report = json.loads(
-        artifact(
-            run.run_id,
-            "stability",
-            stage="compare_preprocessing",
-        ).read_bytes()
-    )
+    report = json.loads(run.output.read_bytes())
 
     for arm in ("minimum_shift", "preserve_intercept_clip"):
         result = report[arm]

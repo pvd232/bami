@@ -350,11 +350,11 @@ def arm_cosine_scores(
 
 @observation
 def separation_improvement(
-    baseline: Interval,
-    treatment: Interval,
+    baseline: tuple[Fraction, Fraction],
+    treatment: tuple[Fraction, Fraction],
 ) -> float:
     """Improvement = mean_separation_clip - mean_separation_shift."""
-    return float(reference.decoded((treatment - baseline).word()))
+    return float(reference.decoded((Interval(*treatment) - Interval(*baseline)).word()))
 
 
 def measure_arm(
@@ -511,8 +511,8 @@ def compare_preprocessing(
     if baseline is not None and treatment is not None:
         improvement = context.evaluate(
             separation_improvement,
-            baseline,
-            treatment,
+            (baseline.lower, baseline.upper),
+            (treatment.lower, treatment.upper),
         )
 
         report.update(
