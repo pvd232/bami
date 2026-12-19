@@ -227,3 +227,142 @@ def stability_improvement(
     Negative values favor minimum-shifting.
     """
     return total - excluded
+
+    def read_candidates(context, name):
+    """Read a saved candidate tensor with its original identities."""
+    with (
+        context.input_file(name).open() as stream,
+        np.load(stream, allow_pickle=False) as archive,
+    ):
+        return {key: archive[key] for key in archive.files}
+
+
+def measure_arm(context, fit):
+    """Evaluate matching stability and consensus recurrence for one arm."""
+
+    H = fit["programs"]
+    A = fit["assignments"]
+
+    R, K, p = H.shape
+
+    if (R, K, p) != (12, 30, 2000):
+        raise ValueError("Unexpected candidate tensor dimensions")
+
+    # 1. Measure all 66 distinct restart pairs.
+    pairs = []
+    scores = []
+
+    for r, s in combinations(range(R), 2):
+        result = context.evaluate(
+            matched_restart_cosine,
+            H[r],
+            H[s],
+        )
+
+        score = float(result.value)
+        scores.append(Fraction.from_float(score))
+
+        pairs.append({
+            "restart_r": r + 1,
+            "restart_s": s + 1,
+            "cosine": score,
+            "result": result.ref.digest,
+        })
+
+    # 2. Record the exact average of the observed pair scores.
+    matching = context.evaluate(
+        mean_matching_cosine,
+        sum(scores, Fraction(0)),
+        len(scores),
+        require_certified=True,
+    )
+
+    # 3. Count distinct restarts represented in each cluster.
+    counts = (
+        A[:, :, None] == np.arange(K)
+    ).any(axis=1).sum(axis=0)
+
+    # 70% of 12 restarts requires at least 9 represented restarts.
+    retained = context.evaluate(
+        retained_cluster_count,
+        K,
+        int(np.count_nonzero(10 * counts < 7 * R)),
+        require_certified=True,
+    )
+
+    complete = context.evaluate(
+        complete_cluster_count,
+        K,
+        int(np.count_nonzero(counts < R)),
+        require_certified=True,
+    )
+
+    coverage = context.evaluate(
+        mean_cluster_coverage,
+        int(counts.sum()),
+        K,
+        R,
+        require_certified=True,
+    )
+
+    return matching, {
+        "mean_matching_cosine": matching.value,
+        "retained_clusters": int(retained.value),
+        "complete_clusters": int(complete.value),
+        "mean_cluster_coverage": coverage.value,
+        "iterations": int(fit["iterations"]),
+        "restart_pairs": pairs,
+        "cluster_restart_counts": counts.tolist(),
+        "results": {
+            "matching": matching.ref.digest,
+            "retained": retained.ref.digest,
+            "complete": complete.ref.digest,
+            "coverage": coverage.ref.digest,
+        },
+    }
+
+
+@diagnostic(config=DiagnosticConfig)
+def compare_preprocessing(
+    context: StageContext[DiagnosticConfig],
+) -> None:
+    """Compare stability using the same data and initial generator state."""
+
+    shifted = read_candidates(context, "minimum_shift")
+    clipped = read_candidates(context, "preserve_intercept_clip")
+
+    # 1. Verify the paired experimental conditions.
+    for key in (
+        "cell_ids",
+        "gene_ids",
+        "seed",
+        "initial_rng_sha256",
+    ):
+        if not np.array_equal(shifted[key], clipped[key]):
+            raise ValueError(f"Experimental arms differ in {key}")
+
+    # 2. Evaluate each arm independently through VIPER.
+    baseline, baseline_report = measure_arm(context, shifted)
+
+    treatment, treatment_report = measure_arm(context, clipped)
+
+    # 3. Reference the exact original metric results for the comparison.
+    improvement = context.evaluate(
+        stability_improvement,
+        treatment,
+        baseline,
+        require_certified=True,
+    )
+
+    # 4. Persist the paired comparison and its metric identities.
+    report = {
+        "seed": int(shifted["seed"]),
+        "minimum_shift": baseline_report,
+        "preserve_intercept_clip": treatment_report,
+        "stability_improvement": improvement.value,
+        "improvement_result": improvement.ref.digest,
+    }
+
+    context.outputs["stability"].write_text(
+        json.dumps(report, indent=2)
+    )
