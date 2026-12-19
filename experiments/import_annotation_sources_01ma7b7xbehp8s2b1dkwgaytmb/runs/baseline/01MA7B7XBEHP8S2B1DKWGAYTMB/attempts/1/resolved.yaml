@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T14:28:08.571044Z'
+completed_at: '2026-12-19T14:28:14.840121Z'
+resolved_stages:
+- stage_id: import_annotation_sources
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-hopfield-sources-20261219
+    store: .viper/store
+    commit: cb3e4963c94ef13b1f96b62c9fd3e0ba341ca38023ffab40a42e7f5984ff3b00
+  resolved_spec:
+    sha256: 2f035db2c4eb226b7e8a74a675d59cdce36d4abe62c36d41cb930625d6738c2c
+    bytes: 30590
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/stages/import_annotation_sources/resolved.yaml
+invocations:
+- sha256: 62ef2666a56502149d3b6a603dbbc4c8edd268770e4604c25d4656092a0cb8b0
+  bytes: 12580
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 1eea40948f9a6a3485a2e9b698cf44f047f53bae99b5fb3826b68116a8a8630c
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/attempts/1/invocations/import_annotation_sources.yaml
+  kind: stage_invocation
+journal:
+  sha256: 10742cd6ee4cfcf6ad462a34ee976a6d2d2545f4dcbeefea60119dd363c78222
+  bytes: 1611
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 36e9afbb48e10865c0a21e8823a6c5ad26b5077f77807af42f490675527085a1
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 36e9afbb48e10865c0a21e8823a6c5ad26b5077f77807af42f490675527085a1
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/attempts/1/logs/import_annotation_sources.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 36e9afbb48e10865c0a21e8823a6c5ad26b5077f77807af42f490675527085a1
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/attempts/1/logs/import_annotation_sources.stdout.log
+failure: null

@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: e6a8ce8ecc61c49a5f171cd00269b8eca769aea8010c76d1136879871a73d0ec
+  bytes: 5124
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 0a2708479d73c12f034a887f7be18126124d287ad0d9a62618a560253af465df
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: a0a19a586812210398fb2ac3c5a5b432fff2c72d48e545e9c8db501253d29e26
+  bytes: 2708
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 55aafbf30b419a8bc0c584ed179fce2722a91d76206f057276bb06bdd73b31cf
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T14:28:14.890032Z'

@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: import_annotation_sources_01ma7b6yhc6mk54g05fkp2q938
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - r1
+  - 0
+metrics: []

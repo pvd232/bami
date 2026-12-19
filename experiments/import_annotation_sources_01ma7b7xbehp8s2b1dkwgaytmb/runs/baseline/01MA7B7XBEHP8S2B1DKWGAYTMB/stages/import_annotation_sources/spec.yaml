@@ -1,0 +1,375 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  source_manifest:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/source_manifest/annotation_sources.json
+    relative_path: annotation_sources.json
+    loader: null
+    data_role: train
+  hgnc_complete_set:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/hgnc_complete_set/hgnc_complete_set.json
+    relative_path: hgnc_complete_set.json
+    loader: null
+    data_role: train
+  uniprot_chunk_000:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_000/chunk_000.tsv
+    relative_path: chunk_000.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_001:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_001/chunk_001.tsv
+    relative_path: chunk_001.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_002:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_002/chunk_002.tsv
+    relative_path: chunk_002.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_003:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_003/chunk_003.tsv
+    relative_path: chunk_003.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_004:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_004/chunk_004.tsv
+    relative_path: chunk_004.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_005:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_005/chunk_005.tsv
+    relative_path: chunk_005.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_006:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_006/chunk_006.tsv
+    relative_path: chunk_006.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_007:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_007/chunk_007.tsv
+    relative_path: chunk_007.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_008:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_008/chunk_008.tsv
+    relative_path: chunk_008.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_009:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_009/chunk_009.tsv
+    relative_path: chunk_009.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_010:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_010/chunk_010.tsv
+    relative_path: chunk_010.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_011:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_011/chunk_011.tsv
+    relative_path: chunk_011.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_012:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_012/chunk_012.tsv
+    relative_path: chunk_012.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_013:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_013/chunk_013.tsv
+    relative_path: chunk_013.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_014:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_014/chunk_014.tsv
+    relative_path: chunk_014.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_015:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_015/chunk_015.tsv
+    relative_path: chunk_015.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_016:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_016/chunk_016.tsv
+    relative_path: chunk_016.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_017:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_017/chunk_017.tsv
+    relative_path: chunk_017.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_018:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_018/chunk_018.tsv
+    relative_path: chunk_018.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_019:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_019/chunk_019.tsv
+    relative_path: chunk_019.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_020:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_020/chunk_020.tsv
+    relative_path: chunk_020.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_021:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_021/chunk_021.tsv
+    relative_path: chunk_021.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_022:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_022/chunk_022.tsv
+    relative_path: chunk_022.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_023:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_023/chunk_023.tsv
+    relative_path: chunk_023.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_024:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_024/chunk_024.tsv
+    relative_path: chunk_024.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_025:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_025/chunk_025.tsv
+    relative_path: chunk_025.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_026:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_026/chunk_026.tsv
+    relative_path: chunk_026.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_027:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_027/chunk_027.tsv
+    relative_path: chunk_027.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_028:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_028/chunk_028.tsv
+    relative_path: chunk_028.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_029:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_029/chunk_029.tsv
+    relative_path: chunk_029.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_030:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_030/chunk_030.tsv
+    relative_path: chunk_030.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_031:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_031/chunk_031.tsv
+    relative_path: chunk_031.tsv
+    loader: null
+    data_role: train
+  uniprot_chunk_032:
+    kind: file
+    path: experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/artifacts/import_annotation_sources/uniprot_chunk_032/chunk_032.tsv
+    relative_path: chunk_032.tsv
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/annotation_sources.py
+  symbol: import_annotation_sources
+  sha256: 4bf8c00aad5999181e29113765ba9ac13da829df1911d251c5ecf62820dba57c
+  bytes: 2404
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: verified
+file_access: unrestricted
+inputs:
+  source_manifest:
+    kind: external
+    source: config/annotation_sources.json
+    data_role: train
+  hgnc_complete_set:
+    kind: external
+    source: inputs/annotation_sources/hgnc_complete_set.json
+    data_role: train
+  uniprot_chunk_000:
+    kind: external
+    source: inputs/annotation_sources/chunk_000.tsv
+    data_role: train
+  uniprot_chunk_001:
+    kind: external
+    source: inputs/annotation_sources/chunk_001.tsv
+    data_role: train
+  uniprot_chunk_002:
+    kind: external
+    source: inputs/annotation_sources/chunk_002.tsv
+    data_role: train
+  uniprot_chunk_003:
+    kind: external
+    source: inputs/annotation_sources/chunk_003.tsv
+    data_role: train
+  uniprot_chunk_004:
+    kind: external
+    source: inputs/annotation_sources/chunk_004.tsv
+    data_role: train
+  uniprot_chunk_005:
+    kind: external
+    source: inputs/annotation_sources/chunk_005.tsv
+    data_role: train
+  uniprot_chunk_006:
+    kind: external
+    source: inputs/annotation_sources/chunk_006.tsv
+    data_role: train
+  uniprot_chunk_007:
+    kind: external
+    source: inputs/annotation_sources/chunk_007.tsv
+    data_role: train
+  uniprot_chunk_008:
+    kind: external
+    source: inputs/annotation_sources/chunk_008.tsv
+    data_role: train
+  uniprot_chunk_009:
+    kind: external
+    source: inputs/annotation_sources/chunk_009.tsv
+    data_role: train
+  uniprot_chunk_010:
+    kind: external
+    source: inputs/annotation_sources/chunk_010.tsv
+    data_role: train
+  uniprot_chunk_011:
+    kind: external
+    source: inputs/annotation_sources/chunk_011.tsv
+    data_role: train
+  uniprot_chunk_012:
+    kind: external
+    source: inputs/annotation_sources/chunk_012.tsv
+    data_role: train
+  uniprot_chunk_013:
+    kind: external
+    source: inputs/annotation_sources/chunk_013.tsv
+    data_role: train
+  uniprot_chunk_014:
+    kind: external
+    source: inputs/annotation_sources/chunk_014.tsv
+    data_role: train
+  uniprot_chunk_015:
+    kind: external
+    source: inputs/annotation_sources/chunk_015.tsv
+    data_role: train
+  uniprot_chunk_016:
+    kind: external
+    source: inputs/annotation_sources/chunk_016.tsv
+    data_role: train
+  uniprot_chunk_017:
+    kind: external
+    source: inputs/annotation_sources/chunk_017.tsv
+    data_role: train
+  uniprot_chunk_018:
+    kind: external
+    source: inputs/annotation_sources/chunk_018.tsv
+    data_role: train
+  uniprot_chunk_019:
+    kind: external
+    source: inputs/annotation_sources/chunk_019.tsv
+    data_role: train
+  uniprot_chunk_020:
+    kind: external
+    source: inputs/annotation_sources/chunk_020.tsv
+    data_role: train
+  uniprot_chunk_021:
+    kind: external
+    source: inputs/annotation_sources/chunk_021.tsv
+    data_role: train
+  uniprot_chunk_022:
+    kind: external
+    source: inputs/annotation_sources/chunk_022.tsv
+    data_role: train
+  uniprot_chunk_023:
+    kind: external
+    source: inputs/annotation_sources/chunk_023.tsv
+    data_role: train
+  uniprot_chunk_024:
+    kind: external
+    source: inputs/annotation_sources/chunk_024.tsv
+    data_role: train
+  uniprot_chunk_025:
+    kind: external
+    source: inputs/annotation_sources/chunk_025.tsv
+    data_role: train
+  uniprot_chunk_026:
+    kind: external
+    source: inputs/annotation_sources/chunk_026.tsv
+    data_role: train
+  uniprot_chunk_027:
+    kind: external
+    source: inputs/annotation_sources/chunk_027.tsv
+    data_role: train
+  uniprot_chunk_028:
+    kind: external
+    source: inputs/annotation_sources/chunk_028.tsv
+    data_role: train
+  uniprot_chunk_029:
+    kind: external
+    source: inputs/annotation_sources/chunk_029.tsv
+    data_role: train
+  uniprot_chunk_030:
+    kind: external
+    source: inputs/annotation_sources/chunk_030.tsv
+    data_role: train
+  uniprot_chunk_031:
+    kind: external
+    source: inputs/annotation_sources/chunk_031.tsv
+    data_role: train
+  uniprot_chunk_032:
+    kind: external
+    source: inputs/annotation_sources/chunk_032.tsv
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2

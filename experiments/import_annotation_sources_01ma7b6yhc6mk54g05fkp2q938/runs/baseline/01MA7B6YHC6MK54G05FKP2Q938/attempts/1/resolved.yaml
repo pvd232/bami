@@ -1,0 +1,56 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-19T14:27:37.106333Z'
+completed_at: '2026-12-19T14:27:39.689007Z'
+resolved_stages: []
+invocations:
+- sha256: 8c1393c8fe345623eac722fb4fa56c92a2e4edde7f95eeddee4f369800266250
+  bytes: 12577
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 845fdf4c5d168c750bc881ff05b6317db9387e171c986b2eddb5dcb6a549ca56
+    path: experiments/import_annotation_sources_01ma7b6yhc6mk54g05fkp2q938/runs/baseline/01MA7B6YHC6MK54G05FKP2Q938/attempts/1/invocations/import_annotation_sources.yaml
+  kind: stage_invocation
+journal:
+  sha256: 78371c90a3e46f4cd42453796e555ceb4fc070f255fe41fb636d749a980c7543
+  bytes: 1227
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 4d4cb8dadf94443681b7a3ecd8f1c558ef9311a2de1666dac4c4e987238eb40a
+    path: experiments/import_annotation_sources_01ma7b6yhc6mk54g05fkp2q938/runs/baseline/01MA7B6YHC6MK54G05FKP2Q938/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 4d4cb8dadf94443681b7a3ecd8f1c558ef9311a2de1666dac4c4e987238eb40a
+    path: experiments/import_annotation_sources_01ma7b6yhc6mk54g05fkp2q938/runs/baseline/01MA7B6YHC6MK54G05FKP2Q938/attempts/1/logs/import_annotation_sources.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 4d4cb8dadf94443681b7a3ecd8f1c558ef9311a2de1666dac4c4e987238eb40a
+    path: experiments/import_annotation_sources_01ma7b6yhc6mk54g05fkp2q938/runs/baseline/01MA7B6YHC6MK54G05FKP2Q938/attempts/1/logs/import_annotation_sources.stdout.log
+failure:
+  code: execution_failed
+  stage_id: import_annotation_sources
+  message: 'stage command exited with status 1: AttributeError: ''_Reader'' object
+    has no attribute ''stat'''
+  occurred_at: '2026-12-19T14:27:39.617545Z'
