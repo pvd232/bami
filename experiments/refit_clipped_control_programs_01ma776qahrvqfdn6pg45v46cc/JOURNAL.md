@@ -8,7 +8,9 @@ Question: Can we materialize the winning remove-intercept/clip arm as a complete
 
 ## Inputs and provenance
 
-Run ID: [01MA776QAHRVQFDN6PG45V46CC](runs/baseline/01MA776QAHRVQFDN6PG45V46CC/resolved.yaml)
+Run ID: `01MA776QAHRVQFDN6PG45V46CC`
+
+[Resolved producing run](runs/baseline/01MA776QAHRVQFDN6PG45V46CC/resolved.yaml).
 
 - Candidate input: `candidates`, from stage `fit_remove_intercept_clip` in run `01MA6FWJRNNB73PBVV64BGYM6B` of the paired control-preprocessing factorial experiment. The [stage specification](runs/baseline/01MA776QAHRVQFDN6PG45V46CC/stages/refit_clipped_control_programs/spec.yaml) binds its immutable artifact pointer. Source resolved-run SHA-256: `63b79573875ac27c3672b5cd2ec45210d4ccaab957b9ab1b6874060a2ccad8f4`.
 - Pinned external input: `control_expression.npz`, SHA-256 `fedcb553c21fef4fd3e14f48425fd16eadaad353c6437b24d625fb1249d4926a`.

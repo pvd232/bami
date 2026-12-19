@@ -24,6 +24,7 @@ wall-clock limits on proof checks.
 
 ## Experiment journals
 
-- List the producing VIPER `run_id` and each input artifact's producing run ID in **Inputs and provenance**, together with its stage and artifact name.
+- Include a populated **Inputs and provenance** section with exactly one `Run ID:` field matching the verified producing run. List each input artifact's producing run ID, stage, and artifact name, or its pinned external digest.
+- Include a populated **Methods** or **Formal methodology** section. Prefer Question, Results, Interpretation and decision, and Evidence and verification scope where useful. Use explicit mathematical domains, index sets, and dimensions for formal methods.
 - Use `$...$` for inline math and standalone `$$` boundaries for display math.
 - Run `python -m viper.markdown_math path/to/JOURNAL.md` before publishing or committing a journal. Preview the rendered formulas as well.
