@@ -113,3 +113,117 @@ def fit_preprocessing_arm(
         seed=seed,
         initial_rng_sha256=initial_rng_sha256,
     )
+
+@observation
+def matched_restart_cosine(
+    left: np.ndarray,
+    right: np.ndarray,
+) -> float:
+    """Measure optimal program agreement between two restarts.
+
+    Let H^(r), H^(s) ∈ R_+^(K × p) denote two restart matrices.
+
+    S_ij = cos(H^(r)_i, H^(s)_j)
+
+    M_rs = (1/K) max_{π ∈ S_K} sum_{i=1}^K S_{i,π(i)}
+
+    Each candidate program is matched to exactly one program
+    from the other restart.
+    """
+    left = left.astype(np.float64)
+    right = right.astype(np.float64)
+
+    # Normalize explicitly to evaluate true cosine similarity.
+    left /= np.linalg.norm(left, axis=1, keepdims=True)
+    right /= np.linalg.norm(right, axis=1, keepdims=True)
+
+    similarity = np.clip(left @ right.T, -1.0, 1.0)
+
+    # Find the maximum-weight one-to-one assignment.
+    rows, columns = linear_sum_assignment(
+        similarity,
+        maximize=True,
+    )
+
+    return float(similarity[rows, columns].mean())
+
+
+@metric(specification=PopulationRate.rate)
+def mean_matching_cosine(
+    kept: Fraction,
+    total: Fraction,
+) -> Fraction:
+    """Average matching cosine across all distinct restart pairs.
+
+    M = (1 / binom(R, 2)) * sum_{r<s} M_rs
+
+    kept = sum of recorded restart-pair scores.
+    total = R(R-1)/2.
+    """
+    return kept / total
+
+
+@metric(specification=RestartCoverage.remaining)
+def retained_cluster_count(
+    total: Fraction,
+    excluded: Fraction,
+) -> Fraction:
+    """Count clusters represented in at least 70% of restarts.
+
+    Let A_rk denote the cluster assigned to candidate k in restart r.
+
+    d_c = sum_{r=1}^R 1[exists k: A_rk = c]
+
+    K_retained = sum_{c=1}^K 1[d_c / R >= 0.7]
+               = total - excluded
+    """
+    return total - excluded
+
+
+@metric(specification=RestartCoverage.remaining)
+def complete_cluster_count(
+    total: Fraction,
+    excluded: Fraction,
+) -> Fraction:
+    """Count clusters represented in every restart.
+
+    K_complete = sum_{c=1}^K 1[d_c = R]
+               = total - excluded
+    """
+    return total - excluded
+
+
+@metric(specification=RestartCoverage.mean)
+def mean_cluster_coverage(
+    observed: Fraction,
+    programs: Fraction,
+    restarts: Fraction,
+) -> Fraction:
+    """Measure mean restart coverage across all K clusters.
+
+    Coverage = (1 / (K * R)) * sum_{c=1}^K d_c
+
+    Empty or poorly represented clusters remain in the denominator.
+    """
+    return observed / (programs * restarts)
+
+
+@metric(
+    specification=RestartCoverage.remaining,
+    requires={
+        "total": (mean_matching_cosine, "value"),
+        "excluded": (mean_matching_cosine, "value"),
+    },
+)
+def stability_improvement(
+    total: Fraction,
+    excluded: Fraction,
+) -> Fraction:
+    """Measure the signed change in matching stability.
+
+    Delta = M_clip - M_shift
+
+    Positive values favor intercept-preserving clipping.
+    Negative values favor minimum-shifting.
+    """
+    return total - excluded
