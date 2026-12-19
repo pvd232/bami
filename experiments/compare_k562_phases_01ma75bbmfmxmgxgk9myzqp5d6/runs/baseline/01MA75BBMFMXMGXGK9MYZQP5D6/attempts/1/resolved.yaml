@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T12:45:10.785753Z'
+completed_at: '2026-12-19T12:45:13.316995Z'
+resolved_stages:
+- stage_id: compare_k562_phases
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 1e76df724a9ef027ba9141b49171bcdc81a85a9accfd9720ff213026e6966737
+  resolved_spec:
+    sha256: ba6453d713f95f7574646b2abe9bfb9bbfbe1ffde09b2bab20b452185497f0a0
+    bytes: 9552
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/stages/compare_k562_phases/resolved.yaml
+invocations:
+- sha256: a9045933d55acef057e7bad34c617fdc95054af432d58703c9bdeb750ae4710f
+  bytes: 1440
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 3f7194bdc2aa3a3b579300fed2d5de3a3b68c89d33a5db956eafae2a71f1199e
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/attempts/1/invocations/compare_k562_phases.yaml
+  kind: stage_invocation
+journal:
+  sha256: 3221bb05d07daf5e95592de196b1d854f776e461aa5075b795522ca3f4f425f5
+  bytes: 1567
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 34ffd0c73cde9d06c5f96aba6195246c91054138351acdfb33f9da69e379f9c9
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 34ffd0c73cde9d06c5f96aba6195246c91054138351acdfb33f9da69e379f9c9
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/attempts/1/logs/compare_k562_phases.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 34ffd0c73cde9d06c5f96aba6195246c91054138351acdfb33f9da69e379f9c9
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/attempts/1/logs/compare_k562_phases.stdout.log
+failure: null
