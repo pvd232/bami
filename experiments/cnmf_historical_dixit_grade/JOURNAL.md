@@ -10,6 +10,8 @@ independent configuration comparison within the historical data.
 
 ## Inputs and provenance
 
+Run ID: `01MA80058R324N20M2Q4G6NPYV`
+
 The four density banks originate from run
 `01MA7C4SK9ZRTDME63734EZJJJ`, stages `fit_{condition}_consensus`,
 artifact `clustering`. The four nuisance preprocessing candidate banks
@@ -77,4 +79,20 @@ interpretation or full matching independently.
 
 ## Results
 
-Pending execution.
+VIPER locally verified the run in 7 min 38 s. All 512 endpoint records certify the rational mean via Bami.Metrics.Recovery.average. Grade artifact SHA-256: `8b5fc81f83fa47a5fa9c59942332b03357e161b44324f381b69742cb66e0d4f5`.
+
+| Bank | Covered | 11-state all | 11-state covered | 17-state all | 17-state covered |
+|---|---:|---:|---:|---:|---:|
+| unfiltered | 25 | 0.258198 | 0.255349 | 0.246762 | 0.236021 |
+| primary | 23 | 0.260072 | 0.258024 | 0.247412 | 0.234064 |
+| aggressive | 20 | 0.265220 | 0.253681 | 0.239628 | 0.215760 |
+| conservative | 26 | 0.249826 | 0.249826 | 0.237931 | 0.232508 |
+| remove_intercept_minimum_shift | 19 | 0.165316 | 0.160786 | 0.174200 | 0.155550 |
+| preserve_intercept_minimum_shift | 19 | 0.159619 | 0.142162 | 0.161602 | 0.145359 |
+| remove_intercept_clip | 25 | 0.258198 | 0.255349 | 0.246762 | 0.236021 |
+| preserve_intercept_clip | 21 | 0.183447 | 0.179859 | 0.182907 | 0.177925 |
+
+## Interpretation and decision
+
+The remove-intercept/clip arm substantially improves external state correspondence relative to the minimum-shift and preserve-intercept/clip alternatives on the historical candidate data. Its unfiltered bank reproduces the historical density-screen reference. The primary density filter preserves external correspondence with fewer retained programs; aggressive filtering trades fine-state coverage for internal separation. Treat both state resolutions as sensitivity comparisons from the same study rather than independent biological replicates. Keep the full interval and matching inventory in the verified grade artifact.
+
