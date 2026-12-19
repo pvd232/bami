@@ -2,6 +2,8 @@
 
 **19 December 2026 — Proposed research protocol, awaiting scientific review.** No new experimental results are asserted here. [Contract](../../contracts/cnmf-ablation.md) · [Execution checklist](../../checklists/cnmf-ablation.md) · [Current manuscript](../../paper/latex/main.tex).
 
+[Execution tranches and per-experiment journals](EXECUTION_PLAN.md).
+
 ## Scientific question
 
 Which choices make control-cell transcriptional programs individually recoverable across independent fits, while preserving biological information useful to the associative-memory model? A program bank must supply distinguishable, useful memories rather than merely a high within-fit score.
@@ -66,7 +68,7 @@ Calibrate tau on development data by inspecting the distance distribution; freez
 | F01 (BAMI) | Off | On |
 | F11 | On | On |
 
-Reuse archived banks; no NMF refit. Measure prefilter survivor fraction, retained count/coverage, full eligible separation, split-half recovery/fidelity, missing identities. A filter may discard a rare but real program: support and fidelity are required counterweights. Use the historical bank and available factorial banks as blocks; select a provisional filtering rule rather than claim it generalizes to every expression transformation. Carry the unfiltered and BAMI references forward on new banks.
+Reuse archived banks; no NMF refit. Measure prefilter survivor fraction, retained count/coverage, full eligible separation, split-half recovery/fidelity, missing identities. A filter may discard a rare but real program: support and fidelity are required counterweights. For the first exploratory factorial, the user selected run 01MA6FWJRNNB73PBVV64BGYM6B, stage fit_remove_intercept_clip, artifact candidates, as the single fixed bank. Other historical arms remain context. Select a provisional filtering rule rather than claim it generalizes to every expression transformation. See the [dedicated CNMF-01 journal](../cnmf_density_coverage/JOURNAL.md). Carry the unfiltered and BAMI references forward on new banks.
 
 ## CNMF-02 — Library size × log1p × variance scaling
 

@@ -15,6 +15,8 @@ Revision 1 · 2026-12-19 · Proposed · execution_mode = "relaxed"
 | [CNMF-06 — Confirm and freeze the memory representation](../contracts/cnmf-ablation.md#cnmf-06--confirm-and-freeze-the-memory-representation) | CNMF-01–04; CNMF-05 if adopted | Disjoint confirmation controls, frozen selection rule, seed/batch records, complete split inventory and actual independent outcomes, final bank manifest | Open |
 | [CNMF-07 — Handoff to the Hopfield paper](../contracts/cnmf-ablation.md#cnmf-07--handoff-to-the-hopfield-paper) | CNMF-06 | Authenticate frozen bank/axes, model query/target/split definition, paper outline and evidence; approved model-specific contract before implementation | Open |
 
+[Execution tranches and per-experiment journals](../experiments/cnmf_ablation/EXECUTION_PLAN.md). The historical remove-intercept/clip pilot is the first comparison; all requirement states remain open until their respective evidence gates hold.
+
 ## Dependency order
 
 1. Approve journal/contract, freeze data and metric evidence; establish discovery vs confirmation split.
