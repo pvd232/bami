@@ -685,68 +685,6 @@ def cluster_normalized_programs(
         restart_coverage=coverage,
         retained_cluster_ids=retained_cluster_ids,
     )
-    
-def build_control_program_consensus(
-    programs: torch.Tensor,
-    config: ControlProgramFitConfig,
-    *,
-    seed: int,
-) -> ControlProgramConsensus:
-    """Cluster normalized gene programs and filter by distinct restart coverage."""
-    restarts, programs_per_restart, genes = programs.shape
-
-    # 1. Move the small gene-program array to CPU and normalize each row.
-    # Proportional vectors become identical, emphasizing relative gene weights.
-    program_array = programs.detach().cpu().numpy()
-    lengths = np.linalg.norm(program_array, axis=2, keepdims=True)
-    if np.any(~np.isfinite(lengths) | (lengths <= 0.0)):
-        raise FloatingPointError("Program lengths must be finite and positive")
-    normalized_programs = np.ascontiguousarray(
-        program_array / lengths, dtype=np.float32
-    )
-
-    # 2. Flatten restart/program axes for clustering. Row r*K + k retains
-    # candidate k from restart r, so labels can recover their origin.
-    candidates = normalized_programs.reshape(restarts * programs_per_restart, genes)
-    clustering = KMeans(
-        n_clusters=config.n_programs,
-        init="k-means++",
-        n_init=config.consensus_initializations,
-        max_iter=config.consensus_max_iterations,
-        tol=config.consensus_tolerance,
-        algorithm="lloyd",
-        random_state=seed,
-    ).fit(candidates)
-    assignments = np.asarray(clustering.labels_, dtype=np.int32).reshape(
-        restarts, programs_per_restart
-    )
-    centers = np.asarray(clustering.cluster_centers_, dtype=np.float32)
-
-    # 3. Give each restart one vote per represented cluster. At 12 restarts
-    # and 0.7 coverage, a retained cluster needs 9 distinct contributing fits.
-    coverage = np.zeros(config.n_programs, dtype=np.float32)
-    for restart_assignments in assignments:
-        coverage[np.unique(restart_assignments)] += 1.0
-    coverage /= restarts
-    retained_cluster_ids = np.flatnonzero(
-        coverage >= config.minimum_restart_coverage
-    ).astype(np.int32)
-    if retained_cluster_ids.size == 0:
-        raise ValueError("Restart coverage filtering retained zero programs")
-
-    # 4. Preserve cluster-ID order and remove tiny negative roundoff before
-    # these centers become fixed inputs to nonnegative cell-weight fitting.
-    retained_programs = np.clip(centers[retained_cluster_ids], 0.0, None).astype(
-        np.float32, copy=False
-    )
-    return ControlProgramConsensus(
-        programs=retained_programs,
-        normalized_restart_programs=normalized_programs,
-        cluster_assignments=assignments,
-        restart_coverage=coverage,
-        retained_cluster_ids=retained_cluster_ids,
-    )
-
 
 @dataclass(frozen=True)
 class ControlProgramFitResult:

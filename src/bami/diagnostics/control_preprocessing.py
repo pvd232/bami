@@ -148,55 +148,6 @@ def fit_preprocessing_arm(
     )
 
 
-@observation
-def matched_restart_cosine(
-    left: np.ndarray,
-    right: np.ndarray,
-) -> float:
-    """Measure optimal program agreement between two restarts.
-
-    Let H^(r), H^(s) ∈ R_+^(K × p) denote two restart matrices.
-
-    S_ij = cos(H^(r)_i, H^(s)_j)
-
-    M_rs = (1/K) max_{π ∈ S_K} sum_{i=1}^K S_{i,π(i)}
-
-    Each candidate program is matched to exactly one program
-    from the other restart.
-    """
-    left = left.astype(np.float64)
-    right = right.astype(np.float64)
-
-    # Normalize explicitly to evaluate true cosine similarity.
-    left /= np.linalg.norm(left, axis=1, keepdims=True)
-    right /= np.linalg.norm(right, axis=1, keepdims=True)
-
-    similarity = np.clip(left @ right.T, -1.0, 1.0)
-
-    # Find the maximum-weight one-to-one assignment.
-    rows, columns = linear_sum_assignment(
-        similarity,
-        maximize=True,
-    )
-
-    return float(similarity[rows, columns].mean())
-
-
-@metric(specification=PopulationRate.rate)
-def mean_matching_cosine(
-    kept: Fraction,
-    total: Fraction,
-) -> Fraction:
-    """Average matching cosine across all distinct restart pairs.
-
-    M = (1 / binom(R, 2)) * sum_{r<s} M_rs
-
-    kept = sum of recorded restart-pair scores.
-    total = R(R-1)/2.
-    """
-    return kept / total
-
-
 @metric(specification=RestartCoverage.remaining)
 def retained_cluster_count(
     total: Fraction,
@@ -240,27 +191,6 @@ def mean_cluster_coverage(
     Empty or poorly represented clusters remain in the denominator.
     """
     return observed / (programs * restarts)
-
-
-@metric(
-    specification=RestartCoverage.remaining,
-    requires={
-        "total": (mean_matching_cosine, "value"),
-        "excluded": (mean_matching_cosine, "value"),
-    },
-)
-def stability_improvement(
-    total: Fraction,
-    excluded: Fraction,
-) -> Fraction:
-    """Measure the signed change in matching stability.
-
-    Delta = M_clip - M_shift
-
-    Positive values favor intercept-preserving clipping.
-    Negative values favor minimum-shifting.
-    """
-    return total - excluded
 
 
 def read_candidates(
@@ -311,32 +241,111 @@ def positive_separation_rate(
     return kept / total
 
 
-@metric(specification=RestartCoverage.remaining)
-def retained_cluster_count(
-    total: Fraction,
-    excluded: Fraction,
-) -> Fraction:
-    """Retained clusters = sum_c(1[d_c / R >= 0.7])."""
-    return total - excluded
+def arm_cosine_scores(
+    fit: CandidateFit,
+) -> tuple[
+    NDArray[np.int64],
+    tuple[Interval, ...],
+    tuple[SeparationComparison, ...],
+]:
+    """Construct true cosine comparisons from an independently fitted arm.
 
+    H ∈ R_+^(R × K × p): candidate gene programs.
+    A ∈ {0, ..., K-1}^(R × K): candidate cluster assignments.
 
-@metric(specification=RestartCoverage.remaining)
-def complete_cluster_count(
-    total: Fraction,
-    excluded: Fraction,
-) -> Fraction:
-    """Complete clusters = sum_c(1[d_c = R])."""
-    return total - excluded
+    For cluster a and restart r, define:
 
+        G_ar = {k ∈ [K] : A_rk = a}
 
-@metric(specification=RestartCoverage.mean)
-def mean_cluster_coverage(
-    observed: Fraction,
-    programs: Fraction,
-    restarts: Fraction,
-) -> Fraction:
-    """Mean coverage = sum_c(d_c) / (K * R)."""
-    return observed / (programs * restarts)
+    For represented groups, define:
+
+        S_ab^rs =
+            sum_{i∈G_ar} sum_{j∈G_bs} cos(H_ri, H_sj)
+            / (|G_ar| * |G_bs|)
+
+    For each eligible comparison (a, b, r, s):
+
+        same    = (S_aa^rs + S_bb^rs) / 2
+        swapped = (S_ab^rs + S_ba^rs) / 2
+        Delta   = same - swapped
+    """
+
+    H = fit.programs
+    A = fit.assignments
+
+    if H.shape != (12, 30, 2000) or A.shape != (12, 30):
+        raise ValueError("Unexpected candidate dimensions")
+
+    R, K, p = H.shape
+
+    if H.dtype.str != "<f4":
+        raise ValueError("Expected little-endian binary32 programs")
+
+    if A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= K:
+        raise ValueError("Invalid cluster assignments")
+
+    # 1. Count distinct restarts contributing to each cluster.
+    counts = (A[:, :, None] == np.arange(K)).any(axis=1).sum(axis=0, dtype=np.int64)
+
+    # Retain clusters represented in at least 70% of restarts.
+    retained = np.flatnonzero(10 * counts >= 7 * R)
+
+    # 2. Reuse BAMI's existing exact true cosine calculator.
+    group = group_similarity(row.tobytes() for row in H.reshape(R * K, p))
+
+    # 3. Measure consistency within each retained cluster.
+    consistencies: list[Interval] = []
+
+    for c in retained:
+        groups = [
+            tuple(int(r * K + k) for k in np.flatnonzero(A[r] == c)) for r in range(R)
+        ]
+
+        present = [g for g in groups if g]
+
+        consistency = mean(
+            group(left, right) for left, right in combinations(present, 2)
+        )
+
+        consistencies.append(consistency)
+
+    # 4. Enumerate every unordered pair of retained clusters.
+    pairs = tuple(combinations(map(int, retained), 2))
+
+    # A comparison is eligible when both clusters appear
+    # in both distinct restarts.
+    entries = enumerate_entries(
+        tuple(map(int, A.flat)),
+        pairs,
+        K,
+    )
+
+    # 5. Compute the original and swapped assignments.
+    comparisons: list[SeparationComparison] = []
+
+    for key, groups in entries:
+        a_r, b_r, a_s, b_s = groups
+
+        aa = group(a_r, a_s)
+        bb = group(b_r, b_s)
+        ab = group(a_r, b_s)
+        ba = group(b_r, a_s)
+
+        same = mean((aa, bb))
+        swapped = mean((ab, ba))
+        separation = same - swapped
+
+        comparisons.append(
+            SeparationComparison(
+                key=key,
+                groups=groups,
+                same=same,
+                swapped=swapped,
+                gap=separation,
+            )
+        )
+
+    return counts, tuple(consistencies), tuple(comparisons)
 
 
 @observation
@@ -348,45 +357,170 @@ def separation_improvement(
     return float(reference.decoded((treatment - baseline).word()))
 
 
+def measure_arm(
+    context: StageContext[DiagnosticConfig],
+    fit: CandidateFit,
+) -> tuple[Interval | None, dict[str, object]]:
+    """Record separation and recurrence for one experimental arm."""
+
+    counts, consistencies, comparisons = arm_cosine_scores(fit)
+
+    R, K, _ = fit.programs.shape
+
+    retained = context.evaluate(
+        retained_cluster_count,
+        K,
+        int(np.count_nonzero(10 * counts < 7 * R)),
+        require_certified=True,
+    )
+
+    complete = context.evaluate(
+        complete_cluster_count,
+        K,
+        int(np.count_nonzero(counts < R)),
+        require_certified=True,
+    )
+
+    coverage = context.evaluate(
+        mean_cluster_coverage,
+        int(counts.sum()),
+        K,
+        R,
+        require_certified=True,
+    )
+
+    results: dict[str, str] = {
+        "retained": retained.ref.digest,
+        "complete": complete.ref.digest,
+        "coverage": coverage.ref.digest,
+    }
+
+    report: dict[str, object] = {
+        "retained_clusters": int(retained.value),
+        "complete_clusters": int(complete.value),
+        "mean_cluster_coverage": coverage.value,
+        "eligible_comparisons": len(comparisons),
+        "cluster_restart_counts": counts.tolist(),
+        "iterations": fit.iterations,
+        "results": results,
+    }
+
+    if not comparisons:
+        report["mean_separation"] = None
+        report["positive_separation_rate"] = None
+        return None, report
+
+    gaps = tuple(row.gap for row in comparisons)
+
+    summary = context.evaluate(
+        preprocessing_cosine_summary,
+        consistencies,
+        gaps,
+    )
+
+    mean_separation = summary["mean_separation"]
+    mean_consistency = summary["mean_consistency"]
+    original_favored = summary["original_favored"]
+    swap_favored = summary["swap_favored"]
+    ties = summary["ties"]
+
+    if (
+        mean_separation is None
+        or mean_consistency is None
+        or original_favored is None
+        or swap_favored is None
+        or ties is None
+    ):
+        raise ValueError("Incomplete cosine summary")
+
+    if any(
+        v < 0 or v != int(v) for v in (original_favored, swap_favored, ties)
+    ) or original_favored + swap_favored + ties != len(gaps):
+        raise ValueError("Invalid comparison classifications")
+
+    positive_rate = context.evaluate(
+        positive_separation_rate,
+        int(original_favored),
+        len(gaps),
+        require_certified=True,
+    )
+
+    separation = mean(gaps)
+
+    report.update(
+        {
+            "mean_separation": mean_separation,
+            "mean_consistency": mean_consistency,
+            "positive_separation_rate": positive_rate.value,
+            "original_favored": int(original_favored),
+            "swap_favored": int(swap_favored),
+            "ties": int(ties),
+            "separation_evidence": separation.evidence(),
+            "comparisons": [
+                {
+                    "key": row.key,
+                    "groups": row.groups,
+                    "same": row.same.evidence(),
+                    "swapped": row.swapped.evidence(),
+                    "separation": row.gap.evidence(),
+                    "sign": row.gap.sign(),
+                }
+                for row in comparisons
+            ],
+        }
+    )
+
+    results.update(
+        {
+            "summary": summary.ref.digest,
+            "positive_rate": positive_rate.ref.digest,
+        }
+    )
+
+    return separation, report
+
+
 @diagnostic(config=DiagnosticConfig)
 def compare_preprocessing(
     context: StageContext[DiagnosticConfig],
 ) -> None:
-    """Compare stability using the same data and initial generator state."""
+    """Compare the paired preprocessing conditions."""
 
     shifted = read_candidates(context, "minimum_shift")
     clipped = read_candidates(context, "preserve_intercept_clip")
 
-    # 1. Verify the paired experimental conditions.
-    for key in (
-        "cell_ids",
-        "gene_ids",
-        "seed",
-        "initial_rng_sha256",
+    if (
+        shifted.seed != clipped.seed
+        or shifted.initial_rng_sha256 != clipped.initial_rng_sha256
+        or not np.array_equal(shifted.cell_ids, clipped.cell_ids)
+        or not np.array_equal(shifted.gene_ids, clipped.gene_ids)
     ):
-        if not np.array_equal(shifted[key], clipped[key]):
-            raise ValueError(f"Experimental arms differ in {key}")
+        raise ValueError("Experimental arms differ")
 
-    # 2. Evaluate each arm independently through VIPER.
     baseline, baseline_report = measure_arm(context, shifted)
 
     treatment, treatment_report = measure_arm(context, clipped)
 
-    # 3. Reference the exact original metric results for the comparison.
-    improvement = context.evaluate(
-        stability_improvement,
-        treatment,
-        baseline,
-        require_certified=True,
-    )
-
-    # 4. Persist the paired comparison and its metric identities.
-    report = {
-        "seed": int(shifted["seed"]),
+    report: dict[str, object] = {
+        "seed": shifted.seed,
         "minimum_shift": baseline_report,
         "preserve_intercept_clip": treatment_report,
-        "stability_improvement": improvement.value,
-        "improvement_result": improvement.ref.digest,
+        "separation_improvement": None,
     }
+
+    if baseline is not None and treatment is not None:
+        improvement = context.evaluate(
+            separation_improvement,
+            baseline,
+            treatment,
+        )
+
+        report.update(
+            {
+                "separation_improvement": improvement.value,
+                "improvement_result": improvement.ref.digest,
+                "improvement_evidence": (treatment - baseline).evidence(),
+            }
+        )
 
     context.outputs["stability"].write_text(json.dumps(report, indent=2))
