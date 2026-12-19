@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T14:33:26.357223Z'
+completed_at: '2026-12-19T14:34:30.973370Z'
+resolved_stages:
+- stage_id: register_response_sources
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-hopfield-sources-20261219
+    store: .viper/store
+    commit: cc341c077eb45f6a170b3d79a7d1ed3d80e7c7447a5a95721584af0273666629
+  resolved_spec:
+    sha256: 3950689236b9c8bf2f8135b8c32956075089290d51aa94ba22396fedba4061eb
+    bytes: 9716
+    path: experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/stages/register_response_sources/resolved.yaml
+invocations:
+- sha256: ae665abeae432d53b417b48c5c659e3ae82685b3a968c116c936ae259d78c9c8
+  bytes: 2369
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: ef8a60a49503f223689c00a1c1e9c68164113ffed927ed3ec2f8700c7f0ba792
+    path: experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/attempts/1/invocations/register_response_sources.yaml
+  kind: stage_invocation
+journal:
+  sha256: 7acd0869b7ca195b5039db4f94fe39a552d8262f0ebf1e202d91c04aff2b121a
+  bytes: 1611
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 3110f77fca3d1aa81b54558af92a67650cab3d4d0c10e8fe42a917f58b7ae954
+    path: experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 3110f77fca3d1aa81b54558af92a67650cab3d4d0c10e8fe42a917f58b7ae954
+    path: experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/attempts/1/logs/register_response_sources.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 3110f77fca3d1aa81b54558af92a67650cab3d4d0c10e8fe42a917f58b7ae954
+    path: experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/attempts/1/logs/register_response_sources.stdout.log
+failure: null
