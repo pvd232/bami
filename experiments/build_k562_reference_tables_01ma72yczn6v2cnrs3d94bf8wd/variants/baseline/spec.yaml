@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd
+variant_id: baseline
+levels: {}
+config_digests:
+  build_k562_reference_tables: 3c02eecdc276e4df5d9c5bbe747fbfa9c9587ca97c0a13cbc35dc3eba1b19e10

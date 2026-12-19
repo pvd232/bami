@@ -1,0 +1,69 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  dixit_enrichment:
+    kind: file
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/artifacts/build_k562_reference_tables/dixit_enrichment/dixit_enrichment.csv
+    relative_path: dixit_enrichment.csv
+    loader: null
+    data_role: benchmark
+  pulver_rhythmicity:
+    kind: file
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/artifacts/build_k562_reference_tables/pulver_rhythmicity/pulver_rhythmicity.csv
+    relative_path: pulver_rhythmicity.csv
+    loader: null
+    data_role: benchmark
+implementation:
+  path: src/bami/data/k562_reference_tables.py
+  symbol: build_k562_reference_tables
+  sha256: a6834823c5f94308e8e4dd7fa7020491c494e774a4528b47926ef6de8af0e86e
+  bytes: 3646
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: verified
+file_access: unrestricted
+inputs:
+  dixit_states:
+    kind: stored
+    pointer:
+      sha256: 8f6452af48141a3adb26d93e48d4a4a09fabb92a6b3cdf1f214f0b30aad8eb87
+      bytes: 573
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami
+          store: .viper/store
+          commit: 52e9949fc82dd5fc9db7c7ae51e0e64529f84e3be319eefba3acba13f3550cb6
+        path: .viper/pointers/900323be2034ca437afe096eb8798442b91c57ce1a8ba75cf3ff79e3692b5536/download_k562_reference_programs/dixit_states.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/dixit_states/dixit_2016_table_s2.xlsx
+    data_role: benchmark
+    materialization: attempt_workspace
+  pulver_chronogram:
+    kind: stored
+    pointer:
+      sha256: ec50262a788e26438bffa096df7d09f204d5e8d3dc12c38787589ebb95c38abc
+      bytes: 578
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami
+          store: .viper/store
+          commit: bdceef5e4a99bd3f2556326d6f580502216180f530511b41e34af6fddeae7671
+        path: .viper/pointers/900323be2034ca437afe096eb8798442b91c57ce1a8ba75cf3ff79e3692b5536/download_k562_reference_programs/pulver_chronogram.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/pulver_chronogram/pulver_2025_table_s1.xlsx
+    data_role: benchmark
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
