@@ -5,7 +5,6 @@ from viper.http import HttpRequestSpec
 from viper.outputs import output
 from viper.roles import DataRole
 
-
 # 1. Dixit et al. (2016), Cell.
 # Supplementary Table S2 contains the published GO enrichment
 # results for nine genetically unperturbed K562 cell states.
