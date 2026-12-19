@@ -69,7 +69,7 @@ def main() -> None:
         reuse="never",
     )
     study = experiment(
-        experiment_id="cnmf_density_calibration",
+        experiment_id="cnmf_density_calibration_v2",
         variants=(
             variant(
                 "remove_intercept_clip",
