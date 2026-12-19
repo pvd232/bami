@@ -24,9 +24,9 @@ def main() -> None:
     # 1. Bind the four existing consensus banks.
     inputs: dict[str, Artifact] = {
         condition: artifact(
-            FIT_URI,
-            "clustering",
+            run=FIT_URI,
             stage=f"fit_{condition}_consensus",
+            name="clustering",
         )
         for condition in FIT_DIGESTS
     }
