@@ -34,7 +34,7 @@ NEIGHBORS = 200
 NMF_RANK = 10
 NMF_RESTARTS = 12
 NMF_COVERAGE_MIN = 9
-NMF_MAX_ITER = 300
+NMF_MAX_ITER = 1500
 
 
 def _fixed_infomap(embedding):
