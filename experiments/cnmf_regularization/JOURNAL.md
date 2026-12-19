@@ -12,7 +12,13 @@ Pending finalist preprocessing artifacts from CNMF-03 and each matching zero-pen
 
 ## Formal methodology
 
-For X∈R^{n×p}_{≥0}, W∈R^{n×K}_{≥0}, H∈R^{K×p}_{≥0}, compare λ_H∈{0,1,10}, λ_W=0 and l1_ratio=1. The nominal joint objective is J_λ(W,H)=||X−WH||_F²/2+λ||H||₁. For t>0, (tW)(H/t)=WH, while ||H/t||₁=||H||₁/t. Thus positive rescaling leaves reconstruction invariant and changes the H penalty; the actual bounded iterative update, finite budget and numerical saturation matter. Record the configured penalty application, objective components, raw factor norms and saturation before candidate normalization, convergence, native reconstruction and common stability/recovery/fidelity endpoints. Compare λ only within a representation; report differences across scale descriptively.
+Let $n$ denote the training-cell count, $p$ the panel size and $K$ candidate programs per restart. For $X\in\mathbb{R}_{\ge0}^{n\times p}$, $W\in\mathbb{R}_{\ge0}^{n\times K}$ (cell usages) and $H\in\mathbb{R}_{\ge0}^{K\times p}$ (program gene weights), compare program penalty $\lambda=\lambda_H\in\{0,1,10\}$, cell-weight penalty $\lambda_W=0$ and L1 fraction one. The nominal joint objective is
+
+```math
+J_\lambda(W,H)=\frac12\|X-WH\|_F^2+\lambda\|H\|_1,
+```
+
+where $\|H\|_1$ is the entrywise L1 sum over program and gene coordinates. For $t>0$, $(tW)(H/t)=WH$ and $\|H/t\|_1=\|H\|_1/t$. Thus positive rescaling leaves reconstruction invariant and changes the H penalty; the actual bounded iterative update, finite budget and numerical saturation matter. Record the configured penalty application, objective components, raw factor norms and saturation before candidate normalization, convergence, native reconstruction and common stability/recovery/fidelity endpoints. Compare λ only within a representation; report differences across scale descriptively.
 
 ## Execution and certified evidence
 

@@ -12,14 +12,29 @@ Pending CNMF-02 finalist matrix and untreated candidate bank, CNMF-00 split, tra
 
 ## Formal methodology
 
-Let Z be the training representation, Q the two training-standardized nuisance columns, and D=[1,Q]. Fit B=(DᵀD)^+DᵀZ with the actual declared pseudoinverse tolerance; write B₀ for the intercept row and B_Q for remaining rows. Compare untreated X=Z alongside four adjusted arms:
+Let $n$ be the number of training cells, $p$ the panel size, $Z\in\mathbb{R}_{\ge0}^{n\times p}$ the training representation, $Q\in\mathbb{R}^{n\times2}$ the two training-standardized nuisance columns, and $\mathbf{1}_n\in\mathbb{R}^{n\times1}$ the intercept column. Define $D=[\mathbf{1}_n,Q]\in\mathbb{R}^{n\times3}$. Estimate coefficients using the Gram pseudoinverse:
+
+```math
+B=(D^\top D)^+D^\top Z\in\mathbb{R}^{3\times p}.
+```
+
+Here $+$ denotes the Moore–Penrose pseudoinverse with the actual declared numerical tolerance. Write $B_0\in\mathbb{R}^{1\times p}$ for the intercept row and $B_Q\in\mathbb{R}^{2\times p}$ for nuisance rows. Compare untreated $X=Z$ alongside four adjusted arms:
 
 | Intercept | Adjusted A | Nonnegative map |
 |---|---|---|
-| Remove | Z−1B₀−QB_Q | Shift or clip |
-| Preserve | Z−QB_Q | Shift or clip |
+| Remove | $Z-\mathbf{1}_nB_0-QB_Q$ | Shift or clip |
+| Preserve | $Z-QB_Q$ | Shift or clip |
 
-For training gene j, shift uses A_ij+max(0,−min_i A_ij); clip uses max(0,A_ij). The preserve/remove difference equals 1B₀ before the nonlinear maps. Clipping changes negative coordinates to zero; shifting preserves within-gene differences and changes gene offsets. Freeze training coefficients and offsets for later cells. For out-of-support negative held-out shifted entries, apply a final zero projection and separately record count and mass. Distinct hypotheses: regression vs untreated, intercept main effect, nonnegative-map main effect and interaction. Per-gene negative count/mass, means and nuisance association contextualize separation, split recovery, retained programs and common-target fidelity.
+For training cell $i\in\{1,\ldots,n\}$ and gene $j\in\{1,\ldots,p\}$, define the two transformations of the adjusted matrix $A\in\mathbb{R}^{n\times p}$:
+
+```math
+\begin{aligned}
+X_{ij}^{\mathrm{shift}}&=A_{ij}+\max(0,-\min_{1\le u\le n}A_{uj}),\\
+X_{ij}^{\mathrm{clip}}&=\max(0,A_{ij}).
+\end{aligned}
+```
+
+The preserve/remove difference equals $\mathbf{1}_nB_0$ before the nonlinear maps. Clipping changes negative coordinates to zero; shifting preserves within-gene differences and changes gene offsets. Freeze training coefficients and offsets for later cells. For out-of-support negative held-out shifted entries, apply a final zero projection and separately record count and mass. Distinct hypotheses: regression vs untreated, intercept main effect, nonnegative-map main effect and interaction. Per-gene negative count/mass, means and nuisance association contextualize separation, split recovery, retained programs and common-target fidelity.
 
 ## Execution and certified evidence
 

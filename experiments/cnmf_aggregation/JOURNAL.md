@@ -12,16 +12,16 @@ Pending authenticated finalist bank(s) and membership/selection artifacts from C
 
 ## Formal methodology
 
-For cluster a, let A_a be its assigned occurrence set, G_ar the occurrences from restart r, and R_a the set of represented restart IDs. For gene coordinate j:
+Let $R$ be the restart count, $K$ the within-restart program count, and $p$ the gene count. For cluster $a\in\{0,\ldots,K-1\}$, let $A_a$ be its assigned occurrence IDs, $G_{ar}\subseteq A_a$ the occurrences from restart $r\in\{0,\ldots,R-1\}$, and $R_a=\{r:G_{ar}\ne\varnothing\}$ the represented restart IDs. For candidate vector $g_i\in\mathbb{R}_{\ge0}^{p}$, $g_{ij}$ is its weight on gene coordinate $j\in\{1,\ldots,p\}$. Compare the three coordinate aggregations:
 
-$$
+```math
 h^{\mathrm{mean}}_{aj}=\frac{\sum_{i\in A_a}g_{ij}}{|A_a|},\quad
-h^{\mathrm{median}}_{aj}=\operatorname{median}_{i\in A_a}g_{ij}.
-$$
+h^{\mathrm{median}}_{aj}=\mathrm{median}_{i\in A_a}(g_{ij}).
+```
 
-$$
+```math
 h^{\mathrm{balanced}}_{aj}=\frac1{|R_a|}\sum_{r\in R_a}\frac{\sum_{i\in G_{ar}}g_{ij}}{|G_{ar}|}.
-$$
+```
 
 For an even number of candidates, the median averages the two middle ordered values. Reject empty memberships and nonpositive aggregate L1 norm. Apply the same L1 normalization to all center vectors before fixed-basis usage refits. Raw candidate assignments and separation remain identical, so candidate separation cannot discriminate the aggregators. Use independent split center matching, unmatched counts, nearest margins, shared-center identity failures, usage variation, common-target fidelity and biological reference diagnostics.
 

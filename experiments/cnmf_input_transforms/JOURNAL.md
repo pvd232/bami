@@ -12,7 +12,17 @@ Pending CNMF-00 training/development/confirmation selectors with ordered cells, 
 
 ## Formal methodology
 
-For training cell i and selected gene j, raw count C_ij≥0 and full-axis library size L_i>0. For binary factors l,g,s, define B_ij=C_ij when l=0 and 10000C_ij/L_i when l=1. Define Y_ij=B_ij when g=0 and log(1+B_ij) when g=1; define X_ij=Y_ij when s=0 and Y_ij/σ_j when s=1, where σ_j is the training standard deviation of gene j's Y values under a frozen convention. Declare one shared eligibility policy for zero σ; report excluded genes, retaining the same ordered gene set in every arm. No centering. Apply learned scale to later cells.
+Let $n$ be the training-cell count and $p$ the fixed panel size. For cell index $i\in\{1,\ldots,n\}$ and gene index $j\in\{1,\ldots,p\}$, $C_{ij}\ge0$ is the raw count and $L_i>0$ is the full-atlas library size preceding panel restriction. Factors $\ell,g,s\in\{0,1\}$ indicate library normalization, log1p and variance scaling. Define the successive transformations:
+
+```math
+\begin{aligned}
+B_{ij}(\ell)&=\begin{cases}C_{ij}&\ell=0\\10{,}000C_{ij}/L_i&\ell=1,\end{cases}\\
+Y_{ij}(\ell,g)&=\begin{cases}B_{ij}(\ell)&g=0\\\log(1+B_{ij}(\ell))&g=1,\end{cases}\\
+X_{ij}(\ell,g,s)&=\begin{cases}Y_{ij}(\ell,g)&s=0\\Y_{ij}(\ell,g)/\sigma_j(\ell,g)&s=1.\end{cases}
+\end{aligned}
+```
+
+Here $\sigma_j(\ell,g)$ is the training standard deviation of transformed values for gene $j$, under the frozen SD convention. Declare one shared eligibility policy for zero standard deviation; report excluded genes and use the same ordered gene set in every arm. Preserve the gene-wise means before scaling; apply learned scales to later cells.
 
 Fit all 2³=8 representations with identical joint NMF config (12×30 restarts/programs, zero penalties) and common seeds. On scaled Y, Frobenius loss in X equals the sum of Y-space squared residuals weighted by 1/σ_j². Factorial contrasts use the complete signed contrast formula in the campaign journal; retain all seven main/interaction effects, with arm-specific eligible tuple counts.
 
