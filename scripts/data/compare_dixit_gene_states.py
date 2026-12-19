@@ -86,7 +86,8 @@ else:
         experiment_id=(
             "dixit_gene_level_validation"
             if args.reconstruct_only
-            else "dixit_gene_level_comparison"
+            else "dixit_gene_level_comparison_"
+            + (args.reference_run.lower() if args.reference_run else "combined")
         ),
         variants=(
             variant(
