@@ -1,7 +1,9 @@
-"""Import pinned original HGNC and UniProt responses as VIPER artifacts.
+"""Register the original HGNC JSON and 33 UniProt TSVs as VIPER artifacts.
 
-The raw files come from the original provider responses listed in
-config/annotation_sources.json, recovered from the reference archive.
+The HGNC file identifies human genes, gene groups, and protein associations.
+The UniProt files supply GO annotations and keywords for the protein accessions.
+The raw files listed in config/annotation_sources.json were recovered from
+the RICO reference archive; publication preserves their exact contents.
 
 Run from the repository root once the raw files occupy inputs/annotation_sources::
 

@@ -1,4 +1,9 @@
-"""Build the canonical intervention gene catalog and print its saved run path.
+"""Map atlas intervention labels to HGNC identities and save the catalog.
+
+The catalog retains original atlas gene symbols and Ensembl IDs, resolved
+HGNC identities, and the UniProt protein accessions needed to construct
+the annotation prior. The explicit reconciliation policy covers historical
+and conflicting Ensembl identifiers.
 
 The response and annotation run references come from
 reports/hopfield-inputs-2026-12-19/README.md.

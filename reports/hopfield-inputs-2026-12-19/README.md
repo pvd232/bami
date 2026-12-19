@@ -65,3 +65,30 @@ catalog_run = (
 )
 catalog = artifact(catalog_run, "gene_catalog")
 ```
+
+## Annotation matrix specification (implementation ready; build pending)
+
+The matrix uses the catalog's ordered HGNC intervention IDs as rows. The
+column vocabulary is the union of HGNC gene groups and GO molecular function,
+biological process, cellular component, and UniProt keyword terms recorded
+for eligible gene-associated protein accessions. Terms are ordered by family
+and then identifier. A true membership is a recorded gene-term association;
+a false value means the pinned files contain no such membership.
+
+All observed keywords are retained; RICO's frequency cutoff is omitted.
+The original source audit established the expected vocabulary and relation:
+
+| Family | Expected columns |
+|---|---:|
+| HGNC groups | 676 |
+| GO molecular function | 1,279 |
+| GO biological process | 3,372 |
+| GO cellular component | 977 |
+| UniProt keyword | 462 |
+| Total | 6,766 |
+
+Expected dimensions: 2,057 × 6,766. Expected distinct positive memberships:
+62,177. Five rows have no recorded memberships. The build validates these
+counts before writing the Boolean matrix and its ordered axes as a compressed
+NPZ. These are source-audit expectations; the VIPER matrix build awaits
+review and execution.

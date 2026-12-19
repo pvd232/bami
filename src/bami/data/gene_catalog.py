@@ -1,4 +1,11 @@
-"""Resolve atlas intervention genes against the pinned HGNC catalog."""
+"""Map K562 intervention labels to canonical HGNC gene identifiers.
+
+The atlas associates each targeted cell with a gene symbol and an Ensembl
+gene ID. Symbols and Ensembl IDs can change over time, whereas the pinned
+HGNC record supplies the identity used to join HGNC groups and UniProt
+protein annotations. This module retains both the atlas and HGNC identities
+so downstream membership assignment remains auditable.
+"""
 
 import json
 import re
@@ -13,57 +20,86 @@ from bami.data.fast_h5ad import FastH5ADLoader
 
 
 class HgncRecord(TypedDict):
-    """Relevant original HGNC fields."""
+    """Fields of an approved human gene in the original HGNC JSON."""
 
-    hgnc_id: str
-    symbol: str
-    status: Literal["Approved"]
-    locus_type: str
-    ensembl_gene_id: NotRequired[str]
-    prev_symbol: NotRequired[list[str]]
-    alias_symbol: NotRequired[list[str]]
-    uniprot_ids: NotRequired[list[str]]
+    hgnc_id: str  # Stable HGNC gene identifier (HGNC:<number>).
+    symbol: str  # Approved gene symbol in the pinned snapshot.
+    status: Literal["Approved"]  # HGNC approval status.
+    locus_type: str  # HGNC locus classification, e.g. pseudogene.
+    ensembl_gene_id: NotRequired[str]  # Current versionless Ensembl gene ID.
+    prev_symbol: NotRequired[list[str]]  # Former approved HGNC symbols.
+    alias_symbol: NotRequired[list[str]]  # Other names used for this gene.
+    uniprot_ids: NotRequired[list[str]]  # Associated UniProt protein accessions.
 
 
 class IdentityException(TypedDict):
-    """One explicitly authorized historical identifier discrepancy."""
+    """One reviewed discrepancy between an atlas gene ID and the HGNC snapshot.
 
-    source_label: str
-    source_ensembl_id: str
-    hgnc_id: str
-    ensembl_id: str | None
-    source_owners: list[str]
+    Each record binds both original identifiers to the chosen HGNC record,
+    the current Ensembl identifier, and the complete set of genes that own
+    the atlas Ensembl ID in the pinned HGNC snapshot.
+    """
+
+    source_label: str  # Original intervention label in the atlas.
+    source_ensembl_id: str  # Versionless Ensembl ID from the atlas.
+    hgnc_id: str  # Reviewed canonical HGNC identity.
+    ensembl_id: str | None  # Current HGNC-associated Ensembl ID, if supplied.
+    source_owners: list[str]  # HGNC IDs currently assigned the atlas Ensembl ID.
 
 
+# Symbol evidence used to identify the intervention gene. Ensembl evidence
+# disambiguates a symbol shared by multiple historical or alternative names.
 ResolutionRoute = Literal[
-    "approved_symbol",
-    "previous_symbol",
-    "alias_symbol",
-    "ensembl_disambiguated",
+    "approved_symbol",  # Exact approved symbol match.
+    "previous_symbol",  # Unique former approved symbol match.
+    "alias_symbol",  # Unique alternative symbol match.
+    "ensembl_disambiguated",  # Ensembl ID identifies one matching candidate.
 ]
-EnsemblStatus = Literal["current", "historical", "reviewed_override"]
+
+# Independent check against the atlas Ensembl ID, after symbol resolution.
+EnsemblStatus = Literal[
+    "current",  # Atlas ID uniquely belongs to the selected gene.
+    "historical",  # Reviewed atlas ID has no owner in pinned HGNC.
+    "reviewed_override",  # Reviewed atlas ID has conflicting HGNC ownership.
+]
 
 
 class GeneIdentity(TypedDict):
-    """One canonical intervention gene."""
+    """One intervention gene, with original identity and canonical join key.
 
-    source_label: str
-    source_ensembl_id: str
-    hgnc_id: str
-    symbol: str
-    ensembl_id: str | None
-    locus_type: str
-    uniprot_ids: list[str]
-    resolution_route: ResolutionRoute
-    ensembl_status: EnsemblStatus
+    HGNC ID serves as the row identity of the annotation matrix. The atlas
+    fields retain the experimental identity even when HGNC names have changed.
+    UniProt accessions are retained as recorded by HGNC; protein-producing
+    locus eligibility is assessed separately by the annotation matrix builder.
+    """
+
+    source_label: str  # Original atlas intervention label.
+    source_ensembl_id: str  # Original versionless atlas Ensembl ID.
+    hgnc_id: str  # Canonical HGNC identifier.
+    symbol: str  # Approved HGNC symbol in the pinned snapshot.
+    ensembl_id: str | None  # Current Ensembl ID from HGNC, if supplied.
+    locus_type: str  # HGNC classification of the genomic locus.
+    uniprot_ids: list[str]  # Sorted, unique accessions listed by HGNC.
+    resolution_route: ResolutionRoute  # Symbol-based evidence for the join.
+    ensembl_status: EnsemblStatus  # Independent Ensembl reconciliation.
 
 
 class GeneCatalogConfig(BuildConfig):
-    expected_genes: int = Field(default=2057, gt=0)
+    """Expected intervention universe for the pinned atlas."""
+
+    expected_genes: int = Field(
+        default=2057, gt=0, description="Number of distinct targeted genes."
+    )
 
 
 def _read_target_pairs(atlas: FastH5ADLoader) -> list[tuple[str, str]]:
-    """Extract unique intervention labels and versionless Ensembl IDs."""
+    """Read unique targeted gene identities in lexicographic label order.
+
+    Non-targeting controls have no intervention gene and are excluded.
+    Strip Ensembl version suffixes and require a one-to-one mapping between
+    intervention labels and IDs. Raise ValueError for malformed or ambiguous
+    identities.
+    """
     labels = atlas.read_obs_column("gene")
     source_ids = atlas.read_obs_column("gene_id")
     # Construct one pair per intervention, irrespective of cell count.
@@ -95,7 +131,11 @@ def _resolve_symbol(
     previous: dict[str, list[HgncRecord]],
     aliases: dict[str, list[HgncRecord]],
 ) -> tuple[HgncRecord, ResolutionRoute]:
-    """Resolve a source label against HGNC symbol evidence."""
+    """Select an HGNC record using approved, previous, then alias symbols.
+
+    A shared historical name requires exactly one Ensembl-matching candidate.
+    Raise ValueError if the label is unresolved or remains ambiguous.
+    """
     if label in approved:
         return approved[label], "approved_symbol"
 
@@ -128,7 +168,21 @@ def resolve_gene_catalog(
     records: list[HgncRecord],
     exceptions: list[IdentityException],
 ) -> list[GeneIdentity]:
-    """Resolve every intervention to one canonical HGNC identity."""
+    """Resolve each atlas intervention to a distinct HGNC gene.
+
+    Args:
+        pairs: Ordered (atlas symbol, versionless Ensembl ID) pairs.
+        records: Approved HGNC records from the pinned database snapshot.
+        exceptions: Explicitly reviewed discrepancies in atlas Ensembl IDs.
+
+    Returns:
+        Canonical gene records in the same order as pairs. Each preserves the
+        selected HGNC identity and the original atlas identifiers.
+
+    Raises:
+        ValueError: Missing or ambiguous identity, duplicate canonical gene,
+            discrepancy outside the reviewed exceptions, or unused exception.
+    """
     approved = {record["symbol"]: record for record in records}
 
     # Require unique canonical HGNC identities and approved symbols.
@@ -211,7 +265,17 @@ def resolve_gene_catalog(
 
 @build(config=GeneCatalogConfig)
 def build_gene_catalog(context: StageContext[GeneCatalogConfig]) -> None:
-    """Build the canonical intervention gene catalog from verified sources."""
+    """Build the ordered HGNC identities used for the annotation matrix rows.
+
+    VIPER inputs:
+        slim_atlas: H5AD with intervention labels and Ensembl IDs on obs.
+        hgnc_complete_set: Original HGNC JSON.
+        identity_exceptions: JSON of explicitly reviewed Ensembl discrepancies.
+
+    VIPER output:
+        gene_catalog: JSON array with one GeneIdentity per targeted gene,
+            sorted by its original intervention label.
+    """
     # 1. Extract the intervention identity universe from the saved atlas.
     with (
         context.input_file("slim_atlas").open() as stream,
