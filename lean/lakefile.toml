@@ -12,3 +12,7 @@ root = "RestartScores"
 [[lean_exe]]
 name = "restartSimilarity"
 root = "RestartSimilarity"
+
+[[lean_exe]]
+name = "candidateDensity"
+root = "CandidateDensity"

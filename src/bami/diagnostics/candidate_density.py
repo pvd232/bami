@@ -2,10 +2,11 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
-from itertools import combinations
-from math import isqrt, sumprod
+from math import frexp, isqrt, ldexp, sumprod
+from typing import Literal
 
 import numpy as np
+import torch
 from numpy.typing import NDArray
 
 from bami.diagnostics.portable_reference import units
@@ -33,6 +34,69 @@ class CandidateDensity:
     candidate: int
     neighbors: tuple[Neighbor, ...]
     density: Interval
+
+
+def candidate_pools(
+    rows: NDArray[np.float32],
+    neighborhood_size: int,
+    device: Literal["cpu", "cuda"] = "cuda",
+) -> tuple[tuple[int, ...], ...]:
+    r"""Screen candidates using bounded binary64 squared distances.
+
+    G = V V^T
+
+    D_ij = G_ii + G_jj - 2 G_ij
+
+    Given a uniform absolute error bound epsilon,
+    retain candidates satisfying
+
+        D_hat_ij <= t_i + 2 epsilon,
+
+    where t_i is the L-th smallest approximate squared
+    distance from candidate i, excluding i itself.
+    """
+    _, p = rows.shape
+
+    x = torch.from_numpy(rows).to(
+        device=device,
+        dtype=torch.float64,
+    )
+
+    gram = x @ x.T
+    diagonal = gram.diagonal()
+
+    distances = (diagonal[:, None] + diagonal[None, :] - 2 * gram).cpu().numpy()
+
+    # Conservative power-of-two error bound.
+    exponent = frexp(float(np.max(rows)))[1]
+    k = (p - 1).bit_length()
+
+    epsilon = ldexp(
+        1.0,
+        2 * k + 2 * exponent - 46,
+    )
+
+    if not np.isfinite(distances).all():
+        raise ArithmeticError("Nonfinite approximate distances")
+
+    np.fill_diagonal(distances, np.inf)
+
+    threshold = np.partition(
+        distances,
+        neighborhood_size - 1,
+        axis=1,
+    )[:, neighborhood_size - 1]
+
+    # Round the screening boundary outward.
+    upper = np.nextafter(
+        threshold + 2 * epsilon,
+        np.inf,
+    )
+
+    return tuple(
+        tuple(int(j) for j in np.flatnonzero(row))
+        for row in distances <= upper[:, None]
+    )
 
 
 def distance_bounds(
@@ -109,22 +173,37 @@ def density_scores(
     if any(norm == 0 for norm in squared_norms):
         raise ValueError("Zero candidate program")
 
-    distances: list[list[Neighbor]] = [[] for _ in range(n)]
+    pools = candidate_pools(rows, neighborhood_size)
 
-    # Compute each unordered candidate pair exactly once.
-    for i, j in combinations(range(n), 2):
-        q = (
-            squared_norms[i]
-            + squared_norms[j]
-            - 2 * sumprod(coordinates[i], coordinates[j])
-        )
-        q = int(q)
-        distances[i].append(Neighbor(j, q))
-        distances[j].append(Neighbor(i, q))
+    cache: dict[tuple[int, int], int] = {}
 
     result: list[CandidateDensity] = []
 
-    for i, neighbors in enumerate(distances):
+    for i, pool in enumerate(pools):
+        neighbors: list[Neighbor] = []
+
+        for j in pool:
+            a, b = min(i, j), max(i, j)
+            key = (a, b)
+
+            if key not in cache:
+                cache[key] = int(
+                    squared_norms[a]
+                    + squared_norms[b]
+                    - 2
+                    * sumprod(
+                        coordinates[a],
+                        coordinates[b],
+                    )
+                )
+
+            neighbors.append(
+                Neighbor(
+                    index=j,
+                    squared_units=cache[key],
+                )
+            )
+
         nearest = tuple(
             sorted(
                 neighbors,
