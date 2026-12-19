@@ -1,0 +1,56 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: failed
+started_at: '2026-12-19T12:32:58.174205Z'
+completed_at: '2026-12-19T12:33:01.818324Z'
+resolved_stages: []
+invocations:
+- sha256: f35417284f89dd4655a5b569460b35ea0c38dc10c4b93286bba9b25a04166870
+  bytes: 1437
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 7d05ae353f1b7bcb76e97abe6c48f57de4c1e4fc4fb23e3503ad6debcf3c04a1
+    path: experiments/compare_k562_phases_01ma74n096pb869tebddqhrhrd/runs/baseline/01MA74N096PB869TEBDDQHRHRD/attempts/1/invocations/compare_k562_phases.yaml
+  kind: stage_invocation
+journal:
+  sha256: 2acc7d40e0ad8e34f0b3afed8110f3cfbcbb86e756a591e82de21222fddf97fb
+  bytes: 1183
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: c3a5413ffb2d77a79cf78b7a64b847e431435da038a91e271149669553a7ed31
+    path: experiments/compare_k562_phases_01ma74n096pb869tebddqhrhrd/runs/baseline/01MA74N096PB869TEBDDQHRHRD/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: c3a5413ffb2d77a79cf78b7a64b847e431435da038a91e271149669553a7ed31
+    path: experiments/compare_k562_phases_01ma74n096pb869tebddqhrhrd/runs/baseline/01MA74N096PB869TEBDDQHRHRD/attempts/1/logs/compare_k562_phases.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: c3a5413ffb2d77a79cf78b7a64b847e431435da038a91e271149669553a7ed31
+    path: experiments/compare_k562_phases_01ma74n096pb869tebddqhrhrd/runs/baseline/01MA74N096PB869TEBDDQHRHRD/attempts/1/logs/compare_k562_phases.stdout.log
+failure:
+  code: execution_failed
+  stage_id: compare_k562_phases
+  message: 'stage command exited with status 1: ValueError: I/O operation on closed
+    file'
+  occurred_at: '2026-12-19T12:33:01.776398Z'
