@@ -1,9 +1,12 @@
 """Candidate density for consensus NMF."""
 
+import json
+import subprocess
 from dataclasses import dataclass
 from fractions import Fraction
 from math import frexp, isqrt, ldexp, sumprod
-from typing import Literal
+from pathlib import Path
+from typing import Literal, TypedDict, cast
 
 import numpy as np
 import torch
@@ -127,11 +130,11 @@ def distance_bounds(
     )
 
 
-def density_scores(
+def screened_density_scores(
     programs: NDArray[np.float32],
     neighborhood_size: int,
 ) -> tuple[CandidateDensity, ...]:
-    r"""Compute the mean nearest-neighbor distance of each candidate.
+    r"""Compute density by numeric screening without independent Lean replay.
 
     For candidate i, let N_L(i) contain the L candidates with
     the smallest squared distances from i, excluding i.
@@ -246,3 +249,118 @@ def retain_density(
         return False
 
     raise ArithmeticError("Unresolved density threshold comparison")
+
+
+class _NeighborRecord(TypedDict):
+    index: int
+    squared_units: str
+
+
+class _DensityRecord(TypedDict):
+    candidate: int
+    neighbors: list[_NeighborRecord]
+    lower: str
+    upper: str
+
+
+def density_scores(
+    programs: NDArray[np.float32],
+    neighborhood_size: int,
+    *,
+    device: Literal["cpu", "cuda"] | None = None,
+    verifier: Path | None = None,
+) -> tuple[CandidateDensity, ...]:
+    r"""Compute candidate densities with independent exact Lean screening.
+
+    q_ij = sum_b (u_ib - u_jb)^2
+
+    rho_i = (1 / L) sum_{j in N_L(i)} sqrt(q_ij / 2^298).
+
+    The hardware proposes L witness identities. Lean recomputes their
+    exact distances, independently checks every omitted candidate using
+    a conservative integer lower bound, and recomputes ambiguous pairs.
+    Its returned neighbor order and inclusive rational density bounds
+    are authoritative; hardware distances are hints only.
+    """
+    if programs.ndim != 3:
+        raise ValueError("Expected a restart × program × gene tensor")
+
+    R, K, p = programs.shape
+    n = R * K
+
+    if R < 2 or K < 1 or p < 1:
+        raise ValueError("Invalid candidate dimensions")
+    if programs.dtype.str != "<f4":
+        raise ValueError("Expected little-endian binary32 programs")
+    if not 1 <= neighborhood_size < n:
+        raise ValueError("Invalid neighborhood size")
+    if not np.isfinite(programs).all() or np.any(programs < 0):
+        raise ValueError("Expected finite nonnegative programs")
+
+    rows = np.ascontiguousarray(programs).reshape(n, p)
+    if np.any(~np.any(rows > 0, axis=1)):
+        raise ValueError("Zero candidate program")
+
+    selected_device = device
+    if selected_device is None:
+        selected_device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    x = torch.from_numpy(rows).to(
+        device=selected_device,
+        dtype=torch.float64,
+    )
+    gram = x @ x.T
+    diagonal = gram.diagonal()
+    distances = diagonal[:, None] + diagonal[None, :] - 2 * gram
+    distances.fill_diagonal_(float("inf"))
+    hints = (
+        distances.topk(neighborhood_size, dim=1, largest=False).indices.cpu().tolist()
+    )
+
+    executable = verifier
+    if executable is None:
+        executable = (
+            Path(__file__).resolve().parents[3]
+            / "lean"
+            / ".lake"
+            / "build"
+            / "bin"
+            / "candidateDensity"
+        )
+
+    packet = json.dumps(
+        [rows.view("<u4").tolist(), neighborhood_size, hints],
+        separators=(",", ":"),
+    )
+    replay = subprocess.run(
+        [str(executable)],
+        input=packet,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    records = cast(list[_DensityRecord], json.loads(replay.stdout))
+
+    if len(records) != n:
+        raise ValueError("Unexpected Lean density inventory")
+
+    result: list[CandidateDensity] = []
+    for i, record in enumerate(records):
+        neighbors = tuple(
+            Neighbor(neighbor["index"], int(neighbor["squared_units"]))
+            for neighbor in record["neighbors"]
+        )
+        if record["candidate"] != i or len(neighbors) != neighborhood_size:
+            raise ValueError("Unexpected Lean density row")
+        result.append(
+            CandidateDensity(
+                candidate=i,
+                neighbors=neighbors,
+                density=Interval(
+                    lower=Fraction(record["lower"]),
+                    upper=Fraction(record["upper"]),
+                ),
+            )
+        )
+
+    return tuple(result)

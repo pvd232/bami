@@ -43,6 +43,38 @@ def coarseSum : List Nat → List Nat → Nat
   | a :: as, b :: bs => coarseTerm a b + coarseSum as bs
   | _, _ => 0
 
+-- Tail-recursive accumulation has the same exact result as coarseSum.
+def coarseAcc : List Nat → List Nat → Nat → Nat
+  | a :: as, b :: bs, acc => coarseAcc as bs (acc + coarseTerm a b)
+  | _, _, acc => acc
+
+theorem coarse_acc_sound (x y : List Nat) (acc : Nat) :
+    coarseAcc x y acc = acc + coarseSum x y := by
+  induction x generalizing y acc with
+  | nil => simp [coarseAcc, coarseSum]
+  | cons a as ih =>
+    cases y with
+    | nil => simp [coarseAcc, coarseSum]
+    | cons b bs =>
+      simp only [coarseAcc, coarseSum, ih, Nat.add_assoc]
+
+def coarseSumFast (x y : List Nat) : Nat := coarseAcc x y 0
+
+theorem gap_symm (a b : Nat) : gap a b = gap b a := by
+  simp [gap, Nat.add_comm]
+
+theorem coarse_sum_symm (x y : List Nat) : coarseSum x y = coarseSum y x := by
+  induction x generalizing y with
+  | nil => cases y <;> rfl
+  | cons a as ih =>
+    cases y with
+    | nil => rfl
+    | cons b bs => simp only [coarseSum, coarseTerm, gap_symm a b, ih bs]
+
+theorem coarse_sum_fast_sound (x y : List Nat) :
+    coarseSumFast x y = coarseSum x y := by
+  simp [coarseSumFast, coarse_acc_sound]
+
 /-- Every omitted candidate receives a deterministic exact lower bound. -/
 theorem coarse_sum_sound (x y : List Nat) (h : Nat) (hh : 0 < h) :
     coarseSum (x.map (· / h)) (y.map (· / h)) * (h * h) ≤ exactSum x y := by
@@ -73,10 +105,18 @@ def analyzeScreened (rows : Array (Array Nat)) (count scale : Nat)
   let h := 2 ^ 125
   let coarse := coords.map fun row => row.map (· / h)
   let hSquared := h * h
+  -- The bound is symmetric: evaluate each unordered pair once.
+  let n := coords.size
+  let mut lower := Array.replicate (n * n) (0 : Nat)
+  for i in [:n] do
+    let x ← coarse[i]?
+    for j in [i+1:n] do
+      let y ← coarse[j]?
+      let v := coarseSumFast x y
+      lower := lower.set! (i * n + j) v
   let mut result := #[]
   for i in [:coords.size] do
     let x ← coords[i]?
-    let cx ← coarse[i]?
     let hint ← hints[i]?
     guard (hint.length = count ∧ hint.eraseDups.length = count)
     let selected ← hint.mapM fun j => do
@@ -88,8 +128,8 @@ def analyzeScreened (rows : Array (Array Nat)) (count scale : Nat)
     let mut candidates := selected
     for j in otherIndices coords.size i do
       if !hint.contains j then
-        let cy ← coarse[j]?
-        if coarseSum cx cy * hSquared ≤ last.squaredUnits then
+        let lo ← lower[(min i j) * n + max i j]?
+        if lo * hSquared ≤ last.squaredUnits then
           let y ← coords[j]?
           candidates := { index := j, squaredUnits := exactSum x y } :: candidates
     let neighbors := nearest candidates count
