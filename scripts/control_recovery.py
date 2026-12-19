@@ -73,7 +73,7 @@ def main() -> None:
     # 3. Wait for the artifact and all four measurement records to be published.
     if run.publication_path is None:
         raise RuntimeError("Missing publication record")
-    publication = publication_status(run.publication_path, wait=True)
+    publication = publication_status(run.publication_path)
     if publication.status != "complete":
         raise RuntimeError(publication.error)
     print("Publication", publication.status)

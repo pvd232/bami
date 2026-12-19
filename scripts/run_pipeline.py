@@ -70,7 +70,7 @@ if __name__ == "__main__":
     if result.publication_path is None:
         raise RuntimeError("Missing publication record")
 
-    publication = publication_status(result.publication_path, wait=True)
+    publication = publication_status(result.publication_path)
 
     if publication.status != "complete":
         raise RuntimeError(f"Publication failed: {publication.error}")

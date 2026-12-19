@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T18:16:06.978975Z'
+completed_at: '2026-12-19T18:16:29.024822Z'
+resolved_stages:
+- stage_id: fit_representation
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 64904ba4d957c529e5c8572585b8f61cd59e2c52d2e4494113610cba20a4754b
+  resolved_spec:
+    sha256: 8bbd083cfa5e94fbd8906764505474f893a9ec3f82be7010a9faee9c7a1410a9
+    bytes: 12240
+    path: experiments/cnmf02_l0g0s1/runs/l0g0s1/01MA7R9AP63QY2NRWS7BN83AXB/stages/fit_representation/resolved.yaml
+invocations:
+- sha256: 811cde9f4aa02f68456dfd2810363800a1fb7150e295bceb10568cd5e662dd70
+  bytes: 1296
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 524260bd23b72c112fc6994b146ea72c002712b8865d222def5047c83fbb726d
+    path: experiments/cnmf02_l0g0s1/runs/l0g0s1/01MA7R9AP63QY2NRWS7BN83AXB/attempts/1/invocations/fit_representation.yaml
+  kind: stage_invocation
+journal:
+  sha256: b8feca4626d4b83c4c807785f17fa5f433ae8398d55fff16f9b60ce7b547c3aa
+  bytes: 1530
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9146ebe2dbe081a6d5756fd6d1087079f349d1eda62809015039681199234234
+    path: experiments/cnmf02_l0g0s1/runs/l0g0s1/01MA7R9AP63QY2NRWS7BN83AXB/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: d85bff1e0141ff901c326d320c35922752a3cefd4d40c5d0fd942b448b2ffedf
+  bytes: 602
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9146ebe2dbe081a6d5756fd6d1087079f349d1eda62809015039681199234234
+    path: experiments/cnmf02_l0g0s1/runs/l0g0s1/01MA7R9AP63QY2NRWS7BN83AXB/attempts/1/logs/fit_representation.stderr.log
+- sha256: 0e2ede485d45a93ff499eec9069c5d6fb6320c8946752481fdef75bad223f9de
+  bytes: 184
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9146ebe2dbe081a6d5756fd6d1087079f349d1eda62809015039681199234234
+    path: experiments/cnmf02_l0g0s1/runs/l0g0s1/01MA7R9AP63QY2NRWS7BN83AXB/attempts/1/logs/fit_representation.stdout.log
+failure: null

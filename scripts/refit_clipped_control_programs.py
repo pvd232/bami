@@ -47,7 +47,7 @@ result = execution.run(plan(stage=fit, seed=9, framework="torch",
     compute=CUDAComputeSpec(model=torch.cuda.get_device_name(0), count=1), reproducibility="reproducible"))
 if result.publication_path is None:
     raise RuntimeError("Missing publication record")
-publication = publication_status(result.publication_path, wait=True)
+publication = publication_status(result.publication_path)
 if publication.status != "complete":
     raise RuntimeError(publication.error)
 print("Run ID:", result.run_id)

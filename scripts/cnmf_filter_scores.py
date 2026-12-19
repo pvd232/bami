@@ -29,7 +29,7 @@ def main() -> None:
     print(f"Run {run.run_id}; waiting for publication.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing publication")
-    p = publication_status(run.publication_path,wait=True)
+    p = publication_status(run.publication_path)
     if p.status != "complete":
         raise RuntimeError(p.error)
     print(json.dumps(json.loads(run.output.read_bytes())["report"],indent=2),flush=True)

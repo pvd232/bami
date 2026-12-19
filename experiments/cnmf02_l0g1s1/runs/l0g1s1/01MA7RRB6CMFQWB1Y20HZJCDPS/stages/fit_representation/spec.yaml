@@ -1,0 +1,69 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/cnmf02_l0g1s1/runs/l0g1s1/01MA7RRB6CMFQWB1Y20HZJCDPS/artifacts/fit_representation/candidates/candidates.npz
+    relative_path: candidates.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_representation.py
+  symbol: fit_representation
+  sha256: 7c5b871f866b176f4743401eec69a5b3b23146d95b3dc9772abd319e541bc768
+  bytes: 12993
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_representation.py
+  symbol: RepresentationConfig
+  sha256: 7c5b871f866b176f4743401eec69a5b3b23146d95b3dc9772abd319e541bc768
+  bytes: 12993
+  definition_sha256: 2c460a65ac6b55e28c361072b2c0843b97319ec7c57eae78836a0811f10883fe
+  schema_sha256: e15f8ede59fa37d5ab51219424a8395005d052873979f22f1daa7cca6807e9ff
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: stored
+    pointer:
+      sha256: 2fd2575d594b9f07739f94ef8a1f54410274c7bef548115266024f6a4a8904e0
+      bytes: 547
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami
+          store: .viper/store
+          commit: f87ec00f533664ea18b245cfc24a5006f18dc742763c4d5cd27c5d025ba82b3b
+        path: .viper/pointers/6d02e3129e8883c4c6253a4a9af60ac083ae4202fc7a7681bf122a110408fadd/prepare_cnmf_expression/train.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/train/train.npz
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  library_normalize: false
+  log1p: true
+  variance_scale: true
+  seed: 9

@@ -58,7 +58,7 @@ run_plan = plan(
 # 4. Wait for VIPER to publish the fit before sharing the run path.
 result = execution.run(plan=run_plan)
 if result.publication_path is not None:
-    publication = publication_status(result.publication_path, wait=True)
+    publication = publication_status(result.publication_path)
     if publication.status != "complete":
         raise RuntimeError(f"Publication failed for {result.path}: {publication.error}")
 print(result.path)

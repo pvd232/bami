@@ -174,7 +174,6 @@ def main() -> None:
 
     publication = publication_status(
         run.publication_path,
-        wait=True,
     )
 
     if publication.status != "complete":

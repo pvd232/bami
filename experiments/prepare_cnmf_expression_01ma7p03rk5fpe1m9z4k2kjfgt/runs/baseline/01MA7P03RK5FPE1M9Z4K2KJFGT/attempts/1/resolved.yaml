@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T17:36:07.551330Z'
+completed_at: '2026-12-19T17:41:26.860215Z'
+resolved_stages:
+- stage_id: prepare_cnmf_expression
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 8b2515000f76e1a6a3f5fb61d72241da7607d2f2ed1f3b2a556548987fb20dc1
+  resolved_spec:
+    sha256: e9ba6a44a49722cf7280a572bdcb45d48f9fe97f768d995f501fb06b8e2eab02
+    bytes: 11255
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/stages/prepare_cnmf_expression/resolved.yaml
+invocations:
+- sha256: c5fc1d02f238a5e784dea6b89aab1d805a699b77ccd8c042edd04550c09d55e8
+  bytes: 2515
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: cfefaa5ebfa57a34766c238afe87f3a23aacc4dffe2ec713abb478d2f81fd351
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/attempts/1/invocations/prepare_cnmf_expression.yaml
+  kind: stage_invocation
+journal:
+  sha256: be10675d0baa760f500c006dbbf79d4ad1d58667a5445d721c065d6486d90f69
+  bytes: 1579
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6e24222bb274673f32bb34f6acf8fb94deb614c491d7ba40deac543f90f815d4
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6e24222bb274673f32bb34f6acf8fb94deb614c491d7ba40deac543f90f815d4
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/attempts/1/logs/prepare_cnmf_expression.stderr.log
+- sha256: 765fc6be78586b13bd5b8ce36b7b97d64e4b86cce95b750d75147fc26f83f12c
+  bytes: 620
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6e24222bb274673f32bb34f6acf8fb94deb614c491d7ba40deac543f90f815d4
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/attempts/1/logs/prepare_cnmf_expression.stdout.log
+failure: null

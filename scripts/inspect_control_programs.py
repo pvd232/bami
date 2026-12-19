@@ -41,7 +41,7 @@ result = execution.run(plan=plan(stage=diagnostic, framework="numpy"))
 
 # 4. Wait for VIPER to publish the diagnostic report.
 if result.publication_path is not None:
-    publication = publication_status(result.publication_path, wait=True)
+    publication = publication_status(result.publication_path)
 
     if publication.status != "complete":
         raise RuntimeError(f"Publication failed: {publication.error}")

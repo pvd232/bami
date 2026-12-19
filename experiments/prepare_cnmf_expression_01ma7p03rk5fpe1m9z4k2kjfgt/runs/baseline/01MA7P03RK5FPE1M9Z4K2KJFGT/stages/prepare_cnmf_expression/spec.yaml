@@ -1,0 +1,75 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  train:
+    kind: file
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/artifacts/prepare_cnmf_expression/train/train.npz
+    relative_path: train.npz
+    loader: null
+    data_role: train
+  development:
+    kind: file
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/artifacts/prepare_cnmf_expression/development/development.npz
+    relative_path: development.npz
+    loader: null
+    data_role: tune
+  confirmation:
+    kind: file
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/artifacts/prepare_cnmf_expression/confirmation/confirmation.npz
+    relative_path: confirmation.npz
+    loader: null
+    data_role: test
+  manifest:
+    kind: file
+    path: experiments/prepare_cnmf_expression_01ma7p03rk5fpe1m9z4k2kjfgt/runs/baseline/01MA7P03RK5FPE1M9Z4K2KJFGT/artifacts/prepare_cnmf_expression/manifest/manifest.json
+    relative_path: manifest.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_representation.py
+  symbol: prepare_cnmf_expression
+  sha256: 7c5b871f866b176f4743401eec69a5b3b23146d95b3dc9772abd319e541bc768
+  bytes: 12993
+  dependencies:
+  - sha256: 69207296f033cbef6ab767100cfcff001984932e660976eef9ccd35535b78760
+    bytes: 955
+    path: src/bami/data/atlas.py
+  - sha256: 87cd55436fd23d1a3748f03cdccd560bbde4d7fd0fed59e72a2a1f2e9995a2a8
+    bytes: 6999
+    path: src/bami/data/gene_panels.py
+  - sha256: 0ee44e4927d1db93d7b11ad9f48a6af90c8f4405d29a423616eb51c03a1b7941
+    bytes: 11224
+    path: src/bami/data/qc.py
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_representation.py
+  symbol: ExpressionConfig
+  sha256: 7c5b871f866b176f4743401eec69a5b3b23146d95b3dc9772abd319e541bc768
+  bytes: 12993
+  definition_sha256: 0c214354e7cbf7164c7f1287431508fc27e4dd03f7c00b41392fbdb6b60acc10
+  schema_sha256: 7a67d4e327a4e6547a652ae5dbed9e0e88b32125f30a0abb4c6d64a4f1d56309
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: external
+    source: inputs/cnmf02-atlas.h5ad
+    data_role: train
+  gene_exclusions:
+    kind: external
+    source: config/control_gene_exclusions.json
+    data_role: train
+  immediate_early_genes:
+    kind: external
+    source: config/immediate_early_genes.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  seed: 9
+  n_genes: 2000
+  qc_mad: 5.0
+  span: 0.3
+  chunk_size: 1024

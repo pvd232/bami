@@ -65,7 +65,7 @@ def prepare(atlas_run: str | None, atlas_file: str = DEFAULT_ATLAS_FILE) -> str:
     print(f"Preparation run: {run.run_id}; awaiting publication.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing preparation publication")
-    status = publication_status(run.publication_path, wait=True)
+    status = publication_status(run.publication_path)
     if status.status != "complete":
         raise RuntimeError(status.error)
     print(f"PREPARATION_RUN={run.run_id} ({run.path})", flush=True)
@@ -117,7 +117,7 @@ def fit_arm(preparation_run: str, arm: str) -> str:
     print(f"{arm}: run {run.run_id}; awaiting publication.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing candidate publication")
-    status = publication_status(run.publication_path, wait=True)
+    status = publication_status(run.publication_path)
     if status.status != "complete":
         raise RuntimeError(status.error)
     print(f"CANDIDATE_RUN {arm} {run.run_id} {run.path}", flush=True)

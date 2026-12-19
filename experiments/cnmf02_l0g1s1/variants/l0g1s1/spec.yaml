@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: cnmf02_l0g1s1
+variant_id: l0g1s1
+levels: {}
+config_digests:
+  fit_representation: daa1473507347860dec6453b55d9b5fac88ea19ee3f6c18f0fcbacefd44b95f4
