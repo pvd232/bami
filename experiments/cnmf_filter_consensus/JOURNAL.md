@@ -23,7 +23,11 @@ With coverage enabled, retain clusters iff $10c_a\ge84$ (at least nine distinct 
 
 ## Execution
 
-[Build and diagnostic](../../src/bami/diagnostics/cnmf_filter_consensus.py) · [Runner](../../scripts/cnmf_filter_consensus.py). Four separately declared builds emit cluster artifacts containing each initialization's candidate IDs, labels, centroids, exact inertia and iterations; a diagnostic records membership and coverage summaries. No joint NMF refit. Each fit uses the same archived random seed. Distinct candidate subsets lead to distinct initialization draws despite the common RNG policy.
+[Build and diagnostic](../../src/bami/diagnostics/cnmf_filter_consensus.py) · [Runner](../../scripts/cnmf_filter_consensus.py). A calibration replay build independently reproduces the published diagnostic bytes; each fit checks that exact SHA-256 against the frozen decision. Four separately declared builds emit cluster artifacts containing each initialization's candidate IDs, labels, centroids, exact inertia and iterations; a diagnostic records membership and coverage summaries. No joint NMF refit. Each fit uses the same archived random seed. Distinct candidate subsets lead to distinct initialization draws despite the common RNG policy.
+
+## Operational record
+
+Run `01MA7BV6MRCJPVFTF09ESC6CMH` failed before any clustering: VIPER disallows terminal diagnostic outputs as stage inputs. The revised plan reproduces the calibration with a build stage and binds its output directly. Thresholds and comparison policy remain unchanged.
 
 ## Results
 

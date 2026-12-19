@@ -3,19 +3,19 @@
 import json
 from fractions import Fraction
 from hashlib import sha256
+from io import BytesIO
 from math import ceil
 from pathlib import Path
 
 import numpy as np
-from viper.config import DiagnosticConfig
+from viper.config import BuildConfig, DiagnosticConfig
 from viper.metrics import metric
-from viper.stages import StageContext, diagnostic
+from viper.stages import StageContext, build, diagnostic
 
 from bami.diagnostics.candidate_density import (
     CandidateDensity,
     density_scores,
 )
-from bami.diagnostics.control_preprocessing import read_candidates
 from bami.proofs import PopulationRate, Recovery
 
 SOURCE_RUN = "01MA6FWJRNNB73PBVV64BGYM6B"
@@ -84,30 +84,32 @@ def quantile_bounds(
     return lower[index], upper[index]
 
 
-@diagnostic(config=DiagnosticConfig)
-def calibrate_density(
-    context: StageContext[DiagnosticConfig],
+def measure_density(
+    context: StageContext[BuildConfig] | StageContext[DiagnosticConfig],
 ) -> None:
     """Measure candidate densities before selecting a filtering threshold."""
 
     # 1. Authenticate the original candidate bank.
     with context.input_file("candidates").open() as stream:
-        digest = sha256(stream.read()).hexdigest()
+        payload = stream.read()
+    digest = sha256(payload).hexdigest()
 
     if digest != CANDIDATE_SHA256:
         raise ValueError("Candidate bank identity differs")
 
-    fit = read_candidates(context, "candidates")
+    with np.load(BytesIO(payload), allow_pickle=False) as archive:
+        programs = archive["programs"]
+        gene_ids = archive["gene_ids"]
 
-    R, K, p = fit.programs.shape
+    R, K, p = programs.shape
 
     if (R, K, p) != (12, 30, 2000):
         raise ValueError("Unexpected candidate dimensions")
 
-    if fit.gene_ids.shape != (p,):
+    if gene_ids.shape != (p,):
         raise ValueError("Invalid gene axis")
 
-    if len(np.unique(fit.gene_ids)) != p:
+    if len(np.unique(gene_ids)) != p:
         raise ValueError("Duplicate gene identities")
 
     # 2. Compute independently verified candidate densities.
@@ -131,7 +133,7 @@ def calibrate_density(
     print(f"Lean checker SHA-256: {verifier_digest}", flush=True)
 
     rows = density_scores(
-        fit.programs,
+        programs,
         neighborhood_size=L,
         device="cuda",
         verifier=verifier,
@@ -228,3 +230,15 @@ def calibrate_density(
         json.dumps(report, indent=2, allow_nan=False)
     )
     print("Density calibration artifact saved.", flush=True)
+
+
+@diagnostic(config=DiagnosticConfig)
+def calibrate_density(context: StageContext[DiagnosticConfig]) -> None:
+    """Publish terminal density calibration measurements."""
+    measure_density(context)
+
+
+@build(config=BuildConfig)
+def replay_density_calibration(context: StageContext[BuildConfig]) -> None:
+    """Reproduce the published calibration bytes as a reusable build output."""
+    measure_density(context)

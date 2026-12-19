@@ -4,15 +4,17 @@ from argparse import ArgumentParser
 import json
 import torch
 
-from viper import artifact, execution
+from viper import execution
 from viper.authoring import experiment, input, plan, replicate, stage, variant
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
 from viper.storage import publication_status
 
+from bami.diagnostics.cnmf_density import (
+    mean_density_endpoint, replay_density_calibration, zero_density_share,
+)
 from bami.diagnostics.cnmf_filter_consensus import (
-    CALIBRATION_RUN,
     CONDITIONS,
     FilterConsensusConfig,
     candidate_retention,
@@ -35,10 +37,18 @@ def main() -> None:
     args = parser.parse_args()
     print("Binding frozen candidate bank, published calibration, and exact thresholds.", flush=True)
     candidate = input("candidates", path=args.candidate_file, data_role=DataRole.TRAIN)
-    calibration = input(
-        "calibration",
-        source=artifact(CALIBRATION_RUN, "density_calibration", stage="calibrate_density"),
+    replay = stage(
+        replay_density_calibration,
+        stage_id="replay_density_calibration",
+        inputs=(candidate,),
+        outputs={"calibration": output(
+            relative_path="density_calibration.json", data_role=DataRole.TRAIN,
+        )},
+        computations=(mean_density_endpoint, zero_density_share),
+        file_access="unrestricted",
+        reuse="never",
     )
+    calibration = input("calibration", source=replay.outputs["calibration"])
     thresholds = input(
         "thresholds",
         path="experiments/cnmf_density_calibration_v2/thresholds.json",
@@ -69,10 +79,10 @@ def main() -> None:
         reuse="never",
     )
     study = experiment(
-        experiment_id="cnmf_filter_consensus",
+        experiment_id="cnmf_filter_consensus_v2",
         variants=(variant(
             "remove_intercept_clip",
-            stages=(*fits.values(), summary),
+            stages=(replay, *fits.values(), summary),
             estimator=summary.outputs["membership_summary"],
         ),),
         replicates=(replicate(seed=9),),
