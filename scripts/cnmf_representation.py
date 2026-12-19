@@ -19,21 +19,23 @@ from bami.data.cnmf_representation import (
     prepare_cnmf_expression,
 )
 
-DEFAULT_ATLAS = (
-    "experiments/download_k562_01m9rs7ebnxhjsx25yy7920c0z/runs/baseline/"
-    "01M9RS7EBNXHJSX25YY7920C0Z/resolved.yaml"
-)
+DEFAULT_ATLAS_FILE = "inputs/cnmf02-atlas.h5ad"
 ARMS = tuple(f"l{l}g{g}s{s}" for l, g, s in product(range(2), repeat=3))
 
 
-def prepare(atlas_run: str) -> str:
+def prepare(atlas_run: str | None, atlas_file: str = DEFAULT_ATLAS_FILE) -> str:
     """Publish the shared training, development, and untouched confirmation data."""
+    atlas = (
+        input("atlas", path=atlas_file, data_role=DataRole.TRAIN)
+        if atlas_run is None
+        else artifact(atlas_run, "atlas", stage="download_k562")
+    )
     preparation = stage(
         prepare_cnmf_expression,
         stage_id="prepare_cnmf_expression",
         config=ExpressionConfig(),
         inputs={
-            "atlas": artifact(atlas_run, "atlas", stage="download_k562"),
+            "atlas": atlas,
             "gene_exclusions": input(
                 "gene_exclusions",
                 path="config/control_gene_exclusions.json",
@@ -127,12 +129,14 @@ def main() -> None:
     parser = ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     preparation = commands.add_parser("prepare")
-    preparation.add_argument("atlas_run", nargs="?", default=DEFAULT_ATLAS)
+    preparation.add_argument("atlas_run", nargs="?")
+    preparation.add_argument("--atlas-file", default=DEFAULT_ATLAS_FILE)
     fitting = commands.add_parser("fit")
     fitting.add_argument("preparation_run")
     fitting.add_argument("--arm", choices=ARMS, action="append")
     sweep = commands.add_parser("sweep")
-    sweep.add_argument("atlas_run", nargs="?", default=DEFAULT_ATLAS)
+    sweep.add_argument("atlas_run", nargs="?")
+    sweep.add_argument("--atlas-file", default=DEFAULT_ATLAS_FILE)
     sweep.add_argument(
         "--receipts",
         type=Path,
@@ -141,7 +145,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.atlas_run)
+        prepare(args.atlas_run, args.atlas_file)
     elif args.command == "fit":
         for arm in args.arm or ARMS:
             fit_arm(args.preparation_run, arm)
@@ -151,7 +155,7 @@ def main() -> None:
         if prepared.exists():
             reference = prepared.read_text().strip()
         else:
-            reference = prepare(args.atlas_run)
+            reference = prepare(args.atlas_run, args.atlas_file)
             prepared.write_text(reference + "\n")
         for arm in ARMS:
             receipt = args.receipts / f"{arm}.txt"

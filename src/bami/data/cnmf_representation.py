@@ -1,6 +1,8 @@
 """Prepare disjoint control-cell populations and fit CNMF-02 candidate banks."""
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from hashlib import sha256
 
 import numpy as np
@@ -13,6 +15,9 @@ from bami.data.control_programs import ControlProgramFitConfig, _fit_nmf_restart
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.gene_panels import _rank_control_genes
 from bami.data.qc import _qc_decisions
+
+ATLAS_SHA256 = "3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee"
+ATLAS_BYTES = 10_661_879_995
 
 
 class ExpressionConfig(BuildConfig):
@@ -39,6 +44,28 @@ def partition_controls(cell_ids: np.ndarray, seed: int) -> np.ndarray:
     return assignments
 
 
+@contextmanager
+def open_verified_atlas(
+    context: StageContext[ExpressionConfig],
+) -> Iterator[FastH5ADLoader]:
+    """Authenticate the pinned raw K562 bytes before opening the HDF5 loader."""
+    with context.input_file("atlas").open() as stream:
+        digest = sha256()
+        size = 0
+        print("Verifying the pinned K562 atlas.", flush=True)
+        while chunk := stream.read(8 * 1024 * 1024):
+            digest.update(chunk)
+            size += len(chunk)
+        if size != ATLAS_BYTES or digest.hexdigest() != ATLAS_SHA256:
+            raise ValueError(
+                "K562 atlas size or SHA-256 differs from the pinned source"
+            )
+        stream.seek(0)
+        print(f"K562 atlas verified: {size:,} bytes.", flush=True)
+        with FastH5ADLoader(stream) as atlas:
+            yield atlas
+
+
 @build(config=ExpressionConfig)
 def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
     """Select a common 2,000-gene panel using QC-passing training controls.
@@ -53,7 +80,7 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
     exclusions = json.loads(context.input_file("gene_exclusions").read_text())
     ieg = json.loads(context.input_file("immediate_early_genes").read_text())
 
-    with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
+    with open_verified_atlas(context) as atlas:
         rows = np.flatnonzero(control_mask(atlas)).astype(np.int32)
         cells = atlas.obs_names[rows].astype(str)
         split = partition_controls(cells, cfg.seed)
@@ -143,6 +170,8 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
         json.dumps(
             {
                 "seed": cfg.seed,
+                "atlas_sha256": ATLAS_SHA256,
+                "atlas_bytes": ATLAS_BYTES,
                 "qc_bounds": bounds,
                 "cell_ids": cells.tolist(),
                 "partitions": split.tolist(),
@@ -178,6 +207,8 @@ def transform_expression(
     library_sizes: torch.Tensor,
     config: RepresentationConfig,
     training_sd: torch.Tensor | None = None,
+    *,
+    consume_counts: bool = False,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     r"""Transform counts with the same panel and held-out training statistics.
 
@@ -187,9 +218,11 @@ def transform_expression(
     X_ij = Y_ij/sigma_j if s=1, else Y_ij.
 
     SD uses training population variance (correction=0), binary64
-    accumulation and a binary32 divisor. The mean is preserved.
+    accumulation and a binary32 divisor. The mean is preserved. When the
+    caller owns a disposable CUDA buffer, consume_counts reuses that
+    allocation without changing the operation sequence.
     """
-    X = counts.clone()
+    X = counts if consume_counts else counts.clone()
     if config.library_normalize:
         X.mul_((10_000.0 / library_sizes).to(X.dtype)[:, None])
     if config.log1p:
@@ -243,7 +276,7 @@ def fit_representation(context: StageContext[RepresentationConfig]) -> None:
         raise ValueError("CNMF-02 isolates representation with zero penalty")
     C, L, cells, genes = read_expression(context, "train")
     print(f"{cfg.arm}: transforming {tuple(C.shape)} on CUDA.", flush=True)
-    X, sigma = transform_expression(C, L, cfg)
+    X, sigma = transform_expression(C, L, cfg, consume_counts=True)
     del C, L
     torch.manual_seed(cfg.seed)
     rng_digest = sha256(

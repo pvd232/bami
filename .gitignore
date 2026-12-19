@@ -10,3 +10,5 @@ experiments/**/artifacts/
 /inputs/fit-metadata.tgz
 /inputs/program-pairs.csv
 /inputs/restart-comparisons.csv
+
+/inputs/cnmf02-atlas.h5ad

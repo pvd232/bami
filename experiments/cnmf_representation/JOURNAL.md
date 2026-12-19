@@ -6,7 +6,7 @@ Which expression representation gives reproducible and biologically useful addit
 
 ## Inputs and provenance
 
-- Planned raw atlas: run `01M9RS7EBNXHJSX25YY7920C0Z`, stage `download_k562`, artifact `atlas`. Pinned Figshare file 35773219; SHA-256 `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
+- Raw atlas: pinned Figshare file 35773219, 10,661,879,995 bytes, SHA-256 `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`. The historical run `01M9RS7EBNXHJSX25YY7920C0Z` failed. Recover the byte-identical object from `gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/blobs/3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee#1797614573359966`; verify SHA-256 and declare the local file `inputs/cnmf02-atlas.h5ad` as a VIPER external input. Preparation verifies the byte count and digest before opening the atlas. This recovers the source content without claiming a recovered historical producer run.
 - Gene exclusion configurations: `config/control_gene_exclusions.json` and `config/immediate_early_genes.json`, declared VIPER inputs.
 - Producing runs: pending. Record each authenticated preparation, fit, score and split-recovery run here after publication.
 - Independent Dixit reference reconstructions: 11-state run `01MA7AFZMWRN2XCRRJFTGAY93B` and 17-state run `01MA7AD38XZQHRKPRT6W1XTSP1`.
@@ -21,7 +21,7 @@ $$
 \sigma_j^2=\frac{1}{n}\sum_{i=1}^n (Y_{ij}-\overline Y_j)^2.
 $$
 
-Use $X_{ij}=Y_{ij}/\sigma_j$ when $s=1$, otherwise $Y_{ij}$. Estimate population SD in binary64 and transform in binary32 without subtracting the mean. Invalid SD triggers an explicit failure; retain the common panel. Each arm uses identical CUDA initial RNG identity, 12 independent 30-component NMF restarts, 500 maximum updates, zero penalties and unchanged solver bounds. Record every candidate, original axes, factor normalization, error and saturation.
+Use $X_{ij}=Y_{ij}/\sigma_j$ when $s=1$, otherwise $Y_{ij}$. Estimate population SD in binary64 and transform in binary32 without subtracting the mean. Invalid SD triggers an explicit failure; retain the common panel. Each arm uses identical CUDA initial RNG identity, 12 independent 30-component NMF restarts, 500 maximum updates, zero penalties and unchanged solver bounds. Record every candidate, original axes, factor normalization, error and saturation. Transfer each training panel once to CUDA; reuse the disposable count buffer for in-place transformation, retain binary64 SD accumulation, and keep the existing GPU NMF solver and update sequence unchanged.
 
 ## Planned scoring and scientific decisions
 
