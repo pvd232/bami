@@ -1,0 +1,60 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/control_preprocessing_v2/runs/paired/01MA6F3SJ4YF29BE4Z0V7K8E46/artifacts/fit_minimum_shift/candidates/candidates.npz
+    relative_path: candidates.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/control_preprocessing.py
+  symbol: fit_preprocessing_arm
+  sha256: 5ed8c09cea1f15050a700059eaef71dca0332e7166976fd9345c834930a2eb37
+  bytes: 15138
+  dependencies:
+  - sha256: 2187f1462d1ad6119f00ffe83f32f0d4f7b7ef28fde3680b27d5a278cfe3decc
+    bytes: 32232
+    path: src/bami/data/control_programs.py
+config_type:
+  owner: workspace
+  path: src/bami/diagnostics/control_preprocessing.py
+  symbol: PreprocessingFitConfig
+  sha256: 5ed8c09cea1f15050a700059eaef71dca0332e7166976fd9345c834930a2eb37
+  bytes: 15138
+  definition_sha256: 9bfbdd61aade04e36c3fa422e3b1c1b4b43b267bed9567295e48b80efa10cdaf
+  schema_sha256: 1a44ed1ab0d0f347e936c7c98570157028f4ae2f2f25db4a1f753ee699b98034
+reuse: never
+file_access: unrestricted
+inputs:
+  control_expression:
+    kind: external
+    source: inputs/control_expression.npz
+    data_role: train
+  control_nuisance_variables:
+    kind: external
+    source: inputs/control_nuisance_variables.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 10.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  preprocessing: minimum_shift

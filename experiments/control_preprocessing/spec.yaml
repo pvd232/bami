@@ -1,0 +1,207 @@
+schema_version: 2
+experiment_id: control_preprocessing
+factors: []
+variant_ids:
+- paired
+replicates:
+- - seed_9
+  - 9
+metrics:
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - total
+    - excluded
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.remaining
+      specification_sha256: 0ad271c22172c86aee1144677656b8fb1c24dd71b68a3ad68656157435ac983e
+      plan: f1fc8e5f87101ad26397588d5c48f5e1cf249c581d4c99a88715ca31fd93b171
+  metric_id: complete_cluster_count
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: complete_cluster_count
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - observed
+    - programs
+    - restarts
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.meanCoverage
+      specification_sha256: 1ad52099d7b1d3c189ac4ca8e622b3f700b30eee6382559a43a2047120e55189
+      plan: 06c3922e827755bd22fe0d979f036a968c6a193c98174296c494b8a880402b6d
+  metric_id: mean_cluster_coverage
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: mean_cluster_coverage
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - kept
+    - total
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.PopulationRate.rate
+      specification_sha256: b2efa05c30932a3ea88a83694b8dd41fd8749c74e2736449e75859e0c0817dc9
+      plan: e5fd591c2f5d672fa798850180505345aca31883211194dead38c1e63c3226d8
+  metric_id: positive_separation_rate
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: positive_separation_rate
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - consistencies
+    - gaps
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+  metric_id: preprocessing_cosine_summary
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: preprocessing_cosine_summary
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - total
+    - excluded
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.remaining
+      specification_sha256: 0ad271c22172c86aee1144677656b8fb1c24dd71b68a3ad68656157435ac983e
+      plan: 52982a1a26effb4ed8c0154b9d9a715d84e2ec32ab29888290beef244ce66ff3
+  metric_id: retained_cluster_count
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: retained_cluster_count
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    names:
+    - baseline
+    - treatment
+    positional_only: 0
+    value_type:
+      path: src/bami/diagnostics/restart_similarity.py
+      symbol: Interval
+      sha256: 0926c8a72d2ac83debfc2ea260b7e99662cace7cb71dea121d83877ae51ec88f
+      bytes: 7677
+    result: float64
+    joint: allow_aliases
+  metric_id: separation_improvement
+  implementation:
+    path: src/bami/diagnostics/control_preprocessing.py
+    symbol: separation_improvement
+    sha256: 45d979103187ab8bbab2a940068e3761dd0d25d15336968330788910cffa88cb
+    bytes: 15033
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null

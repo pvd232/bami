@@ -1,0 +1,61 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/artifacts/fit_preserve_intercept_clip/candidates/candidates.npz
+    relative_path: candidates.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/control_preprocessing_factorial.py
+  symbol: fit_factorial_arm
+  sha256: f802dd129a43b123799f1a3713a14839cc31f037c35761670cfc4dc6ed3bbe59
+  bytes: 7764
+  dependencies:
+  - sha256: 2187f1462d1ad6119f00ffe83f32f0d4f7b7ef28fde3680b27d5a278cfe3decc
+    bytes: 32232
+    path: src/bami/data/control_programs.py
+config_type:
+  owner: workspace
+  path: src/bami/diagnostics/control_preprocessing_factorial.py
+  symbol: FactorialFitConfig
+  sha256: f802dd129a43b123799f1a3713a14839cc31f037c35761670cfc4dc6ed3bbe59
+  bytes: 7764
+  definition_sha256: 3cf2e59eaac7ceebc157f053b095007ef01938a957dbefab76c5ae3805671e1b
+  schema_sha256: 391115c7f8c2add272e765e518ec28bae23a49df777d1634bd27886f3bf2b0e1
+reuse: never
+file_access: unrestricted
+inputs:
+  control_expression:
+    kind: external
+    source: inputs/control_expression.npz
+    data_role: train
+  control_nuisance_variables:
+    kind: external
+    source: inputs/control_nuisance_variables.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 10.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  intercept: preserve
+  nonnegative: clip

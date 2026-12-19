@@ -1,0 +1,267 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T06:30:10.775815Z'
+completed_at: '2026-12-19T06:33:12.740145Z'
+resolved_stages:
+- stage_id: fit_remove_intercept_minimum_shift
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 55e55459db2d781a83d85fa0299a11cd96aeee6ffd56fc58b31742551b670e1e
+  resolved_spec:
+    sha256: b6d226e4e055efbd7aef4820b40198a11eeaaec2796b30a73eb5ace667aa1f72
+    bytes: 10565
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/stages/fit_remove_intercept_minimum_shift/resolved.yaml
+- stage_id: fit_preserve_intercept_minimum_shift
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 4438a6858081ffc1c8c7dbf5c697d8722fe10569b6265d6bd5a09c7fc2ff1946
+  resolved_spec:
+    sha256: 74b429683a0dccc5e6fadb05b48950f18f2ea28c2061a07ecc082435b7729c57
+    bytes: 10575
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/stages/fit_preserve_intercept_minimum_shift/resolved.yaml
+- stage_id: fit_remove_intercept_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 4d66d978af125aaa0acf8a3fb052304b422e2fe15506c8542ffe53f48d684897
+  resolved_spec:
+    sha256: f9d54256eb03a13258c5b58ee8dc907297fb7eefd9f62ee8dc018a7efa9150ff
+    bytes: 10520
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/stages/fit_remove_intercept_clip/resolved.yaml
+- stage_id: fit_preserve_intercept_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: f9c603db7fe3a95b291b9e5442f150f8c0e01b3bc5c877a202aff143d73f29bd
+  resolved_spec:
+    sha256: 88926d73bc9cccd8c52eaaf6f5f64806d559e83a356ba2d29c35f73fe2828ad7
+    bytes: 10530
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/stages/fit_preserve_intercept_clip/resolved.yaml
+- stage_id: compare_factorial_preprocessing
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 3da0f521d30c80e4aea514299c48a2f8ee3e17a27a148cfad432417a2e48ca3f
+  resolved_spec:
+    sha256: 2b0d0e86b7592c5b7c17ec7add43af949aaadb7cf6ea8ed683e72de510a1f3e1
+    bytes: 12411
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/stages/compare_factorial_preprocessing/resolved.yaml
+invocations:
+- sha256: 4c05b00c31707aebfabf290cb3089da7ef35a953bbad3cb84978007c375c727f
+  bytes: 1704
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: bcec4abc219f6c0d334d98bd46cbc492e2ed1944e64c3d5d7383b5fe5a79b157
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/invocations/fit_remove_intercept_minimum_shift.yaml
+  kind: stage_invocation
+- sha256: b07fc4254ae5e4ccec55c44e513b84f33b0c8b9d63c24d264ca9d8f5340fa0ef
+  bytes: 1712
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: edad8abcb894580006b0e2069eaa6c41fab2c08f9d44750e09fef7e40f55ffae
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/invocations/fit_preserve_intercept_minimum_shift.yaml
+  kind: stage_invocation
+- sha256: ea9db09d0d2cb7bc9d860777fc8db65b3aa380785b45665b88dcc898829729b7
+  bytes: 1668
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: e572e1a44752226f90f1fb3ea734fa1ad4e03db10f79e9b809928222f55900cc
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/invocations/fit_remove_intercept_clip.yaml
+  kind: stage_invocation
+- sha256: 5a41a04a9b6a5b3601b6a3631d54de27654d5672afc4d6d15e9d97f6b08a8b91
+  bytes: 1676
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 60f5a2453b217d2e272b29b7e01a1f76b160a2b9eb140088ae19bc6a66a25e76
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/invocations/fit_preserve_intercept_clip.yaml
+  kind: stage_invocation
+- sha256: 726a2cd3fed7b262334bd45684d25d495f81cdb7c7bb93a115ff7c5a10390ba8
+  bytes: 4537
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6935ac29cf795f6cd35b6e3a109fd0bb3b2eb48e8733de262eaba21a01142451
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/invocations/compare_factorial_preprocessing.yaml
+  kind: stage_invocation
+journal:
+  sha256: 689b7ceab392cbe6288b3d50a5e2b076c4d63fbacc0ded886b9f6eb04a74a02f
+  bytes: 3024
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 8ab0e65592249eede50b9a4f2d4613c70a110d4b20d2a7d77234a35dd63ff727
+  bytes: 4613
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.complete_cluster_count.jsonl
+- sha256: d84e1dd1a620a75686f903c4cc27b0913ef59bc4edbfdc3c924055920ddbb23b
+  bytes: 4640
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.mean_cluster_coverage.jsonl
+- sha256: 71a4a1fd1621c9c7b59cc0a2cb6190e997d4e3a6c895bed85f1eda7c7925ddee
+  bytes: 4630
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.positive_separation_rate.jsonl
+- sha256: fb46e992243ffb1e2ae37dcdea5c290368c450f53062bb379ec0289df2c5881c
+  bytes: 3888
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.preprocessing_cosine_summary.jsonl
+- sha256: fde5d2a694e50193e3222e94bcb24870234e321b96b76f58ce381eb2e12a54c6
+  bytes: 4616
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.retained_cluster_count.jsonl
+- sha256: 54bf25d306b79e139f48f5168e603ab3b7a479554e3ba2556e1ca9d813fe141b
+  bytes: 5156
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/measurements/compare_factorial_preprocessing.separation_contrast.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/compare_factorial_preprocessing.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/compare_factorial_preprocessing.stdout.log
+- sha256: 80aa118db9c1a8d3da46d3c0b9f888894b5f2b908c1c58f5e7582636fb6114a0
+  bytes: 559
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_preserve_intercept_clip.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_preserve_intercept_clip.stdout.log
+- sha256: 470c5e063f49a71b2244772996fae95c3a70ad1e9e7f5dac26229323fb7218a4
+  bytes: 559
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_preserve_intercept_minimum_shift.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_preserve_intercept_minimum_shift.stdout.log
+- sha256: 50b93698460de14fee0aa21b3668040ba28eb47259257ca437ed9aa32a2d2733
+  bytes: 559
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_remove_intercept_clip.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_remove_intercept_clip.stdout.log
+- sha256: 538c69086b915a0a78f14809d05626861d6f282171e30839d0e35e7fe2bd6b90
+  bytes: 559
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_remove_intercept_minimum_shift.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 5859b11074cd9d984c2cdf47d288a3b9669bf2c2b25771b48f45f8e493676230
+    path: experiments/control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/attempts/1/logs/fit_remove_intercept_minimum_shift.stdout.log
+failure: null

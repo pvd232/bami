@@ -1,0 +1,8 @@
+schema_version: 3
+experiment_id: control_preprocessing
+variant_id: paired
+levels: {}
+config_digests:
+  fit_minimum_shift: 096c1e44f0ca7f2e1e358a2a74df60d5b116f620bb7e1193ca61f8f36444f60b
+  fit_preserve_intercept_clip: 66d4137e18b6c494360461697766f0c334c10ff84ac284c01d4721f7e5861bc2
+  compare_preprocessing: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a
