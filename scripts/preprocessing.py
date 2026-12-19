@@ -9,10 +9,11 @@ measurements from BAMI preparation run 01M9T4BSFRVMK5YZMV0935DDT6.
 """
 
 import json
+from typing import Literal
 
 import torch
 from viper import artifact, execution
-from viper.authoring import experiment, plan, replicate, stage, variant
+from viper.authoring import StageDraft, experiment, plan, replicate, stage, variant
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
@@ -32,6 +33,11 @@ from bami.diagnostics.control_preprocessing import (
 
 PREPARATION_RUN = "01M9T4BSFRVMK5YZMV0935DDT6"
 
+type PreprocessingCondition = Literal[
+    "minimum_shift",
+    "preserve_intercept_clip",
+]
+
 
 def main() -> None:
     # 1. Resolve the original preparation artifacts.
@@ -48,12 +54,12 @@ def main() -> None:
     )
 
     # 2. Declare the two paired fits.
-    def fit_arm(method):
+    def fit_arm(condition: PreprocessingCondition) -> StageDraft:
         return stage(
             fit_preprocessing_arm,
-            stage_id=f"fit_{method}",
+            stage_id=f"fit_{condition}",
             config=PreprocessingFitConfig(
-                preprocessing=method,
+                preprocessing=condition,
                 n_restarts=12,
                 n_programs=30,
             ),
