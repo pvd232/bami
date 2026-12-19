@@ -42,7 +42,7 @@ url = "https://pypi.org/simple"
 viper-provenance = { path = "../viper", editable = true }
 
 [tool.dgcloud]
-viper-revision = "1d73506c869fcf23d9ddaf90acbdeeb6ab3264ea"
+viper-revision = "99707060bd92c334b3a6812c6bf3697b8bf8c2ab"
 hydrate = true
 lean-targets = ["restartScores", "Bami.Certification.Selection", "Bami.Certification.Reference",
                 "Bami.Metrics.CellRetention", "Bami.Metrics.PopulationRate",
