@@ -40,7 +40,7 @@ def test_replay_rejects_false_exact_values(
     genuine = published[metric.__name__]
     with pytest.raises(VerificationError, match="verified stage measurement"):
         publication.verify_result(
-            computation=metric, result=metrics.load(metrics.evaluate(metric, *inputs))
+            computation=metric, result=metrics.evaluate(metric, *inputs)
         )
     verified = publication.verify_result(computation=metric, result=genuine)
     assert isinstance(verified, o.Result)

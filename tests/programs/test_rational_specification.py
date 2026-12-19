@@ -51,7 +51,7 @@ def test_exact_ratio_and_undefined_population(fn, published):
     with pytest.raises(metrics.MetricError, match="undefined"):
         metrics.evaluate(plan, 0, 0)
     assert plan.evaluate(0, 3).exact("value") == 0
-    result = metrics.load(metrics.evaluate(plan, Fraction(2, 5), Fraction(3, 5)))
+    result = metrics.evaluate(plan, Fraction(2, 5), Fraction(3, 5))
     assert result.status == "certified"
     assert result.exact("value") == Fraction(2, 3)
     assert result.value == float(Fraction(2, 3))

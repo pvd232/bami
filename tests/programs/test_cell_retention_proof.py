@@ -63,8 +63,8 @@ def test_replay_and_display(published):
     b = np.array([True, False, False])
     plan = metrics.compile(cell_retention, a, b)
     a[:] = False
-    ref = metrics.evaluate(plan)
-    result = metrics.load(ref)
+    result = metrics.evaluate(plan)
+    assert metrics.load(result.ref).fields == result.fields
     assert result.exact("retention") == Fraction(2, 3)
     assert result.exact("exclusion") == Fraction(1, 3)
     with pytest.raises(ValueError, match="verified stage measurement"):

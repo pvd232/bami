@@ -44,8 +44,7 @@ def measure_restart(inputs: Path | Panel, key: Key) -> Result:
     plan = metrics.compile(restart_metric, **groups)
     if not plan.eligible or plan.fields != FIELDS:
         raise ValueError(f"uncertified restart plan for {key}: {plan.reason}")
-    ref = metrics.evaluate(plan)
-    result = metrics.load(ref)
+    result = metrics.evaluate(plan)
     if result.status != "certified" or tuple(k for k, _ in result.fields) != FIELDS:
         raise ValueError(f"invalid restart result for {key}")
     return result
