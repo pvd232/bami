@@ -10,7 +10,6 @@ from viper.authoring import plan
 
 from bami.data.k562_references import K562_REFERENCE_DOWNLOAD
 
-
 # 1. Construct a standalone execution plan.
 # VIPER requires a primary result selection for a multi-output
 # stage. Both workbook outputs remain part of the execution.

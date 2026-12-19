@@ -11,15 +11,14 @@ from viper.roles import DataRole
 # DOI: 10.1016/j.cell.2016.11.038
 
 DIXIT_STATES_REQUEST = HttpRequestSpec(
-    url=(
-        "https://ars.els-cdn.com/content/image/"
-        "1-s2.0-S0092867416316105-mmc2.xlsx"
-    ),
+    url=("https://ars.els-cdn.com/content/image/1-s2.0-S0092867416316105-mmc2.xlsx"),
+    headers={
+        "User-Agent": "BAMI/0.1 (research reference download; HTTPX)",
+    },
     version="doi:10.1016/j.cell.2016.11.038:table-s2",
     expected_body_bytes=99_306,
     expected_body_sha256=(
-        "73bed97a50ca64eeee421afffdfb60ff1e"
-        "3a772d34d0de759901f4d6c0d935f9"
+        "73bed97a50ca64eeee421afffdfb60ff1e3a772d34d0de759901f4d6c0d935f9"
     ),
 )
 
@@ -30,12 +29,15 @@ DIXIT_STATES_REQUEST = HttpRequestSpec(
 # DOI: 10.1016/j.xgen.2025.100923
 
 PULVER_CHRONOGRAM_REQUEST = HttpRequestSpec(
-    url=(
-        "https://ars.els-cdn.com/content/image/"
-        "1-s2.0-S2666979X2500179X-mmc2.xlsx"
-    ),
+    url=("https://ars.els-cdn.com/content/image/1-s2.0-S2666979X2500179X-mmc2.xlsx"),
+    headers={
+        "User-Agent": "BAMI/0.1 (research reference download; HTTPX)",
+    },
     version="doi:10.1016/j.xgen.2025.100923:table-s1",
-   
+    expected_body_bytes=30_438_937,
+    expected_body_sha256=(
+        "9809c90e686fbde1083abfc5643288a3848a652392c8cffbe80c5f640f4124b1d"
+    ),
 )
 
 
