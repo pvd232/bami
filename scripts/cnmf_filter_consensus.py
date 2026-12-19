@@ -41,14 +41,14 @@ def main() -> None:
         replay_density_calibration,
         stage_id="replay_density_calibration",
         inputs=(candidate,),
-        outputs={"calibration": output(
+        outputs={"density_calibration": output(
             relative_path="density_calibration.json", data_role=DataRole.TRAIN,
         )},
         computations=(mean_density_endpoint, zero_density_share),
         file_access="unrestricted",
         reuse="never",
     )
-    calibration = input("calibration", source=replay.outputs["calibration"])
+    calibration = input("calibration", source=replay.outputs["density_calibration"])
     thresholds = input(
         "thresholds",
         path="experiments/cnmf_density_calibration_v2/thresholds.json",
@@ -79,7 +79,7 @@ def main() -> None:
         reuse="never",
     )
     study = experiment(
-        experiment_id="cnmf_filter_consensus_v2",
+        experiment_id="cnmf_filter_consensus_v3",
         variants=(variant(
             "remove_intercept_clip",
             stages=(replay, *fits.values(), summary),
