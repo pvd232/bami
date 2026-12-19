@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "run_id": "01M9T4BSFRVMK5YZMV0935DDT6",
+      "source": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml/15c11a28e58b6ba3d33c15baabcf58ce6cccb91d5fd6a4befd04f251e39255c3.json",
+      "archive": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/legacy-discovery/flat-local-v2/paths/experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml/15c11a28e58b6ba3d33c15baabcf58ce6cccb91d5fd6a4befd04f251e39255c3.json",
+      "source_generation": 1797250435655989,
+      "archive_generation": 1797691398858559,
+      "advertisement_sha256": "ac4e4116cdf8030ab607bc70078bd4b4d05ab7a927656831871cf9bad4008c37",
+      "terminal_sha256": "aa0bde4fdfe675a08c71ee5dd3d5408e9dbaede33f3830d04763cf905017ec10",
+      "terminal_bytes": 883,
+      "terminal_path": "experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml"
+    },
+    {
+      "run_id": "01M9THVA5XYGXA8BFX7FT8ME6A",
+      "source": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/resolved.yaml/1605624748feaae01cf762339559ac16dfbbffc77ec2b9dd75760037437aec48.json",
+      "archive": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/legacy-discovery/flat-local-v2/paths/experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/resolved.yaml/1605624748feaae01cf762339559ac16dfbbffc77ec2b9dd75760037437aec48.json",
+      "source_generation": 1797261925325603,
+      "archive_generation": 1797691401062211,
+      "advertisement_sha256": "412bd18c2f7635b7c80f1b960a220ec6e861462fac12e2ab68dd950a1e9a5366",
+      "terminal_sha256": "58c6d90030e933f0fde84c1961dffcef15eeec2058458133c8b9f22a9cbd066e",
+      "terminal_bytes": 883,
+      "terminal_path": "experiments/bami_preparation/runs/baseline/01M9THVA5XYGXA8BFX7FT8ME6A/resolved.yaml"
+    },
+    {
+      "run_id": "01M9TJMCVBG8K0FAWF0AAE3MRC",
+      "source": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/bami_preparation/runs/baseline/01M9TJMCVBG8K0FAWF0AAE3MRC/resolved.yaml/1b276456a020756358db9eef014bdcdbbd58ac5d04d7d8861180d70b75a5e139.json",
+      "archive": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/legacy-discovery/flat-local-v2/paths/experiments/bami_preparation/runs/baseline/01M9TJMCVBG8K0FAWF0AAE3MRC/resolved.yaml/1b276456a020756358db9eef014bdcdbbd58ac5d04d7d8861180d70b75a5e139.json",
+      "source_generation": 1797262488531666,
+      "archive_generation": 1797691402681196,
+      "advertisement_sha256": "d201ae5c38e2a6e96e7562536e6aa14d1dbf82815de8a01c210d6d8b984fde46",
+      "terminal_sha256": "651dfa890aebb54db124b676f597ea6e5a76cfb2c85b80bf329af283f35e5eca",
+      "terminal_bytes": 897,
+      "terminal_path": "experiments/bami_preparation/runs/baseline/01M9TJMCVBG8K0FAWF0AAE3MRC/resolved.yaml"
+    }
+  ]
+}
