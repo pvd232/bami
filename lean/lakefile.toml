@@ -32,3 +32,11 @@ root = "CnmfRepresentationScores"
 [[lean_exe]]
 name = "cnmfFactorialContrasts"
 root = "CnmfFactorialContrasts"
+
+[[lean_exe]]
+name = "cnmfFidelity"
+root = "CnmfFidelity"
+
+[[lean_exe]]
+name = "cnmfRecoveryMeans"
+root = "CnmfRecoveryMeans"
