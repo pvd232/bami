@@ -14,11 +14,13 @@ PHASES = ("eG1", "lG1", "G1/S", "S1", "S2", "G2", "G2/M", "M")
 @build(config=BuildConfig)
 def compare_k562_phases(context: StageContext[BuildConfig]) -> None:
     # 1. Load the existing consensus programs and their ordered gene axis.
-    with context.input_file("fit").open() as source:
-        with np.load(source, allow_pickle=False) as fit:
-            programs = fit["programs"]
-            gene_ids = fit["gene_ids"]
-            cluster_ids = fit["retained_cluster_ids"]
+    with (
+        context.input_file("fit").open() as source,
+        np.load(source, allow_pickle=False) as fit,
+    ):
+        programs = fit["programs"]
+        gene_ids = fit["gene_ids"]
+        cluster_ids = fit["retained_cluster_ids"]
 
     if programs.shape != (19, 2000):
         raise ValueError("Unexpected consensus program dimensions")
