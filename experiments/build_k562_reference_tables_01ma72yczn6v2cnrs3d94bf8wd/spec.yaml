@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - r1
+  - 0
+metrics: []

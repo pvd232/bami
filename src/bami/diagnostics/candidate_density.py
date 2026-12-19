@@ -1,6 +1,7 @@
 """Candidate density for consensus NMF."""
 
 import json
+import struct
 import subprocess
 from dataclasses import dataclass
 from fractions import Fraction
@@ -269,6 +270,8 @@ def density_scores(
     *,
     device: Literal["cpu", "cuda"] | None = None,
     verifier: Path | None = None,
+    screening: Literal["dot", "coordinate"] = "dot",
+    transport: Literal["binary", "json"] = "binary",
 ) -> tuple[CandidateDensity, ...]:
     r"""Compute candidate densities with independent exact Lean screening.
 
@@ -314,7 +317,10 @@ def density_scores(
     distances = diagonal[:, None] + diagonal[None, :] - 2 * gram
     distances.fill_diagonal_(float("inf"))
     hints = (
-        distances.topk(neighborhood_size, dim=1, largest=False).indices.cpu().tolist()
+        distances.topk(neighborhood_size, dim=1, largest=False)
+        .indices.cpu()
+        .numpy()
+        .astype("<u4", copy=False)
     )
 
     executable = verifier
@@ -328,14 +334,30 @@ def density_scores(
             / "candidateDensity"
         )
 
-    packet = json.dumps(
-        [rows.view("<u4").tolist(), neighborhood_size, hints],
-        separators=(",", ":"),
-    )
+    command = [str(executable)]
+    if screening == "coordinate":
+        command.append("--coordinate")
+    elif screening != "dot":
+        raise ValueError("Unknown screening implementation")
+
+    if transport == "binary":
+        command.append("--binary")
+        packet = (
+            struct.pack("<III", n, p, neighborhood_size)
+            + rows.tobytes(order="C")
+            + hints.tobytes(order="C")
+        )
+    elif transport == "json":
+        packet = json.dumps(
+            [rows.view("<u4").tolist(), neighborhood_size, hints.tolist()],
+            separators=(",", ":"),
+        ).encode()
+    else:
+        raise ValueError("Unknown density input transport")
+
     replay = subprocess.run(
-        [str(executable)],
+        command,
         input=packet,
-        text=True,
         capture_output=True,
         check=True,
     )
