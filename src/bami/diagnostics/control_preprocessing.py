@@ -1,6 +1,7 @@
 """Compare nuisance-correction transformations using paired NMF restarts."""
 
 import json
+from dataclasses import dataclass
 from fractions import Fraction
 from hashlib import sha256
 from itertools import combinations
@@ -8,6 +9,7 @@ from typing import Literal
 
 import numpy as np
 import torch
+from numpy.typing import NDArray
 from viper.config import DiagnosticConfig
 from viper.metrics import metric, observation
 from viper.stages import StageContext, build, diagnostic
@@ -20,7 +22,7 @@ from bami.data.control_programs import (
     build_control_program_consensus,
 )
 from bami.diagnostics import portable_reference as reference
-from bami.diagnostics.restart_panel import enumerate_entries
+from bami.diagnostics.restart_panel import Group, Key, enumerate_entries
 from bami.diagnostics.restart_similarity import (
     Interval,
     group_similarity,
@@ -28,6 +30,30 @@ from bami.diagnostics.restart_similarity import (
     restart_summary,
 )
 from bami.proofs import PopulationRate, RestartCoverage
+
+
+@dataclass(frozen=True)
+class CandidateFit:
+    """Candidate programs and identities from one preprocessing arm."""
+
+    programs: NDArray[np.float32]
+    assignments: NDArray[np.int32]
+    cell_ids: NDArray[np.str_]
+    gene_ids: NDArray[np.str_]
+    seed: int
+    initial_rng_sha256: str
+    iterations: int
+
+
+@dataclass(frozen=True)
+class SeparationComparison:
+    """True cosine separation for one eligible comparison."""
+
+    key: Key
+    groups: tuple[Group, ...]
+    same: Interval
+    swapped: Interval
+    gap: Interval
 
 
 class PreprocessingFitConfig(ControlProgramFitConfig):
@@ -237,47 +263,42 @@ def stability_improvement(
     return total - excluded
 
 
-def read_candidates(context, name):
-    """Read a saved candidate tensor with its original identities."""
+def read_candidates(
+    context: StageContext[DiagnosticConfig],
+    name: str,
+) -> CandidateFit:
+    """Read candidate programs and their original identities."""
+
     with (
         context.input_file(name).open() as stream,
         np.load(stream, allow_pickle=False) as archive,
     ):
-        return {key: archive[key] for key in archive.files}
+        return CandidateFit(
+            programs=archive["programs"],
+            assignments=archive["assignments"],
+            cell_ids=archive["cell_ids"],
+            gene_ids=archive["gene_ids"],
+            seed=int(archive["seed"].item()),
+            initial_rng_sha256=str(archive["initial_rng_sha256"].item()),
+            iterations=int(archive["iterations"].item()),
+        )
 
 
 @observation
 def preprocessing_cosine_summary(
-    consistencies: tuple,
-    gaps: tuple,
+    consistencies: tuple[Interval, ...],
+    gaps: tuple[Interval, ...],
 ) -> dict[str, float]:
-    """Summarize within-cluster consistency and true cosine separation.
+    """Measure mean separation and consistency.
 
-    Let T denote the eligible comparison inventory:
+    Mean separation = sum(Delta_t) / |T|
 
-        T = {(a,b,r,s) : a < b, r < s,
-             a and b appear in both r and s}
+    Mean consistency = sum(consistency_c) / K_retained
 
-    Primary endpoint:
-
-        mean_separation =
-            (1 / |T|) * sum_{t∈T} Delta_t
-
-    Secondary consistency endpoint:
-
-        mean_consistency =
-            (1 / K_retained) * sum_c consistency_c
-
-    Comparison classifications:
-
-        original_favored = sum_{t∈T} 1[Delta_t > 0]
-        swap_favored     = sum_{t∈T} 1[Delta_t < 0]
-        ties             = sum_{t∈T} 1[Delta_t = 0]
-
-    Reuse the original BAMI implementation, classifying signs
-    before rounding and rounding each final mean once.
+    Positive comparisons = sum(1[Delta_t > 0])
+    Negative comparisons = sum(1[Delta_t < 0])
+    Ties = sum(1[Delta_t = 0])
     """
-
     return restart_summary(consistencies, gaps)
 
 
@@ -286,11 +307,7 @@ def positive_separation_rate(
     kept: Fraction,
     total: Fraction,
 ) -> Fraction:
-    """Measure the fraction of comparisons favoring the original assignment.
-
-    Rate = sum_{t∈T} 1[Delta_t > 0] / |T|
-         = kept / total
-    """
+    """Positive separation rate = sum(1[Delta_t > 0]) / |T|."""
     return kept / total
 
 
@@ -299,13 +316,7 @@ def retained_cluster_count(
     total: Fraction,
     excluded: Fraction,
 ) -> Fraction:
-    """Count clusters represented in at least 70% of restarts.
-
-    d_c = sum_{r=1}^R 1[G_cr is nonempty]
-
-    K_retained = sum_c 1[d_c / R >= 0.7]
-               = total - excluded
-    """
+    """Retained clusters = sum_c(1[d_c / R >= 0.7])."""
     return total - excluded
 
 
@@ -314,11 +325,7 @@ def complete_cluster_count(
     total: Fraction,
     excluded: Fraction,
 ) -> Fraction:
-    """Count clusters represented in every restart.
-
-    K_complete = sum_c 1[d_c = R]
-               = total - excluded
-    """
+    """Complete clusters = sum_c(1[d_c = R])."""
     return total - excluded
 
 
@@ -328,10 +335,7 @@ def mean_cluster_coverage(
     programs: Fraction,
     restarts: Fraction,
 ) -> Fraction:
-    """Average restart coverage across all candidate clusters.
-
-    Coverage = (1 / (K * R)) * sum_c d_c
-    """
+    """Mean coverage = sum_c(d_c) / (K * R)."""
     return observed / (programs * restarts)
 
 
@@ -340,13 +344,7 @@ def separation_improvement(
     baseline: Interval,
     treatment: Interval,
 ) -> float:
-    """Measure the change in mean true cosine separation.
-
-    Improvement = mean_separation_clip - mean_separation_shift
-
-    Subtract the unrounded rational enclosures before rounding
-    the final difference to binary64.
-    """
+    """Improvement = mean_separation_clip - mean_separation_shift."""
     return float(reference.decoded((treatment - baseline).word()))
 
 
