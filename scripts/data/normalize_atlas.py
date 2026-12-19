@@ -5,7 +5,7 @@ qc_run is the resolved.yaml path printed by select_cells.py.
 
 Find saved inputs in the catalog::
 
-    uv run viper catalog --artifact atlas --artifact cell_qc
+    uv run viper catalog locate atlas cell_qc
 
 The table identifies each producer run. Use the saved run paths printed by the
 download and QC scripts as the two arguments below.
