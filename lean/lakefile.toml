@@ -16,3 +16,7 @@ root = "RestartSimilarity"
 [[lean_exe]]
 name = "candidateDensity"
 root = "CandidateDensity"
+
+[[lean_exe]]
+name = "exactKMeans"
+root = "ExactKMeans"
