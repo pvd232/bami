@@ -37,15 +37,18 @@ NMF_COVERAGE_MIN = 9
 NMF_MAX_ITER = 1500
 
 
-def _fixed_infomap(embedding):
-    """Match the previous graph construction with fixed k=200."""
+def _fixed_infomap(embedding, neighbors=NEIGHBORS):
+    """Construct the undirected union of each cell's k nearest neighbors."""
     n = len(embedding)
-    nbrs = NearestNeighbors(n_neighbors=NEIGHBORS + 1).fit(embedding)
+    if neighbors < 1 or neighbors >= n:
+        raise ValueError("Neighbor count must lie in [1, n_cells)")
+    nbrs = NearestNeighbors(n_neighbors=neighbors + 1).fit(embedding)
     indices = nbrs.kneighbors(embedding, return_distance=False)
-    rows = np.repeat(np.arange(n, dtype=np.int64), NEIGHBORS + 1)
-    cols = indices.flatten().astype(np.int64)
-    keep = rows != cols
-    lo, hi = np.minimum(rows[keep], cols[keep]), np.maximum(rows[keep], cols[keep])
+    # Truncate after dropping self: ties can place self outside the returned
+    # k+1 candidates, in which case retaining every candidate gives k+1 edges.
+    cols = np.concatenate([row[row != i][:neighbors] for i, row in enumerate(indices)])
+    rows = np.repeat(np.arange(n, dtype=np.int64), neighbors)
+    lo, hi = np.minimum(rows, cols), np.maximum(rows, cols)
     encoded = np.unique(lo * n + hi)
     edges = np.stack((encoded // n, encoded % n), axis=1)
     graph = ig.Graph(n=n, edges=edges.tolist(), directed=False)
@@ -196,7 +199,7 @@ def _read_inputs(context):
     )
 
 
-def _write_report(context, arms, data, audit, extra):
+def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
     cells, genes, symbols, _, _, weights, programs, shared, baseline, z, _, top = data
     labels_out = []
     initials_out = []
@@ -210,7 +213,8 @@ def _write_report(context, arms, data, audit, extra):
 
     for arm, embedding in arms:
         print("Clustering arm", arm, embedding.shape, flush=True)
-        initial = _fixed_infomap(embedding)
+        neighbors = NEIGHBORS if neighbor_counts is None else neighbor_counts[arm]
+        initial = _fixed_infomap(embedding, neighbors)
         labels, merges = _merge(z, embedding, initial)
         states = np.unique(labels)
         ari = float(adjusted_rand_score(baseline, labels))
@@ -218,6 +222,7 @@ def _write_report(context, arms, data, audit, extra):
         initials_out.append(initial)
         audit["arms"][arm] = {
             "dimensions": int(embedding.shape[1]),
+            "neighbor_count": neighbors,
             "initial_states": len(np.unique(initial)),
             "state_sizes": np.bincount(labels).tolist(),
             "merge_history": merges,
