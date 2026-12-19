@@ -6,6 +6,7 @@ from openpyxl import Workbook, load_workbook
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
+"""Extract published K562 reference tables from their original workbooks."""
 
 def _dixit_rows(workbook: Workbook) -> list[tuple[object, ...]]:
     """Preserve the published signed GO enrichment scores."""
@@ -54,7 +55,12 @@ def _pulver_rows(workbook: Workbook) -> list[tuple[object, ...]]:
             raise ValueError("Invalid or duplicate Ensembl gene")
 
         # Some published adjusted p-values occupy Excel text cells.
-        padj = float(record[6])
+        raw_padj = record[6]
+
+        if not isinstance(raw_padj, (int, float, str)):
+            raise TypeError("Invalid adjusted p-value")
+
+        padj = float(raw_padj)
 
         if not 0 <= padj <= 1:
             raise ValueError("Invalid adjusted p-value")
