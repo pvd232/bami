@@ -2,10 +2,10 @@
 
 import hashlib
 from pathlib import Path
-from shutil import copyfile
 from typing import TypedDict
 
 from pydantic import TypeAdapter
+from viper.artifact_values import Readable
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
@@ -28,7 +28,7 @@ class AnnotationManifest(TypedDict):
     sources: list[AnnotationSource]
 
 
-def read_annotation_sources(path: Path) -> list[AnnotationSource]:
+def read_annotation_sources(path: Path | Readable) -> list[AnnotationSource]:
     """Read the ordered HGNC and UniProt response declarations."""
     sources = TypeAdapter(AnnotationManifest).validate_json(path.read_bytes())[
         "sources"
@@ -41,12 +41,11 @@ def read_annotation_sources(path: Path) -> list[AnnotationSource]:
     return sources
 
 
-def verify_annotation_source(path: Path, source: AnnotationSource) -> None:
+def verify_annotation_source(contents: bytes, source: AnnotationSource) -> None:
     """Require the exact original response bytes and SHA-256 digest."""
-    if path.stat().st_size != source["bytes"]:
+    if len(contents) != source["bytes"]:
         raise ValueError(f"Annotation source size differs: {source['name']}")
-    with path.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    digest = hashlib.sha256(contents).hexdigest()
     if digest != source["sha256"]:
         raise ValueError(f"Annotation source digest differs: {source['name']}")
 
@@ -59,9 +58,9 @@ def import_annotation_sources(context: StageContext[BuildConfig]) -> None:
 
     # Validate each original response before publishing the exact bytes.
     for source in sources:
-        path = context.input_file(source["name"])
-        verify_annotation_source(path, source)
-        copyfile(path, context.outputs[source["name"]])
+        contents = context.input_file(source["name"]).read_bytes()
+        verify_annotation_source(contents, source)
+        context.outputs[source["name"]].write_bytes(contents)
 
     # Publish the source identities alongside the raw responses.
-    copyfile(manifest, context.outputs["source_manifest"])
+    context.outputs["source_manifest"].write_bytes(manifest.read_bytes())

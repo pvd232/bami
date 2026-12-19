@@ -24,10 +24,10 @@ def test_source_integrity(tmp_path: Path) -> None:
     source["bytes"] = len(original)
     source["sha256"] = hashlib.sha256(original).hexdigest()
     path.write_bytes(original)
-    verify_annotation_source(path, source)
+    verify_annotation_source(path.read_bytes(), source)
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="digest"):
-        verify_annotation_source(path, source)
+        verify_annotation_source(path.read_bytes(), source)
     path.write_bytes(b"short")
     with pytest.raises(ValueError, match="size"):
-        verify_annotation_source(path, source)
+        verify_annotation_source(path.read_bytes(), source)
