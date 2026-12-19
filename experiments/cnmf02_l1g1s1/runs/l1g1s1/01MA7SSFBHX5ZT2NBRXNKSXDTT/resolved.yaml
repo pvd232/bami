@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 6802d4077553e6b7fc7e58d6b2be91524c6c7fda920d7a9a16108687a30d7ed1
+  bytes: 6714
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 4ad07b5399d51c2902449c7b72a17884b0f5434b4a439cdb4ef21a5e10c8b144
+    path: experiments/cnmf02_l1g1s1/runs/l1g1s1/01MA7SSFBHX5ZT2NBRXNKSXDTT/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 57aa8b9c95143818411878c4f7f0bd23ffc309367f64475e94d16ac4414b256f
+  bytes: 2341
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: d535a5264ce1bae2c45fdfc05cf48c2a190cc850e5593cbda47d6d497759ba1d
+    path: experiments/cnmf02_l1g1s1/runs/l1g1s1/01MA7SSFBHX5ZT2NBRXNKSXDTT/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T18:42:46.522426Z'
