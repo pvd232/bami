@@ -28,3 +28,15 @@ wall-clock limits on proof checks.
 - Include a populated **Methods** or **Formal methodology** section. Prefer Question, Results, Interpretation and decision, and Evidence and verification scope where useful. Use explicit mathematical domains, index sets, and dimensions for formal methods.
 - Use `$...$` for inline math and standalone `$$` boundaries for display math.
 - Run `python -m viper.markdown_math path/to/JOURNAL.md` before publishing or committing a journal. Preview the rendered formulas as well.
+## Authorized experiment execution
+
+When Peter authorizes implementation or an experiment run, carry out routine
+task-scoped repairs autonomously, including generated Lean reference refreshes,
+source corrections, dependency checks, focused validation, and committing and
+pushing the exact source revision before execution. Continue through the
+declared experiment and its evidence/journal publication without repeated
+approval requests for these ordinary steps. Preserve unrelated work, the
+approved scientific protocol and certification gates. Seek a decision for
+material scope changes, scientific choices that remain unresolved, or
+destructive operations. User-directed guided editing remains available when
+Peter asks to enter code himself.

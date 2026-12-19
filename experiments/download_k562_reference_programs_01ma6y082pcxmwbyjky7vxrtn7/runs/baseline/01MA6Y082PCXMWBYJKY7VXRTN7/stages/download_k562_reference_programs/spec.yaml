@@ -1,0 +1,51 @@
+kind: download
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  dixit_states:
+    kind: file
+    path: experiments/download_k562_reference_programs_01ma6y082pcxmwbyjky7vxrtn7/runs/baseline/01MA6Y082PCXMWBYJKY7VXRTN7/artifacts/download_k562_reference_programs/dixit_states/dixit_2016_table_s2.xlsx
+    relative_path: dixit_2016_table_s2.xlsx
+    loader: null
+    data_role: benchmark
+  pulver_chronogram:
+    kind: file
+    path: experiments/download_k562_reference_programs_01ma6y082pcxmwbyjky7vxrtn7/runs/baseline/01MA6Y082PCXMWBYJKY7VXRTN7/artifacts/download_k562_reference_programs/pulver_chronogram/pulver_2025_table_s1.xlsx
+    relative_path: pulver_2025_table_s1.xlsx
+    loader: null
+    data_role: benchmark
+inputs:
+  dixit_states:
+    kind: http
+    method: GET
+    url: https://ars.els-cdn.com/content/image/1-s2.0-S0092867416316105-mmc2.xlsx
+    headers: {}
+    version: doi:10.1016/j.cell.2016.11.038:table-s2
+    expected_body_sha256: 73bed97a50ca64eeee421afffdfb60ff1e3a772d34d0de759901f4d6c0d935f9
+    expected_body_bytes: 99306
+    credentials: null
+  pulver_chronogram:
+    kind: http
+    method: GET
+    url: https://ars.els-cdn.com/content/image/1-s2.0-S2666979X2500179X-mmc2.xlsx
+    headers: {}
+    version: doi:10.1016/j.xgen.2025.100923:table-s1
+    credentials: null
+http:
+  kind: builtin
+  id: httpx
+policy:
+  allowed_schemes:
+  - https
+  allowed_hosts:
+  - ars.els-cdn.com
+  allowed_ports:
+  - 443
+  accepted_statuses:
+  - 200
+  max_redirects: 5
+  max_body_bytes: 17179869184
+  timeout_seconds: 21600.0
+  allow_https_cross_origin_redirects: true
+  inactivity_timeout_seconds: 60

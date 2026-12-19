@@ -9,12 +9,20 @@ measurements from BAMI preparation run 01M9T4BSFRVMK5YZMV0935DDT6.
 """
 
 import json
-import torch
 from hashlib import file_digest
 from pathlib import Path
 
+import torch
 from viper import execution
-from viper.authoring import StageDraft, experiment, input, plan, replicate, stage, variant
+from viper.authoring import (
+    StageDraft,
+    experiment,
+    input,
+    plan,
+    replicate,
+    stage,
+    variant,
+)
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
@@ -50,13 +58,21 @@ def main() -> None:
     expression_path = "inputs/control_expression.npz"
     nuisance_path = "inputs/control_nuisance_variables.npz"
     for path, expected in (
-        (expression_path, "fedcb553c21fef4fd3e14f48425fd16eadaad353c6437b24d625fb1249d4926a"),
-        (nuisance_path, "dc525d1a378147b310ca1b109be0cf11584540cbd9312cd95868a3c7796884b4"),
+        (
+            expression_path,
+            "fedcb553c21fef4fd3e14f48425fd16eadaad353c6437b24d625fb1249d4926a",
+        ),
+        (
+            nuisance_path,
+            "dc525d1a378147b310ca1b109be0cf11584540cbd9312cd95868a3c7796884b4",
+        ),
     ):
         with Path(path).open("rb") as stream:
             digest = file_digest(stream, "sha256").hexdigest()
         if digest != expected:
-            raise ValueError(f"Preparation payload differs from {PREPARATION_RUN}: {path}")
+            raise ValueError(
+                f"Preparation payload differs from {PREPARATION_RUN}: {path}"
+            )
 
     expression = input(
         "control_expression",
@@ -168,7 +184,6 @@ def main() -> None:
     report = json.loads(run.output.read_bytes())
 
     for arm, result in report["arms"].items():
-
         print(f"\n{arm}")
 
         separation = result["mean_separation"]

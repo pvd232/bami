@@ -5,18 +5,20 @@ cell measurements, fit programs on CUDA, and retain patterns across restarts.
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 import torch
 from numpy.typing import NDArray
 from pydantic import Field, TypeAdapter, model_validator
-from sklearn.cluster import KMeans
+from sklearn.cluster import KMeans, kmeans_plusplus
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.gene_panels import GenePanel
+from bami.diagnostics.exact_kmeans import certify_kmeans, exact_kmeans
 
 
 def _read_control_expression(
@@ -260,6 +262,10 @@ class ControlProgramFitConfig(BuildConfig):
         gt=0.0,
         allow_inf_nan=False,
         description="Joint fitting stops below this verified mean restart RMSE.",
+    )
+    consensus_backend: Literal["sklearn", "gpu_exact"] = Field(
+        default="sklearn",
+        description="Explicit consensus backend; preserve the CPU reference by default.",
     )
     consensus_initializations: int = Field(
         default=10, gt=0, description="KMeans initializations on candidate programs."
@@ -579,6 +585,7 @@ class ControlProgramConsensus:
     restart_coverage: NDArray[np.float32]
     retained_cluster_ids: NDArray[np.int32]
 
+
 def build_control_program_consensus(
     programs: torch.Tensor,
     config: ControlProgramFitConfig,
@@ -634,25 +641,48 @@ def cluster_normalized_programs(
         genes,
     )
 
-    clustering = KMeans(
-        n_clusters=config.n_programs,
-        init="k-means++",
-        n_init=config.consensus_initializations,
-        max_iter=config.consensus_max_iterations,
-        tol=config.consensus_tolerance,
-        algorithm="lloyd",
-        random_state=seed,
-    ).fit(candidates)
-
-    assignments = np.asarray(
-        clustering.labels_,
-        dtype=np.int32,
-    ).reshape(restarts, programs_per_restart)
-
-    centers = np.asarray(
-        clustering.cluster_centers_,
-        dtype=np.float32,
-    )
+    if config.consensus_backend == "gpu_exact":
+        # Initialization is paired explicitly; the normalized input values
+        # remain unchanged and every Lloyd iteration stays on CUDA.
+        gpu = torch.from_numpy(candidates).to("cuda")
+        random_state = np.random.RandomState(seed)
+        best = None
+        best_inertia: int | None = None
+        for _ in range(config.consensus_initializations):
+            initial, _ = kmeans_plusplus(
+                candidates, n_clusters=config.n_programs, random_state=random_state
+            )
+            result = exact_kmeans(
+                gpu,
+                torch.from_numpy(initial).to("cuda"),
+                max_iterations=config.consensus_max_iterations,
+            )
+            inertia = certify_kmeans(gpu, result)
+            if best_inertia is None or inertia < best_inertia:
+                best, best_inertia = result, inertia
+        if best is None:
+            raise ArithmeticError("GPU consensus produced no valid fit")
+        assignments = (
+            best.labels.cpu()
+            .numpy()
+            .astype(np.int32)
+            .reshape(restarts, programs_per_restart)
+        )
+        centers = best.centers.cpu().numpy()
+    else:
+        clustering = KMeans(
+            n_clusters=config.n_programs,
+            init="k-means++",
+            n_init=config.consensus_initializations,
+            max_iter=config.consensus_max_iterations,
+            tol=config.consensus_tolerance,
+            algorithm="lloyd",
+            random_state=seed,
+        ).fit(candidates)
+        assignments = np.asarray(clustering.labels_, dtype=np.int32).reshape(
+            restarts, programs_per_restart
+        )
+        centers = np.asarray(clustering.cluster_centers_, dtype=np.float32)
 
     # 2. Each restart contributes at most one vote per cluster,
     # regardless of how many candidates receive the same assignment.
@@ -685,6 +715,7 @@ def cluster_normalized_programs(
         restart_coverage=coverage,
         retained_cluster_ids=retained_cluster_ids,
     )
+
 
 @dataclass(frozen=True)
 class ControlProgramFitResult:

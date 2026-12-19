@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "calibration_run": "01MA7B6EHS8MPCW4ZTJ12713YF",
+  "calibration_stage": "calibrate_density",
+  "calibration_artifact": "density_calibration",
+  "calibration_sha256": "6d8ad6defcd31b4013b140510e6436d2ce09d408928beb010dc7d550ecb1d46d",
+  "source_run": "01MA6FWJRNNB73PBVV64BGYM6B",
+  "source_stage": "fit_remove_intercept_clip",
+  "candidate_sha256": "ad810a0fc4ecdd2e1d8ce8efa1d4bf708662fb2b18bcd9b2714b56f15e6d9ef0",
+  "restarts": 12,
+  "programs_per_restart": 30,
+  "genes": 2000,
+  "neighborhood_size": 3,
+  "thresholds": [
+    {
+      "name": "aggressive",
+      "threshold": "6421/10000",
+      "retained": 288,
+      "removed": 72,
+      "removed_by_restart": [
+        9,
+        5,
+        8,
+        7,
+        3,
+        3,
+        6,
+        5,
+        6,
+        7,
+        6,
+        7
+      ],
+      "gap": [
+        "218284279427080405703141432421366638625/340282366920938463463374607431768211456",
+        "218700267263870819969188370564859707275/340282366920938463463374607431768211456"
+      ]
+    },
+    {
+      "name": "primary",
+      "threshold": "3607/5000",
+      "retained": 324,
+      "removed": 36,
+      "removed_by_restart": [
+        1,
+        1,
+        4,
+        5,
+        2,
+        3,
+        5,
+        4,
+        1,
+        3,
+        3,
+        4
+      ],
+      "gap": [
+        "367281514898296441489827609082063515493/510423550381407695195061911147652317184",
+        "738330229791341634279407594010045229369/1020847100762815390390123822295304634368"
+      ]
+    },
+    {
+      "name": "conservative",
+      "threshold": "7833/10000",
+      "retained": 342,
+      "removed": 18,
+      "removed_by_restart": [
+        0,
+        1,
+        2,
+        3,
+        1,
+        2,
+        2,
+        2,
+        0,
+        2,
+        1,
+        2
+      ],
+      "gap": [
+        "799116758461057266441935582793972458461/1020847100762815390390123822295304634368",
+        "266694107214923441545779051332747943089/340282366920938463463374607431768211456"
+      ]
+    }
+  ]
+}

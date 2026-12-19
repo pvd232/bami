@@ -12,3 +12,23 @@ root = "RestartScores"
 [[lean_exe]]
 name = "restartSimilarity"
 root = "RestartSimilarity"
+
+[[lean_exe]]
+name = "candidateDensity"
+root = "CandidateDensity"
+
+[[lean_exe]]
+name = "exactKMeans"
+root = "ExactKMeans"
+
+[[lean_exe]]
+name = "cnmfFilterScores"
+root = "CnmfFilterScores"
+
+[[lean_exe]]
+name = "cnmfRepresentationScores"
+root = "CnmfRepresentationScores"
+
+[[lean_exe]]
+name = "cnmfFactorialContrasts"
+root = "CnmfFactorialContrasts"
