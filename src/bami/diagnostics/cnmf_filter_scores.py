@@ -114,10 +114,12 @@ def compare_filters(context: StageContext[DiagnosticConfig]) -> None:
     # Separate executable reads the original words and recomputes both masks and all scores.
     path = Path(__file__).resolve().parents[3] / "lean/.lake/build/bin/cnmfFilterScores"
     checker_sha = sha256(path.read_bytes()).hexdigest()
+    # Lean's right-associated product (rows × bounds × thresholds × labels)
+    # decodes two-element JSON products, rather than a flat four-element list.
     packet = json.dumps([h.view("<u4").reshape(360, 2000).tolist(),
-                         [[v.lower.numerator, v.lower.denominator, v.upper.numerator, v.upper.denominator] for v in density],
-                         [[thresholds[c].numerator, thresholds[c].denominator] for c in CONDITIONS],
-                         [np.where(a.reshape(-1) < 0, 30, a.reshape(-1)).tolist() for a in labels]],
+                         [[[v.lower.numerator, v.lower.denominator, v.upper.numerator, v.upper.denominator] for v in density],
+                          [[[thresholds[c].numerator, thresholds[c].denominator] for c in CONDITIONS],
+                           [np.where(a.reshape(-1) < 0, 30, a.reshape(-1)).tolist() for a in labels]]]],
                         separators=(",", ":")).encode()
     print("Starting independent Lean replay of all masks, eligible tuples, and exact cosine enclosures.", flush=True)
     completed = subprocess.run([str(path)], input=packet, stdout=subprocess.PIPE, check=True)
