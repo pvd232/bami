@@ -27,7 +27,7 @@ from bami.diagnostics.restart_coverage import (
     retained_programs,
 )
 from bami.diagnostics.restart_panel import recover_panel
-from scripts.control_coverage import paper_for_run
+from control_coverage import paper_for_run
 
 
 def analyze(inputs: Path) -> dict:
