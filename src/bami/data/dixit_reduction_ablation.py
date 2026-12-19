@@ -4,12 +4,15 @@ import csv
 import json
 import random
 import warnings
+from collections.abc import Mapping, Sequence
 from io import BytesIO
+from typing import Any
 
 import igraph as ig
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
+from numpy.typing import NDArray
 from sklearn.cluster import KMeans
 from sklearn.decomposition import NMF, PCA, non_negative_factorization
 from sklearn.exceptions import ConvergenceWarning
@@ -37,7 +40,35 @@ NMF_COVERAGE_MIN = 9
 NMF_MAX_ITER = 1500
 
 
-def _fixed_infomap(embedding, neighbors=NEIGHBORS):
+# Cell IDs, gene IDs, symbols, counts, totals, BAMI weights, program IDs,
+# shared gene indices, baseline labels, z-scores, PCA input, panel indices.
+# Artifact arrays span string, integer and floating dtypes; NumPy dtype
+# polymorphism is intentional here. Individual operations verify their axes.
+type Array = NDArray[Any]
+
+type ComparisonInputs = tuple[
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+    Array,
+]
+type Audit = dict[str, object]
+type SavedArrays = dict[str, Array]
+type SummaryRow = tuple[
+    str, int, int, int, float, int, float | str, float | str, float | str, int | str
+]
+type SimilarityRow = tuple[str, int, int, int, int, float, float]
+
+
+def _fixed_infomap(embedding: Array, neighbors: int = NEIGHBORS) -> Array:
     """Construct the undirected union of each cell's k nearest neighbors."""
     n = len(embedding)
     if neighbors < 1 or neighbors >= n:
@@ -56,7 +87,9 @@ def _fixed_infomap(embedding, neighbors=NEIGHBORS):
     return np.asarray(graph.community_infomap(trials=10).membership)
 
 
-def _fit_cnmf(counts, totals, top):
+def _fit_cnmf(
+    counts: Array, totals: Array, top: Array
+) -> tuple[Array, Audit, SavedArrays]:
     """Fit 12 independent 10-component NMFs and form robust consensus programs."""
     # Shared lowess-ranked gene panel and full-library normalization. Match the
     # PCA standard-deviation floor without centering (NMF requires nonnegativity).
@@ -86,7 +119,7 @@ def _fit_cnmf(counts, totals, top):
         fits.append(
             {
                 "restart": restart,
-                "iterations": int(model.n_iter_),
+                "iterations": model.n_iter_,
                 "reconstruction_error": float(model.reconstruction_err_),
                 "convergence_warning": any(
                     issubclass(w.category, ConvergenceWarning) for w in caught
@@ -132,28 +165,28 @@ def _fit_cnmf(counts, totals, top):
         # its position with zero weights instead of introducing pseudocounts.
         total = np.where(total > 0, total, 1)
     embedding = usage / total
-    audit = {
+    audit: Audit = {
         "rank": NMF_RANK,
         "restarts": fits,
         "coverage": coverage,
         "retained_clusters": retained,
-        "refit_iterations": int(iters),
+        "refit_iterations": iters,
         "refit_convergence_warning": any(
             issubclass(w.category, ConvergenceWarning) for w in caught
         ),
         "zero_usage_cells": int(np.count_nonzero(usage.sum(axis=1) <= 0)),
     }
-    arrays = {
+    arrays: SavedArrays = {
         "cnmf_candidate_bank": bank,
-        "cnmf_candidate_cluster": membership,
+        "cnmf_candidate_cluster": np.asarray(membership),
         "cnmf_consensus": consensus,
-        "cnmf_usage": usage,
+        "cnmf_usage": np.asarray(usage),
         "cnmf_retained_cluster_ids": np.asarray(retained),
     }
-    return embedding, audit, arrays
+    return np.asarray(embedding), audit, arrays
 
 
-def _read_inputs(context):
+def _read_inputs(context: StageContext[BuildConfig]) -> ComparisonInputs:
     with context.input_file("wild_type_counts").open() as stream:
         cells, genes, symbols, counts, totals = _read_counts(stream)
     with (
@@ -199,17 +232,27 @@ def _read_inputs(context):
     )
 
 
-def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
+def _write_report(
+    context: StageContext[BuildConfig],
+    arms: Sequence[tuple[str, Array]],
+    data: ComparisonInputs,
+    audit: Audit,
+    extra: Mapping[str, Array],
+    *,
+    neighbor_counts: Mapping[str, int] | None = None,
+) -> None:
     cells, genes, symbols, _, _, weights, programs, shared, baseline, z, _, top = data
-    labels_out = []
-    initials_out = []
-    effects_out = []
-    t_out = []
-    arm_out = []
-    state_out = []
-    summary = []
-    rows = []
-    best_rows = []
+    labels_out: list[Array] = []
+    initials_out: list[Array] = []
+    effects_out: list[Array] = []
+    t_out: list[Array] = []
+    arm_out: list[str] = []
+    state_out: list[int] = []
+    summary: list[SummaryRow] = []
+    rows: list[SimilarityRow] = []
+    best_rows: list[Array] = []
+    arm_audit: dict[str, object] = {}
+    audit["arms"] = arm_audit
 
     for arm, embedding in arms:
         print("Clustering arm", arm, embedding.shape, flush=True)
@@ -220,7 +263,7 @@ def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
         ari = float(adjusted_rand_score(baseline, labels))
         labels_out.append(labels)
         initials_out.append(initial)
-        audit["arms"][arm] = {
+        arm_audit[arm] = {
             "dimensions": int(embedding.shape[1]),
             "neighbor_count": neighbors,
             "initial_states": len(np.unique(initial)),
@@ -245,7 +288,8 @@ def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
             )
             best_rows.append(np.full(len(programs), np.nan))
             continue
-        effects, ts = [], []
+        effects: list[Array] = []
+        ts: list[Array] = []
         for s in states:
             a = _moments(z, np.flatnonzero(labels == s))
             b = _moments(z, np.flatnonzero(labels != s))
@@ -257,7 +301,7 @@ def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
         effects_out.append(effect)
         t_out.append(t)
         arm_out.extend([arm] * len(states))
-        state_out.extend(states.tolist())
+        state_out.extend(int(state) for state in states)
         rho = _correlation(weights, effect[:, shared])
         rho_t = _correlation(weights, t[:, shared])
         if np.any(~np.isfinite(rho)) or np.any(~np.isfinite(rho_t)):
@@ -328,6 +372,8 @@ def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
             )
         )
         w.writerows(rows)
+    if "allow_pickle" in extra:
+        raise ValueError("Reserved NPZ field allow_pickle")
     with context.outputs["ablation_states"].open("wb") as stream:
         np.savez_compressed(
             stream,
@@ -344,6 +390,7 @@ def _write_report(context, arms, data, audit, extra, *, neighbor_counts=None):
             if effects_out
             else np.zeros((0, len(genes))),
             welch_t=np.concatenate(t_out) if t_out else np.zeros((0, len(genes))),
+            allow_pickle=False,
             **extra,
         )
     with context.outputs["ablation_audit"].open("w", encoding="utf-8") as stream:
@@ -385,26 +432,31 @@ def ablate_dixit_pca(context: StageContext[BuildConfig]) -> None:
     with threadpool_limits(limits=4):
         data = _read_inputs(context)
         pca = PCA(n_components=50, svd_solver="randomized", random_state=SEED)
-        scores = pca.fit_transform(data[-2])
-        arms = []
+        scores = np.asarray(pca.fit_transform(data[-2]))
+        arms: list[tuple[str, Array]] = []
         for n in PC_RANKS:
             arms.append(
-                (f"pca{n}_unweighted", scores[:, :n] / pca.singular_values_[:n])
+                (
+                    f"pca{n}_unweighted",
+                    scores[:, :n] / np.asarray(pca.singular_values_)[:n],
+                )
             )
             arms.append((f"pca{n}_weighted", scores[:, :n]))
-        audit = {
+        audit: Audit = {
             "neighbor_count": NEIGHBORS,
             "infomap_trials": 10,
             "seed": SEED,
             "pca_variance": pca.explained_variance_ratio_.tolist(),
-            "arms": {},
         }
         _write_report(
             context,
             arms,
             data,
             audit,
-            {"pca_scores": scores, "pca_singular_values": pca.singular_values_},
+            {
+                "pca_scores": scores,
+                "pca_singular_values": np.asarray(pca.singular_values_),
+            },
         )
 
 
@@ -414,11 +466,10 @@ def ablate_dixit_cnmf(context: StageContext[BuildConfig]) -> None:
     with threadpool_limits(limits=4):
         data = _read_inputs(context)
         embedding, nmf_audit, arrays = _fit_cnmf(data[3], data[4], data[-1])
-        audit = {
+        audit: Audit = {
             "neighbor_count": NEIGHBORS,
             "infomap_trials": 10,
             "seed": SEED,
             "cnmf": nmf_audit,
-            "arms": {},
         }
         _write_report(context, [("cnmf_usage", embedding)], data, audit, arrays)

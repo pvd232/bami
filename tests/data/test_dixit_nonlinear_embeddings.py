@@ -2,6 +2,7 @@
 
 import numpy as np
 from numpy.testing import assert_allclose
+from pytest import MonkeyPatch
 
 from bami.data.dixit_nonlinear_embeddings import (
     _fit_diffusion,
@@ -36,10 +37,13 @@ def test_diffusion_map_finite_and_eigensystem_checked():
     views, audit, _ = _fit_diffusion(x, rank=5, seed=9)
     assert views["diffusion_time_1"].shape == (100, 5)
     assert np.isfinite(views["diffusion_time_1"]).all()
-    assert audit["max_eigen_residual"] <= 1e-6
+    residual = audit["max_eigen_residual"]
+    assert isinstance(residual, float) and residual <= 1e-6
 
 
-def test_ae_restores_finite_checkpoint_on_tiny_fixture(monkeypatch):
+def test_ae_restores_finite_checkpoint_on_tiny_fixture(
+    monkeypatch: MonkeyPatch,
+) -> None:
     """Exercise the fit loop without starting a real data or Viper run."""
     from bami.data import dixit_nonlinear_embeddings as module
 
@@ -53,6 +57,49 @@ def test_ae_restores_finite_checkpoint_on_tiny_fixture(monkeypatch):
     )
     assert views["raw"].shape == (80, 5)
     assert np.isfinite(views["raw"]).all()
-    assert np.isfinite(audit["test_mse"])
-    assert 1 <= audit["best_epoch"] <= 2
+    test_mse = audit["test_mse"]
+    best_epoch = audit["best_epoch"]
+    assert isinstance(test_mse, float) and np.isfinite(test_mse)
+    assert isinstance(best_epoch, int) and 1 <= best_epoch <= 2
     assert len(arrays["test_indices"]) == 8
+
+
+def test_ica_finite():
+    from bami.data.dixit_nonlinear_embeddings import _fit_ica
+
+    rng = np.random.default_rng(9)
+    x = rng.laplace(size=(120, 5)) @ rng.normal(size=(5, 8))
+    views, _, arrays = _fit_ica(x, rank=5, seed=9)
+    assert views["unit_variance"].shape == (120, 5)
+    assert np.isfinite(views["unit_variance"]).all()
+    assert arrays["ica_components"].shape == (5, 8)
+
+
+def test_neural_models_cuda(monkeypatch: MonkeyPatch) -> None:
+    """Check the actual CUDA paths, best-weight restoration and split."""
+    import pytest
+    import torch
+
+    from bami.data import dixit_nonlinear_embeddings as module
+
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA worker required")
+    monkeypatch.setattr(module, "MAX_EPOCHS", 2)
+    monkeypatch.setattr(module, "PATIENCE", 2)
+    rng = np.random.default_rng(9)
+    counts = rng.poisson(2, size=(32, 160)).astype(np.float32)
+    totals = counts.sum(axis=0) + 10
+    cells = np.asarray([f"cell{i}" for i in range(160)])
+    genes = np.asarray([f"gene{i}" for i in range(32)])
+    ae, ae_audit, _ = module._fit_ae(
+        counts, totals, np.arange(len(counts)), rank=5, seed=9, device="cuda"
+    )
+    assert ae["raw"].shape == (160, 5)
+    assert ae_audit["best_epoch"] in (1, 2)
+    views, audit, arrays = module._fit_scvi(
+        counts, totals, cells, genes, rank=5, seed=9, device="cuda"
+    )
+    assert views["posterior_mean"].shape == (160, 5)
+    assert np.isfinite(views["posterior_mean"]).all()
+    assert audit["best_epoch"] in (1, 2)
+    assert len(arrays["test_indices"]) == 16

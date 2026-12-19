@@ -2,7 +2,7 @@
 
 import json
 import warnings
-from typing import Literal
+from typing import Literal, override
 
 import numpy as np
 from scipy.sparse import coo_matrix, diags
@@ -16,7 +16,13 @@ from viper.config import BuildConfig, EmbedConfig
 from viper.stages import StageContext, build, embed
 
 from bami.data.dixit_gene_states import _read_counts, _z_expression
-from bami.data.dixit_reduction_ablation import _read_inputs, _write_report
+from bami.data.dixit_reduction_ablation import (
+    Array,
+    Audit,
+    SavedArrays,
+    _read_inputs,
+    _write_report,
+)
 
 # Reuse the earlier rank grid and a geometrically spaced subset of its k grid.
 RANKS = (5, 10, 20, 30, 50)
@@ -30,6 +36,8 @@ LEARNING_RATE = 1e-3
 DIFFUSION_NEIGHBORS = min(NEIGHBOR_GRID)
 
 Method = Literal["pca", "ica", "diffusion", "ae", "scvi"]
+type EmbeddingFit = tuple[dict[str, Array], Audit, SavedArrays]
+type CellSplit = tuple[Array, Array, Array]
 
 
 class DixitEmbeddingConfig(EmbedConfig):
@@ -37,11 +45,10 @@ class DixitEmbeddingConfig(EmbedConfig):
 
     method: Method
     rank: Literal[5, 10, 20, 30, 50]
-    seed: Literal[9, 10, 11] = 9
     device: Literal["cpu", "cuda"] = "cpu"
 
 
-def split_cells(n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def split_cells(n: int) -> tuple[Array, Array, Array]:
     """Partition cell indices once, independently of model initialization."""
     permutation = np.random.default_rng(SPLIT_SEED).permutation(n)
     n_train = 8 * n // 10
@@ -55,7 +62,7 @@ def split_cells(n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
-def _whiten(embedding: np.ndarray) -> np.ndarray:
+def _whiten(embedding: Array) -> Array:
     """Return left singular vectors after removing numerical null directions.
 
     For full column rank, squared row distances equal Mahalanobis distances
@@ -71,7 +78,7 @@ def _whiten(embedding: np.ndarray) -> np.ndarray:
     return u[:, keep]
 
 
-def _fit_ica(x: np.ndarray, rank: int, seed: int):
+def _fit_ica(x: Array, rank: int, seed: int) -> EmbeddingFit:
     """FastICA with unit variance: compare independent, equally scaled axes."""
     model = FastICA(
         n_components=rank,
@@ -85,9 +92,9 @@ def _fit_ica(x: np.ndarray, rank: int, seed: int):
     )
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
-        embedding = model.fit_transform(x)
-    audit = {
-        "iterations": int(model.n_iter_),
+        embedding = np.asarray(model.fit_transform(x))
+    audit: Audit = {
+        "iterations": model.n_iter_,
         "convergence_warning": any(
             issubclass(w.category, ConvergenceWarning) for w in caught
         ),
@@ -96,14 +103,14 @@ def _fit_ica(x: np.ndarray, rank: int, seed: int):
         {"unit_variance": embedding},
         audit,
         {
-            "ica_components": model.components_,
-            "ica_mixing": model.mixing_,
-            "ica_mean": model.mean_,
+            "ica_components": np.asarray(model.components_),
+            "ica_mixing": np.asarray(model.mixing_),
+            "ica_mean": np.asarray(model.mean_),
         },
     )
 
 
-def _fit_diffusion(x: np.ndarray, rank: int, seed: int):
+def _fit_diffusion(x: Array, rank: int, seed: int) -> EmbeddingFit:
     """Locally scaled diffusion map with density correction alpha=1, time=1."""
     n = len(x)
     k = DIFFUSION_NEIGHBORS
@@ -112,10 +119,13 @@ def _fit_diffusion(x: np.ndarray, rank: int, seed: int):
     sigma = distances[:, -1]
     if np.any(sigma <= 0):
         raise ValueError("Local diffusion bandwidth must be positive")
-    rows = np.repeat(np.arange(n), k)
-    cols = indices.ravel()
+    rows = np.repeat(np.arange(n, dtype=np.int64), k)
+    cols = np.asarray(indices, dtype=np.int64).ravel()
     # Symmetric local length scales remove the need for a global bandwidth.
-    weights = np.exp(-(distances.ravel() ** 2) / (sigma[rows] * sigma[cols]))
+    weights = np.asarray(
+        np.exp(-(distances.ravel() ** 2) / (sigma[rows] * sigma[cols])),
+        dtype=np.float64,
+    )
     directed = coo_matrix((weights, (rows, cols)), shape=(n, n)).tocsr()
     kernel = directed.maximum(directed.T).tocsr()
     kernel.setdiag(1.0)  # The Gaussian affinity of a cell to itself is one.
@@ -154,7 +164,9 @@ def _fit_diffusion(x: np.ndarray, rank: int, seed: int):
     )
 
 
-def _train_scaled_log_expression(counts, totals, top):
+def _train_scaled_log_expression(
+    counts: Array, totals: Array, top: Array
+) -> tuple[Array, CellSplit, Array, Array]:
     """Create the same normalized matrix for AE and held-out PCA controls."""
     train, validation, test = split_cells(counts.shape[1])
     normalized = np.log2(1 + counts[top].T * (10_000.0 / totals)[:, None])
@@ -163,7 +175,14 @@ def _train_scaled_log_expression(counts, totals, top):
     return (normalized - mean) / scale, (train, validation, test), mean, scale
 
 
-def _fit_ae(counts, totals, top, rank: int, seed: int, device: str):
+def _fit_ae(
+    counts: Array,
+    totals: Array,
+    top: Array,
+    rank: int,
+    seed: int,
+    device: str,
+) -> EmbeddingFit:
     """Train a symmetric MSE autoencoder; select weights by validation MSE."""
     import torch
     from torch import nn
@@ -198,7 +217,7 @@ def _fit_ae(counts, totals, top, rank: int, seed: int, device: str):
     trajectory = []
     best_loss = float("inf")
     best_epoch = 0
-    best_state = None
+    best_state: dict[str, torch.Tensor] | None = None
 
     for epoch in range(1, MAX_EPOCHS + 1):
         model.train()
@@ -234,7 +253,7 @@ def _fit_ae(counts, totals, top, rank: int, seed: int, device: str):
     with torch.inference_mode():
         held_out_mse = float(loss(model(y[test]), y[test]))
         latent = encoder(y).cpu().numpy()
-    arrays = {
+    arrays: SavedArrays = {
         "train_indices": train,
         "validation_indices": validation,
         "test_indices": test,
@@ -257,22 +276,36 @@ def _fit_ae(counts, totals, top, rank: int, seed: int, device: str):
     )
 
 
-def _fit_scvi(counts, totals, cells, genes, rank: int, seed: int, device: str):
+def _fit_scvi(
+    counts: Array,
+    totals: Array,
+    cells: Array,
+    genes: Array,
+    rank: int,
+    seed: int,
+    device: str,
+) -> EmbeddingFit:
     """Use upstream scVI with gene-wise negative-binomial count likelihood."""
     import anndata as ad
+    import pandas as pd
     import scvi
     import torch
+    from lightning.pytorch import LightningModule, Trainer
     from lightning.pytorch.callbacks import Callback
     from scvi.model import SCVI
 
     train, validation, test = split_cells(len(cells))
     # Cells x the very same 1,000 genes, in raw UMI count units.
-    adata = ad.AnnData(X=np.ascontiguousarray(counts.T, dtype=np.float32))
-    adata.obs_names = cells
-    adata.var_names = genes
     # Supply a linear-scale external size factor from the full transcriptome,
     # rather than recomputing depth over the selected genes.
-    adata.obs["library_size_factor"] = totals / 10_000.0
+    obs = pd.DataFrame(
+        {"library_size_factor": totals / 10_000.0},
+        index=[str(cell) for cell in cells],
+    )
+    var = pd.DataFrame(index=[str(gene) for gene in genes])
+    adata = ad.AnnData(
+        X=np.ascontiguousarray(counts.T, dtype=np.float32), obs=obs, var=var
+    )
     SCVI.setup_anndata(adata, size_factor_key="library_size_factor")
     if scvi.__version__ != "1.5.2":
         raise ValueError("This comparison requires scvi-tools 1.5.2")
@@ -293,12 +326,15 @@ def _fit_scvi(counts, totals, cells, genes, rank: int, seed: int, device: str):
     class BestValidation(Callback):
         """Keep the minimum validation ELBO loss in memory; avoid temp files."""
 
-        def __init__(self):
+        def __init__(self) -> None:
             self.best = float("inf")
             self.epoch = 0
-            self.weights = None
+            self.weights: dict[str, torch.Tensor] | None = None
 
-        def on_validation_end(self, trainer, pl_module):
+        @override
+        def on_validation_end(
+            self, trainer: Trainer, pl_module: LightningModule
+        ) -> None:
             if trainer.sanity_checking:
                 return
             score = trainer.callback_metrics.get("elbo_validation")
@@ -353,15 +389,20 @@ def _fit_scvi(counts, totals, cells, genes, rank: int, seed: int, device: str):
     model.module.load_state_dict(best.weights)
     # Posterior means give deterministic cell coordinates for a fitted model.
     latent = model.get_latent_representation(give_mean=True)
+    if not isinstance(latent, np.ndarray):
+        raise ValueError("Expected a single posterior-mean array")
     held_out_elbo = float(model.get_elbo(indices=test))
+    training_history = model.history
+    if training_history is None:
+        raise ValueError("Missing scVI training history")
     history = {
         name: [
             float(v) if np.isfinite(v) else None for v in frame.iloc[:, 0].astype(float)
         ]
-        for name, frame in model.history.items()
+        for name, frame in training_history.items()
         if len(frame.columns) == 1
     }
-    arrays = {
+    arrays: SavedArrays = {
         "train_indices": train,
         "validation_indices": validation,
         "test_indices": test,
@@ -384,6 +425,18 @@ def _fit_scvi(counts, totals, cells, genes, rank: int, seed: int, device: str):
 def fit_dixit_embedding(context: StageContext[DixitEmbeddingConfig]) -> None:
     """Produce cell-aligned representations without access to BAMI weights."""
     cfg = context.config
+    # VIPER initializes the named PCG64 stream from the selected replicate.
+    # Its SeedSequence retains the exact integer recorded in the run plan.
+    sequence = context.numpy_generators["fit_seed"].bit_generator.seed_seq
+    if not isinstance(sequence, np.random.SeedSequence):
+        raise ValueError("Expected PCG64 SeedSequence")
+    entropy = sequence.entropy
+    if not isinstance(entropy, int) or entropy not in SEEDS:
+        raise ValueError("Unexpected VIPER replicate seed")
+    seed = entropy
+    views: dict[str, Array]
+    audit: Audit
+    arrays: SavedArrays
     with context.input_file("wild_type_counts").open() as stream:
         cells, genes, _, counts, totals = _read_counts(stream)
     with (
@@ -398,30 +451,32 @@ def fit_dixit_embedding(context: StageContext[DixitEmbeddingConfig]) -> None:
         if not np.array_equal(genes[top], fixed_genes):
             raise ValueError("Dixit variable-gene panel differs")
         if cfg.method == "pca":
-            pca = PCA(n_components=50, svd_solver="randomized", random_state=cfg.seed)
-            scores = pca.fit_transform(x)
+            pca = PCA(n_components=50, svd_solver="randomized", random_state=seed)
+            scores = np.asarray(pca.fit_transform(x))
             views = {
                 "weighted": scores[:, : cfg.rank],
-                "unweighted": scores[:, : cfg.rank] / pca.singular_values_[: cfg.rank],
+                "unweighted": scores[:, : cfg.rank]
+                / np.asarray(pca.singular_values_)[: cfg.rank],
             }
             audit = {"variance_ratios": pca.explained_variance_ratio_.tolist()}
-            arrays = {"pca_components": pca.components_, "pca_mean": pca.mean_}
+            arrays = {
+                "pca_components": np.asarray(pca.components_),
+                "pca_mean": np.asarray(pca.mean_),
+            }
             # Match the neural training split and preprocessing for an honest
             # comparison of conditional held-out reconstruction.
             scaled, (train, validation, test), mean, scale = (
                 _train_scaled_log_expression(counts, totals, top)
             )
-            control = PCA(
-                n_components=50, svd_solver="randomized", random_state=cfg.seed
-            )
+            control = PCA(n_components=50, svd_solver="randomized", random_state=seed)
             control.fit(scaled[train])
-            held_scores = control.transform(scaled)[:, : cfg.rank]
+            held_scores = np.asarray(control.transform(scaled))[:, : cfg.rank]
             reconstructed = (
                 held_scores[test] @ control.components_[: cfg.rank] + control.mean_
             )
             views["train_weighted"] = held_scores
             views["train_unweighted"] = (
-                held_scores / control.singular_values_[: cfg.rank]
+                held_scores / np.asarray(control.singular_values_)[: cfg.rank]
             )
             audit["train_only_test_mse"] = float(
                 np.mean((scaled[test] - reconstructed) ** 2)
@@ -433,22 +488,22 @@ def fit_dixit_embedding(context: StageContext[DixitEmbeddingConfig]) -> None:
                     "test_indices": test,
                     "train_mean": mean,
                     "train_scale": scale,
-                    "train_pca_components": control.components_,
-                    "train_pca_mean": control.mean_,
+                    "train_pca_components": np.asarray(control.components_),
+                    "train_pca_mean": np.asarray(control.mean_),
                 }
             )
 
         elif cfg.method == "ica":
-            views, audit, arrays = _fit_ica(x, cfg.rank, cfg.seed)
+            views, audit, arrays = _fit_ica(x, cfg.rank, seed)
         elif cfg.method == "diffusion":
-            views, audit, arrays = _fit_diffusion(x, cfg.rank, cfg.seed)
+            views, audit, arrays = _fit_diffusion(x, cfg.rank, seed)
         elif cfg.method == "ae":
             views, audit, arrays = _fit_ae(
-                counts, totals, top, cfg.rank, cfg.seed, cfg.device
+                counts, totals, top, cfg.rank, seed, cfg.device
             )
         else:
             views, audit, arrays = _fit_scvi(
-                counts[top], totals, cells, genes[top], cfg.rank, cfg.seed, cfg.device
+                counts[top], totals, cells, genes[top], cfg.rank, seed, cfg.device
             )
 
     # All embeddings carry their ordered barcode axis and exact gene panel.
@@ -465,12 +520,13 @@ def fit_dixit_embedding(context: StageContext[DixitEmbeddingConfig]) -> None:
             cell_barcodes=cells,
             variable_genes=genes[top],
             view_names=np.asarray(list(views)),
+            allow_pickle=False,
             **{"view_" + name: values for name, values in views.items()},
             **arrays,
         )
     with context.outputs["embedding_audit"].open("w", encoding="utf-8") as stream:
         json.dump(
-            {"config": cfg.model_dump(mode="json"), "fit": audit},
+            {"config": {**cfg.model_dump(mode="json"), "seed": seed}, "fit": audit},
             stream,
             indent=2,
             allow_nan=False,
@@ -496,7 +552,8 @@ def compare_dixit_embedding(context: StageContext[BuildConfig]) -> None:
         with context.input_file("embedding_audit").open() as stream:
             fit_audit = json.load(stream)
         cfg = fit_audit["config"]
-        arms, ks = [], {}
+        arms: list[tuple[str, Array]] = []
+        ks: dict[str, int] = {}
         for name, values in views.items():
             for k in NEIGHBOR_GRID:
                 arm = f"{cfg['method']}_d{cfg['rank']}_s{cfg['seed']}_{name}_k{k}"
@@ -510,7 +567,6 @@ def compare_dixit_embedding(context: StageContext[BuildConfig]) -> None:
                 "embedding": fit_audit,
                 "neighbor_grid": list(NEIGHBOR_GRID),
                 "infomap_trials": 10,
-                "arms": {},
             },
             {},
             neighbor_counts=ks,
