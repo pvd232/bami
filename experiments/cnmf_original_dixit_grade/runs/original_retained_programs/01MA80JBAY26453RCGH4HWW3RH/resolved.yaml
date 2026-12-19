@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 11c9fb1a37e5ef9929002558ba80e89beb31426933d47d41a65d015c2c4f2bcc
+  bytes: 6292
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 56d3c222a9b7097a2148ef7f6f04011e533f73c456ae4e67f3fed0058db6f8b4
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 5513221621536e5d674ca0df97c128091ab77d5b4a5e479330fdd84f3da613d3
+  bytes: 3011
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6b597f24132e75c57df03603be7b72c8bd8c5e2f6b7147038c25c26e05386cec
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T20:41:30.982030Z'

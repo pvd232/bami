@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 4a3d0d43069771b6119347fba04507be45de910f9c074cc512b2802b0ca44a2f
+  bytes: 6809
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 4517ddf35399339628f0daf653f08f0c6f6041e3c39576f14c400eae42eb4778
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: a32a0d84738eaf13bce421785a16168e9d7dcda3787779ade981f64023fbafef
+  bytes: 3056
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 0cfad4e49d46bf2078f52bce61b4bab4574e4bfdea2853766a7c4515403b2694
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T20:38:32.748213Z'

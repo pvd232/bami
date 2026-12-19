@@ -1,0 +1,70 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T20:30:57.291976Z'
+completed_at: '2026-12-19T20:38:32.719077Z'
+resolved_stages:
+- stage_id: grade_historical_banks
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 9d5805c3bcf90cbde984c60d160694f8b1d414e6fcdd3cf8c6cf4326a3c89f3f
+  resolved_spec:
+    sha256: 84750768a176c4237b500d620b8d04400e2ad1b114325646f348fe3ba359eb98
+    bytes: 14323
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/stages/grade_historical_banks/resolved.yaml
+invocations:
+- sha256: fa8fcaa3812374a766f146af438c7338bd848326c9dcffe2f7b9729d63c930eb
+  bytes: 3405
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9dde72a38210a114e5b6aee053b901eca2974249f231f861182105a6ce6bb915
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/invocations/grade_historical_banks.yaml
+  kind: stage_invocation
+journal:
+  sha256: 9b06f3fbec2c238b2a9405fe1702d87a4403fdf9210af94ef9de57b4539f556b
+  bytes: 1582
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9c044ae93cefd5f7d8e68546c3bff2e5711f64f3e6e7040790efbb7a82bdd657
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 55a7448c462d5f3d1282d49e415cf7f27255c26b348cff8aed250b54ae01e9dc
+  bytes: 621455
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9c044ae93cefd5f7d8e68546c3bff2e5711f64f3e6e7040790efbb7a82bdd657
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/measurements/grade_historical_banks.cosine_endpoint_mean.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9c044ae93cefd5f7d8e68546c3bff2e5711f64f3e6e7040790efbb7a82bdd657
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/logs/grade_historical_banks.stderr.log
+- sha256: aff51252203a0e769f1add07d019ce1e1f35d26243445297ac5fb56a44e7ba1a
+  bytes: 1090
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9c044ae93cefd5f7d8e68546c3bff2e5711f64f3e6e7040790efbb7a82bdd657
+    path: experiments/cnmf_historical_dixit_grade/runs/archived_density_and_factorial_banks/01MA80058R324N20M2Q4G6NPYV/attempts/1/logs/grade_historical_banks.stdout.log
+failure: null

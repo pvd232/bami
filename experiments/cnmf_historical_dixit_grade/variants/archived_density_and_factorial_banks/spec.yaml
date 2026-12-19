@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: cnmf_historical_dixit_grade
+variant_id: archived_density_and_factorial_banks
+levels: {}
+config_digests:
+  grade_historical_banks: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a

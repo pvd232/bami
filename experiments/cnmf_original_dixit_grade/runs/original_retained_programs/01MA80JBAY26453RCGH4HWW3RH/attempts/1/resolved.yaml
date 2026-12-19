@@ -1,0 +1,70 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T20:40:53.313403Z'
+completed_at: '2026-12-19T20:41:30.952394Z'
+resolved_stages:
+- stage_id: grade_original_control_bank
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: ed4e6e9992a7db9e13c358ff212326e5412be3361d749415ff9c12d638569fe5
+  resolved_spec:
+    sha256: e664c478a23aed44bed21cbb063a61fd7a832de9627f99c130a504742440d5c7
+    bytes: 10297
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/stages/grade_original_control_bank/resolved.yaml
+invocations:
+- sha256: 8329fcbbc9e750abea32aef145d3b6e89c620c78a3213a4f95bcc3331601a899
+  bytes: 2369
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: e24ed06b108dbdc5f14a2426d6638dfbe5dcb20edb54252b210757548fd9c3a8
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/invocations/grade_original_control_bank.yaml
+  kind: stage_invocation
+journal:
+  sha256: 1f11ab495f3680d58c3fa72f0b2c6c69375cbc2ccb0eea67de306cae6faadbd2
+  bytes: 1580
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: f21ef4cf67d8bb713ac416d9b7d6c969b13bf63d8bf2ec4dbeea3fba2dfe3d69
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: c3e9dafcfaaa96a593f0de1fce009954a367d8a34652223d1a97c58300ffd444
+  bytes: 38950
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: f21ef4cf67d8bb713ac416d9b7d6c969b13bf63d8bf2ec4dbeea3fba2dfe3d69
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/measurements/grade_original_control_bank.cosine_endpoint_mean.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: f21ef4cf67d8bb713ac416d9b7d6c969b13bf63d8bf2ec4dbeea3fba2dfe3d69
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/logs/grade_original_control_bank.stderr.log
+- sha256: f931917f09866e679db89a51defb3683a0b1313c80015577f86978a3ffc94d6e
+  bytes: 96
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: f21ef4cf67d8bb713ac416d9b7d6c969b13bf63d8bf2ec4dbeea3fba2dfe3d69
+    path: experiments/cnmf_original_dixit_grade/runs/original_retained_programs/01MA80JBAY26453RCGH4HWW3RH/attempts/1/logs/grade_original_control_bank.stdout.log
+failure: null

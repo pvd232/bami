@@ -96,3 +96,7 @@ VIPER locally verified the run in 7 min 38 s. All 512 endpoint records certify t
 
 The remove-intercept/clip arm substantially improves external state correspondence relative to the minimum-shift and preserve-intercept/clip alternatives on the historical candidate data. Its unfiltered bank reproduces the historical density-screen reference. The primary density filter preserves external correspondence with fewer retained programs; aggressive filtering trades fine-state coverage for internal separation. Treat both state resolutions as sensitivity comparisons from the same study rather than independent biological replicates. Keep the full interval and matching inventory in the verified grade artifact.
 
+
+## Additional evidence and missing banks
+
+The [verified summary](verified_summary.json) preserves all exact endpoint means and matching identities. The separately graded [original 19-program bank](../cnmf_original_dixit_grade/JOURNAL.md) uses the stored retained centers. The earlier December 13 control-fit snapshot manifest was located in the legacy namespace, but its exact content blob remains unavailable. The clipped-refit blob and v2 preserve-intercept/clip stage manifest also remain unavailable in the inspected cloud namespaces. The optional VIPER journal encoder dependency is absent; numerical verification succeeded and the journal is committed in Git.
