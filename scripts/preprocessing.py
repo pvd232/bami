@@ -124,7 +124,7 @@ def main() -> None:
 
     # 4. Declare a single paired experiment with a common seed.
     study = experiment(
-        experiment_id="control_preprocessing",
+        experiment_id="control_preprocessing_v2",
         variants=(
             variant(
                 "paired",
