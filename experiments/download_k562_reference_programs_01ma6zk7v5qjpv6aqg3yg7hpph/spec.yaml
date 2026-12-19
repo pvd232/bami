@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: download_k562_reference_programs_01ma6zk7v5qjpv6aqg3yg7hpph
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - r1
+  - 0
+metrics: []

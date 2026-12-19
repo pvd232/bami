@@ -36,7 +36,7 @@ PULVER_CHRONOGRAM_REQUEST = HttpRequestSpec(
     version="doi:10.1016/j.xgen.2025.100923:table-s1",
     expected_body_bytes=30_438_937,
     expected_body_sha256=(
-        "9809c90e686fbde1083abfc5643288a3848a652392c8cffbe80c5f640f4124b1d"
+        "9809c90e686fbde1083abfc5643288a384a652392c8cffbe80c5f640f4124b1d"
     ),
 )
 
