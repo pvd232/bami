@@ -9,6 +9,12 @@
 Question: How reliably do six NMF restarts recover the same programs as the complementary six when each half learns its own consensus clusters?
 Hypothesis: If two original programs are separately recoverable, their nearest retained centers should be distinct within each half and align across halves. This is a descriptive check of identity stability.
 
+## Inputs and provenance
+
+Run ID: `01MA6FDXBCJQVDNTKXNDSXEBKK`
+
+- Input: archived control-program fit from run `01M9T4BSFRVMK5YZMV0935DDT6`, linked in the methods below.
+
 ## Comparison and methods
 
 Baseline: The [archived control fit](https://github.com/pvd232/bami/blob/9e78e652cd8f98a57e2c13505ec90d69c03f36d0/experiments/bami_preparation/runs/baseline/01M9T4BSFRVMK5YZMV0935DDT6/resolved.yaml) supplied 12 restarts × 30 normalized binary32 candidate programs, each with 2,000 gene weights.
