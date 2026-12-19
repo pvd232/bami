@@ -9,6 +9,7 @@ from typing import Literal
 
 import numpy as np
 import torch
+from numpy.typing import NDArray
 from sklearn.cluster import kmeans_plusplus
 from viper.config import BuildConfig, DiagnosticConfig
 from viper.metrics import metric
@@ -132,9 +133,9 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
         f"{context.config.initializations} initializations on CUDA.",
         flush=True,
     )
-    starts: list[np.ndarray] = []
-    all_labels: list[np.ndarray] = []
-    all_centers: list[np.ndarray] = []
+    starts: list[NDArray[np.int32]] = []
+    all_labels: list[NDArray[np.int32]] = []
+    all_centers: list[NDArray[np.float32]] = []
     inertias: list[int] = []
     iterations: list[int] = []
     for i in range(context.config.initializations):
@@ -212,7 +213,7 @@ def summarize_filter_memberships(context: StageContext[DiagnosticConfig]) -> Non
                     raise ValueError("Unexpected clustering identity")
                 if labels.shape != (12, 30):
                     raise ValueError("Unexpected selected label dimensions")
-                if not np.array_equal(np.flatnonzero(labels.flat >= 0), ids):
+                if not np.array_equal(np.flatnonzero(labels.reshape(-1) >= 0), ids):
                     raise ValueError("Selected occurrence inventory mismatch")
                 if np.any(labels < -1) or np.any(labels >= 30):
                     raise ValueError("Invalid selected labels")
