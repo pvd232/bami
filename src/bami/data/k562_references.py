@@ -13,7 +13,7 @@ from viper.roles import DataRole
 DIXIT_STATES_REQUEST = HttpRequestSpec(
     url=("https://ars.els-cdn.com/content/image/1-s2.0-S0092867416316105-mmc2.xlsx"),
     headers={
-        "User-Agent": "BAMI/0.1 (research reference download; HTTPX)",
+        "user-agent": "BAMI/0.1 (research reference download; HTTPX)",
     },
     version="doi:10.1016/j.cell.2016.11.038:table-s2",
     expected_body_bytes=99_306,
@@ -31,7 +31,7 @@ DIXIT_STATES_REQUEST = HttpRequestSpec(
 PULVER_CHRONOGRAM_REQUEST = HttpRequestSpec(
     url=("https://ars.els-cdn.com/content/image/1-s2.0-S2666979X2500179X-mmc2.xlsx"),
     headers={
-        "User-Agent": "BAMI/0.1 (research reference download; HTTPX)",
+        "user-agent": "BAMI/0.1 (research reference download; HTTPX)",
     },
     version="doi:10.1016/j.xgen.2025.100923:table-s1",
     expected_body_bytes=30_438_937,
