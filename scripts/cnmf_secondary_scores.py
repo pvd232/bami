@@ -19,7 +19,7 @@ from bami.data.cnmf_nuisance import DEVELOPMENT_SHA256, TRAIN_SHA256
 from bami.diagnostics.cnmf_bank_sources import BANKS, INPUTS, hydrate, recover_file
 from bami.diagnostics.cnmf_filter_scores import cosine_endpoint_mean
 from bami.diagnostics.cnmf_secondary_scores import (
-    mean_squared_error,
+    common_target_mse,
     score_fidelity,
     score_split_recovery,
 )
@@ -104,7 +104,7 @@ def main() -> None:
                     relative_path="predictions.npz", data_role=DataRole.TUNE
                 ),
             },
-            computations=(mean_squared_error,),
+            computations=(common_target_mse,),
             reuse="never",
         )
     else:

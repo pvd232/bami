@@ -44,7 +44,7 @@ RIDGE = 1.0
 
 
 @metric(specification=Recovery.average)
-def mean_squared_error(score_sum: Fraction, partitions: Fraction) -> Fraction:
+def common_target_mse(score_sum: Fraction, partitions: Fraction) -> Fraction:
     """Mean squared error: exact squared residual sum over the number of coordinates."""
     return score_sum / partitions
 
@@ -86,7 +86,7 @@ def exact_rmse(
     ):
         raise ValueError("Lean fidelity replay disagrees")
     mse = context.evaluate(
-        mean_squared_error,
+        common_target_mse,
         Fraction(total, 1 << 298),
         Fraction(n),
         require_certified=True,
