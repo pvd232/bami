@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from numpy.typing import NDArray
 from viper.config import DiagnosticConfig
-from viper.metrics import metric, observation
+from viper.metrics import metric
 from viper.stages import StageContext, build, diagnostic
 
 from bami.data.control_programs import (
@@ -214,7 +214,7 @@ def read_candidates(
         )
 
 
-@observation
+@metric
 def preprocessing_cosine_summary(
     consistencies: tuple[Interval, ...],
     gaps: tuple[Interval, ...],
@@ -348,7 +348,7 @@ def arm_cosine_scores(
     return counts, tuple(consistencies), tuple(comparisons)
 
 
-@observation
+@metric
 def separation_improvement(
     baseline: tuple[Fraction, Fraction],
     treatment: tuple[Fraction, Fraction],

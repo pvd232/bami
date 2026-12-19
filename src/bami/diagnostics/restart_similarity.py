@@ -13,7 +13,7 @@ from itertools import combinations, product
 
 import numpy as np
 from viper.config import DiagnosticConfig
-from viper.metrics import observation
+from viper.metrics import metric
 from viper.stages import StageContext, diagnostic
 
 from bami.diagnostics import portable_reference as reference
@@ -149,7 +149,7 @@ def panel_scores(payload: bytes, inventory: bytes) -> tuple[list, list]:
     return programs, comparisons
 
 
-@observation
+@metric
 def restart_summary(consistencies: tuple, gaps: tuple) -> dict[str, float]:
     """Compute final means and classify comparisons before rounding."""
     signs = [gap.sign() for gap in gaps]

@@ -8,7 +8,7 @@ from typing import Literal
 import numpy as np
 import torch
 from viper.config import DiagnosticConfig
-from viper.metrics import observation
+from viper.metrics import metric
 from viper.stages import StageContext, build, diagnostic
 
 from bami.data.control_programs import (
@@ -139,7 +139,7 @@ def fit_factorial_arm(
 
 
 
-@observation
+@metric
 def separation_contrast(
     baseline: tuple[Fraction, Fraction],
     treatment: tuple[Fraction, Fraction],

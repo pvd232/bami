@@ -11,7 +11,7 @@ from .restart_panel import Key, Panel, recover_panel
 from .restart_scores import FIELDS
 
 
-@metrics.observation(metric_id="restart_separation")
+@metrics.metric(metric_id="restart_separation")
 def restart_metric(
     a_r: NDArray[np.float32],
     b_r: NDArray[np.float32],
