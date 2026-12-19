@@ -1,0 +1,228 @@
+{
+  "requirement": "CNMF-02",
+  "worker": "B",
+  "source_commit": "bf3c226358d83eb8c0032d977a8e89b8f32aec5e",
+  "scope": "Verified internal and external correspondence scores. Cloud publication status not inferred from run verification. Split recovery and common-target fidelity are separate gates.",
+  "records": [
+    {
+      "arm": "100",
+      "source_run": "01MA7RZXCN0E2A3RT2VNK89KQK",
+      "candidate_sha256": "950de9272bbef314659074400b6e4a4b93da8513a7969eceb0d941edb6be2cfa",
+      "score_run": "01MA83P7KWFBH3XRRST1RSKEV6",
+      "score_stage": "score_shared_bank",
+      "score_artifact": "scores",
+      "score_sha256": "5157de74242db3ddaeefe8e6608bf9cbdf665a7822e8f9f97edb266cdd3841a2",
+      "report": {
+        "unfiltered": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.8222222222222222,
+            "separation": 0.7048253338970363,
+            "consistency": 0.8102633095179199,
+            "positive_rate": 1,
+            "eligible_tuples": 14757,
+            "dixit_11": 0.17998702373928643,
+            "dixit_17": 0.191232512524765
+          },
+          "covered": {
+            "clusters": 21,
+            "coverage": 0.9603174603174603,
+            "separation": 0.7315382177337043,
+            "consistency": 0.8611440023737739,
+            "positive_rate": 1,
+            "eligible_tuples": 11859,
+            "dixit_11": 0.1720294688650184,
+            "dixit_17": 0.17984913315633244
+          }
+        },
+        "primary": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.8083333333333333,
+            "separation": 0.7346616500941516,
+            "consistency": 0.8398849828995757,
+            "positive_rate": 1,
+            "eligible_tuples": 14296,
+            "dixit_11": 0.17637953093556769,
+            "dixit_17": 0.1890191374504164
+          },
+          "covered": {
+            "clusters": 21,
+            "coverage": 0.9523809523809523,
+            "separation": 0.7602371413947907,
+            "consistency": 0.8845039908895871,
+            "positive_rate": 1,
+            "eligible_tuples": 11485,
+            "dixit_11": 0.16919209792481552,
+            "dixit_17": 0.17678312598704454
+          }
+        }
+      }
+    },
+    {
+      "arm": "101",
+      "source_run": "01MA7S7X3TNGKFYCSGD18ZR8EJ",
+      "candidate_sha256": "29fa30215c761db2f5af87764ea8f03a0875a9861baeeb8442e3a41eca8188d7",
+      "score_run": "01MA83W7JRP9QY9S04CN207AMQ",
+      "score_stage": "score_shared_bank",
+      "score_artifact": "scores",
+      "score_sha256": "4c79a97e91f6ddb49a43d4f3342092e442f945c873a21beaec52d46ec0240baa",
+      "report": {
+        "unfiltered": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.8638888888888889,
+            "separation": 0.49856650422112564,
+            "consistency": 0.7870313091127018,
+            "positive_rate": 0.9983480176211453,
+            "eligible_tuples": 16344,
+            "dixit_11": 0.24980570161737436,
+            "dixit_17": 0.24695838860027516
+          },
+          "covered": {
+            "clusters": 25,
+            "coverage": 0.9133333333333333,
+            "separation": 0.5100333320882336,
+            "consistency": 0.7970274066757069,
+            "positive_rate": 0.9986916703009159,
+            "eligible_tuples": 13758,
+            "dixit_11": 0.23849834952462595,
+            "dixit_17": 0.23379772091530318
+          }
+        },
+        "primary": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.8222222222222222,
+            "separation": 0.5274567626217247,
+            "consistency": 0.8137751815922546,
+            "positive_rate": 0.9980296953064528,
+            "eligible_tuples": 14211,
+            "dixit_11": 0.24975684669640744,
+            "dixit_17": 0.2476493341206084
+          },
+          "covered": {
+            "clusters": 23,
+            "coverage": 0.9202898550724637,
+            "separation": 0.5326124531692565,
+            "consistency": 0.8201801397220533,
+            "positive_rate": 0.9980830138356392,
+            "eligible_tuples": 11998,
+            "dixit_11": 0.24562296217312352,
+            "dixit_17": 0.23791598540513478
+          }
+        }
+      }
+    },
+    {
+      "arm": "110",
+      "source_run": "01MA7SGGKW9WKM5Q1V9X9P96XT",
+      "candidate_sha256": "0a38333c385995ca7f48d318d32df0991f768279a41344cc54dbcbb40ec494a4",
+      "score_run": "01MA841FSEF05JC0V0XTM1QG65",
+      "score_stage": "score_shared_bank",
+      "score_artifact": "scores",
+      "score_sha256": "3b44c5750a8f3fdb9a132f7f491cfd49569d110a3f22d9ccc517e384bfdee690",
+      "report": {
+        "unfiltered": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.8222222222222222,
+            "separation": 0.30265215120783284,
+            "consistency": 0.7395393903132812,
+            "positive_rate": 0.9937901498929336,
+            "eligible_tuples": 14010,
+            "dixit_11": 0.1991668301485407,
+            "dixit_17": 0.19863069886984386
+          },
+          "covered": {
+            "clusters": 24,
+            "coverage": 0.8993055555555556,
+            "separation": 0.31065093305642427,
+            "consistency": 0.7481225357266573,
+            "positive_rate": 0.9941166582618928,
+            "eligible_tuples": 11898,
+            "dixit_11": 0.18845422630914047,
+            "dixit_17": 0.18953296107811812
+          }
+        },
+        "primary": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.7444444444444445,
+            "separation": 0.33219113933230043,
+            "consistency": 0.7588519307780208,
+            "positive_rate": 0.9971463514064411,
+            "eligible_tuples": 9812,
+            "dixit_11": 0.19995926545742723,
+            "dixit_17": 0.19832224593107056
+          },
+          "covered": {
+            "clusters": 17,
+            "coverage": 0.9068627450980392,
+            "separation": 0.3550943081200655,
+            "consistency": 0.7748922131517938,
+            "positive_rate": 0.9991746450973918,
+            "eligible_tuples": 6058,
+            "dixit_11": 0.17601512653695756,
+            "dixit_17": 0.16491029646042563
+          }
+        }
+      }
+    },
+    {
+      "arm": "111",
+      "source_run": "01MA7SSFBHX5ZT2NBRXNKSXDTT",
+      "candidate_sha256": "ad7ad7b43f42c505263c18d28f5bee4f03aafa52777ed92936f1248be78a15cb",
+      "score_run": "01MA846V1ZCY67C80XXMAZGNTV",
+      "score_stage": "score_shared_bank",
+      "score_artifact": "scores",
+      "score_sha256": "f2e5b77b40a78344662dbe6ff6bf11d5ae93d5cb82ddb8ccc4c433a1e5b301a5",
+      "report": {
+        "unfiltered": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.7888888888888889,
+            "separation": 0.26363198408341554,
+            "consistency": 0.7609153799505047,
+            "positive_rate": 0.9943292287751134,
+            "eligible_tuples": 12344,
+            "dixit_11": 0.21425446351067254,
+            "dixit_17": 0.2198584481961278
+          },
+          "covered": {
+            "clusters": 19,
+            "coverage": 0.9385964912280702,
+            "separation": 0.26245398483600935,
+            "consistency": 0.7643492262853765,
+            "positive_rate": 0.9937357630979499,
+            "eligible_tuples": 8780,
+            "dixit_11": 0.19388262985580693,
+            "dixit_17": 0.19698576474550694
+          }
+        },
+        "primary": {
+          "all": {
+            "clusters": 30,
+            "coverage": 0.7583333333333333,
+            "separation": 0.2701985641266679,
+            "consistency": 0.7647552470363753,
+            "positive_rate": 0.9957747772572794,
+            "eligible_tuples": 10887,
+            "dixit_11": 0.21725382746594327,
+            "dixit_17": 0.22789603238334213
+          },
+          "covered": {
+            "clusters": 21,
+            "coverage": 0.8928571428571429,
+            "separation": 0.27938256026086566,
+            "consistency": 0.7754084506529001,
+            "positive_rate": 0.9968196274420718,
+            "eligible_tuples": 8804,
+            "dixit_11": 0.20401960605614522,
+            "dixit_17": 0.21072129030397663
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T21:44:28.402788Z'
+completed_at: '2026-12-19T21:47:19.101469Z'
+resolved_stages:
+- stage_id: fit_shared_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf02-grade-b
+    store: .viper/store
+    commit: 7d20ac3c0a149c30320db083b6877a9a1ab227ea9814e60f84643315f31916b6
+  resolved_spec:
+    sha256: 8a15180e67edfe1db1656900c720499c65fbcf7d1c420d84631abbd3c2817ea9
+    bytes: 11510
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/stages/fit_shared_consensus/resolved.yaml
+- stage_id: score_shared_bank
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf02-grade-b
+    store: .viper/store
+    commit: 9fa1535956f11f23772dfe2c8d8a0d2d807a48b37bcca1d39d2829985b02fa7d
+  resolved_spec:
+    sha256: a090df51d6e3b82644597c2f5c55562f2a0597a73eba40dabf1f5a0613061f1a
+    bytes: 12652
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/stages/score_shared_bank/resolved.yaml
+invocations:
+- sha256: e8aef4ca9043ddacff801f464943f26b19524a8488b174990c926cf093d2c0c1
+  bytes: 2032
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 2957a9b5ca7aa2a642638169f18866a64a7f21cde264ab83b889cfd2ce4b3fe2
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/invocations/fit_shared_consensus.yaml
+  kind: stage_invocation
+- sha256: 3dba3fa4fece4219e6e22874c34883a33aa1e765fb3fc09cbe95f4a0e1eadb60
+  bytes: 2639
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 7cdcc042f832498574c1baaf4c8537030426dc8707167b3a03d9b545dec3cfaf
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/invocations/score_shared_bank.yaml
+  kind: stage_invocation
+journal:
+  sha256: 3d9fe434a3f6a03731d1a83c5d9c06b714442edd21fef9599948cb3b68f41b17
+  bytes: 1898
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 2849fa7012b1ded5a3a372f142934488f71cc638ef958302ee508aa61aee9f33
+  bytes: 58131
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/measurements/score_shared_bank.cosine_endpoint_mean.jsonl
+- sha256: 4800681b25df822a6392075bb1b81f0a466fd87f1e21cbd5e3001b4eb5d805bd
+  bytes: 4583
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/measurements/score_shared_bank.mean_cluster_coverage.jsonl
+- sha256: 5a375c25f8b41884252ec5b04445673c067d4a351a9e57ab44d9317b5d80ac51
+  bytes: 4574
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/measurements/score_shared_bank.positive_separation_rate.jsonl
+- sha256: ac0be666e4b09fda7633925dd265e503f5618ae98630e2114f3a1a4000d1eb7a
+  bytes: 2280
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/measurements/score_shared_bank.retained_cluster_count.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/logs/fit_shared_consensus.stderr.log
+- sha256: e16fc1c00ac47ca55418e3cf72e26b3261cf8c2459753d5379eaec38b40a271e
+  bytes: 812
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/logs/fit_shared_consensus.stdout.log
+- sha256: 3fc11f3f6e7541b787d9197a73370a3dc22bb2aa441478e4fa0b2aeb3048a3dd
+  bytes: 99
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/logs/score_shared_bank.stderr.log
+- sha256: c0acfbd49d98fcd1f5d88f4baee6ef9936b12f0101e836d37e74bbe4862cfcac
+  bytes: 157
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf02-grade-b
+      store: .viper/store
+      commit: 4d509e2c702c32d108b0b43ddaf71290e4ad3de4c143177af3fc5832ffeaee8f
+    path: experiments/cnmf02_score_111/runs/representation_111/01MA846V1ZCY67C80XXMAZGNTV/attempts/1/logs/score_shared_bank.stdout.log
+failure: null

@@ -1,0 +1,7 @@
+schema_version: 3
+experiment_id: cnmf02_score_110
+variant_id: representation_110
+levels: {}
+config_digests:
+  fit_shared_consensus: d52afa235d703ba848a71f4a9b9ae5a376c553b66d5dcc0ba8fc5cac25178fd4
+  score_shared_bank: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a

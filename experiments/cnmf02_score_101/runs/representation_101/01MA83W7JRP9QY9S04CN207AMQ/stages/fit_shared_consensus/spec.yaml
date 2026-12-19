@@ -1,0 +1,53 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  consensus:
+    kind: file
+    path: experiments/cnmf02_score_101/runs/representation_101/01MA83W7JRP9QY9S04CN207AMQ/artifacts/fit_shared_consensus/consensus/consensus.npz
+    relative_path: consensus.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/cnmf_bank_scores.py
+  symbol: fit_shared_consensus
+  sha256: dd8ee44e0a35a7e2cf26cc2e596e7b8e90a7cfa5421933f457fc33f004a7afd5
+  bytes: 16811
+  dependencies:
+  - sha256: 2857bd519a7f67a7d67412af4a2579f14bd592b95bf80bb0cc1697be660fa5f9
+    bytes: 10495
+    path: src/bami/diagnostics/candidate_density.py
+  - sha256: ac99727a82433f7d0e88eb351b083cc8524aad1f5e7779e6982607aa5c888966
+    bytes: 13139
+    path: src/bami/diagnostics/cnmf_dixit_grade.py
+  - sha256: 03515249892485aa9ccbbb13db3248d90750ee7e234c88f9fce3a58b0f310047
+    bytes: 8858
+    path: src/bami/diagnostics/exact_kmeans.py
+  - sha256: 33c69a2a5b86ee210e949294fb103127986c5881b3d6033f3d465ba4179f1f13
+    bytes: 9357
+    path: src/bami/diagnostics/portable_reference.py
+  - sha256: c5c55b78a6f4b5147bcad277b690c52e6457f3949ae4cc67bf9acccd076f9444
+    bytes: 7667
+    path: src/bami/diagnostics/restart_similarity.py
+config_type:
+  owner: workspace
+  path: src/bami/diagnostics/cnmf_bank_scores.py
+  symbol: BankConfig
+  sha256: dd8ee44e0a35a7e2cf26cc2e596e7b8e90a7cfa5421933f457fc33f004a7afd5
+  bytes: 16811
+  definition_sha256: 1f4178e97adb964bba4fc897ff78d9db9bedd11c3233f993a12a11da9902e675
+  schema_sha256: 767e23aac45df1d369261873ec64764db83d276fb34a06848eb8fa8c68b2ca0d
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: external
+    source: inputs/cnmf02_scores/101.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  candidate_sha256: 29fa30215c761db2f5af87764ea8f03a0875a9861baeeb8442e3a41eca8188d7
+  source_run: 01MA7S7X3TNGKFYCSGD18ZR8EJ
+  source_stage: fit_representation
