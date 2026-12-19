@@ -17,16 +17,16 @@ from bami.diagnostics.restart_similarity import Interval, cosine
 
 FIT_URI = "viper://pvd232/bami_fresh_20261214@9a870d1c632764d84001c444b95c10f3b36b90f1fd0247fba7a9c4d8663f2162/experiments/cnmf_filter_consensus_v3/runs/remove_intercept_clip/01MA7C4SK9ZRTDME63734EZJJJ/resolved.yaml"
 REFERENCES = {
-    "11-state": {
+    "dixit_k562_coarse": {
         "run": "01MA7AFZMWRN2XCRRJFTGAY93B",
         "sha256": "4e1cc506cc949f9b4596f2a551340112c4e194d169a22650f22bdb53e6608a75",
-        "uri": "viper://pvd232/bami_fresh_20261214@2a6ea50fb098f52766f2f0d18514eaad61ead3ebff91a6c52ed5a7cdfc69e06e/experiments/dixit_gene_level_validation/runs/reconstructed_wt/01MA7AFZMWRN2XCRRJFTGAY93B/resolved.yaml"
+        "uri": "viper://pvd232/bami_fresh_20261214@2a6ea50fb098f52766f2f0d18514eaad61ead3ebff91a6c52ed5a7cdfc69e06e/experiments/dixit_gene_level_validation/runs/reconstructed_wt/01MA7AFZMWRN2XCRRJFTGAY93B/resolved.yaml",
     },
-    "17-state": {
+    "dixit_k562_fine": {
         "run": "01MA7AD38XZQHRKPRT6W1XTSP1",
         "sha256": "eb8010259cdf63a597d397817cc2ee8c40671cd8202855066d1228121779a446",
-        "uri": "viper://pvd232/bami_fresh_20261214@92f13948fdb1bd1ee058a1831257a04389f1a5cdd4e13bd12fa0765c03c21884/experiments/dixit_gene_level_validation/runs/reconstructed_wt/01MA7AD38XZQHRKPRT6W1XTSP1/resolved.yaml"
-    }
+        "uri": "viper://pvd232/bami_fresh_20261214@92f13948fdb1bd1ee058a1831257a04389f1a5cdd4e13bd12fa0765c03c21884/experiments/dixit_gene_level_validation/runs/reconstructed_wt/01MA7AD38XZQHRKPRT6W1XTSP1/resolved.yaml",
+    },
 }
 
 
