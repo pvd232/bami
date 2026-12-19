@@ -22,7 +22,7 @@ def main() -> None:
     comparison = stage(compare_filters, stage_id="compare_filters", inputs=inputs,
         outputs={"scores":output(relative_path="scores.json",data_role=DataRole.TRAIN)},
         computations=(cosine_endpoint_mean, positive_separation_rate), file_access="unrestricted", reuse="never")
-    study = experiment(experiment_id="cnmf_filter_scores", variants=(variant("remove_intercept_clip",
+    study = experiment(experiment_id="cnmf_filter_scores_v2", variants=(variant("remove_intercept_clip",
         stages=(comparison,), estimator=comparison.outputs["scores"]),),replicates=(replicate(seed=9),))
     print("Launching eight mask-aware comparisons.", flush=True)
     run = execution.run(plan(experiment=study,framework="numpy"))

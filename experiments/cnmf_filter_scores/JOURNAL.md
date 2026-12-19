@@ -12,4 +12,4 @@ Budget ten minutes for implementation, launch, and endpoint review; avoid a seco
 
 ## Results
 
-Pending execution.
+Run `01MA7DYA6FS83MS5399D55VHCS` preserved a failed attempt: the native score computation reached the independent checker, which rejected the flat JSON packet. Direct parser inspection established the required nested tuple representation. The repaired launcher uses `cnmf_filter_scores_v2` to preserve the immutable first plan. No numerical methodology or inputs changed. The corrected run is pending.
