@@ -9,8 +9,7 @@ two immutable reconstructed K562 reference signatures.
 """
 
 from viper import artifact, execution
-from viper.artifacts import Artifact
-from viper.authoring import experiment, plan, replicate, stage, variant
+from viper.authoring import experiment, input, plan, replicate, stage, variant
 from viper.config import DiagnosticConfig
 from viper.outputs import output
 from viper.roles import DataRole
@@ -30,21 +29,32 @@ def main() -> None:
     """Evaluate the archived consensus banks against both reference resolutions."""
 
     # 1. Bind the four existing consensus banks.
-    inputs: dict[str, Artifact] = {
-        condition: artifact(
-            run=FIT_URI,
-            stage=f"fit_{condition}_consensus",
-            name="clustering",
+    inputs = []
+    for condition in FIT_DIGESTS:
+        inputs.append(
+            input(
+                condition,
+                source=artifact(
+                    run=FIT_URI,
+                    stage=f"fit_{condition}_consensus",
+                    name="clustering",
+                ),
+                path=f"inputs/{condition}/clustering.npz",
+            )
         )
-        for condition in FIT_DIGESTS
-    }
 
     # 2. Bind the independent 11-state and 17-state reference signatures.
     for label, reference in REFERENCES.items():
-        inputs[label] = artifact(
-            reference["uri"],
-            "state_signatures",
-            stage="reconstruct_dixit_gene_states",
+        inputs.append(
+            input(
+                label,
+                source=artifact(
+                    reference["uri"],
+                    "state_signatures",
+                    stage="reconstruct_dixit_gene_states",
+                ),
+                path=f"inputs/{label}/state_signatures.npz",
+            )
         )
 
     # 3. Declare the certified diagnostic.
@@ -52,7 +62,7 @@ def main() -> None:
         grade_dixit_banks,
         stage_id="grade_dixit_banks",
         config=DiagnosticConfig(),
-        inputs=inputs,
+        inputs=tuple(inputs),
         outputs={
             "grade": output(
                 relative_path="grade.json",
