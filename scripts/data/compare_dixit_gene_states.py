@@ -83,8 +83,20 @@ else:
         )
         estimator = comparison.outputs["gene_similarity"]
     study = experiment(
-        experiment_id="dixit_gene_level_validation",
-        variants=(variant("reconstructed_wt", stages=stages, estimator=estimator),),
+        experiment_id=(
+            "dixit_gene_level_validation"
+            if args.reconstruct_only
+            else "dixit_gene_level_comparison"
+        ),
+        variants=(
+            variant(
+                "reference_" + args.reference_run.lower()
+                if args.reference_run
+                else "reconstructed_wt",
+                stages=stages,
+                estimator=estimator,
+            ),
+        ),
         replicates=(replicate(seed=9),),
     )
     result = execution.run(plan(experiment=study, framework="numpy"))
