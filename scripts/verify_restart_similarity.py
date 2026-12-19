@@ -28,6 +28,7 @@ from bami.diagnostics.restart_coverage import (
 )
 from bami.diagnostics.restart_panel import recover_panel
 from scripts.control_coverage import paper_for_run
+from scripts.recovery_paper import bind_recovery
 
 
 def analyze(inputs: Path) -> dict:
@@ -118,7 +119,18 @@ def main() -> None:
     parser.add_argument("--run", required=True)
     parser.add_argument("--coverage-run", required=True)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--recovery-run",
+        help="Add the split-half experiment from scripts/control_recovery.py",
+    )
+    parser.add_argument(
+        "--cpu-replay",
+        type=Path,
+        help="Compare precomputed CPU JSONL instead of rerunning the splits",
+    )
     args = parser.parse_args()
+    if args.cpu_replay and not args.recovery_run:
+        parser.error("--cpu-replay requires --recovery-run")
 
     # 5. Resolve the saved diagnostic output and its two producing computations.
     payload = artifact(args.run, "similarity", stage="measure_similarity").read_bytes()
@@ -189,6 +201,8 @@ def main() -> None:
     )
     paper = paper_for_run(args.coverage_run)
     paper.bind("OriginalShare", computation=population_rate, result=rate, format=".2%")
+    if args.recovery_run:
+        bind_recovery(paper, args.recovery_run, args.check, args.cpu_replay)
     numbers = render(report, changed)
     if args.check:
         if NUMBERS.read_bytes() != numbers:

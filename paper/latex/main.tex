@@ -82,6 +82,64 @@ These comparisons share programs and restarts. They describe separation
 within the selected panel and leave generalization to held-out cells open.
 \fi
 
+\ifdefined\MeanRecovery
+\input{recovery.tex}
+\subsection{Recovery from disjoint groups of restarts}
+\label{sec:consensus-recovery}
+
+The preceding comparison used consensus labels learned from all 12
+restarts. To test how much agreement survived separate clustering, we
+enumerated all $\binom{12}{6}/2=\PartitionCount{}$ balanced splits. In
+each half we clustered the 180 stored candidates with Euclidean
+$k$-means ($k=30$, ten initializations, seed 0) and retained centers
+represented in at least five of six restarts. Each half therefore used
+its own candidate vectors and labels. Both halves shared the same cells,
+gene panel, preprocessing and original NMF stopping rule.
+
+Let $A$ and $B$ contain the retained centers from each half. We found the
+one-to-one assignment $M$ maximizing total cosine similarity and scored
+the split by
+\[
+  R(A,B)=\frac{\sum_{(i,j)\in M}\cos(A_i,B_j)}{\max(|A|,|B|)} .
+\]
+This denominator gives unmatched centers a score of zero. We checked
+each assignment against rational bounds on all pairwise cosines before
+rounding the split score to binary64.
+
+The number of retained centers ranged from \SmallestHalf{} to
+\LargestHalf{} per half. The two halves retained the same number in
+\EqualCountShare{} of splits. The mean matched cosine was
+\MatchedCosine{} when giving each split equal weight. Including unmatched
+centers reduced mean recovery to \MeanRecovery{} (median \MedianRecovery{},
+range \LowestRecovery{}--\HighestRecovery{}). Across all splits,
+\UnmatchedCenters{} of \AllCenters{} centers were unmatched.
+Of \MatchedPairs{} assigned pairs, \MutualMatches{} were mutual nearest
+neighbors. The mean gap between the two highest cosines for each center
+in the opposite half was \NeighborMargin{}.
+
+\paragraph{Which programs remained distinguishable?}
+After fixing the assignment, we located the nearest center in each half
+for each original reference program. The table counts splits where both
+references mapped to distinct centers and retained their pairing, shared
+a nearest center in either half, exchanged partners, or had another
+outcome. These reference labels served only to interpret the matches.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Reference pair & Aligned & Shared center & Exchanged & Other \\
+\hline
+\RecoveryRows
+\hline
+\end{tabular}
+\end{center}
+
+Because splits reuse restarts, these frequencies describe sensitivity to
+consensus construction within the saved fit. Independent cells would be
+needed to assess generalization.
+\fi
+
+
 \begin{thebibliography}{99}
 \raggedright
 \bibitem{vanguard}

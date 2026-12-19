@@ -1,0 +1,145 @@
+schema_version: 2
+experiment_id: consensus_recovery
+factors: []
+variant_ids:
+- six_vs_six
+replicates:
+- - seed_0
+  - 0
+metrics:
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - total
+    - excluded
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.RestartCoverage.remaining
+      specification_sha256: 0ad271c22172c86aee1144677656b8fb1c24dd71b68a3ad68656157435ac983e
+      plan: abf0daf081188158c6e0d3bcdf858a332b98d13678f66844c58638ae91998564
+  metric_id: completed_partitions
+  implementation:
+    path: src/bami/diagnostics/recovery_stage.py
+    symbol: completed_partitions
+    sha256: b3dcb3c95484d20038945e00a6af034fb034e119970118e10c17eb31212aff24
+    bytes: 5238
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - kept
+    - total
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.PopulationRate.rate
+      specification_sha256: b2efa05c30932a3ea88a83694b8dd41fd8749c74e2736449e75859e0c0817dc9
+      plan: 37ef18a57a78059f9b875de4b045dcd9071be6445e0027259cf8a9e9c0340002
+  metric_id: equal_count_share
+  implementation:
+    path: src/bami/diagnostics/recovery_stage.py
+    symbol: equal_count_share
+    sha256: b3dcb3c95484d20038945e00a6af034fb034e119970118e10c17eb31212aff24
+    bytes: 5238
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - score_sum
+    - partitions
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.Recovery.average
+      specification_sha256: d601aa08a0f5517a980a2571dc961f43314c0731d342a931124b0e2c01b4e4b5
+      plan: b4cea1580b6867908562a4c3a361636a06aeb32c3935f7d523bf0c71148f4488
+  metric_id: mean_matched_cosine
+  implementation:
+    path: src/bami/diagnostics/recovery_stage.py
+    symbol: mean_matched_cosine
+    sha256: b3dcb3c95484d20038945e00a6af034fb034e119970118e10c17eb31212aff24
+    bytes: 5238
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - score_sum
+    - partitions
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: rational
+      definition: Bami.Metrics.Recovery.average
+      specification_sha256: d601aa08a0f5517a980a2571dc961f43314c0731d342a931124b0e2c01b4e4b5
+      plan: 4ea9fb666485a753e1f59efd80c9bf1536bfb4d05d4ba2a893098d04cf8c920a
+  metric_id: mean_recovery
+  implementation:
+    path: src/bami/diagnostics/recovery_stage.py
+    symbol: mean_recovery
+    sha256: b3dcb3c95484d20038945e00a6af034fb034e119970118e10c17eb31212aff24
+    bytes: 5238
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null

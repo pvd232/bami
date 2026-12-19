@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: db18688928ffade83dd19831bfbfcb8913eb454c9494aa81b253d7852a4e8d78
+  bytes: 5765
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: b3cb58b84e8030324a5f424ce714c030956b83b7b5b0d7b9ecd927451e083d7a
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 1a2bf7cf70c0fac0596271f2cd281d7c10936df354ed417e363338f7883f1b21
+  bytes: 5893
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 7901115d0b5a2f689bd463d09632052dfd6b14ce88f793da2cea64b740aa6a17
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T06:27:20.263145Z'

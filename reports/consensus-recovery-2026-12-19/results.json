@@ -1,0 +1,59 @@
+{
+  "splits": 462,
+  "sizes": {
+    "12": 1,
+    "13": 3,
+    "14": 9,
+    "15": 45,
+    "16": 85,
+    "17": 148,
+    "18": 216,
+    "19": 194,
+    "20": 132,
+    "21": 61,
+    "22": 22,
+    "23": 7,
+    "24": 1
+  },
+  "equal_count": 60,
+  "mean_recovery": 0.8045906594533448,
+  "median_recovery": 0.8120046113539476,
+  "min_recovery": 0.61185469982334,
+  "max_recovery": 0.9161127387709609,
+  "mean_matched_cosine": 0.9008624322054652,
+  "matched_pairs": 7961,
+  "mutual_pairs": 5161,
+  "unmatched_centers": 970,
+  "total_centers": 16892,
+  "mean_margin": 0.0906965841753916,
+  "reference_pairs": {
+    "7/21": {
+      "aligned": 71,
+      "same_neighbor": 357,
+      "swapped": 0,
+      "other": 34
+    },
+    "13/15": {
+      "aligned": 13,
+      "same_neighbor": 391,
+      "swapped": 3,
+      "other": 55
+    },
+    "19/20": {
+      "aligned": 98,
+      "same_neighbor": 1,
+      "swapped": 0,
+      "other": 363
+    }
+  },
+  "run": "01MA6FDXBCJQVDNTKXNDSXEBKK",
+  "canonical_panel_sha256": "d9a571b99192213a9a035bae24ef83050fd843c079e9ed37488dd6b47ae74bf1",
+  "matches_json_sha256": "fb96021b8505550fe5978314bda98b782671ca904f3b356db60019acadfff13e",
+  "cosine_values": 154278,
+  "metric_refs": {
+    "count": "27e29f6f84319d01b29997965d0f4b2c86d776369fc12092ce7e711642dde87c",
+    "equal": "4d318974a220ba911b6abac8c949eb0f38e07e16b1b11d708a8285491db9a0d7",
+    "matched": "feb0541fc4308c92e668e5edc2b60d44a5a15429cb12d7ccbab59382d211ce65",
+    "recovery": "56d699b17a2ba464cd76cda9428bb2b008139c53c7ba062ac64b1bf01a0f37bd"
+  }
+}
