@@ -17,7 +17,7 @@ def main() -> None:
     inputs = (
         input("candidates", path="inputs/factorial_remove_clip_candidates.npz", data_role=DataRole.TRAIN),
         input("calibration", source=artifact(RUN,"density_calibration",stage="replay_density_calibration")),
-        *(input(c, source=artifact(RUN,"clustering",stage=f"fit_{c}_consensus")) for c in CONDITIONS),
+        *(input(c, source=artifact(RUN,"clustering",stage=f"fit_{c}_consensus"), path=f"inputs/{c}/clustering.npz") for c in CONDITIONS),
     )
     comparison = stage(compare_filters, stage_id="compare_filters", inputs=inputs,
         outputs={"scores":output(relative_path="scores.json",data_role=DataRole.TRAIN)},
