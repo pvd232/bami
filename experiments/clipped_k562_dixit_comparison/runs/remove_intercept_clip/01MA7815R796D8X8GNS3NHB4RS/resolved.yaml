@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 4681e1b00da5b959e8dbfd1ad1b2dca8319ab9a27b4dae1a206b43c72c3f0b6b
+  bytes: 5478
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 1a51670354c0524191b68d5814501eee85fd9a1d3db3465e1fa63b9cb09f9172
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 9836a2035e68cfc5c8afde236da34c57aa85524a0175258f90f39b9c661f5386
+  bytes: 4505
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 2bc73fca2bd4f0fba1b12c86b3864664ecebf5ac2976f54c85502dfe2cf22c41
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T13:32:55.793145Z'

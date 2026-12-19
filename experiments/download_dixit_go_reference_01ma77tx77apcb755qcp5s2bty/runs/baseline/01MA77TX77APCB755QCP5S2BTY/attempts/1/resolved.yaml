@@ -1,0 +1,33 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T13:28:36.652864Z'
+completed_at: '2026-12-19T13:30:39.913217Z'
+resolved_stages:
+- stage_id: download_dixit_go_reference
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: 87de8520bd1654e4c9864437e007540ee4ca94ee30c826585c333d812d0e6a1c
+  resolved_spec:
+    sha256: 31db963fe300292ea96fa07f74d2f5bfdf672d527b5c37ae12bb81f261c23cdb
+    bytes: 151308
+    path: experiments/download_dixit_go_reference_01ma77tx77apcb755qcp5s2bty/runs/baseline/01MA77TX77APCB755QCP5S2BTY/stages/download_dixit_go_reference/resolved.yaml
+invocations: []
+journal:
+  sha256: 89d0ed96592722766eee91a88b03f8d19a851ec0c7b2e49791b4a4167272da68
+  bytes: 1611
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 5220a618f3108fdcdf7fbe4c6f304d19f653a25dca54cd01948fac9575047d66
+    path: experiments/download_dixit_go_reference_01ma77tx77apcb755qcp5s2bty/runs/baseline/01MA77TX77APCB755QCP5S2BTY/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files: []
+failure: null

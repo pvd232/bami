@@ -1,0 +1,99 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T13:32:05.804951Z'
+completed_at: '2026-12-19T13:32:55.758321Z'
+resolved_stages:
+- stage_id: build_dixit_go_membership
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: c53a587152bc70c6aefeac9d482b01a0f44f68652f035f04dbbd0f0474678a01
+  resolved_spec:
+    sha256: 06157ba33f8f61b87fa07452a8b51551bea3524c7b3e2b74785fb062117d0941
+    bytes: 43412
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/stages/build_dixit_go_membership/resolved.yaml
+- stage_id: compare_dixit_states
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: 16aadd58034976d18c755ef7d42b637e953aeca53b0cd03d48f1aad687c65537
+  resolved_spec:
+    sha256: cad729e94d3738e63b417c2577cdb4683fc2e6e322cbed5eaf276a3619a09149
+    bytes: 10711
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/stages/compare_dixit_states/resolved.yaml
+invocations:
+- sha256: 45b145eb2f2a6d46eadd4b184aa699655d3470dace6c42fa62e7a7358f6a2529
+  bytes: 6372
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6684c45f94eb1c83439f92323eccb668bf9067ce6943b81183b66864fd928d03
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/invocations/build_dixit_go_membership.yaml
+  kind: stage_invocation
+- sha256: f30db1a5bb76900bc9cde24258fa8a29d0ff370f41578287679f63acef23889d
+  bytes: 1893
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6dd425896fa7b9dd05b0319abec96d9fbfb59c25224a0b9035946aff9310758d
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/invocations/compare_dixit_states.yaml
+  kind: stage_invocation
+journal:
+  sha256: dc2b1fa1e998dabe0792db783374ba7d68fc8472b23be1e4a71d883a2e67cb92
+  bytes: 1935
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 366827361a9c31d94d0dc8f646eeead8c954a1cc11622f92334c6a2876f35473
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 366827361a9c31d94d0dc8f646eeead8c954a1cc11622f92334c6a2876f35473
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/logs/build_dixit_go_membership.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 366827361a9c31d94d0dc8f646eeead8c954a1cc11622f92334c6a2876f35473
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/logs/build_dixit_go_membership.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 366827361a9c31d94d0dc8f646eeead8c954a1cc11622f92334c6a2876f35473
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/logs/compare_dixit_states.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 366827361a9c31d94d0dc8f646eeead8c954a1cc11622f92334c6a2876f35473
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/attempts/1/logs/compare_dixit_states.stdout.log
+failure: null

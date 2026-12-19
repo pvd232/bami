@@ -1,0 +1,517 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  term_mapping:
+    kind: file
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/artifacts/build_dixit_go_membership/term_mapping/term_mapping.csv
+    relative_path: term_mapping.csv
+    loader: null
+    data_role: benchmark
+  go_membership:
+    kind: file
+    path: experiments/clipped_k562_dixit_comparison/runs/remove_intercept_clip/01MA7815R796D8X8GNS3NHB4RS/artifacts/build_dixit_go_membership/go_membership/go_membership.npz
+    relative_path: go_membership.npz
+    loader: null
+    data_role: benchmark
+implementation:
+  path: src/bami/data/dixit_go_membership.py
+  symbol: build_dixit_go_membership
+  sha256: b0acb69f1fb45f8d0393105dfefdf2c41cd2ef98da71d40310b54ce7946092d6
+  bytes: 7716
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: verified
+file_access: unrestricted
+inputs:
+  fit:
+    kind: stored
+    pointer:
+      sha256: 5df82382fc9182d1c6fb0a6af94c3399cbe211b9bc6d78046856329370df5337
+      bytes: 575
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: f37ffa16dfc73b535183dd416df2d1df897f03eb5623544cc1c635deef72802e
+        path: .viper/pointers/8863f74a13d2005d12e9b405b42be3eef07eac33a0761c25f001c37974b7a4f5/recover_clipped_consensus/consensus_programs.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/consensus_programs/consensus_programs.npz
+    data_role: train
+    materialization: attempt_workspace
+  dixit:
+    kind: stored
+    pointer:
+      sha256: 198839ad6c0116e5fcba56d06406325a26fa6bec9abd9a17986135ab26bac58c
+      bytes: 567
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 0e048777c3c8a07323eef7fe7b8b2caebbb3520918b61657355129a54987105c
+        path: .viper/pointers/56198f21b7e7fd1c135e3c129564ae431ebcc426d5410a045a62c13825e9f78c/build_k562_reference_tables/dixit_enrichment.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/dixit_enrichment/dixit_enrichment.csv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_ontology:
+    kind: stored
+    pointer:
+      sha256: 3b4af26f1ef7afd430e0be47f9decbd0724a438d29d033ff554631a2b8f067f1
+      bytes: 582
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: f20f175d3688af6827f2f8970df7cb1b359eddca4b716a83393d75a0f9a71f5d
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_ontology.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_ontology/go-basic.obo
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_00:
+    kind: stored
+    pointer:
+      sha256: 89e1ec65a1da371f47765067b677d0c8d900fe60c25cfa7f97123002fab937a4
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 58b741bacfe85cf44f291e5fff160616ba7d0e479cc9d0905163c0f74d13b607
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_00.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_00/go_annotations_00.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_01:
+    kind: stored
+    pointer:
+      sha256: 655fc8d3ff38554f6359c91a8fc2b1b4ba285f72e82d05598c1642d80a5a35ba
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 35c4990f02a793f056ead776c275c8d9aeb16aefc81e4a6d54096ed120364b2e
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_01.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_01/go_annotations_01.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_02:
+    kind: stored
+    pointer:
+      sha256: b1288e14f2870438418f0d5923c2e4aa41c33b51d2a73a29ae47e04692b8778f
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 2396f32c5c85d8c4106859c75550cc4c25e881a8a044117eaa687cc06eb1e8f1
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_02.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_02/go_annotations_02.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_03:
+    kind: stored
+    pointer:
+      sha256: 7d9f92ecd9e9f4c3a2a167cf2414e60f4ed0969d126efc33e1d4513f07da982e
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 2e806adb8fb55493eabe8e2e10cb42e7deeab452923ec3d9ef9dff8b169ea1b9
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_03.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_03/go_annotations_03.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_04:
+    kind: stored
+    pointer:
+      sha256: a26858715323d138e4b85fdb2fb1eaf46f2a258638689566bd0df4c04d8582fb
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 8fc06646deefb19f6c7cd0403afbbb7278771db7edb3e22ecc9d272f4dce3e8d
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_04.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_04/go_annotations_04.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_05:
+    kind: stored
+    pointer:
+      sha256: 1eb0c8c591669a086634e1d3c061823a81199f38d408389f590c2963de057bfa
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 52230a795d75bcc76616fd623eddae93ffdbc6af42ca26c8ed6190927c3352f1
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_05.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_05/go_annotations_05.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_06:
+    kind: stored
+    pointer:
+      sha256: ab3009154a8cb3ff72089ad954e561ad880814e92aed46ccb0e7c86839c2a73a
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 09fa184a201f581db439e2eaa2eb7ae5331631aeb06f17df86bb532aa3fa8142
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_06.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_06/go_annotations_06.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_07:
+    kind: stored
+    pointer:
+      sha256: 6ef5f128b4afe0e06ac7edef5a3935ec3fdabcbd0e7c3d85ff8f5703624f0705
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 1047c6d5eb17cde23f7d1e967eef4454bde3d6b7ae0f9e6cf009fd911c9fddd9
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_07.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_07/go_annotations_07.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_08:
+    kind: stored
+    pointer:
+      sha256: 40869d5e4b2b01852fe5383e159d0a563fbaf4fc386e536c2b26bcce304cb2a8
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 461919d0f6277b0a08b6f8430645fb65bc0732361eb9884224a55851c68ae8ec
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_08.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_08/go_annotations_08.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_09:
+    kind: stored
+    pointer:
+      sha256: b3649991b3cf9647ae3b2bf0008ec1dbc5a8e9c2365b2dd0cfe1fdb9ea9befe5
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 7dbd8577528db4d58f11cf28730b0af66472c7974462d5626181fbda00f0d755
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_09.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_09/go_annotations_09.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_10:
+    kind: stored
+    pointer:
+      sha256: 9d7acabccf20221d652b94ef1d125219a7e699c178c0c8c0307cfd2f56256c85
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 0c0026b86d5118623f3ffeca8fa176200ef88a1794ebb7b0a83c26f76272359f
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_10.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_10/go_annotations_10.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_11:
+    kind: stored
+    pointer:
+      sha256: ba1299b654c8ae778cc80100ea24610acddd13770db963cf66a170d01c128f02
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: aa3ca0a9585d27fe555393fb8208c5a0e65366b934c37bac056bcb6a0c182a75
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_11.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_11/go_annotations_11.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_12:
+    kind: stored
+    pointer:
+      sha256: e38046510095d5f267822b27d112c36f9a3a6c071ebf5cc01e27a12e7447fad8
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 2774cd67f445835f3e5a76121e3089f3e06d22d69b8b22f16e6ef9b14dadecb0
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_12.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_12/go_annotations_12.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_13:
+    kind: stored
+    pointer:
+      sha256: 8207a53f0d085656c7c50ee5588aace7992f6be48242cb0232811eded54c0ce9
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 1a6b7c2790fdd2505937d4fb5ee7766ae2c0aa01fffa0e7cecd15d8198a58b42
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_13.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_13/go_annotations_13.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_14:
+    kind: stored
+    pointer:
+      sha256: 46765aa13fcc7186712cf2d431340771f4822153fd52a655c861c157b3ee9b9f
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: f9742009f6708143a9d859ec8522524191d6948e79f8cd7ace76d456a3708dbd
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_14.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_14/go_annotations_14.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_15:
+    kind: stored
+    pointer:
+      sha256: 1d62c24c6ed65516ddfa6a2d7b7ded1cc5dea8309052f6805a85befff7a2e2c1
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 9aaa38dbd478b6b569621611c594814c9594aa8b675623ee0ff24887446af783
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_15.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_15/go_annotations_15.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_16:
+    kind: stored
+    pointer:
+      sha256: 7bc0984908a9e72ecdd5405b5253702c3f6091d6bf8fbb61f0d181027a4755d7
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: be734abca79fc1ca983b50dddd4bf93a45ace62909436ff762c34167d6bef476
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_16.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_16/go_annotations_16.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_17:
+    kind: stored
+    pointer:
+      sha256: 8d7fa16be6091fc21641f2810d85cd75cede8143c6aeeee9cd569fb86be0bfe2
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 5cc5c8518d138bb93777502ec5a969ef0aa11798da8d01a427c3a53cc7dd5794
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_17.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_17/go_annotations_17.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_18:
+    kind: stored
+    pointer:
+      sha256: 8e639b6d7cbfbacf3a1425f7b18f4b527673f3089e7477157bb91b66e413e967
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: d99e52c5743bb8bc23606e44458b0d039cc629199a40fd11b5d1f19d71e3556f
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_18.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_18/go_annotations_18.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_19:
+    kind: stored
+    pointer:
+      sha256: ac09eb0c6b7c325ea3fb3b251afff6c1cc0e8df5a5d482d3b787e903a74b5621
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 667003109b6013056dd5d34aba9db8bac31c28567b151562085902d57a0ce9fd
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_19.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_19/go_annotations_19.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_20:
+    kind: stored
+    pointer:
+      sha256: 8d16d976b7b45c488a3401a6677973735908f75e4cec807968883e821ccf958e
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: e1b70f46a751f55387031871961253dc5605e82be27fb06d85fdef5e5617173c
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_20.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_20/go_annotations_20.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_21:
+    kind: stored
+    pointer:
+      sha256: dd2f2c289fc304c3bd2517ad09874d4763a0a8003e0273783a3d8dd73d24af9b
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: c63f96e55a6fbe9a1d7c85adf124c388c7a28eca85bd8fb6c0e1fd413489e2f9
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_21.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_21/go_annotations_21.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_22:
+    kind: stored
+    pointer:
+      sha256: 96d83441d8798d16d9779dacae44acc24a1496d86010f805d68dd525153faf3d
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 6958752db7bb75c112fa813f558dc9e1451d685d38bf6c58b7358c50b773cf67
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_22.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_22/go_annotations_22.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_23:
+    kind: stored
+    pointer:
+      sha256: 97e57f717fdf3bd1558bff6ad327c3ee1ee859384ae098bf666ca3608faf7701
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: d2eba5cfe72839d08e2c9a0b4d9ac2001f90512c7eb11d1b968c9c738d40ee84
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_23.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_23/go_annotations_23.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_24:
+    kind: stored
+    pointer:
+      sha256: 223c6206824e7a51292bbe454206ea1fdbf49895b6526f6cf24029805bb6d9d5
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 12eed6ec44aa059d200216fdd40499db056377f9ed2d1463936d9c204992cf5c
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_24.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_24/go_annotations_24.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_25:
+    kind: stored
+    pointer:
+      sha256: e55dff40c4cedebbf15efc67c3d201e27824d05734529f981291038adf18b096
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: ef59025ccfa4cadcc8a98203deec9990f1905fd277a708352e1fd0d0f62c6b55
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_25.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_25/go_annotations_25.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+  go_annotations_26:
+    kind: stored
+    pointer:
+      sha256: 69ec7f0d503ae64b3cc25136febec583d1b09c957abf5def2ab23f4aa523ca69
+      bytes: 588
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+          store: .viper/store
+          commit: 286cf7d92ca7aa5a2a7b2d2a9d5672b252e69111f3d899420525b3aebf7eef66
+        path: .viper/pointers/354d733267a84fe59ca9a1eeb3948912eccdd965e16023ab9da8922b7cc5b5c6/download_dixit_go_reference/go_annotations_26.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/go_annotations_26/go_annotations_26.tsv
+    data_role: benchmark
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2

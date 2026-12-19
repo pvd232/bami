@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: download_dixit_go_reference_01ma77tx77apcb755qcp5s2bty
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - r1
+  - 0
+metrics: []
