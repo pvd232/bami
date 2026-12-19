@@ -31,13 +31,13 @@ from bami.proofs import PopulationRate
 type FilterCondition = Literal["unfiltered", "primary", "aggressive", "conservative"]
 
 CONDITIONS: tuple[FilterCondition, ...] = (
-    "unfiltered", "primary", "aggressive", "conservative",
+    "unfiltered",
+    "primary",
+    "aggressive",
+    "conservative",
 )
 CALIBRATION_RUN = "01MA7B6EHS8MPCW4ZTJ12713YF"
-CALIBRATION_SHA256 = (
-    "6d8ad6defcd31b4013b140510e6436d2ce"
-    "09d408928beb010dc7d550ecb1d46d"
-)
+CALIBRATION_SHA256 = "6d8ad6defcd31b4013b140510e6436d2ce09d408928beb010dc7d550ecb1d46d"
 
 
 class FilterConsensusConfig(BuildConfig):
@@ -93,7 +93,9 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
         raise ValueError("Incomplete ordered density inventory")
 
     condition = context.config.condition
-    thresholds = {row["name"]: Fraction(row["threshold"]) for row in manifest["thresholds"]}
+    thresholds = {
+        row["name"]: Fraction(row["threshold"]) for row in manifest["thresholds"]
+    }
     if set(thresholds) != {"primary", "aggressive", "conservative"}:
         raise ValueError("Unexpected threshold manifest")
     threshold = None if condition == "unfiltered" else thresholds[condition]
@@ -106,9 +108,14 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
             keep.append(i)
 
     indices = np.asarray(keep, dtype=np.int32)
-    expected = N if threshold is None else next(
-        item["retained"] for item in manifest["thresholds"]
-        if item["name"] == condition
+    expected = (
+        N
+        if threshold is None
+        else next(
+            item["retained"]
+            for item in manifest["thresholds"]
+            if item["name"] == condition
+        )
     )
     if len(indices) != expected or len(indices) < K:
         raise ValueError("Unexpected density survivor inventory")
@@ -118,7 +125,11 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
     rng = np.random.RandomState(seed)
     verifier = (
         Path(__file__).resolve().parents[3]
-        / "lean" / ".lake" / "build" / "bin" / "exactKMeans"
+        / "lean"
+        / ".lake"
+        / "build"
+        / "bin"
+        / "exactKMeans"
     )
     verifier_hash = sha256()
     with verifier.open("rb") as stream:
@@ -140,7 +151,9 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
     iterations: list[int] = []
     for i in range(context.config.initializations):
         initial, initial_positions = kmeans_plusplus(
-            candidates, n_clusters=K, random_state=rng,
+            candidates,
+            n_clusters=K,
+            random_state=rng,
         )
         result = exact_kmeans(
             gpu,
@@ -188,7 +201,9 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
             centers=all_centers[best],
             restart_counts=counts,
         )
-    print(f"{condition}: selected initialization {best + 1}; artifact saved.", flush=True)
+    print(
+        f"{condition}: selected initialization {best + 1}; artifact saved.", flush=True
+    )
 
 
 @diagnostic(config=DiagnosticConfig)
@@ -225,17 +240,23 @@ def summarize_filter_memberships(context: StageContext[DiagnosticConfig]) -> Non
         kept = int(len(ids))
         total = R * K
         share = context.evaluate(
-            candidate_retention, Fraction(kept), Fraction(total), require_certified=True,
+            candidate_retention,
+            Fraction(kept),
+            Fraction(total),
+            require_certified=True,
         )
         coverage = context.evaluate(
             mean_cluster_coverage,
-            Fraction(int(counts.sum())), Fraction(K), Fraction(R),
+            Fraction(int(counts.sum())),
+            Fraction(K),
+            Fraction(R),
             require_certified=True,
         )
         coverage_ids = np.flatnonzero(10 * counts >= 7 * R)
         count = context.evaluate(
             retained_cluster_count,
-            Fraction(K), Fraction(K - len(coverage_ids)),
+            Fraction(K),
+            Fraction(K - len(coverage_ids)),
             require_certified=True,
         )
         report[condition] = {
@@ -246,5 +267,8 @@ def summarize_filter_memberships(context: StageContext[DiagnosticConfig]) -> Non
             "coverage_retained_ids": coverage_ids.tolist(),
             "coverage_retained_clusters": int(count.exact("value")),
         }
-        print(f"{condition}: {kept} candidates; {len(coverage_ids)}/{K} clusters satisfy coverage.", flush=True)
+        print(
+            f"{condition}: {kept} candidates; {len(coverage_ids)}/{K} clusters satisfy coverage.",
+            flush=True,
+        )
     context.outputs["membership_summary"].write_text(json.dumps(report, indent=2))
