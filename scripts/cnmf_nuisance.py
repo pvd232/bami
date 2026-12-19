@@ -16,6 +16,7 @@ from bami.data.cnmf_nuisance import (
     Treatment,
     fit_nuisance_arm,
     fit_nuisance_coefficients,
+    prepare_development_nuisance,
     prepare_nuisance,
 )
 from bami.data.cnmf_representation import ExpressionConfig
@@ -30,47 +31,69 @@ TREATMENTS: tuple[Treatment, ...] = (
 
 
 def prepare() -> None:
-    """Build only the shared measurements, independent of representation choice."""
+    """Build separate train and development stages with explicit role direction."""
+    atlas = input(
+        "atlas", path=(INPUTS / "atlas.h5ad").as_posix(), data_role=DataRole.TRAIN
+    )
+    ieg = input(
+        "immediate_early_genes",
+        path="config/immediate_early_genes.json",
+        data_role=DataRole.TRAIN,
+    )
     preparation = stage(
         prepare_nuisance,
         stage_id="prepare_nuisance",
         config=ExpressionConfig(),
         inputs={
-            "atlas": input(
-                "atlas",
-                path=(INPUTS / "atlas.h5ad").as_posix(),
-                data_role=DataRole.TRAIN,
-            ),
+            "atlas": atlas,
             "train": input(
                 "train",
                 path=(INPUTS / "train.npz").as_posix(),
                 data_role=DataRole.TRAIN,
             ),
-            "development": input(
-                "development",
-                path=(INPUTS / "development.npz").as_posix(),
-                data_role=DataRole.TUNE,
-            ),
-            "immediate_early_genes": input(
-                "immediate_early_genes",
-                path="config/immediate_early_genes.json",
-                data_role=DataRole.TRAIN,
-            ),
+            "immediate_early_genes": ieg,
         },
         outputs={
             "train_nuisance": output(
                 relative_path="train_nuisance.npz", data_role=DataRole.TRAIN
             ),
+        },
+        reuse="never",
+    )
+    development = stage(
+        prepare_development_nuisance,
+        stage_id="prepare_development_nuisance",
+        config=ExpressionConfig(),
+        inputs={
+            "atlas": atlas,
+            "development": input(
+                "development",
+                path=(INPUTS / "development.npz").as_posix(),
+                data_role=DataRole.TUNE,
+            ),
+            "immediate_early_genes": ieg,
+            "train_nuisance": preparation.outputs["train_nuisance"],
+        },
+        outputs={
             "development_nuisance": output(
                 relative_path="development_nuisance.npz", data_role=DataRole.TUNE
             ),
         },
         reuse="never",
     )
-    print("CNMF-03: preparing shared nuisance measurements.", flush=True)
-    run = execution.run(
-        plan(stage=preparation, output="train_nuisance", framework="numpy", seed=9)
+    study = experiment(
+        experiment_id="cnmf03_nuisance_preparation",
+        variants=(
+            variant(
+                "shared_measurements",
+                stages=(preparation, development),
+                estimator=development.outputs["development_nuisance"],
+            ),
+        ),
+        replicates=(replicate(seed=9),),
     )
+    print("CNMF-03: preparing shared nuisance measurements.", flush=True)
+    run = execution.run(plan(experiment=study, framework="numpy"))
     if run.status != "succeeded":
         raise RuntimeError(f"Shared preparation failed: {run.path}")
     print(f"NUISANCE_RUN {run.run_id} {run.path}", flush=True)

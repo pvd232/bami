@@ -84,80 +84,137 @@ def nuisance_values(
     return np.column_stack((mito, expression.mean(axis=1, dtype=np.float64)))
 
 
-@build(config=ExpressionConfig)
-def prepare_nuisance(context: StageContext[ExpressionConfig]) -> None:
-    """Compute raw covariates and apply training-only mean and population SD."""
-    train_cells, train_genes, train_rows, train_libraries = read_partition(
-        context, "train", TRAIN_SHA256
-    )
-    dev_cells, dev_genes, dev_rows, dev_libraries = read_partition(
-        context, "development", DEVELOPMENT_SHA256
-    )
-    if np.intersect1d(train_cells, dev_cells).size or not np.array_equal(
-        train_genes, dev_genes
-    ):
-        raise ValueError("Incompatible training and development axes")
+def resolve_ieg(
+    atlas: FastH5ADLoader, symbols: list[str]
+) -> tuple[np.ndarray, list[str], list[str]]:
+    """Resolve the frozen IEG panel without silently accepting duplicate symbols."""
+    if len(set(symbols)) != len(symbols):
+        raise ValueError("IEG symbols must be unique")
+    atlas_symbols = atlas.read_var_column("gene_name").astype(str)
+    indices: list[int] = []
+    present: list[str] = []
+    missing: list[str] = []
+    for symbol in symbols:
+        matches = np.flatnonzero(atlas_symbols == symbol)
+        if len(matches) > 1:
+            raise ValueError(f"Ambiguous IEG symbol: {symbol}")
+        if len(matches) == 1:
+            indices.append(int(matches[0]))
+            present.append(symbol)
+        else:
+            missing.append(symbol)
+    if not indices:
+        raise ValueError("Empty IEG inventory")
+    return np.asarray(indices, dtype=np.int32), present, missing
 
+
+def read_raw_nuisance(
+    context: StageContext[ExpressionConfig],
+    name: str,
+    digest: str,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Read one authenticated partition and its frozen atlas-measurement definition."""
+    cells, genes, rows, libraries = read_partition(context, name, digest)
     with context.input_file("immediate_early_genes").open() as stream:
         authenticate(stream, IEG_SHA256)
         symbols = TypeAdapter(IEG).validate_json(stream.read())["symbols"]
-    if len(set(symbols)) != len(symbols):
-        raise ValueError("IEG symbols must be unique")
-
     with open_verified_atlas(context) as atlas:
-        atlas_symbols = atlas.read_var_column("gene_name").astype(str)
-        indices: list[int] = []
-        present: list[str] = []
-        missing: list[str] = []
-        for symbol in symbols:
-            matches = np.flatnonzero(atlas_symbols == symbol)
-            if len(matches) > 1:
-                raise ValueError(f"Ambiguous IEG symbol: {symbol}")
-            if len(matches) == 1:
-                indices.append(int(matches[0]))
-                present.append(symbol)
-            else:
-                missing.append(symbol)
-        if not indices:
-            raise ValueError("Empty IEG inventory")
-        columns = np.asarray(indices, dtype=np.int32)
+        columns, present, missing = resolve_ieg(atlas, symbols)
+        print(f"Measuring {len(present)} IEG genes for {name}.", flush=True)
+        raw = nuisance_values(atlas, cells, rows, libraries, columns)
         ieg_gene_ids = atlas.var_names[columns]
-        print(
-            f"Measuring {len(present)} IEG genes across prepared controls.", flush=True
-        )
-        train_raw = nuisance_values(
-            atlas, train_cells, train_rows, train_libraries, columns
-        )
-        dev_raw = nuisance_values(atlas, dev_cells, dev_rows, dev_libraries, columns)
-
-    if not np.isfinite(train_raw).all() or not np.isfinite(dev_raw).all():
+    if not np.isfinite(raw).all():
         raise ValueError("Nonfinite nuisance measurements")
-    means = train_raw.mean(axis=0)
-    stds = train_raw.std(axis=0, ddof=0)
+    return cells, genes, raw, np.asarray(present), np.asarray(missing), ieg_gene_ids
+
+
+def save_nuisance(
+    context: StageContext[ExpressionConfig],
+    name: str,
+    cells: np.ndarray,
+    genes: np.ndarray,
+    raw: np.ndarray,
+    means: np.ndarray,
+    stds: np.ndarray,
+    present: np.ndarray,
+    missing: np.ndarray,
+    ieg_gene_ids: np.ndarray,
+) -> None:
+    """Apply frozen training moments and persist ordered covariate identities."""
     if np.any(stds <= 0) or not np.isfinite(stds).all():
         raise ValueError("Invalid training nuisance variance")
+    standardized = ((raw - means) / stds).astype(np.float32)
+    if not np.isfinite(standardized).all():
+        raise ValueError("Nonfinite standardized nuisance measurements")
+    with context.outputs[name].open("wb") as stream:
+        np.savez(
+            stream,
+            cell_ids=cells,
+            gene_ids=genes,
+            raw=raw,
+            standardized=standardized,
+            means=means,
+            stds=stds,
+            names=np.asarray(["mito_percent", "ieg_score"]),
+            ieg_symbols=present,
+            missing_ieg_symbols=missing,
+            ieg_gene_ids=ieg_gene_ids,
+        )
+    print(f"Saved {name}: {len(cells):,} cells.", flush=True)
 
-    for name, cells, raw in (
-        ("train_nuisance", train_cells, train_raw),
-        ("development_nuisance", dev_cells, dev_raw),
+
+@build(config=ExpressionConfig)
+def prepare_nuisance(context: StageContext[ExpressionConfig]) -> None:
+    """Fit raw covariate mean and population SD on training cells alone."""
+    cells, genes, raw, present, missing, ieg_gene_ids = read_raw_nuisance(
+        context, "train", TRAIN_SHA256
+    )
+    save_nuisance(
+        context,
+        "train_nuisance",
+        cells,
+        genes,
+        raw,
+        raw.mean(axis=0),
+        raw.std(axis=0, ddof=0),
+        present,
+        missing,
+        ieg_gene_ids,
+    )
+
+
+@build(config=ExpressionConfig)
+def prepare_development_nuisance(context: StageContext[ExpressionConfig]) -> None:
+    """Apply the separate training artifact to the disjoint development cells."""
+    cells, genes, raw, present, missing, ieg_gene_ids = read_raw_nuisance(
+        context, "development", DEVELOPMENT_SHA256
+    )
+    with (
+        context.input_file("train_nuisance").open() as stream,
+        np.load(stream, allow_pickle=False) as train,
     ):
-        standardized = ((raw - means) / stds).astype(np.float32)
-        if not np.isfinite(standardized).all():
-            raise ValueError("Nonfinite standardized nuisance measurements")
-        with context.outputs[name].open("wb") as stream:
-            np.savez(
-                stream,
-                cell_ids=cells,
-                raw=raw,
-                standardized=standardized,
-                means=means,
-                stds=stds,
-                names=np.asarray(["mito_percent", "ieg_score"]),
-                ieg_symbols=np.asarray(present),
-                missing_ieg_symbols=np.asarray(missing),
-                ieg_gene_ids=ieg_gene_ids,
-            )
-        print(f"Saved {name}: {len(cells):,} cells.", flush=True)
+        if (
+            np.intersect1d(cells, train["cell_ids"]).size
+            or not np.array_equal(genes, train["gene_ids"])
+            or not np.array_equal(ieg_gene_ids, train["ieg_gene_ids"])
+            or not np.array_equal(present, train["ieg_symbols"])
+            or not np.array_equal(missing, train["missing_ieg_symbols"])
+        ):
+            raise ValueError("Development and training measurement axes differ")
+        means = train["means"]
+        stds = train["stds"]
+    save_nuisance(
+        context,
+        "development_nuisance",
+        cells,
+        genes,
+        raw,
+        means,
+        stds,
+        present,
+        missing,
+        ieg_gene_ids,
+    )
 
 
 def read_training_expression[C: RepresentationConfig](
