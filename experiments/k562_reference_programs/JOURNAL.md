@@ -102,6 +102,71 @@ The strongest supported annotations are cluster 23 (G1/S–S1–S2, strongest S1
 
 Phase-associated genes receive larger weights within these fixed programs. Adjacent phase associations can overlap at the program level even though each Pulver gene has one assigned phase. These results leave program identity, equivalence and precise single-cell phase assignments provisional. In particular, earlier split-half recovery ambiguity for 7/21 and 13/15 remains unresolved.
 
+## Updated analysis: remove intercept and clip negative residuals
+
+**19 December 2026.** This comparison supersedes the baseline for subsequent biological annotation while preserving the 19-program results above.
+
+### Inputs and provenance
+
+- **Producing run_id:** [01MA77GT6JBW0Z1DBYG8EPY1GG](../clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/resolved.yaml). Stages `recover_clipped_consensus` (artifact `consensus_programs`), `compare_clipped_k562_phases` (artifact `phase_enrichment`), and `plot_clipped_k562_phases` (artifact `phase_heatmap`).
+- **Candidate input run_id:** [01MA6FWJRNNB73PBVV64BGYM6B](../control_preprocessing_factorial/runs/paired/01MA6FWJRNNB73PBVV64BGYM6B/resolved.yaml), stage `fit_remove_intercept_clip`, artifact `candidates`, recorded SHA-256 `ad810a0fc4ecdd2e1d8ce8efa1d4bf708662fb2b18bcd9b2714b56f15e6d9ef0`. VIPER currently rejects the historical producer's metric signature (VR-ENTRY); the exact cloud bytes were recovered and checked against the recorded SHA-256 and 3,798,956-byte length. This run admits the verified payload as a declared external input rather than asserting authenticated producer lineage.
+- **Reference input run_id:** [01MA72YCZN6V2CNRS3D94BF8WD](../build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/resolved.yaml), stage `build_k562_reference_tables`, artifact `pulver_rhythmicity`.
+- **Consensus output SHA-256:** `b9437ce0b0d3be9a94a38ef5a68b357cde2985d577706212756dad82c19de225`.
+- **Enrichment output SHA-256:** `60465a67507d95a28921a05d19cf3afd6f7fdccdb8dfe4ee25d1e71f5f9f60c7`.
+- **Heatmap output SHA-256:** `d0ac13a6d2fac08ae965b90cba2ea1245e47a2d12836cc3c5765bcc5eec8d900`.
+
+### Method
+
+The [recovery build](../../src/bami/data/k562_factorial_consensus.py) replays the archived 360 normalized candidate vectors using seed 9, 30 centers, ten K-means++ initializations, tolerance 0.0001 and at most 300 Lloyd iterations. All 360 replayed cluster assignments agree with the saved assignments. A cluster must appear in at least nine of the 12 restarts. The recovery retains 25 nonnegative fitted centers, preserving all 2,000 original gene IDs and original cluster IDs. NMF itself is reused unchanged.
+
+Replace the earlier 19-row matrix with the 25-row matrix and apply the same rank-biserial/Mann–Whitney procedure to the unchanged 1,844-gene shared background and eight phases. BH correction uses all 200 p-values in this new family. The two experiments have distinct cluster identities, so these group-level summaries provide exploratory evidence rather than paired program-level comparisons.
+
+### Results
+
+| Endpoint | Original fit | Remove-intercept clip |
+|---|---:|---:|
+| Retained programs | 19 | 25 |
+| Programs with any significant phase association | 9 | 13 |
+| Significant associations / tests | 17/152 | 28/200 |
+| Largest AUC | 0.720 | 0.808 |
+
+![25 clipping-arm programs versus eight Pulver phases](phase_enrichment_clipped_heatmap.png)
+
+All 28 associations with BH-adjusted p below 0.05:
+
+| Cluster ID | Phase | AUC | BH-adjusted p |
+|---:|---|---:|---:|
+| 0 | S1 | 0.808 | 2.92e-25 |
+| 0 | G1/S | 0.786 | 2.11e-15 |
+| 0 | S2 | 0.612 | 2.13e-05 |
+| 1 | G2 | 0.551 | 0.0493 |
+| 4 | G2 | 0.753 | 1.12e-32 |
+| 4 | G2/M | 0.730 | 4.41e-24 |
+| 4 | S2 | 0.637 | 1.05e-07 |
+| 6 | S2 | 0.561 | 0.0471 |
+| 10 | S2 | 0.680 | 1.01e-12 |
+| 10 | S1 | 0.632 | 1.98e-05 |
+| 10 | G2 | 0.551 | 0.0477 |
+| 11 | S2 | 0.726 | 2.52e-19 |
+| 11 | S1 | 0.733 | 4.29e-15 |
+| 11 | G2 | 0.631 | 1.64e-09 |
+| 13 | M | 0.629 | 0.000155 |
+| 13 | eG1 | 0.618 | 0.025 |
+| 15 | G2/M | 0.647 | 2.02e-10 |
+| 15 | G2 | 0.596 | 1.92e-05 |
+| 17 | G2 | 0.714 | 6.36e-24 |
+| 17 | S2 | 0.739 | 1.99e-21 |
+| 17 | S1 | 0.638 | 8.69e-06 |
+| 18 | M | 0.694 | 2.78e-09 |
+| 22 | M | 0.674 | 1.32e-07 |
+| 26 | G2/M | 0.583 | 0.000768 |
+| 26 | G2 | 0.563 | 0.00921 |
+| 29 | G2/M | 0.700 | 1.06e-18 |
+| 29 | G2 | 0.669 | 2.19e-15 |
+| 29 | S2 | 0.588 | 0.00122 |
+
+Cluster 0 strongly emphasizes G1/S and S1; cluster 4 emphasizes G2 and G2/M. Clusters 11 and 17 have substantial S/G2 associations; clusters 18 and 22 emphasize M. These independent annotations support biological relevance of the clipping-arm candidate bank. Correlations among genes and overlapping phase-associated biology constrain the statistical interpretation; cluster identities remain provisional.
+
 ## Next comparison: Dixit
 
 Dixit et al. (2016), [Cell, DOI 10.1016/j.cell.2016.11.038](https://doi.org/10.1016/j.cell.2016.11.038), Supplementary Table S2, worksheet K562, supplies a signed enrichment matrix of 406 GO term labels across nine published clusters. It supplies term-level enrichment scores rather than gene membership vectors. To compare against BAMI, first secure a versioned GO ontology and human gene-to-GO annotation mapping with authenticated provenance. Resolve the term labels to unique GO IDs, map annotations to the Ensembl gene axis, document ambiguity, annotation policy and common universe, and transform into a GO-term score vector per BAMI program. Compare the two studies only over terms with valid memberships in the common universe; correlation of term-level signed scores is a descriptive similarity across overlapping pathways. Preserve the full 19-by-9 matrix and coverage, rather than assigning a mandatory one-to-one match.

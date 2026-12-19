@@ -1,0 +1,137 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T13:23:20.931848Z'
+completed_at: '2026-12-19T13:23:30.154381Z'
+resolved_stages:
+- stage_id: recover_clipped_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: 81fbf6643aa01b24a3bfed423dd87e2ada46a2ea048949bad46f01a3af7b4e75
+  resolved_spec:
+    sha256: 6034cf55fd2891e989d7b91bdf6535805a6dde196f5372722a82ea69ebbf3e82
+    bytes: 8533
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/stages/recover_clipped_consensus/resolved.yaml
+- stage_id: compare_clipped_k562_phases
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: 81bf43ebb966bf5a7861bbf3857ee2d000a517e70ecfb26c091084125bb0e2ba
+  resolved_spec:
+    sha256: a149d4ab4fd92bea5eb58b42b4cc78506be14d262e6a3ccd706a4b4eac60e26d
+    bytes: 10000
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/stages/compare_clipped_k562_phases/resolved.yaml
+- stage_id: plot_clipped_k562_phases
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+    store: .viper/store
+    commit: 04087217e9045e507ef488855606661e56986b0c804595b263168dccaccf5a68
+  resolved_spec:
+    sha256: 016eb3ea2b318760d038bbb4f06d3f4a14f433f4954b6d63a997c864f99a869d
+    bytes: 8897
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/stages/plot_clipped_k562_phases/resolved.yaml
+invocations:
+- sha256: 066026997fa8a7e237739a0ac3744667d2b25c2d1c0ac8bff802d19db43b3a8a
+  bytes: 1340
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 3c08ce50b9b82c4ed0a268eeda63ad6d9de0630c24c52304918b047d64feff4a
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/invocations/recover_clipped_consensus.yaml
+  kind: stage_invocation
+- sha256: 6bdada1321d48cf3f625b4a6e989244b0742d27d21246c5a33bbab100aa262af
+  bytes: 1544
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 1c153ea64279f99a9cd637114dd995e875beea4636641efa6490143586efb983
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/invocations/compare_clipped_k562_phases.yaml
+  kind: stage_invocation
+- sha256: 5b4efceb2221e298fd8797ff4cfb6ad5ca1c7a68d71152eb866aafd2d5064da4
+  bytes: 1405
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 529b46de68cc0cccdfd0201566df04196acf1fb02a0bbd74e97098a6d061a022
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/invocations/plot_clipped_k562_phases.yaml
+  kind: stage_invocation
+journal:
+  sha256: 137e0ba33093c4b885727442221a43ca22dc099d4b452db5601ca1d83780ec5a
+  bytes: 2299
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/compare_clipped_k562_phases.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/compare_clipped_k562_phases.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/plot_clipped_k562_phases.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/plot_clipped_k562_phases.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/recover_clipped_consensus.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: 6e960f59f8a02c8b649b51ff9404cb544e76207143efe2a02c63da2222cb9e89
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/logs/recover_clipped_consensus.stdout.log
+failure: null

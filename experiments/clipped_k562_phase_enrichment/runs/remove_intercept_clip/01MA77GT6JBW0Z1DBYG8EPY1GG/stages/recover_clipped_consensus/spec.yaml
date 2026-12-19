@@ -1,0 +1,35 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  consensus_programs:
+    kind: file
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/artifacts/recover_clipped_consensus/consensus_programs/consensus_programs.npz
+    relative_path: consensus_programs.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/k562_factorial_consensus.py
+  symbol: recover_clipped_consensus
+  sha256: a5115c1c79d387f18f229d3cb5834d4ca45306927d89d72a56cd6b944701cc11
+  bytes: 2603
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: verified
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: external
+    source: inputs/factorial_remove_clip_candidates.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2

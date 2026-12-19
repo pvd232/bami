@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: cb542f5df2896b1ee177c901f1fda7aca00f2d69b84f63d5fedfc0c640794c30
+  bytes: 5770
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: fed526f40d6e953d0f3ea174bf1b6f4159cd24be6c94a1f72e079d801c42a6b6
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 67ee8703d94f1ba22ac2b527a96107f157ff42c9cf37503ec40c16d44e797763
+  bytes: 6436
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/k562-publish.MA1dFX/bami
+      store: .viper/store
+      commit: e8424003c6d199324636a8b7df5541bbdfb1cd1d1c74e2c731d50772d0d4e247
+    path: experiments/clipped_k562_phase_enrichment/runs/remove_intercept_clip/01MA77GT6JBW0Z1DBYG8EPY1GG/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T13:23:30.193526Z'

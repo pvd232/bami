@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: clipped_k562_phase_enrichment
+factors: []
+variant_ids:
+- remove_intercept_clip
+replicates:
+- - seed_9
+  - 9
+metrics: []
