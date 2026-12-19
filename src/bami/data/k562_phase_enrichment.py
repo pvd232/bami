@@ -22,7 +22,13 @@ def compare_k562_phases(context: StageContext[BuildConfig]) -> None:
         gene_ids = fit["gene_ids"]
         cluster_ids = fit["retained_cluster_ids"]
 
-    if programs.shape != (19, 2000):
+    if (
+        programs.ndim != 2
+        or programs.shape[0] == 0
+        or programs.shape[1] != 2000
+        or cluster_ids.shape != (programs.shape[0],)
+        or gene_ids.shape != (2000,)
+    ):
         raise ValueError("Unexpected consensus program dimensions")
 
     # 2. Load the published Pulver gene-level reference.
@@ -78,7 +84,7 @@ def compare_k562_phases(context: StageContext[BuildConfig]) -> None:
                 )
             )
 
-    # 5. Apply Benjamini–Hochberg correction across all 152 comparisons.
+    # 5. Apply Benjamini–Hochberg correction across all program–phase comparisons.
     adjusted = false_discovery_control(
         [row[-1] for row in results],
         method="bh",
