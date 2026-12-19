@@ -1,7 +1,7 @@
 """Compare consensus programs against published K562 cell-cycle phases."""
 
 from csv import DictReader, writer
-from io import TextIOWrapper
+from io import StringIO
 
 import numpy as np
 from scipy.stats import false_discovery_control, mannwhitneyu
@@ -27,10 +27,9 @@ def compare_k562_phases(context: StageContext[BuildConfig]) -> None:
 
     # 2. Load the published Pulver gene-level reference.
     with context.input_file("pulver").open() as source:
-        reference = {
-            row["ensembl"]: row
-            for row in DictReader(TextIOWrapper(source, encoding="utf-8"))
-        }
+        text = source.read().decode("utf-8")
+    with StringIO(text, newline="") as stream:
+        reference = {row["ensembl"]: row for row in DictReader(stream)}
 
     # 3. Restrict the background to genes measured in both studies.
     shared = np.array([gene in reference for gene in gene_ids])
