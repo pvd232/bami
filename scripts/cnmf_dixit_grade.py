@@ -1,40 +1,89 @@
-"""Replay the external Dixit grade in a single VIPER diagnostic."""
-import json
+"""Grade frozen cNMF consensus programs against the Dixit references."""
 
 from viper import artifact, execution
-from viper.authoring import experiment, input, plan, replicate, stage, variant
+from viper.artifacts import Artifact
+from viper.authoring import experiment, plan, replicate, stage, variant
+from viper.config import DiagnosticConfig
 from viper.outputs import output
 from viper.roles import DataRole
-from viper.storage import publication_status
 
-from bami.diagnostics.cnmf_dixit_grade import FIT_URI, REFERENCES, grade_dixit_banks
-from bami.diagnostics.cnmf_filter_scores import FIT_DIGESTS, cosine_endpoint_mean
+from bami.diagnostics.cnmf_dixit_grade import (
+    FIT_URI,
+    REFERENCES,
+    grade_dixit_banks,
+)
+from bami.diagnostics.cnmf_filter_scores import (
+    FIT_DIGESTS,
+    cosine_endpoint_mean,
+)
 
 
 def main() -> None:
-    """Bind frozen cloud manifests and require certified mean endpoint results."""
-    inputs=(
-        *(input(c,source=artifact(FIT_URI,"clustering",stage=f"fit_{c}_consensus"),path=f"inputs/{c}/clustering.npz") for c in FIT_DIGESTS),
-        *(input(label,source=artifact(info["uri"],"state_signatures",stage="reconstruct_dixit_gene_states"),path=f"inputs/{label}/state_signatures.npz") for label,info in REFERENCES.items()),
+    """Evaluate the archived consensus banks against both reference resolutions."""
+
+    # 1. Bind the four existing consensus banks.
+    inputs: dict[str, Artifact] = {
+        condition: artifact(
+            FIT_URI,
+            "clustering",
+            stage=f"fit_{condition}_consensus",
+        )
+        for condition in FIT_DIGESTS
+    }
+
+    # 2. Bind the independent 11-state and 17-state reference signatures.
+    for label, reference in REFERENCES.items():
+        inputs[label] = artifact(
+            reference["uri"],
+            "state_signatures",
+            stage="reconstruct_dixit_gene_states",
+        )
+
+    # 3. Declare the certified diagnostic.
+    comparison = stage(
+        grade_dixit_banks,
+        stage_id="grade_dixit_banks",
+        config=DiagnosticConfig(),
+        inputs=inputs,
+        outputs={
+            "grade": output(
+                relative_path="grade.json",
+                data_role=DataRole.BENCHMARK,
+            ),
+        },
+        computations=(cosine_endpoint_mean,),
+        reuse="never",
     )
-    comparison=stage(grade_dixit_banks,stage_id="grade_dixit_banks",inputs=inputs,
-        outputs={"grade":output(relative_path="grade.json",data_role=DataRole.BENCHMARK)},
-        computations=(cosine_endpoint_mean,),reuse="never")
-    study=experiment(experiment_id="cnmf_dixit_grade",variants=(variant("frozen_density_screen",
-        stages=(comparison,),estimator=comparison.outputs["grade"]),),replicates=(replicate(seed=9),))
-    run=execution.run(plan(experiment=study,framework="numpy"))
-    print(f"Run {run.run_id}; waiting for publication.",flush=True)
-    if run.publication_path is None:
-        raise RuntimeError("Missing publication record")
-    p = publication_status(run.publication_path)
-    if p.status!="complete":
-        raise RuntimeError(p.error)
-    report=json.loads(run.output.read_bytes())
-    for ref,conditions in report.items():
-        for c,policies in conditions.items():
-            for p,signature in policies.items():
-                print(ref,c,p,signature["mean_z_difference"]["reference_one_to_one"]["value"],flush=True)
+
+    # 4. Declare the experiment.
+    study = experiment(
+        experiment_id="cnmf_dixit_grade",
+        variants=(
+            variant(
+                "frozen_density_screen",
+                stages=(comparison,),
+                estimator=comparison.outputs["grade"],
+            ),
+        ),
+        replicates=(replicate(seed=9),),
+    )
+
+    # 5. Execute and return after local verification.
+    print("Grading consensus banks against Dixit references.", flush=True)
+
+    run = execution.run(
+        plan(
+            experiment=study,
+            framework="numpy",
+        )
+    )
+
+    if run.status != "succeeded":
+        raise RuntimeError(f"Dixit grading failed: {run.path}")
+
+    print(f"Verified run: {run.run_id}", flush=True)
+    print(f"Run manifest: {run.path}", flush=True)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
