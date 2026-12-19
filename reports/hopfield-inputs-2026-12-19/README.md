@@ -37,3 +37,31 @@ uniprot = [artifact(annotation_run, f"uniprot_chunk_{i:03d}") for i in range(33)
 ```
 
 Both runs published successfully and their cloud references bound from the original BAMI checkout. The response inventory was read back. HGNC and UniProt supply raw membership evidence. The intervention identity joins, annotation matrix, and response-supervised representations remain separate subsequent BAMI stages.
+
+## Canonical intervention catalog
+
+VIPER run `01MA7C8AV8TTQP58C83QZ071G1` resolves the atlas intervention labels against HGNC and the explicit seven-entry reconciliation policy. Its 2,057 records retain unique HGNC IDs:
+
+| Check | Count |
+|---|---:|
+| Approved symbol | 1,988 |
+| Previous symbol | 68 |
+| Ensembl-disambiguated symbol | 1 |
+| Current Ensembl identity | 2,050 |
+| Historical Ensembl identity | 6 |
+| Reviewed conflicting identity | 1 |
+| Protein-producing genes | 2,051 |
+| Unique protein accessions | 2,053 |
+| Missing or extra UniProt accessions | 0 |
+
+All four focused identity-resolver tests passed. Cloud publication succeeded and the catalog read back from the original checkout matched SHA-256 `0effc14b9e51ec3a0a9524b7e4f54b1cefdd4a91c37e91950bcbf1d230fe98ce`.
+
+```python
+catalog_run = (
+    "viper://pvd232/bami_fresh_20261214@"
+    "9d4770cb5460179bb00153d2e9472b2c92a5ab13a3ca4dff2f4a2cb636f04627/"
+    "experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/"
+    "runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/resolved.yaml"
+)
+catalog = artifact(catalog_run, "gene_catalog")
+```

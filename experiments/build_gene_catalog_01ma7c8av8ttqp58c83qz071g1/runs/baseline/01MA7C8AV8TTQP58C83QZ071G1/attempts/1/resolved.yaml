@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T14:45:53.111307Z'
+completed_at: '2026-12-19T14:46:08.770491Z'
+resolved_stages:
+- stage_id: build_gene_catalog
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-hopfield-sources-20261219
+    store: .viper/store
+    commit: 88dc7b3ee752928b9fca198b11a40ae98d12050e6dcd8e80f8dba38ace6376ca
+  resolved_spec:
+    sha256: b0a8ac53860a5f6971a2fdbd5025bc7a20a1fc08f4c6ed2c3c5d0e09659467fb
+    bytes: 10675
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/stages/build_gene_catalog/resolved.yaml
+invocations:
+- sha256: 01ee7f18bab7edb79995b2cf62e99259444628dda08d58a38f4fb8b1cf13b184
+  bytes: 1761
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 2a4692138cc21f6f42f1dae3d81a1f57a04038084f42a310271bbb501b8dd546
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/attempts/1/invocations/build_gene_catalog.yaml
+  kind: stage_invocation
+journal:
+  sha256: 4afdfdc3bc1a6288ca504f6a1ee28aba859330c5eb4694abafdd85c9e73962d2
+  bytes: 1590
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 8e1492d14b83ea988ed1aa8a064eb6517d0e9843a801b22972c0fe6a0851b7e6
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 8e1492d14b83ea988ed1aa8a064eb6517d0e9843a801b22972c0fe6a0851b7e6
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/attempts/1/logs/build_gene_catalog.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-hopfield-sources-20261219
+      store: .viper/store
+      commit: 8e1492d14b83ea988ed1aa8a064eb6517d0e9843a801b22972c0fe6a0851b7e6
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/attempts/1/logs/build_gene_catalog.stdout.log
+failure: null

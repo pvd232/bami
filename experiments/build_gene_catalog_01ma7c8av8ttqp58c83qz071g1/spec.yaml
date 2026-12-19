@@ -1,0 +1,9 @@
+schema_version: 2
+experiment_id: build_gene_catalog_01ma7c8av8ttqp58c83qz071g1
+factors: []
+variant_ids:
+- baseline
+replicates:
+- - r1
+  - 0
+metrics: []

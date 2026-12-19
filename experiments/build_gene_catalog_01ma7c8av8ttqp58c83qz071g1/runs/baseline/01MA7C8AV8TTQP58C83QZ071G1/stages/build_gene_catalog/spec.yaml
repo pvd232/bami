@@ -1,0 +1,71 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  gene_catalog:
+    kind: file
+    path: experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/artifacts/build_gene_catalog/gene_catalog/gene_catalog.json
+    relative_path: gene_catalog.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/gene_catalog.py
+  symbol: build_gene_catalog
+  sha256: 26057b9749aa980414fbceaf98e22f881d11d61616454e6da228fe763e48e4e6
+  bytes: 8709
+  dependencies:
+  - sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+    path: src/bami/data/fast_h5ad.py
+config_type:
+  owner: workspace
+  path: src/bami/data/gene_catalog.py
+  symbol: GeneCatalogConfig
+  sha256: 26057b9749aa980414fbceaf98e22f881d11d61616454e6da228fe763e48e4e6
+  bytes: 8709
+  definition_sha256: 5e01e7c2bd892f9da2f973a8795be23d600e150185115861ca2bcd28d98e5ffa
+  schema_sha256: ffc166ef1b012690667c57734c63392c252e857f66e91eebd695f1902ab72547
+reuse: verified
+file_access: unrestricted
+inputs:
+  slim_atlas:
+    kind: stored
+    pointer:
+      sha256: 9d2666ccb1ca54fb8e86b4eb4e4e3d9b31c8dbae8b2af7b24e3d8e5794ebb591
+      bytes: 601
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami-hopfield-sources-20261219
+          store: .viper/store
+          commit: bdfaaf0413edb28adfd1decd780b04b740b9b2492863f62912242ced974d8eaa
+        path: .viper/pointers/d3b8e8c85547cbadca861f28454408590a988dc5f951f43c01c6afe5d33059ed/register_response_sources/slim_atlas.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/slim_atlas/slim_atlas.h5ad
+    data_role: train
+    materialization: attempt_workspace
+  hgnc_complete_set:
+    kind: stored
+    pointer:
+      sha256: 8f349f5e629c37a9af26b2d56fd527a71e98c36d87f39eab0533ebb92dbac0c2
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami-hopfield-sources-20261219
+          store: .viper/store
+          commit: fb72c84c39ae3461e1b8c525b91d645b619e7cf05ab76c1099eb983034a601e8
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/hgnc_complete_set.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/hgnc_complete_set/hgnc_complete_set.json
+    data_role: train
+    materialization: attempt_workspace
+  identity_exceptions:
+    kind: external
+    source: config/gene_identity_exceptions.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  expected_genes: 2057
