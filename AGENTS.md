@@ -21,3 +21,9 @@ compiler invokes it automatically. Submit independent declarations together
 through `metrics.compile_many`. Wait for all requested modules and keep the
 exact coverage checks enabled. Avoid per-module subprocess loops and
 wall-clock limits on proof checks.
+
+## Experiment journals
+
+- List the producing VIPER `run_id` and each input artifact's producing run ID in **Inputs and provenance**, together with its stage and artifact name.
+- Use `$...$` for inline math and standalone `$$` boundaries for display math.
+- Run `python -m viper.markdown_math path/to/JOURNAL.md` before publishing or committing a journal. Preview the rendered formulas as well.
