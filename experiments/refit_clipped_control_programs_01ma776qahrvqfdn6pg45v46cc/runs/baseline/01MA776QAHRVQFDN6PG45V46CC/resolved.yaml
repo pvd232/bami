@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: fbfd7902f2846b70202b8577045b46da809f28df71d1298b55d4af25c7916fdc
+  bytes: 5767
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: 25c6fc660a1a38a3d08ea57a7b7d559ed4ff056ddf59cb748eca5b2ef3de84d1
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: bc0e820fa32335dad2a27fd4a6289ca34c31c870cad080aaaa1a83743b3b432c
+  bytes: 2699
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: a2cf24736a0d3e802157253f105e7a3cdf0114dbaf025d5257606188965c55ca
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T13:17:57.975668Z'

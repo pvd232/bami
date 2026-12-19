@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T13:17:36.885944Z'
+completed_at: '2026-12-19T13:17:57.946665Z'
+resolved_stages:
+- stage_id: refit_clipped_control_programs
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-refit-d3975a6
+    store: .viper/store
+    commit: 820e6053020fd9f080f725f44282490784f7f40879304c787a9080564fb3255a
+  resolved_spec:
+    sha256: fbe6308134863356ebb4851c52638b2089bbdc68505e7db40ba32f47924784e3
+    bytes: 11872
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/stages/refit_clipped_control_programs/resolved.yaml
+invocations:
+- sha256: ad46a47c40675c610a6333dd8f80e75052b5ea043e66d97610c4315b127e69d2
+  bytes: 1726
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: 051e5621b9a67088dfd471a3f7512a4ddaa7550fe642f1519bb6b613ef551709
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/attempts/1/invocations/refit_clipped_control_programs.yaml
+  kind: stage_invocation
+journal:
+  sha256: 2a1b4145249eb7e3b3af813a4d910f107188070aa703ef6665cd4d3df2f71a46
+  bytes: 1614
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: e9e3eee030093a8372a549205d54ba8180f96e6acde1e601e9c773bf4df21c06
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: 05c46037b90ff6d97a66776c669d61299192db86e905d24e3b3b94b36b6a14b2
+  bytes: 414
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: e9e3eee030093a8372a549205d54ba8180f96e6acde1e601e9c773bf4df21c06
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/attempts/1/logs/refit_clipped_control_programs.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-refit-d3975a6
+      store: .viper/store
+      commit: e9e3eee030093a8372a549205d54ba8180f96e6acde1e601e9c773bf4df21c06
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/attempts/1/logs/refit_clipped_control_programs.stdout.log
+failure: null
