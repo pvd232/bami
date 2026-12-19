@@ -5,7 +5,6 @@ from argparse import ArgumentParser
 from fractions import Fraction
 
 import torch
-
 from viper import artifact, execution
 from viper.authoring import experiment, input, plan, replicate, stage, variant
 from viper.outputs import output
