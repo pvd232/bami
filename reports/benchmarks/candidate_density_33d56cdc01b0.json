@@ -1,0 +1,48 @@
+{
+  "revision": "33d56cdc01b08b0bfadc76ddf74c8f4ab86858d3",
+  "remote_ref": "refs/heads/research/cnmf-density-benchmark-33d56cdc01b0",
+  "shape": [
+    12,
+    30,
+    2000
+  ],
+  "seed": 42,
+  "neighborhood_size": 3,
+  "input_sha256": "c688a5338ec8fbce994c377ba458a8d795b730b41ba8234bf903ea386efce02b",
+  "result_sha256": "a2cc407186b6c5f3fa6a31f0c59cd5315fdf6cca70e569d44a0bfddf1ed02b1f",
+  "gpu": "NVIDIA L4",
+  "python": "3.14.6",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cu132",
+  "lean_kernel_replay": "passed",
+  "output_agreement": "exact",
+  "timings_seconds": {
+    "coordinate_json": [
+      4.579187973999979,
+      4.449392774999978,
+      4.433492055999977
+    ],
+    "dot_json": [
+      3.0338627129999622,
+      2.9436632540000573,
+      2.909228572000302
+    ],
+    "dot_binary": [
+      2.685124787999939,
+      2.7052799560001404,
+      2.7187696219998543
+    ],
+    "coordinate_binary": [
+      4.174851404000037,
+      4.189369160999831,
+      4.213916716000313
+    ]
+  },
+  "median_seconds": {
+    "coordinate_json": 4.449392774999978,
+    "dot_json": 2.9436632540000573,
+    "dot_binary": 2.7052799560001404,
+    "coordinate_binary": 4.189369160999831
+  },
+  "exhaustive_python_seconds": 20.491052220000256
+}
