@@ -59,5 +59,7 @@ source_stage = stage(
     inputs=inputs,
     outputs=outputs,
 )
-result = execution.run(plan=plan(stage=source_stage, framework="numpy"))
+result = execution.run(
+    plan=plan(stage=source_stage, framework="numpy", output="source_manifest")
+)
 print(result.path)
