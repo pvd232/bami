@@ -1,0 +1,135 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T06:22:13.289649Z'
+completed_at: '2026-12-19T06:27:20.228652Z'
+resolved_stages:
+- stage_id: build_matches
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-recovery
+    store: .viper/store
+    commit: f7f8b1c1b42fe51ee5fc7e5ee018726996359ab9dd53a29ad6e0f3e0cedc7791
+  resolved_spec:
+    sha256: 37dceedce4ab706ab0e42da4d999cb6f211589c3aabd3c1f149148081ac848fc
+    bytes: 10097
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/stages/build_matches/resolved.yaml
+- stage_id: measure_recovery
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-recovery
+    store: .viper/store
+    commit: a04e304e8a65e37062d073ba81550f03e234c5d60f58621571b3b379a1b94f99
+  resolved_spec:
+    sha256: 9af614faaa82315017cedc7fc10fe8683f63cc97e35ac434b978e495919b0a87
+    bytes: 10430
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/stages/measure_recovery/resolved.yaml
+invocations:
+- sha256: 5ca2a40e6a53570aab6bd6ad0e03d2339884c15eeaf02cfffaa7d53d6a14beec
+  bytes: 1962
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: b83ec5b3898e6eb45b50cf8cd670f17536646e9c8998a181a5301ce4094b3929
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/invocations/build_matches.yaml
+  kind: stage_invocation
+- sha256: bd66739569ef811304620fb55e06cac6b526523827a5cd34124a5b5533a9b977
+  bytes: 2050
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: cd4cdea2cfb1b15077599bc0fb25239b1d13695b2f5ccf9e2d87e3491fbef722
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/invocations/measure_recovery.yaml
+  kind: stage_invocation
+journal:
+  sha256: f922482871df7335c9a391411d7a306160927f47ab168412447098f72dbab932
+  bytes: 1870
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 02fc181ee7bcf75c6525ae4975a6a7351dbeadc7077d4819f640c783c677880a
+  bytes: 1135
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/measurements/build_matches.completed_partitions.jsonl
+- sha256: 5124a23827ce83c4287ee4fc0f44b547696f9ee17b5231aace254c9b4dd8757d
+  bytes: 1221
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/measurements/measure_recovery.equal_count_share.jsonl
+- sha256: dbe072e360367f212e28ef73a312b781cb9df8e718335289dc8e2b9130c54e68
+  bytes: 1259
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/measurements/measure_recovery.mean_matched_cosine.jsonl
+- sha256: 1db7cdeb2406a5d86b2e6d336b21fca7d88be8b847a7a91b23c1bc82c7889c4a
+  bytes: 1253
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/measurements/measure_recovery.mean_recovery.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/logs/build_matches.stderr.log
+- sha256: 5c828597746b10ff4d6142932646d077d48af30374cf0d6a42039e8a1b6d9884
+  bytes: 197
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/logs/build_matches.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/logs/measure_recovery.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-recovery
+      store: .viper/store
+      commit: 5dbafc62368d661ea1ecdce39ec283b618f3520e7811728a4363c029a63c4798
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/attempts/1/logs/measure_recovery.stdout.log
+failure: null

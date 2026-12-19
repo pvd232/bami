@@ -1,0 +1,37 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids:
+- mean_recovery
+- mean_matched_cosine
+- equal_count_share
+outputs:
+  recovery:
+    kind: file
+    path: experiments/consensus_recovery/runs/six_vs_six/01MA6FDXBCJQVDNTKXNDSXEBKK/artifacts/measure_recovery/recovery/recovery.json
+    relative_path: recovery.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/diagnostics/recovery_stage.py
+  symbol: measure_recovery
+  sha256: b3dcb3c95484d20038945e00a6af034fb034e119970118e10c17eb31212aff24
+  bytes: 5238
+  dependencies: []
+config_type:
+  owner: viper
+  path: config.py
+  symbol: DiagnosticConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: 5818e729099b562053916883339bd89b9d830e5f5a6e8ec87725c67b0ea20785
+  schema_sha256: 283096a1ec2bdd966dc3e80e26d5e4e6b7e642f27861d7c4c24c3eb34793e23d
+reuse: never
+file_access: declared
+inputs:
+  matches:
+    stage_id: build_matches
+    artifact_name: matches
+input_roots: any
+config:
+  schema_version: 2
