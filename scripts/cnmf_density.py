@@ -63,7 +63,9 @@ def main() -> None:
             mean_density_endpoint,
             zero_density_share,
         ),
-        file_access="declared",
+        # The independent Lean executable requires the supported child-process
+        # access mode. Candidate bytes remain declared and digest-checked.
+        file_access="unrestricted",
         reuse="never",
     )
     study = experiment(

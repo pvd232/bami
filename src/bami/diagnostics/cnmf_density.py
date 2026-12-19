@@ -4,6 +4,7 @@ import json
 from fractions import Fraction
 from hashlib import sha256
 from math import ceil
+from pathlib import Path
 
 import numpy as np
 from viper.config import DiagnosticConfig
@@ -118,10 +119,22 @@ def calibrate_density(
         flush=True,
     )
 
+    verifier = (
+        Path(__file__).resolve().parents[3]
+        / "lean" / ".lake" / "build" / "bin" / "candidateDensity"
+    )
+    with verifier.open("rb") as executable:
+        verifier_hash = sha256()
+        while chunk := executable.read(1024 * 1024):
+            verifier_hash.update(chunk)
+    verifier_digest = verifier_hash.hexdigest()
+    print(f"Lean checker SHA-256: {verifier_digest}", flush=True)
+
     rows = density_scores(
         fit.programs,
         neighborhood_size=L,
         device="cuda",
+        verifier=verifier,
     )
 
     print(
@@ -180,6 +193,7 @@ def calibrate_density(
         "source_run": SOURCE_RUN,
         "source_stage": SOURCE_STAGE,
         "candidate_sha256": digest,
+        "verifier_sha256": verifier_digest,
         "restarts": R,
         "programs_per_restart": K,
         "genes": p,
