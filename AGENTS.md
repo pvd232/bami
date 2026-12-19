@@ -21,3 +21,16 @@ compiler invokes it automatically. Submit independent declarations together
 through `metrics.compile_many`. Wait for all requested modules and keep the
 exact coverage checks enabled. Avoid per-module subprocess loops and
 wall-clock limits on proof checks.
+
+## Authorized experiment execution
+
+When Peter authorizes implementation or an experiment run, carry out routine
+task-scoped repairs autonomously, including generated Lean reference refreshes,
+source corrections, dependency checks, focused validation, and committing and
+pushing the exact source revision before execution. Continue through the
+declared experiment and its evidence/journal publication without repeated
+approval requests for these ordinary steps. Preserve unrelated work, the
+approved scientific protocol and certification gates. Seek a decision for
+material scope changes, scientific choices that remain unresolved, or
+destructive operations. User-directed guided editing remains available when
+Peter asks to enter code himself.
