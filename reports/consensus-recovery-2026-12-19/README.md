@@ -1,5 +1,7 @@
 # Split-half consensus recovery
 
+See the [VIPER experiment journal](../../experiments/consensus_recovery/JOURNAL.md) for the four measurements, the breakdown of shared centers and a worked example of “other”.
+
 ## Findings
 
 The two halves recovered similar weights for matched programs, while the number of retained centers varied from 12 to 24. The mean of the split-wise matched cosines was **0.9009**. Giving unmatched centers zero weight in the numerator and counting them in the denominator gave **0.8046** mean recovery (median 0.8120, range 0.6119–0.9161). Just 60 of 462 splits retained the same number of centers. Across the panel, 970 of 16,892 centers lacked a match, and 5,161 of 7,961 assigned pairs were mutual nearest neighbors.
