@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 47b8b29c6ee9ee6a36aba1d9db4b8992d05f7f322daefe50c365b86299d21b32
+  bytes: 5204
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 8ef8fd7c62dc8b785b15ba5b81df936c6024400967321f0920b44443c716944e
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: b8dbb644d3ac2e5969bcb3db5dc0633032d125ce73b689613435b69249b689ee
+  bytes: 2516
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 6605adb9cb72a886d892e54b8a32ede6369ae9eab36df767e0a3242842aa1f4a
+    path: experiments/compare_k562_phases_01ma75bbmfmxmgxgk9myzqp5d6/runs/baseline/01MA75BBMFMXMGXGK9MYZQP5D6/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-19T12:45:13.347935Z'

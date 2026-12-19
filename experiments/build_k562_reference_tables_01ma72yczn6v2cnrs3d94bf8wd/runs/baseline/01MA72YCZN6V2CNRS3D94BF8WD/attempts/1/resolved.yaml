@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-19T12:03:08.905014Z'
+completed_at: '2026-12-19T12:03:18.139385Z'
+resolved_stages:
+- stage_id: build_k562_reference_tables
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: f59cd70e0f11304f5d7a00f9c495b0dbd050816ba2e5d2107d2e73e0be740f16
+  resolved_spec:
+    sha256: 03ed6ef06ae6ff5340694df8abbec03b3d2dd42951639f74cf463d69b2f914ee
+    bytes: 10900
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/stages/build_k562_reference_tables/resolved.yaml
+invocations:
+- sha256: 6ab0d01fac54c1e518400ad856ba5f5946ac22f801447de9b3dfb3c779dc1a4d
+  bytes: 1776
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 93c89ae932a89d4da1d7636ca4448408f3ba9f96269f41bec355f8482835d60c
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/attempts/1/invocations/build_k562_reference_tables.yaml
+  kind: stage_invocation
+journal:
+  sha256: ba1df2fd426fd2f6645b5ec53799f3a2108b2719ab25f7393a94aec4aeec4a2d
+  bytes: 1591
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 21ff3420c6e7c9fb151476f4fd7314001709ee9a2e8c0ad424477493a0af145f
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: fe0adb9b36991a7301d2503f41552280d4a5093999edb91f204283cfa1142d89
+  bytes: 178
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 21ff3420c6e7c9fb151476f4fd7314001709ee9a2e8c0ad424477493a0af145f
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/attempts/1/logs/build_k562_reference_tables.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 21ff3420c6e7c9fb151476f4fd7314001709ee9a2e8c0ad424477493a0af145f
+    path: experiments/build_k562_reference_tables_01ma72yczn6v2cnrs3d94bf8wd/runs/baseline/01MA72YCZN6V2CNRS3D94BF8WD/attempts/1/logs/build_k562_reference_tables.stdout.log
+failure: null
