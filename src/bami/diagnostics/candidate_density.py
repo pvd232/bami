@@ -118,7 +118,7 @@ def density_scores(
             + squared_norms[j]
             - 2 * sumprod(coordinates[i], coordinates[j])
         )
-
+        q = int(q)
         distances[i].append(Neighbor(j, q))
         distances[j].append(Neighbor(i, q))
 
