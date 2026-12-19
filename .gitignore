@@ -12,3 +12,4 @@ experiments/**/artifacts/
 /inputs/restart-comparisons.csv
 
 /inputs/annotation_sources/
+/inputs/response_sources/

@@ -1,0 +1,12 @@
+{
+  "original_run": "experiments/bami_preparation/runs/baseline/01M9TJMCVBG8K0FAWF0AAE3MRC/resolved.yaml",
+  "verification_report": "reports/pipeline-2026-12-14/layout/verified.json",
+  "slim_atlas": {
+    "bytes": 1836513182,
+    "sha256": "9c4122526e50c8f2689275e85295a3392d02eb060d9658e65e1dcceaf2a4be33"
+  },
+  "response_panel": {
+    "bytes": 232061,
+    "sha256": "af72d6fd9e57dd4f2a5ddc74818df90ba1ffa1f31419b9763fc4cdbe412c0474"
+  }
+}
