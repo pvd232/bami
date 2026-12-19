@@ -215,29 +215,31 @@ def summarize_filter_memberships(context: StageContext[DiagnosticConfig]) -> Non
     """
     report: dict[str, object] = {}
     for condition in CONDITIONS:
-        with context.input_file(condition).open() as stream:
-            with np.load(stream, allow_pickle=False) as archive:
-                labels = archive["labels"]
-                ids = archive["candidate_ids"]
-                expected_counts = archive["restart_counts"]
-                if (
-                    str(archive["candidate_sha256"].item()) != CANDIDATE_SHA256
-                    or str(archive["calibration_sha256"].item()) != CALIBRATION_SHA256
-                    or str(archive["condition"].item()) != condition
-                ):
-                    raise ValueError("Unexpected clustering identity")
-                if labels.shape != (12, 30):
-                    raise ValueError("Unexpected selected label dimensions")
-                if not np.array_equal(np.flatnonzero(labels.reshape(-1) >= 0), ids):
-                    raise ValueError("Selected occurrence inventory mismatch")
-                if np.any(labels < -1) or np.any(labels >= 30):
-                    raise ValueError("Invalid selected labels")
-                R, K = labels.shape
-                counts = (labels[:, :, None] == np.arange(K)).any(axis=1).sum(axis=0)
-                if not np.array_equal(counts, expected_counts):
-                    raise ValueError("Restart vote inventory mismatch")
+        with (
+            context.input_file(condition).open() as stream,
+            np.load(stream, allow_pickle=False) as archive,
+        ):
+            labels = archive["labels"]
+            ids = archive["candidate_ids"]
+            expected_counts = archive["restart_counts"]
+            if (
+                str(archive["candidate_sha256"].item()) != CANDIDATE_SHA256
+                or str(archive["calibration_sha256"].item()) != CALIBRATION_SHA256
+                or str(archive["condition"].item()) != condition
+            ):
+                raise ValueError("Unexpected clustering identity")
+            if labels.shape != (12, 30):
+                raise ValueError("Unexpected selected label dimensions")
+            if not np.array_equal(np.flatnonzero(labels.reshape(-1) >= 0), ids):
+                raise ValueError("Selected occurrence inventory mismatch")
+            if np.any(labels < -1) or np.any(labels >= 30):
+                raise ValueError("Invalid selected labels")
+            R, K = labels.shape
+            counts = (labels[:, :, None] == np.arange(K)).any(axis=1).sum(axis=0)
+            if not np.array_equal(counts, expected_counts):
+                raise ValueError("Restart vote inventory mismatch")
 
-        kept = int(len(ids))
+        kept = len(ids)
         total = R * K
         share = context.evaluate(
             candidate_retention,
