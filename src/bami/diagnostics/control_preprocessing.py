@@ -236,97 +236,120 @@ def stability_improvement(
     """
     return total - excluded
 
-def arm_cosine_scores(fit):
-    """Construct true cosine comparisons from an independently fitted arm.
 
-    H ∈ R_+^(R × K × p): candidate gene programs.
-    A ∈ {0, ..., K-1}^(R × K): candidate cluster assignments.
+def read_candidates(context, name):
+    """Read a saved candidate tensor with its original identities."""
+    with (
+        context.input_file(name).open() as stream,
+        np.load(stream, allow_pickle=False) as archive,
+    ):
+        return {key: archive[key] for key in archive.files}
 
-    For cluster a and restart r, define:
 
-        G_ar = {k ∈ [K] : A_rk = a}
+@observation
+def preprocessing_cosine_summary(
+    consistencies: tuple,
+    gaps: tuple,
+) -> dict[str, float]:
+    """Summarize within-cluster consistency and true cosine separation.
 
-    For represented groups, define:
+    Let T denote the eligible comparison inventory:
 
-        S_ab^rs =
-            sum_{i∈G_ar} sum_{j∈G_bs} cos(H_ri, H_sj)
-            / (|G_ar| * |G_bs|)
+        T = {(a,b,r,s) : a < b, r < s,
+             a and b appear in both r and s}
 
-    For each eligible comparison (a, b, r, s):
+    Primary endpoint:
 
-        same    = (S_aa^rs + S_bb^rs) / 2
-        swapped = (S_ab^rs + S_ba^rs) / 2
-        Delta   = same - swapped
+        mean_separation =
+            (1 / |T|) * sum_{t∈T} Delta_t
+
+    Secondary consistency endpoint:
+
+        mean_consistency =
+            (1 / K_retained) * sum_c consistency_c
+
+    Comparison classifications:
+
+        original_favored = sum_{t∈T} 1[Delta_t > 0]
+        swap_favored     = sum_{t∈T} 1[Delta_t < 0]
+        ties             = sum_{t∈T} 1[Delta_t = 0]
+
+    Reuse the original BAMI implementation, classifying signs
+    before rounding and rounding each final mean once.
     """
 
-    H = fit["programs"]
-    A = fit["assignments"]
+    return restart_summary(consistencies, gaps)
 
-    if H.shape != (12, 30, 2000) or A.shape != (12, 30):
-        raise ValueError("Unexpected candidate dimensions")
 
-    R, K, p = H.shape
+@metric(specification=PopulationRate.rate)
+def positive_separation_rate(
+    kept: Fraction,
+    total: Fraction,
+) -> Fraction:
+    """Measure the fraction of comparisons favoring the original assignment.
 
-    if H.dtype.str != "<f4":
-        raise ValueError("Expected little-endian binary32 programs")
+    Rate = sum_{t∈T} 1[Delta_t > 0] / |T|
+         = kept / total
+    """
+    return kept / total
 
-    if A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= K:
-        raise ValueError("Invalid cluster assignments")
 
-    # 1. Count distinct restarts contributing to each cluster.
-    counts = (A[:, :, None] == np.arange(K)).any(axis=1).sum(axis=0)
+@metric(specification=RestartCoverage.remaining)
+def retained_cluster_count(
+    total: Fraction,
+    excluded: Fraction,
+) -> Fraction:
+    """Count clusters represented in at least 70% of restarts.
 
-    # Retain clusters represented in at least 70% of restarts.
-    retained = np.flatnonzero(10 * counts >= 7 * R)
+    d_c = sum_{r=1}^R 1[G_cr is nonempty]
 
-    # 2. Reuse BAMI's existing exact true cosine calculator.
-    group = group_similarity(row.tobytes() for row in H.reshape(R * K, p))
+    K_retained = sum_c 1[d_c / R >= 0.7]
+               = total - excluded
+    """
+    return total - excluded
 
-    # 3. Measure consistency within each retained cluster.
-    consistencies = []
 
-    for c in retained:
-        groups = [
-            tuple(int(r * K + k) for k in np.flatnonzero(A[r] == c)) for r in range(R)
-        ]
+@metric(specification=RestartCoverage.remaining)
+def complete_cluster_count(
+    total: Fraction,
+    excluded: Fraction,
+) -> Fraction:
+    """Count clusters represented in every restart.
 
-        present = [g for g in groups if g]
+    K_complete = sum_c 1[d_c = R]
+               = total - excluded
+    """
+    return total - excluded
 
-        consistency = mean(
-            group(left, right) for left, right in combinations(present, 2)
-        )
 
-        consistencies.append((int(c), consistency))
+@metric(specification=RestartCoverage.mean)
+def mean_cluster_coverage(
+    observed: Fraction,
+    programs: Fraction,
+    restarts: Fraction,
+) -> Fraction:
+    """Average restart coverage across all candidate clusters.
 
-    # 4. Enumerate every unordered pair of retained clusters.
-    pairs = tuple(combinations(map(int, retained), 2))
+    Coverage = (1 / (K * R)) * sum_c d_c
+    """
+    return observed / (programs * restarts)
 
-    # A comparison is eligible when both clusters appear
-    # in both distinct restarts.
-    entries = enumerate_entries(
-        tuple(map(int, A.flat)),
-        pairs,
-        K,
-    )
 
-    # 5. Compute the original and swapped assignments.
-    comparisons = []
+@observation
+def separation_improvement(
+    baseline: Interval,
+    treatment: Interval,
+) -> float:
+    """Measure the change in mean true cosine separation.
 
-    for key, groups in entries:
-        a_r, b_r, a_s, b_s = groups
+    Improvement = mean_separation_clip - mean_separation_shift
 
-        aa = group(a_r, a_s)
-        bb = group(b_r, b_s)
-        ab = group(a_r, b_s)
-        ba = group(b_r, a_s)
+    Subtract the unrounded rational enclosures before rounding
+    the final difference to binary64.
+    """
+    return float(reference.decoded((treatment - baseline).word()))
 
-        same = mean((aa, bb))
-        swapped = mean((ab, ba))
-        separation = same - swapped
 
-        comparisons.append((key, groups, same, swapped, separation))
-
-    return counts, consistencies, comparisons
 @diagnostic(config=DiagnosticConfig)
 def compare_preprocessing(
     context: StageContext[DiagnosticConfig],

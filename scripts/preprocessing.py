@@ -20,16 +20,15 @@ from viper.storage import publication_status
 
 from bami.diagnostics.control_preprocessing import (
     PreprocessingFitConfig,
-    fit_preprocessing_arm,
     compare_preprocessing,
-    matched_restart_cosine,
-    mean_matching_cosine,
-    retained_cluster_count,
     complete_cluster_count,
+    fit_preprocessing_arm,
     mean_cluster_coverage,
-    stability_improvement,
+    positive_separation_rate,
+    preprocessing_cosine_summary,
+    retained_cluster_count,
+    separation_improvement,
 )
-
 
 PREPARATION_RUN = "01M9T4BSFRVMK5YZMV0935DDT6"
 
@@ -89,12 +88,12 @@ def main() -> None:
             )
         },
         computations=(
-            matched_restart_cosine,
-            mean_matching_cosine,
+            preprocessing_cosine_summary,
+            positive_separation_rate,
             retained_cluster_count,
             complete_cluster_count,
             mean_cluster_coverage,
-            stability_improvement,
+            separation_improvement,
         ),
         file_access="declared",
         reuse="never",
@@ -151,13 +150,23 @@ def main() -> None:
         result = report[arm]
 
         print(f"\n{arm}")
-        print(f"  Matching cosine:  {result['mean_matching_cosine']:.6f}")
-        print(f"  Retained:         {result['retained_clusters']}/30")
-        print(f"  Complete:         {result['complete_clusters']}/30")
-        print(f"  Mean coverage:    {result['mean_cluster_coverage']:.2%}")
 
-    print(f"\nStability improvement: {report['stability_improvement']:+.6f}")
-    print(f"Run ID:                {run.run_id}")
+        separation = result["mean_separation"]
+        if separation is not None:
+            print(f"  Mean separation:   {separation:.6f}")
+            print(f"  Mean consistency:  {result['mean_consistency']:.6f}")
+            print(f"  Positive rate:     {result['positive_separation_rate']:.2%}")
+        else:
+            print("  Mean separation:   undefined")
+
+        print(f"  Comparisons:       {result['eligible_comparisons']:,}")
+        print(f"  Retained clusters: {result['retained_clusters']}/30")
+        print(f"  Complete clusters: {result['complete_clusters']}/30")
+        print(f"  Mean coverage:     {result['mean_cluster_coverage']:.2%}")
+
+    delta = report["separation_improvement"]
+    print(f"\nSeparation improvement: {delta}")
+    print(f"Run ID:                 {run.run_id}")
 
 
 if __name__ == "__main__":
