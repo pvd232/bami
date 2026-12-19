@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc
+variant_id: baseline
+levels: {}
+config_digests:
+  refit_clipped_control_programs: ab47c586c7b9dea1b527a3cea606f62b93d8ce0e68d28e8e6e755da3d8fa6ba5

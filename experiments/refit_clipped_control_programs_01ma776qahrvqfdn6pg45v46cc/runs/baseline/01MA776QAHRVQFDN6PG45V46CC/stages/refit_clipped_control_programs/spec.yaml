@@ -1,0 +1,72 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  control_programs:
+    kind: file
+    path: experiments/refit_clipped_control_programs_01ma776qahrvqfdn6pg45v46cc/runs/baseline/01MA776QAHRVQFDN6PG45V46CC/artifacts/refit_clipped_control_programs/control_programs/control_programs.npz
+    relative_path: control_programs.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/refit_control_programs.py
+  symbol: refit_clipped_control_programs
+  sha256: b95a20ff46733c085e187e6253204885138c84838fef27f40c089a5701e5e76e
+  bytes: 4196
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/control_programs.py
+  symbol: ControlProgramFitConfig
+  sha256: 2187f1462d1ad6119f00ffe83f32f0d4f7b7ef28fde3680b27d5a278cfe3decc
+  bytes: 32232
+  definition_sha256: 667192a7345ec716548bab72a8550b1276331eba4478aac15f4f6f778b3151bb
+  schema_sha256: ed2792d41140a75b4f6e7767d759a1d99f95d8f128cdd7926f096767e1785341
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: stored
+    pointer:
+      sha256: 95b8fddf086f342fcee35bbf1bd9cac1006364ff0f67366c465948df1fa12d71
+      bytes: 533
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami-refit-d3975a6
+          store: .viper/store
+          commit: 348ad703ffd2e80eb5972e7b77e9e81f0236f066d85d8e2df082d99c99cc8744
+        path: .viper/pointers/63b79573875ac27c3672b5cd2ec45210d4ccaab957b9ab1b6874060a2ccad8f4/fit_remove_intercept_clip/candidates.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/candidates/candidates.npz
+    data_role: train
+    materialization: attempt_workspace
+  control_expression:
+    kind: external
+    source: inputs/control_expression.npz
+    data_role: train
+  control_nuisance_variables:
+    kind: external
+    source: inputs/control_nuisance_variables.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 10.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
