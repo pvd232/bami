@@ -1,14 +1,14 @@
 """Reconstruct disjoint consensus models and record their comparison in VIPER."""
 
 import json
+from fractions import Fraction
 from io import BytesIO
-from statistics import mean
 
 import numpy as np
 from threadpoolctl import threadpool_limits
-from viper.config import DiagnosticConfig
-from viper.metrics import observation
-from viper.stages import StageContext, diagnostic
+from viper.config import BuildConfig, DiagnosticConfig
+from viper.metrics import metric
+from viper.stages import StageContext, build, diagnostic
 
 from bami.data.control_programs import (
     ControlProgramFitConfig,
@@ -16,7 +16,7 @@ from bami.data.control_programs import (
 )
 from bami.diagnostics.consensus_matching import ANCHORS, compare, integer_rows
 from bami.diagnostics.consensus_recovery import restart_candidates, restart_partitions
-from bami.diagnostics.population_rate import population_rate
+from bami.proofs import PopulationRate, Recovery, RestartCoverage
 
 
 def reference_rows(payload):
@@ -46,45 +46,95 @@ def recover(payload, device="cuda"):
             yield compare(a, b, left, right, anchors, device)
 
 
-@observation
-def recovery_summary(
-    scores: tuple, agreement: tuple, unmatched: tuple
-) -> dict[str, float]:
-    """Weight every partition equally and count equal retained cardinalities."""
+@metric(specification=RestartCoverage.remaining)
+def completed_partitions(total: Fraction, excluded: Fraction) -> Fraction:
+    """Count the complete partitions in the inventory."""
+    return total - excluded
+
+
+@metric(
+    specification=Recovery.average,
+    requires={"partitions": (completed_partitions, "value")},
+)
+def mean_recovery(score_sum: Fraction, partitions: Fraction) -> Fraction:
+    """Average the single-rounded binary64 recovery values as exact rationals."""
+    return score_sum / partitions
+
+
+@metric(
+    specification=Recovery.average,
+    requires={"partitions": (completed_partitions, "value")},
+)
+def mean_matched_cosine(score_sum: Fraction, partitions: Fraction) -> Fraction:
+    """Give equal weight to each half-pair's matched cosine mean."""
+    return score_sum / partitions
+
+
+@metric(
+    specification=PopulationRate.rate,
+    requires={"total": (completed_partitions, "value")},
+)
+def equal_count_share(kept: Fraction, total: Fraction) -> Fraction:
+    """Measure the share of partitions retaining equally many programs."""
+    return kept / total
+
+
+def totals(records):
+    """Reconstruct exact sums before dividing by the cited partition count."""
     return {
-        "recovery": mean(scores),
-        "matched_cosine": mean(agreement),
-        "equal_count": float(unmatched.count(0)),
+        "recovery": sum(Fraction(r["recovery"]) for r in records),
+        "matched": sum(Fraction(r["matched_cosine"]) for r in records),
+        "equal": sum(r["unmatched"] == 0 for r in records),
     }
 
 
-@diagnostic(config=DiagnosticConfig)
-def measure_recovery(context: StageContext[DiagnosticConfig]) -> None:
-    """Persist all labels, matches and cosine scores alongside the count ratio."""
+@build(config=BuildConfig)
+def build_matches(context: StageContext[BuildConfig]) -> None:
+    """Recluster disjoint candidates and retain the complete match evidence."""
     records = []
     for number, row in enumerate(recover(context.input_file("fit").read_bytes()), 1):
         records.append(row)
         if number == 1 or number % 50 == 0:
             print("Completed split", number, flush=True)
-    if len(records) != 462:
+    inventory = list(restart_partitions())
+    if [
+        (row["left"]["restarts"], row["right"]["restarts"]) for row in records
+    ] != inventory or len(records) != 462:
         raise ValueError("Incomplete partition inventory")
-    summary = context.evaluate(
-        recovery_summary,
-        tuple(r["recovery"] for r in records),
-        tuple(r["matched_cosine"] for r in records),
-        tuple(r["unmatched"] for r in records),
+    count = context.evaluate(
+        completed_partitions,
+        len(inventory),
+        len(inventory) - len(records),
+        require_certified=True,
     )
-    count = summary["equal_count"]
-    if count is None or count != int(count):
-        raise ValueError("Invalid equal-count total")
-    rate = context.evaluate(
-        population_rate, int(count), len(records), require_certified=True
+    context.outputs["matches"].write_text(
+        json.dumps(
+            {"partitions": records, "count": count.ref.digest},
+            separators=(",", ":"),
+            allow_nan=False,
+        )
     )
-    report = {
-        "partitions": records,
-        "summary": summary.ref.digest,
-        "rate": rate.ref.digest,
-    }
-    context.outputs["recovery"].write_text(
-        json.dumps(report, separators=(",", ":"), allow_nan=False)
-    )
+
+
+@diagnostic(config=DiagnosticConfig)
+def measure_recovery(context: StageContext[DiagnosticConfig]) -> None:
+    """Bind every mean to the original result from the partition build."""
+    panel = json.loads(context.input_file("matches").read_bytes())
+    count = context.result("matches", completed_partitions)
+    if (
+        count.exact("value") != len(panel["partitions"])
+        or count.ref.digest != panel["count"]
+    ):
+        raise ValueError("Partition inventory differs from the build result")
+    values = totals(panel["partitions"])
+    report = {"count": panel["count"]}
+    for key, computation in (
+        ("recovery", mean_recovery),
+        ("matched", mean_matched_cosine),
+        ("equal", equal_count_share),
+    ):
+        result = context.evaluate(
+            computation, values[key], count, require_certified=True
+        )
+        report[key] = result.ref.digest
+    context.outputs["recovery"].write_text(json.dumps(report, sort_keys=True))

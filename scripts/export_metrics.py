@@ -57,7 +57,16 @@ mean = RationalSpec(
 )
 remaining = replace(remaining, sha256=remaining.fingerprint())
 mean = replace(mean, sha256=mean.fingerprint())
-verify_projects(spec, ratio, error, remaining, mean)
+recovery_module = "Bami.Metrics.Recovery"
+average = RationalSpec(
+    root / "lean",
+    recovery_module,
+    recovery_module + ".average",
+    ("score_sum", "partitions"),
+    "",
+)
+average = replace(average, sha256=average.fingerprint())
+verify_projects(spec, ratio, error, remaining, mean, average)
 checked_contract(spec)
 # 3. Emit the typed declarations after all project proofs pass.
 (root / "src/bami/proofs.py").write_text(
@@ -104,6 +113,18 @@ checked_contract(spec)
             definition="{error.definition}",
             inputs={error.inputs!r},
             sha256="{error.sha256}",
+        )
+
+
+    class Recovery:
+        """Equal weighting of the exact values supplied for each split."""
+
+        average: Final[RationalSpec] = RationalSpec(
+            root=Path(__file__).resolve().parents[2] / "lean",
+            module="{recovery_module}",
+            definition="{average.definition}",
+            inputs={average.inputs!r},
+            sha256="{average.sha256}",
         )
 
 

@@ -43,6 +43,18 @@ class Normalize:
     )
 
 
+class Recovery:
+    """Equal weighting of the exact values supplied for each split."""
+
+    average: Final[RationalSpec] = RationalSpec(
+        root=Path(__file__).resolve().parents[2] / "lean",
+        module="Bami.Metrics.Recovery",
+        definition="Bami.Metrics.Recovery.average",
+        inputs=('score_sum', 'partitions'),
+        sha256="d601aa08a0f5517a980a2571dc961f43314c0731d342a931124b0e2c01b4e4b5",
+    )
+
+
 class RestartCoverage:
     """Counts and average coverage for consensus programs."""
 
