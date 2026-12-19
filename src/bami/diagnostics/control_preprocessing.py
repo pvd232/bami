@@ -8,7 +8,6 @@ from typing import Literal
 
 import numpy as np
 import torch
-from scipy.optimize import linear_sum_assignment
 from viper.config import DiagnosticConfig
 from viper.metrics import metric, observation
 from viper.stages import StageContext, build, diagnostic
@@ -19,6 +18,14 @@ from bami.data.control_programs import (
     _regress_control_expression,
     _shift_residuals_for_nmf,
     build_control_program_consensus,
+)
+from bami.diagnostics import portable_reference as reference
+from bami.diagnostics.restart_panel import enumerate_entries
+from bami.diagnostics.restart_similarity import (
+    Interval,
+    group_similarity,
+    mean,
+    restart_summary,
 )
 from bami.proofs import PopulationRate, RestartCoverage
 
@@ -113,6 +120,7 @@ def fit_preprocessing_arm(
         seed=seed,
         initial_rng_sha256=initial_rng_sha256,
     )
+
 
 @observation
 def matched_restart_cosine(
@@ -228,100 +236,97 @@ def stability_improvement(
     """
     return total - excluded
 
-    def read_candidates(context, name):
-    """Read a saved candidate tensor with its original identities."""
-    with (
-        context.input_file(name).open() as stream,
-        np.load(stream, allow_pickle=False) as archive,
-    ):
-        return {key: archive[key] for key in archive.files}
+def arm_cosine_scores(fit):
+    """Construct true cosine comparisons from an independently fitted arm.
 
+    H ∈ R_+^(R × K × p): candidate gene programs.
+    A ∈ {0, ..., K-1}^(R × K): candidate cluster assignments.
 
-def measure_arm(context, fit):
-    """Evaluate matching stability and consensus recurrence for one arm."""
+    For cluster a and restart r, define:
+
+        G_ar = {k ∈ [K] : A_rk = a}
+
+    For represented groups, define:
+
+        S_ab^rs =
+            sum_{i∈G_ar} sum_{j∈G_bs} cos(H_ri, H_sj)
+            / (|G_ar| * |G_bs|)
+
+    For each eligible comparison (a, b, r, s):
+
+        same    = (S_aa^rs + S_bb^rs) / 2
+        swapped = (S_ab^rs + S_ba^rs) / 2
+        Delta   = same - swapped
+    """
 
     H = fit["programs"]
     A = fit["assignments"]
 
+    if H.shape != (12, 30, 2000) or A.shape != (12, 30):
+        raise ValueError("Unexpected candidate dimensions")
+
     R, K, p = H.shape
 
-    if (R, K, p) != (12, 30, 2000):
-        raise ValueError("Unexpected candidate tensor dimensions")
+    if H.dtype.str != "<f4":
+        raise ValueError("Expected little-endian binary32 programs")
 
-    # 1. Measure all 66 distinct restart pairs.
-    pairs = []
-    scores = []
+    if A.dtype.kind not in "iu" or A.min() < 0 or A.max() >= K:
+        raise ValueError("Invalid cluster assignments")
 
-    for r, s in combinations(range(R), 2):
-        result = context.evaluate(
-            matched_restart_cosine,
-            H[r],
-            H[s],
+    # 1. Count distinct restarts contributing to each cluster.
+    counts = (A[:, :, None] == np.arange(K)).any(axis=1).sum(axis=0)
+
+    # Retain clusters represented in at least 70% of restarts.
+    retained = np.flatnonzero(10 * counts >= 7 * R)
+
+    # 2. Reuse BAMI's existing exact true cosine calculator.
+    group = group_similarity(row.tobytes() for row in H.reshape(R * K, p))
+
+    # 3. Measure consistency within each retained cluster.
+    consistencies = []
+
+    for c in retained:
+        groups = [
+            tuple(int(r * K + k) for k in np.flatnonzero(A[r] == c)) for r in range(R)
+        ]
+
+        present = [g for g in groups if g]
+
+        consistency = mean(
+            group(left, right) for left, right in combinations(present, 2)
         )
 
-        score = float(result.value)
-        scores.append(Fraction.from_float(score))
+        consistencies.append((int(c), consistency))
 
-        pairs.append({
-            "restart_r": r + 1,
-            "restart_s": s + 1,
-            "cosine": score,
-            "result": result.ref.digest,
-        })
+    # 4. Enumerate every unordered pair of retained clusters.
+    pairs = tuple(combinations(map(int, retained), 2))
 
-    # 2. Record the exact average of the observed pair scores.
-    matching = context.evaluate(
-        mean_matching_cosine,
-        sum(scores, Fraction(0)),
-        len(scores),
-        require_certified=True,
-    )
-
-    # 3. Count distinct restarts represented in each cluster.
-    counts = (
-        A[:, :, None] == np.arange(K)
-    ).any(axis=1).sum(axis=0)
-
-    # 70% of 12 restarts requires at least 9 represented restarts.
-    retained = context.evaluate(
-        retained_cluster_count,
+    # A comparison is eligible when both clusters appear
+    # in both distinct restarts.
+    entries = enumerate_entries(
+        tuple(map(int, A.flat)),
+        pairs,
         K,
-        int(np.count_nonzero(10 * counts < 7 * R)),
-        require_certified=True,
     )
 
-    complete = context.evaluate(
-        complete_cluster_count,
-        K,
-        int(np.count_nonzero(counts < R)),
-        require_certified=True,
-    )
+    # 5. Compute the original and swapped assignments.
+    comparisons = []
 
-    coverage = context.evaluate(
-        mean_cluster_coverage,
-        int(counts.sum()),
-        K,
-        R,
-        require_certified=True,
-    )
+    for key, groups in entries:
+        a_r, b_r, a_s, b_s = groups
 
-    return matching, {
-        "mean_matching_cosine": matching.value,
-        "retained_clusters": int(retained.value),
-        "complete_clusters": int(complete.value),
-        "mean_cluster_coverage": coverage.value,
-        "iterations": int(fit["iterations"]),
-        "restart_pairs": pairs,
-        "cluster_restart_counts": counts.tolist(),
-        "results": {
-            "matching": matching.ref.digest,
-            "retained": retained.ref.digest,
-            "complete": complete.ref.digest,
-            "coverage": coverage.ref.digest,
-        },
-    }
+        aa = group(a_r, a_s)
+        bb = group(b_r, b_s)
+        ab = group(a_r, b_s)
+        ba = group(b_r, a_s)
 
+        same = mean((aa, bb))
+        swapped = mean((ab, ba))
+        separation = same - swapped
 
+        comparisons.append((key, groups, same, swapped, separation))
+
+    return counts, consistencies, comparisons
 @diagnostic(config=DiagnosticConfig)
 def compare_preprocessing(
     context: StageContext[DiagnosticConfig],
@@ -363,6 +368,4 @@ def compare_preprocessing(
         "improvement_result": improvement.ref.digest,
     }
 
-    context.outputs["stability"].write_text(
-        json.dumps(report, indent=2)
-    )
+    context.outputs["stability"].write_text(json.dumps(report, indent=2))
