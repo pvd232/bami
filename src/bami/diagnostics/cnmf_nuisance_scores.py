@@ -99,6 +99,8 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "preserve_clip",
         "intercept_clip",
         "poisson_clip",
+        "signed_channels",
+        "learned_background",
     ):
         raise ValueError("Unexpected nuisance treatment")
     treatment = cast(Treatment, treatment_name)
@@ -185,7 +187,19 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         development = development.clamp_min(0)
     else:
         final_projection = {"count": 0, "fraction": 0.0, "mass_ratio": 0.0}
-    diagnostics = {
+    background: np.ndarray | None = None
+    if treatment == "learned_background":
+        backgrounds = candidates["backgrounds"]
+        if (
+            backgrounds.shape != (12, len(genes))
+            or not np.isfinite(backgrounds).all()
+            or np.any(backgrounds < 0)
+        ):
+            raise ValueError("Invalid training restart background inventory")
+        background = np.ascontiguousarray(
+            np.median(backgrounds, axis=0), dtype=np.float32
+        )
+    diagnostics: dict[str, object] = {
         "train_negative": train_negative,
         "train_zero_fraction": float((train == 0).sum().item()) / train.numel(),
         "development_zero_fraction": float((development == 0).sum().item())
@@ -208,6 +222,37 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "development_untreated_association": association(dev_raw, q_dev),
         "development_adjusted_association": association(development, q_dev),
     }
+    if treatment == "signed_channels":
+        width = len(genes)
+        diagnostics["expression_units"] = (
+            "paired positive/negative 101 residual channels"
+        )
+        diagnostics["train_positive_association"] = association(
+            train[:, :width], q_train
+        )
+        diagnostics["train_negative_association"] = association(
+            train[:, width:], q_train
+        )
+        diagnostics["train_signed_association"] = association(train_adjusted, q_train)
+        diagnostics["development_positive_association"] = association(
+            development[:, :width], q_dev
+        )
+        diagnostics["development_negative_association"] = association(
+            development[:, width:], q_dev
+        )
+        diagnostics["development_signed_association"] = association(dev_adjusted, q_dev)
+    if background is not None:
+        diagnostics["background_aggregation"] = (
+            "coordinate-wise median of 12 training restarts"
+        )
+        diagnostics["background_mass_ratio"] = float(
+            len(train)
+            * background.sum(dtype=np.float64)
+            / train_raw.sum(dtype=torch.float64).item()
+        )
+        diagnostics["association_quantity"] = (
+            "original input expression; background is constant over cells"
+        )
     del train_raw, train_adjusted, dev_raw, dev_adjusted, x, d
     target = np.ascontiguousarray(target_dev.cpu().numpy())
     report: dict[str, object] = {}
@@ -216,6 +261,8 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "cell_ids": dev_cells,
         "gene_ids": genes,
     }
+    if background is not None:
+        predictions["background"] = background
     for policy in POLICIES:
         centers = bank[f"{policy}_centers"]
         covered = np.flatnonzero(10 * bank[f"{policy}_counts"] >= 84)
@@ -225,7 +272,7 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
                 populations[name] = None
                 continue
             prediction = ridge_prediction(
-                train, development, target_train, centers[ids]
+                train, development, target_train, centers[ids], background=background
             )
             predictions[f"{policy}_{name}"] = prediction
             populations[name] = exact_rmse(context, target, prediction)

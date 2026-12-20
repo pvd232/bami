@@ -19,6 +19,7 @@ from viper.config import DiagnosticConfig
 from viper.metrics import metric
 from viper.stages import StageContext, diagnostic
 
+from bami.data.cnmf_background import refit_background_usage, signed_feature_axis
 from bami.data.cnmf_nuisance import DEVELOPMENT_SHA256, TRAIN_SHA256
 from bami.data.cnmf_representation import RepresentationConfig, transform_expression
 from bami.data.control_programs import (
@@ -138,10 +139,20 @@ def decode_bank(
     ):
         candidates = {key: a[key] for key in a.files}
         bank = {key: fit[key] for key in fit.files}
+    signed = "feature_ids" in candidates
+    if signed and (
+        "feature_ids" not in bank
+        or not np.array_equal(
+            candidates["feature_ids"], signed_feature_axis(candidates["gene_ids"])
+        )
+        or not np.array_equal(candidates["feature_ids"], bank["feature_ids"])
+    ):
+        raise ValueError("Consensus signed feature binding failed")
+    width = 4000 if signed else 2000
     if (
         str(bank["candidate_sha256"].item()) != digest
         or not np.array_equal(bank["gene_ids"], candidates["gene_ids"])
-        or candidates["programs"].shape != (12, 30, 2000)
+        or candidates["programs"].shape != (12, 30, width)
     ):
         raise ValueError("Consensus binding failed")
     return candidates, bank, digest, fit_digest
@@ -152,6 +163,8 @@ def ridge_prediction(
     development: torch.Tensor,
     target_train: torch.Tensor,
     centers: NDArray[np.float32],
+    *,
+    background: NDArray[np.float32] | None = None,
 ) -> NDArray[np.float32]:
     """Fit fixed-basis usage separately and apply a training-only ridge decoder."""
     if centers.shape[0] == 0:
@@ -167,8 +180,16 @@ def ridge_prediction(
         program_regularization=0.0,
         cell_weight_regularization=0.0,
     )
-    train_usage, _ = _refit_cell_program_weights(train, H, cfg)
-    dev_usage, _ = _refit_cell_program_weights(development, H, cfg)
+    if background is None:
+        train_usage, _ = _refit_cell_program_weights(train, H, cfg)
+        dev_usage, _ = _refit_cell_program_weights(development, H, cfg)
+    else:
+        basis = torch.as_tensor(H, dtype=train.dtype, device=train.device)
+        fixed_background = torch.as_tensor(
+            background, dtype=train.dtype, device=train.device
+        )
+        train_usage = refit_background_usage(train, basis, fixed_background, cfg)
+        dev_usage = refit_background_usage(development, basis, fixed_background, cfg)
     U = train_usage.to(torch.float64)
     T = target_train.to(torch.float64)
     u_mean, t_mean = U.mean(dim=0), T.mean(dim=0)

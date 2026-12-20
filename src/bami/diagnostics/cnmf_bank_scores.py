@@ -18,6 +18,7 @@ from sklearn.cluster import kmeans_plusplus
 from viper.config import BuildConfig, DiagnosticConfig
 from viper.stages import StageContext, build, diagnostic
 
+from bami.data.cnmf_background import signed_feature_axis
 from bami.diagnostics.candidate_density import (
     CandidateDensity,
     density_scores,
@@ -38,6 +39,7 @@ from bami.diagnostics.control_preprocessing import (
     retained_cluster_count,
 )
 from bami.diagnostics.exact_kmeans import certify_kmeans, exact_kmeans
+from bami.diagnostics.portable_reference import units
 from bami.diagnostics.restart_similarity import Interval
 
 type Policy = Literal["unfiltered", "primary"]
@@ -140,7 +142,7 @@ def cluster(
 
 @build(config=BankConfig)
 def fit_shared_consensus(context: StageContext[BankConfig]) -> None:
-    """Cluster any authenticated 12×30×2000 bank without a joint NMF refit."""
+    """Cluster an authenticated original or explicitly ordered signed-channel bank."""
     raw = context.input_file("candidates").read_bytes()
     if sha256(raw).hexdigest() != context.config.candidate_sha256:
         raise ValueError("Candidate bank digest mismatch")
@@ -149,8 +151,16 @@ def fit_shared_consensus(context: StageContext[BankConfig]) -> None:
         genes = archive["gene_ids"]
         seed = int(archive["seed"].item())
         arm = str(archive["arm"].item())
+        signed = (
+            str(archive["treatment"].item()) == "signed_channels"
+            if "treatment" in archive
+            else False
+        )
+        features = archive["feature_ids"] if signed else genes
+    expected_features = signed_feature_axis(genes) if signed else genes
     if (
-        programs.shape != (12, 30, 2000)
+        programs.shape != (12, 30, len(expected_features))
+        or not np.array_equal(features, expected_features)
         or programs.dtype.str != "<f4"
         or not np.isfinite(programs).all()
         or np.any(programs < 0)
@@ -187,6 +197,8 @@ def fit_shared_consensus(context: StageContext[BankConfig]) -> None:
             (VERIFIERS / "exactKMeans").read_bytes()
         ).hexdigest(),
     }
+    if signed:
+        payload["feature_ids"] = features
     for policy in POLICIES:
         fit = cluster(programs, density, policy, seed)
         payload.update(
@@ -213,11 +225,13 @@ def replay(
     programs: NDArray[np.float32],
     density: list[Interval],
     labels: list[NDArray[np.int32]],
+    *,
+    signed: bool = False,
 ) -> tuple[list[ReplayScores], dict[str, str]]:
     """Compute exact cross-restart cosine inventories in the existing Lean executable."""
     packet = json.dumps(
         [
-            programs.view("<u4").reshape(360, 2000).tolist(),
+            programs.view("<u4").reshape(360, programs.shape[2]).tolist(),
             [
                 [
                     [
@@ -240,9 +254,8 @@ def replay(
         separators=(",", ":"),
     ).encode()
     checker = VERIFIERS / "cnmfRepresentationScores"
-    result = subprocess.run(
-        [str(checker)], input=packet, stdout=subprocess.PIPE, check=True
-    )
+    command = [str(checker), "signed"] if signed else [str(checker)]
+    result = subprocess.run(command, input=packet, stdout=subprocess.PIPE, check=True)
     return json.loads(result.stdout), {
         "checker_sha256": sha256(checker.read_bytes()).hexdigest(),
         "input_sha256": sha256(packet).hexdigest(),
@@ -337,6 +350,29 @@ def score_coverage(
     return report
 
 
+def signed_rank_surrogate(centers: NDArray[np.float32]) -> NDArray[np.float32]:
+    r"""Preserve the exact rankings of signed H+ - H- coordinates without rounding.
+
+    Each binary32 word is decoded in units of 2^-149. Exact integer subtraction
+    determines the ranks; replace each distinct value with its ordinal. The
+    resulting small binary32 integers preserve all orderings and ties, hence
+    the Spearman endpoint on the original ordered gene axis.
+    """
+    if centers.ndim != 2 or centers.shape[1] % 2 or centers.dtype.str != "<f4":
+        raise ValueError("Expected paired positive and negative binary32 channels")
+    rows = np.ascontiguousarray(centers).view("<u4")
+    width = rows.shape[1] // 2
+    ranked = np.empty((len(rows), width), dtype=np.float32)
+    for i, row in enumerate(rows):
+        projected = [
+            units(int(a)) - units(int(b))
+            for a, b in zip(row[:width], row[width:], strict=True)
+        ]
+        order = {value: rank for rank, value in enumerate(sorted(set(projected)))}
+        ranked[i] = [order[value] for value in projected]
+    return ranked
+
+
 def external_score(
     context: StageContext[DiagnosticConfig],
     centers: NDArray[np.float32],
@@ -414,6 +450,13 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
         genes = gene_axis(a["gene_ids"])
         if not np.array_equal(a["gene_ids"], fit["gene_ids"]):
             raise ValueError("Consensus gene axis differs")
+        signed = "feature_ids" in a.files
+        if signed and (
+            "feature_ids" not in fit.files
+            or not np.array_equal(a["feature_ids"], signed_feature_axis(a["gene_ids"]))
+            or not np.array_equal(a["feature_ids"], fit["feature_ids"])
+        ):
+            raise ValueError("Consensus channel axis differs")
         density = [
             Interval(Fraction(lo), Fraction(hi)) for lo, hi in fit["density_bounds"]
         ]
@@ -426,13 +469,23 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
     # original binary32 coordinates. Python separately checks the full inventory.
     print("Starting exact Lean restart-score replay.", flush=True)
     results, receipt = replay(programs, density, labels)
+    projected: list[ReplayScores] | None = None
+    projected_receipt: dict[str, str] | None = None
+    if signed:
+        projected, projected_receipt = replay(programs, density, labels, signed=True)
     report: dict[str, object] = {}
-    for policy, scores, assignments, center in zip(
-        POLICIES, results, labels, centers, strict=True
+    for i, (policy, scores, assignments, center) in enumerate(
+        zip(POLICIES, results, labels, centers, strict=True)
     ):
         internal = score_coverage(context, scores, assignments)
-        external = external_score(context, center, genes, scores["retained"])
-        report[policy] = {"internal": internal, "external": external}
+        external_center = signed_rank_surrogate(center) if signed else center
+        external = external_score(context, external_center, genes, scores["retained"])
+        endpoints = {"internal": internal, "external": external}
+        if projected is not None:
+            endpoints["signed_internal"] = score_coverage(
+                context, projected[i], assignments
+            )
+        report[policy] = endpoints
         print(f"{arm}/{policy}: certified internal and Dixit endpoints.", flush=True)
 
     context.outputs["scores"].write_text(
@@ -444,6 +497,8 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
                 "consensus_sha256": sha256(fit_raw).hexdigest(),
                 "replay": receipt,
                 "inventory": results,
+                "signed_inventory": projected,
+                "signed_replay": projected_receipt,
                 "report": report,
             },
             separators=(",", ":"),

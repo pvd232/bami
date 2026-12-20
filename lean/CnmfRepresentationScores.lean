@@ -15,9 +15,19 @@ private def dot (a b : Array Int) : Int := Id.run do
 private def intervalJson (v : Interval) : Json :=
   toJson [toString v.lower, toString v.upper]
 
-private def grid (rows : Array (Array Nat)) : Option (Array Interval) := do
-  guard (rows.size = 360 ∧ rows.all (fun row => row.size = 2000))
+/-- Project two exact integer channels to the signed original coordinates. -/
+private def signedProject (width : Nat) (row : Array Int) : Array Int :=
+  (List.range width).toArray.map fun i => row[i]! - row[i + width]!
+
+example : signedProject 2 #[5, 0, 1, 4] = #[4, -4] := by native_decide
+
+private def grid (rows : Array (Array Nat)) (signed : Bool) : Option (Array Interval) := do
+  let width := rows[0]!.size
+  guard (rows.size = 360 ∧ (width = 2000 ∨ width = 4000) ∧
+    rows.all (fun row => row.size = width))
+  if signed then guard (width = 4000)
   let data ← rows.mapM (fun row => row.mapM Selection.units)
+  let data := if signed then data.map (signedProject 2000) else data
   let norms := data.map (fun row => (dot row row).natAbs)
   guard (norms.all (· > 0))
   let mut g := Array.replicate (360*360) (⟨0,0⟩ : Interval)
@@ -96,7 +106,9 @@ private def analyze (g : Array Interval) (labels : Array Nat) : Option Json := d
   return Json.mkObj [("counts", toJson counts), ("retained", toJson retained),
     ("consistency", toJson consistency), ("entries", toJson entries)]
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
+  if args != [] && args != ["signed"] then return 2
+  let signed := args == ["signed"]
   let .ok input := Json.parse (← (← IO.getStdin).readToEnd) | return 2
   let .ok (rows, bounds, thresholds, labels) := (fromJson? input :
       Except String (Array (Array Nat) × Array (Array Nat) × Array (Array Nat) × Array (Array Nat))) | return 2
@@ -106,7 +118,7 @@ def main : IO UInt32 := do
       IO.eprintln "Invalid density mask"
       return 1
   IO.eprintln "Density masks replayed; building exact cross-restart cosine grid"
-  let some g := grid rows | return 1
+  let some g := grid rows signed | return 1
   let mut reports := #[]
   for i in [:thresholds.size] do
     let some report := analyze g labels[i]! | return 1
