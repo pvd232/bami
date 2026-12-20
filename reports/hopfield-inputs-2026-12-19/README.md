@@ -266,3 +266,20 @@ membership, uniqueness, and exhaustive coverage; eight targeted tests
 exercise the Python resolver and source integrity. RICO's HOLD outcomes
 have informed model development, making this a comparative benchmark
 rather than an untouched independent test.
+
+The production run succeeded with the following resolved path:
+
+```python
+from viper import artifact
+
+partition_run = (
+    "experiments/build_gene_partitions_01ma90dmp84pyz9abk74yj4yrm/"
+    "runs/baseline/01MA90DMP84PYZ9ABK74YJ4YRM/resolved.yaml"
+)
+partitions = artifact(partition_run, "gene_partitions")
+original = artifact(partition_run, "rico_partition_source")
+```
+
+VIPER readback returned 2,057 distinct genes in both artifacts and the exact
+pinned source digest. The resolved 36,357-byte HGNC partition artifact has
+SHA-256 `efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d`.
