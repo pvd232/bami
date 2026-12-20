@@ -1,0 +1,91 @@
+{
+  "representation": "101",
+  "treatment": "intercept_clip",
+  "source_commit": "33f93f3",
+  "fit": {
+    "run_id": "01MA8N942PQ5EFCFHRG8C4TFGT",
+    "manifest": "experiments/cnmf03_intercept_clip_101/runs/paired_factorial/01MA8N942PQ5EFCFHRG8C4TFGT/resolved.yaml",
+    "stage": "fit_intercept_clip",
+    "artifact": "candidates",
+    "sha256": "533d2d1d63394ee47669500f267b4c15016214b8b76df4643a810ea9ed525060"
+  },
+  "score": {
+    "run_id": "01MA8N9TPD37FKHT3B1BY8X9T5",
+    "manifest": "experiments/cnmf03_score_101_intercept_clip/runs/paired_comparison/01MA8N9TPD37FKHT3B1BY8X9T5/resolved.yaml",
+    "scores_sha256": "29198e44a7cc7cf855eb4ce25ce50d7d307853b8e048249b3abd34ebb53009de",
+    "fidelity_sha256": "4cd4e6d25981676f718076a09d74c33140dc8ac17777c66f3fef0e794b707dc9",
+    "consensus_sha256": "dc563c4fc2fb563ee1dae4d88e9f1eb6e9455ef4abf5c7d9eb774d48e14e9969",
+    "metrics": {
+      "programs": 21,
+      "consistency": 0.8923552830283792,
+      "separation": 0.7040726601601568,
+      "coverage": 0.9920634920634921,
+      "coarse": 0.2611664738808683,
+      "fine": 0.2291534318275367,
+      "rmse": 0.34362030764323254,
+      "association": 0.05210531730768285
+    },
+    "diagnostics": {
+      "train_negative": {
+        "count": 11264739,
+        "fraction": 0.6733257023311416,
+        "mass_ratio": 0.48346431841287113
+      },
+      "development_negative": {
+        "count": 1398424,
+        "fraction": 0.6729663137632339,
+        "mass_ratio": 0.48342084730151386
+      },
+      "development_final_projection": {
+        "count": 0,
+        "fraction": 0.0,
+        "mass_ratio": 0.0
+      },
+      "train_untreated_association": {
+        "eligible": [
+          2000,
+          2000
+        ],
+        "mean_abs_by_covariate": [
+          0.0441697882395312,
+          0.061099806721165405
+        ],
+        "mean_abs": 0.05263479748034831
+      },
+      "train_adjusted_association": {
+        "eligible": [
+          2000,
+          2000
+        ],
+        "mean_abs_by_covariate": [
+          0.038263094713108216,
+          0.05889099713581031
+        ],
+        "mean_abs": 0.048577045924459265
+      },
+      "development_untreated_association": {
+        "eligible": [
+          2000,
+          2000
+        ],
+        "mean_abs_by_covariate": [
+          0.04939495067688729,
+          0.06090626204007348
+        ],
+        "mean_abs": 0.05515060635848039
+      },
+      "development_adjusted_association": {
+        "eligible": [
+          2000,
+          2000
+        ],
+        "mean_abs_by_covariate": [
+          0.04462233105784172,
+          0.05958830355752399
+        ],
+        "mean_abs": 0.05210531730768285
+      }
+    }
+  },
+  "scope": "primary-density covered programs; independent split-half recovery outstanding"
+}
