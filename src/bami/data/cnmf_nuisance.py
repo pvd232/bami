@@ -9,7 +9,13 @@ from pydantic import TypeAdapter
 from typing_extensions import TypedDict
 from viper.stages import StageContext, build
 
-from bami.data.cnmf_background import fit_poisson_rates, poisson_pearson_residuals
+from bami.data.cnmf_background import (
+    fit_learned_background,
+    fit_poisson_rates,
+    poisson_pearson_residuals,
+    signed_feature_axis,
+    split_signed_residuals,
+)
 from bami.data.cnmf_representation import (
     ExpressionConfig,
     RepresentationConfig,
@@ -31,13 +37,20 @@ type Treatment = Literal[
     "preserve_clip",
     "intercept_clip",
     "poisson_clip",
+    "signed_channels",
+    "learned_background",
 ]
 
 
-class PoissonCandidateFields(TypedDict, total=False, closed=True):
-    """Optional count-model provenance in a candidate archive."""
+class BackgroundCandidateFields(TypedDict, total=False, closed=True):
+    """Optional representation-specific provenance in a candidate archive."""
 
     poisson_rates: np.ndarray
+    feature_ids: np.ndarray
+    backgrounds: np.ndarray
+    restart_rmse_history: np.ndarray
+    history_iterations: np.ndarray
+    factor_input_entries: int
 
 
 def authenticate(stream: BinaryIO, digest: str) -> None:
@@ -333,6 +346,11 @@ def treatment_input(
     """Apply the shared coefficient fit and frozen offset or zero projection."""
     if treatment == "poisson_clip":
         raise ValueError("Poisson residuals require original counts and exposure")
+    if treatment == "learned_background":
+        return Z, Z
+    if treatment == "signed_channels":
+        adjusted = Z - coefficients[0]
+        return adjusted, split_signed_residuals(adjusted)
     if treatment == "intercept_clip":
         # Isolate the fitted baseline from the two centered nuisance slopes.
         adjusted = Z - coefficients[0]
@@ -386,7 +404,7 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
         offsets = torch.from_numpy(archive["offsets"]).to(Z.device)
         expected_rng = str(archive["initial_rng_sha256"].item())
 
-    extra: PoissonCandidateFields = {}
+    extra: BackgroundCandidateFields = {}
     if poisson is not None:
         rates, adjusted = poisson
         X = adjusted.clamp_min(0)
@@ -394,13 +412,17 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
         del poisson
     else:
         adjusted, X = treatment_input(Z, Q, B, offsets, cfg.treatment)
+    if cfg.treatment == "signed_channels":
+        extra["feature_ids"] = signed_feature_axis(genes)
+        extra["factor_input_entries"] = X.numel()
+    expression_entries = adjusted.numel()
     negative_count = int((adjusted < 0).sum().item())
     negative_mass = float((-adjusted).clamp_min(0).sum(dtype=torch.float64).item())
     total_mass = float(Z.sum(dtype=torch.float64).item())
     if total_mass <= 0 or (X < 0).any().item():
         raise ValueError("Invalid nonnegative training coordinates")
     print(
-        f"{cfg.arm}/{cfg.treatment}: {negative_count:,}/{X.numel():,} negative "
+        f"{cfg.arm}/{cfg.treatment}: {negative_count:,}/{expression_entries:,} negative "
         f"before projection; negative mass fraction {negative_mass / total_mass:.8g}.",
         flush=True,
     )
@@ -413,7 +435,21 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
     if rng_digest != expected_rng:
         raise ValueError("Paired CUDA RNG identity changed")
     print(f"{cfg.arm}/{cfg.treatment}: fitting 12 paired restarts.", flush=True)
-    H, W, rmse, iterations = _fit_nmf_restarts(X, cfg)
+    if cfg.treatment == "learned_background":
+        fitted = fit_learned_background(X, cfg)
+        H, W, rmse, iterations = (
+            fitted.programs,
+            fitted.usage,
+            fitted.rmse,
+            fitted.iterations,
+        )
+        extra["backgrounds"] = fitted.backgrounds.cpu().numpy()
+        extra["restart_rmse_history"] = fitted.history.cpu().numpy()
+        extra["history_iterations"] = np.asarray(
+            fitted.history_iterations, dtype=np.int32
+        )
+    else:
+        H, W, rmse, iterations = _fit_nmf_restarts(X, cfg)
     torch.cuda.synchronize()
     bounds = {
         "h_lower": int((H <= cfg.epsilon).sum().item()),
@@ -447,7 +483,7 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
             negative_count=negative_count,
             negative_mass=negative_mass,
             untreated_total_mass=total_mass,
-            expression_entries=X.numel(),
+            expression_entries=expression_entries,
             **bounds,
             **extra,
         )

@@ -23,7 +23,7 @@ from scripts.cnmf_nuisance_scores import (
 
 
 def fit_background(treatment: Treatment, untreated_sha256: str) -> tuple[str, str]:
-    """Reuse the paired training identity and the unchanged NMF solver."""
+    """Reuse the paired training identity and declared background objective."""
     fit = stage(
         fit_nuisance_arm,
         stage_id=f"fit_{treatment}",
@@ -82,7 +82,12 @@ def fit_background(treatment: Treatment, untreated_sha256: str) -> tuple[str, st
 def main() -> None:
     """Fit once, recover the verified candidates, and run the shared diagnostic."""
     parser = ArgumentParser()
-    parser.add_argument("--arm", choices=("poisson_clip",), required=True)
+    parser.add_argument(
+        "--arm",
+        choices=("poisson_clip", "signed_channels", "learned_background"),
+        required=True,
+    )
+    parser.add_argument("--kind", choices=("fit", "score", "both"), default="both")
     parser.add_argument("--receipts", type=Path, required=True)
     args = parser.parse_args()
     treatment: Treatment = args.arm
@@ -94,6 +99,8 @@ def main() -> None:
         record = json.loads(fit_receipt.read_text())
         run_id, manifest = record["run_id"], record["manifest"]
     else:
+        if args.kind == "score":
+            raise ValueError("No verified fit receipt exists")
         run_id, manifest = fit_background(treatment, receipt["untreated_sha256"])
         fit_receipt.write_text(
             json.dumps({"run_id": run_id, "manifest": manifest}) + "\n"
@@ -105,6 +112,8 @@ def main() -> None:
         raise ValueError("Existing candidate payload does not match verified fit")
     path.write_bytes(raw)
     print(f"CNMF03B_CANDIDATE {digest}", flush=True)
+    if args.kind == "fit":
+        return
     score_receipt = args.receipts / f"{treatment}_score.txt"
     if not score_receipt.exists():
         result = score_arm(treatment, run_id, digest)
