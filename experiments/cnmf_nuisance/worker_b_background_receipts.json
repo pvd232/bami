@@ -1,0 +1,96 @@
+{
+  "schema": "cnmf03b-comparison-receipts-v1",
+  "representation": "101",
+  "provenance_note": "Transcribed from observed verified VIPER terminal receipts and artifact readouts; signed score/fidelity digests were not captured in that readout. Online journal publication receipt has not been verified.",
+  "arms": {
+    "poisson_clip": {
+      "fit": {
+        "run_id": "01MA8PFAZXYN4Y50ZEPSQD6S36",
+        "stage": "fit_poisson_clip",
+        "artifact": "candidates",
+        "sha256": "1c7cfd266a6bc3b5c65ef6d262cf5d8962898a5e4ae611b3c2c1e344dfe0ed08"
+      },
+      "score": {
+        "run_id": "01MA8PG21AA8V6224TS3CCZWZE",
+        "stage": "score_shared_bank",
+        "artifact": "scores",
+        "sha256": "c7d1f1d3a904426250a9595bf5b90690103c6eec8d1938feeeed055fdd50f881"
+      },
+      "fidelity": {
+        "stage": "score_adjusted_fidelity",
+        "artifact": "fidelity",
+        "sha256": "2cbecfb4252312ca90fca509344242a6154adfb711786f706857adaa01e5205e"
+      },
+      "primary": {
+        "programs": 27,
+        "consistency": 0.9395747551100015,
+        "separation": 0.8262732381197451,
+        "coverage": 0.9629629629629629,
+        "dixit11": 0.245455915928856,
+        "dixit17": 0.22042119947301447,
+        "rmse": 0.3436531626774914,
+        "association": 0.052173169133533266
+      }
+    },
+    "learned_background": {
+      "fit": {
+        "run_id": "01MA8Q128A28T50PSKCF18BB5D",
+        "stage": "fit_learned_background",
+        "artifact": "candidates",
+        "sha256": "ae79b44c091c56a25f4f88afd21ef47ca34e5a5b474b65533e7923fa17857bb6"
+      },
+      "score": {
+        "run_id": "01MA8R19893RABJHX6Z33GYSG6",
+        "stage": "score_shared_bank",
+        "artifact": "scores",
+        "sha256": "6b40c6ddcbc29828fc81d4d33020285584dcf110364b113851b8d040673171bf"
+      },
+      "fidelity": {
+        "stage": "score_adjusted_fidelity",
+        "artifact": "fidelity",
+        "sha256": "cd8a7a687d69edd09ad5bbf3ff75d8de80e621f7d0d251438a362689891b6dc3"
+      },
+      "primary": {
+        "programs": 24,
+        "consistency": 0.8154913773697724,
+        "separation": 0.530528677767636,
+        "coverage": 0.9201388888888888,
+        "dixit11": 0.23228926064822447,
+        "dixit17": 0.23187521633671435,
+        "rmse": 0.3405773629143547,
+        "association": 0.05515060635848039
+      }
+    },
+    "signed_channels": {
+      "fit": {
+        "run_id": "01MA8PZXVXR45WQT2HM5MKND1N",
+        "stage": "fit_signed_channels",
+        "artifact": "candidates",
+        "sha256": "4d999d7bd2718df55bf3fbb0975e640920f664280033fde68aac93a98c31302b"
+      },
+      "score": {
+        "run_id": "01MA8R8ZNTPM5BJ1PR90HY83JC",
+        "stage": "score_shared_bank",
+        "artifact": "scores",
+        "sha256": null
+      },
+      "fidelity": {
+        "stage": "score_adjusted_fidelity",
+        "artifact": "fidelity",
+        "sha256": null
+      },
+      "primary": {
+        "programs": 24,
+        "native_consistency": 0.8692602428657682,
+        "native_separation": 0.6121539706392668,
+        "signed_consistency": 0.7890122022332537,
+        "signed_separation": 0.8185375259476778,
+        "coverage": 0.9201388888888888,
+        "dixit11": 0.2710358665129842,
+        "dixit17": 0.247024371286345,
+        "rmse": 0.34200766342402206,
+        "signed_association": 0.055150606357324196
+      }
+    }
+  }
+}
