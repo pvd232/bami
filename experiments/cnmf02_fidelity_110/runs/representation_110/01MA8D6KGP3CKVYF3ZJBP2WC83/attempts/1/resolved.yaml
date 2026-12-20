@@ -1,0 +1,70 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-20T00:21:39.998872Z'
+completed_at: '2026-12-20T00:22:25.272560Z'
+resolved_stages:
+- stage_id: score_fidelity
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami
+    store: .viper/store
+    commit: 6625975e43a4562c47d93be97e2cafce28d78e2a1e307861bd754752470532de
+  resolved_spec:
+    sha256: 3ed95a694b26b3e07c4011b67fe2dc1ecba11f9685602ca74eabd67b71bde3f9
+    bytes: 12593
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/stages/score_fidelity/resolved.yaml
+invocations:
+- sha256: b23dcdadc2352ebd54a2bbdb6bf65763556f271163deaf92f9800ca6dc79aa6b
+  bytes: 2026
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 9d07b94d2578950496fc49f1752bf43d03bae9875b20a848df7c8d66d05b48de
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/attempts/1/invocations/score_fidelity.yaml
+  kind: stage_invocation
+journal:
+  sha256: 2afcb181c26191f82583c4d364d55de5c128c8af85f4b53ee8d1fbde3676ae62
+  bytes: 1540
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 1a074f3a1e7862ff3ef5a7071fa78367db010903af2902249ab8b7f0664b8495
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 230652b94974f5ce3fca6cd5b775dcf6086bb3d482927035df9c9df345417468
+  bytes: 4740
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 1a074f3a1e7862ff3ef5a7071fa78367db010903af2902249ab8b7f0664b8495
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/attempts/1/measurements/score_fidelity.common_target_mse.jsonl
+metric_verification_files: []
+log_files:
+- sha256: 05c46037b90ff6d97a66776c669d61299192db86e905d24e3b3b94b36b6a14b2
+  bytes: 414
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 1a074f3a1e7862ff3ef5a7071fa78367db010903af2902249ab8b7f0664b8495
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/attempts/1/logs/score_fidelity.stderr.log
+- sha256: f783e0a24fa21922051d72856958c77ffaef3260404066330913fdf02993550d
+  bytes: 226
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami
+      store: .viper/store
+      commit: 1a074f3a1e7862ff3ef5a7071fa78367db010903af2902249ab8b7f0664b8495
+    path: experiments/cnmf02_fidelity_110/runs/representation_110/01MA8D6KGP3CKVYF3ZJBP2WC83/attempts/1/logs/score_fidelity.stdout.log
+failure: null

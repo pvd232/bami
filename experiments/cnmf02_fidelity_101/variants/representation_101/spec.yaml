@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: cnmf02_fidelity_101
+variant_id: representation_101
+levels: {}
+config_digests:
+  score_fidelity: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a
