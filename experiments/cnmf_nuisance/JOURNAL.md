@@ -121,4 +121,60 @@ Use existing VIPER declarations and reusable certified metrics rather than ad ho
 
 ## Results and interpretation
 
-Pending. Append verified per-arm results, elapsed fit and scoring times, exact artifact and metric references, comparison denominators and limitations. The separate historical pilot justifies the hypothesis; it cannot fill the new treatment cells.
+**Evidence recovery, 20 December 2026.** The [representation experiment](../cnmf_representation/JOURNAL.md) supplies frozen arm 101. The [evidence index](evidence.jsonl) contains 24 completed adjusted score runs and their paired common-target fidelity results, with candidate/consensus digests, terminal and output artifact hashes, exact endpoint enclosures, original metric occurrences and measurement-file hashes. The audit authenticated the bytes of the stored artifacts and matched displayed metric references to certified records. No NMF refit was performed. These are development-population observations.
+
+### Additional background and detection treatments
+
+Let $Z_{ij}=10^4 C_{ij}/(L_i\sigma_j)$ be representation 101. For a frozen gene intercept $\widehat\alpha_j$, the threshold trajectory uses
+$
+X_{ij}^{(\tau)}=\max(0,Z_{ij}-\tau\widehat\alpha_j).
+$
+The intercept-only clip is $\tau=1$. For the paired-channel representation, let $r_{ij}=Z_{ij}-\widehat\alpha_j$, $r_+ = \max(0,r)$, and $r_-=\max(0,-r)$. The ordinary signed channels retain the two nonnegative magnitudes; the linear double arm instead encodes $(r_+,2r_-)$. Selective negative channels multiply $r_-$ by $\mathbf 1[C_{ij}>0]$ or $\mathbf 1[C_{ij}=0]$. Recover the signed gene projection using the original channel encoding; weighted and inverse-scaled projections remain distinct score populations.
+
+The count-based background uses training-derived rate $\widehat\lambda_j$ and expected count $\mu_{ij}=L_i\widehat\lambda_j$. The Poisson residual divides $C_{ij}-\mu_{ij}$ by $\sqrt{\mu_{ij}}$; the NB10 variant divides it by $\sqrt{\mu_{ij}+\mu_{ij}^2/10}$. The binary indicator $A_{ij}=\mathbf 1[C_{ij}>0]$ can instead be centered by its training detection frequency or standardized around the modeled probability $p_{ij}$. Poisson gives $p_{ij}=1-e^{-\mu_{ij}}$; NB10 gives $p_{ij}=1-(1+\mu_{ij}/10)^{-10}$. The standardized residual is $(A_{ij}-p_{ij})/\sqrt{p_{ij}(1-p_{ij})}$, with frozen numerical guards and clipping in the implementation. The detection-MLE variant fits the Bernoulli exposure likelihood with half a detected and half an undetected pseudo-cell, then uses the same two-channel residual encoding. Learned background is a separate additive fitting treatment.
+
+The evidence index pins the precise source revision of each run; follow `src/bami/data/cnmf_background.py` and `src/bami/data/cnmf_detection.py` at those revisions. These extensions were not part of the original four-treatment factorial; they are follow-up development comparisons.
+
+### Primary density, covered population
+
+For nonnegative arms the table selects `report.primary.internal.covered`; for signed-channel arms it selects `report.primary.signed_internal.covered`, as recorded by the original scoring implementation. Dixit values use `external`, mean-z difference, covered, reference-one-to-one mean. RMSE uses the original common-target verified enclosure. A common inverse-SD scoring coordinate for every representation is still a separate diagnostic; the present geometry values are not asserted to share that coordinate.
+
+| Treatment | Programs | Consistency ↑ | Separation ↑ | Dixit-11 ↑ | Dixit-17 ↑ | Development RMSE ↓ | Training mass ratio (descriptive) | Producing run |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Untreated 101 | 23 | 0.8202 | 0.5326 | 0.2456 | 0.2379 | 0.3407 | 100% (baseline) | `01MA83W7JRP9QY9S04CN207AMQ` / fidelity `01MA8D20HMFEAJF82X4X3GCPV9` |
+| Preserve intercept + shift | 22 | 0.7825 | 0.3618 | 0.2127 | 0.2036 | 0.3431 | — | `01MA8MA4E5BDY9XHJ17CJ1B1AP` |
+| Remove intercept + shift | 21 | 0.7835 | 0.3653 | 0.2055 | 0.1888 | 0.3434 | — | `01MA8M3KE0STJV5S6BKEH3AW61` |
+| Nuisance only + clip | 22 | 0.8358 | 0.5556 | 0.2350 | 0.2241 | 0.3423 | — | `01MA8KWW8VN2J3DHX8EAGBTV75` |
+| Full regression + clip | 22 | 0.8952 | 0.7146 | 0.2569 | 0.2278 | 0.3441 | — | `01MA8KNM2M1TWTP4D0GZ9DACEG` |
+| Intercept threshold 0.5 | 25 | 0.8710 | 0.6489 | 0.2527 | 0.2435 | 0.3413 | 71.44% | `01MA8PXNRMXHF3RGM92WSER975` |
+| Intercept only + clip | 21 | 0.8924 | 0.7041 | 0.2612 | 0.2292 | 0.3436 | — | `01MA8N9TPD37FKHT3B1BY8X9T5` |
+| Intercept threshold 1.5 | 26 | 0.9058 | 0.7455 | 0.2538 | 0.2156 | 0.3455 | 33.41% | `01MA8Q5G4J24J0KS4FRY3RP8QZ` |
+| Intercept threshold 2 | 22 | 0.9316 | 0.7932 | 0.2115 | 0.1838 | 0.3474 | 24.07% | `01MA8QCX0CEQABD4JHMZEE1WCZ` |
+| Poisson clip | 27 | 0.9396 | 0.8263 | 0.2455 | 0.2204 | 0.3437 | 54.82% | `01MA8PG21AA8V6224TS3CCZWZE` |
+| Learned background | 24 | 0.8155 | 0.5305 | 0.2323 | 0.2319 | 0.3406 | 100.00% | `01MA8R19893RABJHX6Z33GYSG6` |
+| Signed channels | 24 | 0.7890 | 0.8185 | 0.2710 | 0.2470 | 0.3420 | 96.69% | `01MA8R8ZNTPM5BJ1PR90HY83JC` |
+| Detection indicator | 7 | 0.8045 | 0.3654 | 0.1200 | 0.1071 | 0.3479 | 58.09% | `01MA8X1K79AQ44FM5QS6F5BK3C` |
+| Guarded SD-scaled detection | 7 | 0.8621 | 0.0916 | 0.0826 | 0.0838 | 0.3572 | 249.81% | `01MA8X8HZ58HYTWJGSE09RM4QF` |
+| Centered detection | 11 | 0.6066 | 0.6228 | 0.1772 | 0.1454 | 0.3467 | 46.51% | `01MA8XFP1JQTMM65D88SCX9MVF` |
+| Poisson detection residual | 25 | 0.8514 | 0.8615 | 0.2380 | 0.2215 | 0.3455 | 105.51% | `01MA8XVFNPVHEFFSZZEG6EQZA2` |
+| NB10 detection residual | 23 | 0.7758 | 0.7795 | 0.2397 | 0.2159 | 0.3449 | 105.27% | `01MA8Y7JH2TY7G4521W71ZCGHV` |
+| Linear residual, detected negative | 24 | 0.8703 | 0.7237 | 0.2660 | 0.2341 | 0.3432 | 54.94% | `01MA8YZH75Q0SJF0X4H8WF2K6C` |
+| Linear residual, zero negative | 26 | 0.8065 | 0.8170 | 0.2527 | 0.2522 | 0.3419 | 90.10% | `01MA8YKJ2RX16XCC0172VS8Y6N` |
+| Linear double channels | 24 | 0.6849 | 0.6566 | 0.2943 | 0.2635 | 0.3411 | 145.04% | `01MA8WM4HZVYVMN5604FBFSWHW` |
+| NB10, detected negative | 25 | 0.9060 | 0.8050 | 0.2530 | 0.2167 | 0.3433 | 59.11% | `01MA9077129XK9Q55JGAVADXZ4` |
+| NB10, zero negative | 26 | 0.8771 | 0.8782 | 0.2754 | 0.2413 | 0.3431 | 96.20% | `01MA8ZT1D02C7NCW6HV6AAM4WN` |
+| NB10 full channels | 28 | 0.8620 | 0.8870 | 0.2741 | 0.2572 | 0.3425 | 103.60% | `01MA8ZCWT502ENNBSBM60PB8KY` |
+| Detection MLE | 13 | 0.6595 | 0.6991 | 0.2198 | 0.1957 | 0.3453 | 104.88% | `01MA8Z85GFACR7DA76V66FR3SS` |
+| Detection MLE double | 15 | 0.7221 | 0.6443 | 0.2406 | 0.1974 | 0.3455 | 157.26% | `01MA8ZP7GWW4VMXFPFK5G4YJSJ` |
+
+Mass ratios are the existing training diagnostics `diagnostics.train_transformed_to_101_mass_ratio` or `train_mass.mass_ratio_to_101`; these stored scalar summaries do not have separate certified metric occurrences. Different coordinate units (e.g. Pearson residuals and doubled negative channels) make the ratio a magnitude diagnostic rather than a common measure of retained positive expression. A dash means that this specific field was absent in the recovered report. The original `detection_scaled` fit has a published terminal record, but its score run was not found; the guarded-scaled arm is distinct.
+
+Score stage `score_shared_bank`, artifact `scores`; fidelity stage `score_adjusted_fidelity`, artifact `fidelity`. Every individual run is linked to the exact artifact and measurement file in the evidence index. The common-target MSE measures development reconstruction in a common scale, rather than reconstruction loss in each arm's native input coordinates.
+
+### Interpretation and remaining checks
+
+The intercept threshold trajectory orders separation monotonically upward (0.5326 at zero, 0.6489 at 0.5, 0.7041 at 1, 0.7455 at 1.5, 0.7932 at 2), while the best Dixit-17 score within this trajectory occurs at 0.5 and then declines. Development RMSE worsens as the threshold increases. Thus the geometric criterion by itself would prefer stronger clipping than the biological and fidelity criteria.
+
+The linear double-channel arm reaches the best recovered Dixit-11 and Dixit-17 means (0.2943, 0.2635) among the recovered adjusted score runs. NB10 full channels and NB10 zero-negative channels achieve much higher signed-space separation while preserving competitive Dixit correspondence. The evidence supports keeping biologically promising alternatives rather than selecting by separation alone.
+
+The original published Pulver run covers the eight untreated representation arms only. The signed-channel and NB10 candidates require a common-population Pulver comparison with original gene identifiers, independently specified inverse-scale projection and matched nulls before a biological ranking is treated as final. Earlier exploratory projected results are not inserted as certified results. Missing mass certificates, split recovery outside arm 101, and the missing CNMF-01 terminal score remain open. No confirmation data were examined in this recovery.

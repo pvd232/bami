@@ -1,0 +1,649 @@
+{
+  "input_artifact_sha256": "e15f5518682d0969b27a2461bc61fe6fe33dce8754a56ea3148e2650f1ae85c8",
+  "checker_source_sha256": "0542b910b50f145340315ae975aa3a4f65a62c5db1c3b2eed22ac51049733985",
+  "input_sha256": "28832e0e9271521892e52961e72ff8e561e7d9b079226d7c58213e5adedb8b44",
+  "output_sha256": "d56b14a166a516bdb1ace3e8fd1aecf59b08099f4ded6bfe6d2b96274afae52a",
+  "scope": "Exact Lean arithmetic replay of stored binary64 null arrays and recorded observed binary64 score; no new VIPER MetricResult, no verification of matching optimality or permutation generation.",
+  "rows": [
+    {
+      "bank": "rep_000",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "7013687213305607633/72057594037927936000",
+      "excess_exact": "10743321961732922367/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "5082333986261101037/72057594037927936000",
+      "excess_exact": "12674675188777428963/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "12874530465533932337/144115188075855872000",
+      "excess_exact": "21340431739385895663/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "4699010356900812927/72057594037927936000",
+      "excess_exact": "12408470745559101073/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "671800767107639541/7205759403792793600",
+      "excess_exact": "1070744076594828059/7205759403792793600",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "4921652808984284857/72057594037927936000",
+      "excess_exact": "12503795628040391143/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "13111136797457214473/144115188075855872000",
+      "excess_exact": "20884265031795177527/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_000",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "9668350318505701129/144115188075855872000",
+      "excess_exact": "24327051510746690871/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "4261429057155737981/36028797018963968000",
+      "excess_exact": "10005512411726628019/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "3550143286217611611/36028797018963968000",
+      "excess_exact": "10716798182664754389/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "7837527794696653379/72057594037927936000",
+      "excess_exact": "17590601399048406621/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "12956302760202724529/144115188075855872000",
+      "excess_exact": "37899955627287395471/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "8458196294028243933/72057594037927936000",
+      "excess_exact": "18280967743995436067/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "1393029598474623549/14411518807585587200",
+      "excess_exact": "3954803209130112451/14411518807585587200",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "8223614248886662849/72057594037927936000",
+      "excess_exact": "18011408403907777151/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_001",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "6824162917002746043/72057594037927936000",
+      "excess_exact": "19410859735791693957/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "6809648811716060197/72057594037927936000",
+      "excess_exact": "16002890455547195803/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "978009106884665831/14411518807585587200",
+      "excess_exact": "3584498746567985369/14411518807585587200",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "12114251493166349629/144115188075855872000",
+      "excess_exact": "26990821899383634371/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "9008128694627254063/144115188075855872000",
+      "excess_exact": "30096944697922729937/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "13150833164698779043/144115188075855872000",
+      "excess_exact": "25448526415330156957/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "4755296162820724187/72057594037927936000",
+      "excess_exact": "14544383627193743813/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "5972843162887484519/72057594037927936000",
+      "excess_exact": "13326836627126983481/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_010",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "8964464994128004627/144115188075855872000",
+      "excess_exact": "29634894585900931373/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "15421580285284366159/144115188075855872000",
+      "excess_exact": "35571811282180953841/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "5805265529318802623/72057594037927936000",
+      "excess_exact": "19691430254413857377/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "2786123057920514701/28823037615171174400",
+      "excess_exact": "6221960405922312499/28823037615171174400",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "10371604790200881643/144115188075855872000",
+      "excess_exact": "34668812529013254357/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "7674980539453231361/72057594037927936000",
+      "excess_exact": "16666873002213180639/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "11622518327762590837/144115188075855872000",
+      "excess_exact": "37061188755570233163/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "7079787432179818453/72057594037927936000",
+      "excess_exact": "14756744983719749547/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_011",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "5188156401139440843/72057594037927936000",
+      "excess_exact": "16648376014760127157/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "14000572970222390471/144115188075855872000",
+      "excess_exact": "26151727714897105529/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "1274015474737707823/18014398509481984000",
+      "excess_exact": "3745022110902229177/18014398509481984000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "1334830235867661707/14411518807585587200",
+      "excess_exact": "2054748574683384293/14411518807585587200",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "4942777939755686589/72057594037927936000",
+      "excess_exact": "12005116112999543411/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "13793345879896726361/144115188075855872000",
+      "excess_exact": "23800850686986737639/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "5113183984002405107/72057594037927936000",
+      "excess_exact": "13683914299439326893/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "13194961488004428379/144115188075855872000",
+      "excess_exact": "24100174604320411621/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_100",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "4941746428589931733/72057594037927936000",
+      "excess_exact": "13705821617572488267/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "339659534947167739/2882303761517117440",
+      "excess_exact": "705796732478874821/2882303761517117440",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "3536686762456706047/36028797018963968000",
+      "excess_exact": "9531516580368825953/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "3985110879929031887/36028797018963968000",
+      "excess_exact": "8045708520249642113/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "6404058501097416763/72057594037927936000",
+      "excess_exact": "17657580299259931237/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "420864048280941449/3602879701896396800",
+      "excess_exact": "862905892722450751/3602879701896396800",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "13920048220290558279/144115188075855872000",
+      "excess_exact": "37430749419845129721/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "8105780403688411317/72057594037927936000",
+      "excess_exact": "16521208217238124683/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_101",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "652143310006347033/7205759403792793600",
+      "excess_exact": "1810555552086306567/7205759403792793600",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "6840192128271145391/72057594037927936000",
+      "excess_exact": "15254968589834302609/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "976836000761738029/14411518807585587200",
+      "excess_exact": "3442196142859351571/14411518807585587200",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "3001279023797496177/36028797018963968000",
+      "excess_exact": "4838715401035269823/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "1127097053865764991/18014398509481984000",
+      "excess_exact": "2792900158550618009/18014398509481984000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "6727795171566126629/72057594037927936000",
+      "excess_exact": "13492542188133533371/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "4784517754900003623/72057594037927936000",
+      "excess_exact": "15435819604799656377/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "6369686932698035273/72057594037927936000",
+      "excess_exact": "12975537079056528727/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_110",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "4613671848651854111/72057594037927936000",
+      "excess_exact": "14731552163102709889/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "primary",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "7643732223147815549/72057594037927936000",
+      "excess_exact": "18671120710030696451/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "primary",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "226737151683107427/2882303761517117440",
+      "excess_exact": "825856965644033053/2882303761517117440",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "primary",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "89003644109355883/900719925474099200",
+      "excess_exact": "202026518859715667/900719925474099200",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "primary",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "5343025134179676019/72057594037927936000",
+      "excess_exact": "17939387903346047981/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "unrestricted",
+      "mean_exact": "7694058015201826907/72057594037927936000",
+      "excess_exact": "18262754076370009093/72057594037927936000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "unfiltered",
+      "population": "all",
+      "null": "matched",
+      "mean_exact": "11405195699366681703/144115188075855872000",
+      "excess_exact": "40508428483776990297/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "unrestricted",
+      "mean_exact": "3426784578863784077/36028797018963968000",
+      "excess_exact": "6733823566944669923/36028797018963968000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    },
+    {
+      "bank": "rep_111",
+      "policy": "unfiltered",
+      "population": "covered",
+      "null": "matched",
+      "mean_exact": "10188664357304830829/144115188075855872000",
+      "excess_exact": "30453768225928985171/144115188075855872000",
+      "tail_exact": "1/1001",
+      "tail_count": 0
+    }
+  ]
+}
