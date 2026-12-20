@@ -10,6 +10,7 @@ import torch
 from viper.config import DiagnosticConfig
 from viper.stages import StageContext, diagnostic
 
+from bami.data.cnmf_background import fit_poisson_rates, poisson_pearson_residuals
 from bami.data.cnmf_nuisance import (
     DEVELOPMENT_SHA256,
     TRAIN_SHA256,
@@ -97,6 +98,7 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "preserve_shift",
         "preserve_clip",
         "intercept_clip",
+        "poisson_clip",
     ):
         raise ValueError("Unexpected nuisance treatment")
     treatment = cast(Treatment, treatment_name)
@@ -141,6 +143,15 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
     )
     target_train, target_sd = transform_expression(x, l, target_cfg)
     target_dev, _ = transform_expression(d, dl, target_cfg, training_sd=target_sd)
+    poisson: tuple[torch.Tensor, torch.Tensor] | None = None
+    if treatment == "poisson_clip":
+        rates = fit_poisson_rates(x, l)
+        if not np.array_equal(rates.cpu().numpy(), candidates["poisson_rates"]):
+            raise ValueError("Poisson rate differs from the fitted training rate")
+        poisson = (
+            poisson_pearson_residuals(x, l, rates),
+            poisson_pearson_residuals(d, dl, rates),
+        )
     train_raw, sd = transform_expression(x, l, cfg, consume_counts=True)
     if not np.array_equal(
         sd.cpu().numpy(), candidates["training_sd"]
@@ -151,8 +162,18 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
     q_dev = torch.from_numpy(dev_nuisance["standardized"]).to(dev_raw.device)
     b = torch.from_numpy(coefficient["coefficients"]).to(train_raw.device)
     offsets = torch.from_numpy(coefficient["offsets"]).to(train_raw.device)
-    train_adjusted, train = treatment_input(train_raw, q_train, b, offsets, treatment)
-    dev_adjusted, development = treatment_input(dev_raw, q_dev, b, offsets, treatment)
+    if poisson is not None:
+        train_adjusted, dev_adjusted = poisson
+        train = train_adjusted.clamp_min(0)
+        development = dev_adjusted.clamp_min(0)
+        del poisson
+    else:
+        train_adjusted, train = treatment_input(
+            train_raw, q_train, b, offsets, treatment
+        )
+        dev_adjusted, development = treatment_input(
+            dev_raw, q_dev, b, offsets, treatment
+        )
     train_negative = negative_summary(train_adjusted, train_raw)
     if (
         train_negative["count"] != int(candidates["negative_count"].item())
@@ -166,6 +187,20 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         final_projection = {"count": 0, "fraction": 0.0, "mass_ratio": 0.0}
     diagnostics = {
         "train_negative": train_negative,
+        "train_zero_fraction": float((train == 0).sum().item()) / train.numel(),
+        "development_zero_fraction": float((development == 0).sum().item())
+        / development.numel(),
+        "train_transformed_to_101_mass_ratio": float(
+            train.sum(dtype=torch.float64).item()
+            / train_raw.sum(dtype=torch.float64).item()
+        ),
+        "development_transformed_to_101_mass_ratio": float(
+            development.sum(dtype=torch.float64).item()
+            / dev_raw.sum(dtype=torch.float64).item()
+        ),
+        "expression_units": "Poisson Pearson residual"
+        if treatment == "poisson_clip"
+        else "101 transformed expression",
         "development_negative": negative_summary(dev_adjusted, dev_raw),
         "development_final_projection": final_projection,
         "train_untreated_association": association(train_raw, q_train),

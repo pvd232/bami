@@ -1,13 +1,14 @@
 """CNMF-03 training-only nuisance measurements and paired candidate fits."""
 
 from hashlib import sha256
-from typing import BinaryIO, Literal
+from typing import BinaryIO, Literal, TypedDict
 
 import numpy as np
 import torch
 from pydantic import TypeAdapter
 from viper.stages import StageContext, build
 
+from bami.data.cnmf_background import fit_poisson_rates, poisson_pearson_residuals
 from bami.data.cnmf_representation import (
     ExpressionConfig,
     RepresentationConfig,
@@ -23,8 +24,19 @@ DEVELOPMENT_SHA256 = "9b3e35555b0ca93e46c9fdf65b71c75012197346d07f8730c469d277fa
 IEG_SHA256 = "bad8747ab6090c13eaa53175b4f43c0260d4131a2363123067696634895398bc"
 
 type Treatment = Literal[
-    "remove_shift", "remove_clip", "preserve_shift", "preserve_clip", "intercept_clip"
+    "remove_shift",
+    "remove_clip",
+    "preserve_shift",
+    "preserve_clip",
+    "intercept_clip",
+    "poisson_clip",
 ]
+
+
+class PoissonCandidateFields(TypedDict, total=False, closed=True):
+    """Optional count-model provenance in a candidate archive."""
+
+    poisson_rates: np.ndarray
 
 
 def authenticate(stream: BinaryIO, digest: str) -> None:
@@ -318,6 +330,8 @@ def treatment_input(
     treatment: Treatment,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Apply the shared coefficient fit and frozen offset or zero projection."""
+    if treatment == "poisson_clip":
+        raise ValueError("Poisson residuals require original counts and exposure")
     if treatment == "intercept_clip":
         # Isolate the fitted baseline from the two centered nuisance slopes.
         adjusted = Z - coefficients[0]
@@ -348,6 +362,10 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
         raise ValueError("CNMF-03 isolates nuisance treatment with zero penalties")
 
     C, L, cells, genes = read_training_expression(context)
+    poisson: tuple[torch.Tensor, torch.Tensor] | None = None
+    if cfg.treatment == "poisson_clip":
+        rates = fit_poisson_rates(C, L)
+        poisson = (rates, poisson_pearson_residuals(C, L, rates))
     Z, sigma = transform_expression(C, L, cfg, consume_counts=True)
     del C, L
     with (
@@ -367,7 +385,14 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
         offsets = torch.from_numpy(archive["offsets"]).to(Z.device)
         expected_rng = str(archive["initial_rng_sha256"].item())
 
-    adjusted, X = treatment_input(Z, Q, B, offsets, cfg.treatment)
+    extra: PoissonCandidateFields = {}
+    if poisson is not None:
+        rates, adjusted = poisson
+        X = adjusted.clamp_min(0)
+        extra["poisson_rates"] = rates.cpu().numpy()
+        del poisson
+    else:
+        adjusted, X = treatment_input(Z, Q, B, offsets, cfg.treatment)
     negative_count = int((adjusted < 0).sum().item())
     negative_mass = float((-adjusted).clamp_min(0).sum(dtype=torch.float64).item())
     total_mass = float(Z.sum(dtype=torch.float64).item())
@@ -423,5 +448,6 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
             untreated_total_mass=total_mass,
             expression_entries=X.numel(),
             **bounds,
+            **extra,
         )
     print(f"{cfg.arm}/{cfg.treatment}: saved all 360 candidates.", flush=True)
