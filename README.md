@@ -109,10 +109,31 @@ the locked Python environment and aria2 on a development machine.
 ## Run on a CUDA worker
 
 Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
-The driver writes progress to stderr, including in redirected job logs, and
-prints the resolved run path to stdout after cloud verification. Set
-`VIPER_PROGRESS=0` for a quiet run. Both source downloads use the byte counts
-and SHA-256 digests verified in the December 14 run.
+[The driver](scripts/run_pipeline.py) publishes four VIPER runs and prints each
+run ID and resolved path after cloud verification. Set `VIPER_PROGRESS=0` for
+quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
+
+1. Retrieve the original K562 atlas from Figshare. Select cells and normalize
+   to 10,000 counts per cell followed by log1p. Read the intervention labels
+   from the saved observations. [The gene stages](src/bami/data/annotation_stages.py)
+   use the original HGNC and UniProt files from VIPER run
+   `01MA7B7XBEHP8S2B1DKWGAYTMB`. The 2,057 catalog entries determine the
+   row order of the 6,766-column annotation matrix and the TxPert split vector.
+   The vector assigns 1,703 interventions to FIT, 82 to TUNE and 272 to HOLD.
+2. In that same preparation run, split the non-targeting controls from the
+   original counts into training, development and confirmation sets. Use only
+   training controls to estimate QC thresholds and rank the 2,000 panel genes.
+   These cell sets are independent of the TxPert intervention assignments.
+3. Run NB10 Full, Linear Double and Poisson Clip as separate CUDA variants.
+   Each reads the shared training artifact. Linear Double also uses two
+   standardized training covariates to estimate its intercept. Each fit supplies
+   360 candidates to [consensus clustering](src/bami/data/control_consensus.py).
+   Keep primary clusters represented in at least nine distinct restarts.
+   The rows of `programs` in each `consensus.npz` follow `retained_cluster_ids`.
+
+Provision the `candidateDensity` and `exactKMeans` targets listed in
+`pyproject.toml` before fitting. The matrix stage builds its own Lean checker.
+[Solver verification](scripts/solvers/README.md) is independent of this pipeline.
 
 ## Storage
 

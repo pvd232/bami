@@ -14,10 +14,41 @@ from argparse import ArgumentParser
 
 import pandas as pd
 from viper import artifact, execution
-from viper.authoring import plan
+from viper.authoring import StageDraft, StageInputDraft, plan, stage
+from viper.outputs import output
+from viper.roles import DataRole
 from viper.storage import publication_status
 
-from bami.pipeline import program_diagnostic_stage
+from bami.diagnostics.control_programs import (
+    ControlProgramDiagnosticConfig,
+    inspect_control_programs,
+)
+
+
+def program_diagnostic_stage(
+    fit: StageInputDraft,
+    panel: StageInputDraft,
+    *,
+    top_genes: int = 10,
+) -> StageDraft:
+    """Bind fitted programs and their gene panel to the diagnostic."""
+
+    return stage(
+        inspect_control_programs,
+        stage_id="inspect_control_programs",
+        config=ControlProgramDiagnosticConfig(top_genes=top_genes),
+        inputs={
+            "control_programs": fit,
+            "control_panel": panel,
+        },
+        outputs={
+            "report": output(
+                relative_path="control_program_diagnostics.csv",
+                data_role=DataRole.TRAIN,
+            ),
+        },
+    )
+
 
 # 1. Read the saved fit and control-panel run paths.
 parser = ArgumentParser(description="Inspect fitted control programs")

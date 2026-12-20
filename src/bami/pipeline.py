@@ -1,218 +1,111 @@
-"""Declare the BAMI data preparation and modeling pipeline."""
+"""Prepare the K562 gene resources and fit three control-program banks."""
 
-from viper.authoring import (
-    StageDraft,
-    StageInputDraft,
-    experiment,
-    input,
-    replicate,
-    stage,
-    variant,
-)
-from viper.outputs import output
+from viper import artifact
+from viper.authoring import ExperimentDraft, experiment, input, replicate, stage, variant
+from viper.outputs import OutputDraft, output
 from viper.roles import DataRole
 
+from bami.data.annotation_stages import annotation_stages
 from bami.data.atlas import K562_DOWNLOAD
-from bami.data.control_nuisance import prepare_control_nuisance
-from bami.data.control_programs import (
-    fit_ctrl_programs,
-    prepare_control_expression,
-)
-from bami.data.gears import GEARS_K562_DOWNLOAD
-from bami.data.gene_panels import (
-    select_control_genes,
-    select_response_genes,
-)
+from bami.data.cnmf_nuisance import prepare_nuisance
+from bami.data.cnmf_representation import prepare_cnmf_expression
+from bami.data.control_candidates import CandidateConfig, fit_candidates
+from bami.data.control_consensus import fit_consensus
 from bami.data.normalize import normalize_atlas, scaling_error
 from bami.data.qc import select_cells
 from bami.diagnostics.cell_retention import cell_retention
-from bami.diagnostics.control_programs import (
-    ControlProgramDiagnosticConfig,
-    inspect_control_programs,
-)
-
-# Shared inputs
-atlas = K562_DOWNLOAD.outputs["atlas"]
-gears = GEARS_K562_DOWNLOAD.outputs["gears_archive"]
-
-immediate_early_genes = input(
-    "immediate_early_genes",
-    path="config/immediate_early_genes.json",
-    data_role=DataRole.TRAIN,
-)
-
-gene_exclusions = input(
-    "gene_exclusions",
-    path="config/control_gene_exclusions.json",
-    data_role=DataRole.TRAIN,
-)
 
 
-# Cell selection
-qc = stage(
-    select_cells,
-    stage_id="select_cells",
-    computations=(cell_retention,),
-    inputs=(atlas,),
-    outputs={
-        "cell_qc": output(
-            relative_path="cell_qc.json",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
+def training_file(path: str) -> OutputDraft:
+    """Declare a file that VIPER allows later training stages to consume."""
+    return output(relative_path=path, data_role=DataRole.TRAIN)
 
 
-# Expression normalization
-normalization = stage(
-    normalize_atlas,
-    stage_id="normalize_atlas",
-    computations=(scaling_error,),
-    inputs=(atlas, qc.outputs["cell_qc"]),
-    outputs={
-        "slim_atlas": output(
-            relative_path="slim_atlas.h5ad",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
+def preparation() -> ExperimentDraft:
+    """Download the atlas once. Keep whole-atlas QC separate from training QC."""
+    atlas = K562_DOWNLOAD.outputs["atlas"]
+    qc = stage(
+        select_cells,
+        stage_id="select_cells",
+        inputs=(atlas,),
+        computations=(cell_retention,),
+        outputs={"cell_qc": training_file("cell_qc.json")},
+    )
+    normalized = stage(
+        normalize_atlas,
+        stage_id="normalize_atlas",
+        inputs=(atlas, qc.outputs["cell_qc"]),
+        computations=(scaling_error,),
+        outputs={"slim_atlas": training_file("slim_atlas.h5ad")},
+    )
+    genes = annotation_stages(normalized.outputs["slim_atlas"])
 
-
-# Control gene panel
-control_panel = stage(
-    select_control_genes,
-    stage_id="select_control_genes",
-    inputs=(
-        atlas,
-        qc.outputs["cell_qc"],
-        gene_exclusions,
-        immediate_early_genes,
-    ),
-    outputs={
-        "control_panel": output(
-            relative_path="control_panel.json",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
-
-
-# Response gene panel
-response_panel = stage(
-    select_response_genes,
-    stage_id="select_response_genes",
-    inputs=(atlas, gears),
-    outputs={
-        "response_panel": output(
-            relative_path="response_panel.json",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
-
-
-# Control expression matrix
-expression = stage(
-    prepare_control_expression,
-    stage_id="prepare_control_expression",
-    inputs=(
-        normalization.outputs["slim_atlas"],
-        control_panel.outputs["control_panel"],
-    ),
-    outputs={
-        "control_expression": output(
-            relative_path="control_expression.npz",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
-
-
-# Nuisance measurements
-nuisance = stage(
-    prepare_control_nuisance,
-    stage_id="prepare_control_nuisance",
-    inputs=(
-        normalization.outputs["slim_atlas"],
-        expression.outputs["control_expression"],
-        immediate_early_genes,
-    ),
-    outputs={
-        "control_nuisance_variables": output(
-            relative_path="control_nuisance_variables.npz",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
-
-
-# Consensus NMF
-control_programs = stage(
-    fit_ctrl_programs,
-    stage_id="fit_control_programs",
-    inputs=(
-        expression.outputs["control_expression"],
-        nuisance.outputs["control_nuisance_variables"],
-    ),
-    outputs={
-        "control_programs": output(
-            relative_path="control_programs.npz",
-            data_role=DataRole.TRAIN,
-        ),
-    },
-)
-
-
-def program_diagnostic_stage(
-    fit: StageInputDraft,
-    panel: StageInputDraft,
-    *,
-    top_genes: int = 10,
-) -> StageDraft:
-    """Bind fitted programs and their gene panel to the diagnostic."""
-
-    return stage(
-        inspect_control_programs,
-        stage_id="inspect_control_programs",
-        config=ControlProgramDiagnosticConfig(top_genes=top_genes),
-        inputs={
-            "control_programs": fit,
-            "control_panel": panel,
-        },
+    # Split raw controls first so only training cells determine QC and gene ranking.
+    ieg = input(
+        "immediate_early_genes", path="config/immediate_early_genes.json", data_role=DataRole.TRAIN
+    )
+    exclusions = input(
+        "gene_exclusions", path="config/control_gene_exclusions.json", data_role=DataRole.TRAIN
+    )
+    controls = stage(
+        prepare_cnmf_expression,
+        stage_id="prepare_cnmf_expression",
+        inputs=(atlas, exclusions, ieg),
         outputs={
-            "report": output(
-                relative_path="control_program_diagnostics.csv",
-                data_role=DataRole.TRAIN,
-            ),
+            "train": training_file("train.npz"),
+            "development": output(relative_path="development.npz", data_role=DataRole.TUNE),
+            "confirmation": output(relative_path="confirmation.npz", data_role=DataRole.TEST),
+            "manifest": training_file("manifest.json"),
         },
+    )
+    train = controls.outputs["train"]
+    nuisance = stage(
+        prepare_nuisance,
+        stage_id="prepare_nuisance",
+        inputs=(atlas, train, ieg),
+        outputs={"train_nuisance": training_file("train_nuisance.npz")},
+    )
+    shared = variant(
+        "shared",
+        stages=(K562_DOWNLOAD, qc, normalized, *genes, controls, nuisance),
+        estimator=train,
+    )
+    return experiment(
+        experiment_id="k562_control_preparation",
+        variants=(shared,),
+        replicates=(replicate(seed=9),),
     )
 
 
-program_diagnostics = program_diagnostic_stage(
-    control_programs.outputs["control_programs"],
-    control_panel.outputs["control_panel"],
-)
-
-preparation = (
-    K562_DOWNLOAD,
-    GEARS_K562_DOWNLOAD,
-    qc,
-    normalization,
-    control_panel,
-    response_panel,
-    expression,
-    nuisance,
-    control_programs,
-)
-
-study = experiment(
-    experiment_id="bami_preparation",
-    variants=(
-        variant(
-            "baseline",
-            stages=preparation,
-            estimator=control_programs.outputs["control_programs"],
-        ),
-    ),
-    replicates=(replicate(seed=9),),
-)
+def control_programs(preparation_run: str) -> ExperimentDraft:
+    """Bind all three variants to the same published training rows and genes."""
+    train = artifact(preparation_run, "train", stage="prepare_cnmf_expression")
+    nuisance = artifact(preparation_run, "train_nuisance", stage="prepare_nuisance")
+    variants = []
+    for name in ("nb10_full", "linear_double", "poisson_clip"):
+        fit = stage(
+            fit_candidates,
+            stage_id=f"fit_{name}",
+            config=CandidateConfig(
+                treatment=name, seed=9, n_restarts=12, n_programs=30, max_iterations=500,
+                program_regularization=0.0, cell_weight_regularization=0.0,
+            ),
+            inputs=(train, nuisance) if name == "linear_double" else (train,),
+            outputs={"candidates": training_file("candidates.npz")},
+            reuse="never",
+        )
+        consensus = stage(
+            fit_consensus,
+            stage_id="fit_shared_consensus",
+            inputs=(fit.outputs["candidates"],),
+            outputs={"consensus": training_file("consensus.npz")},
+            reuse="never",
+        )
+        variants.append(
+            variant(name, stages=(fit, consensus), estimator=consensus.outputs["consensus"])
+        )
+    return experiment(
+        experiment_id="k562_control_programs",
+        variants=tuple(variants),
+        replicates=(replicate(seed=9),),
+    )

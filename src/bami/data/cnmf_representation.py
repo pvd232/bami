@@ -244,8 +244,8 @@ def transform_expression(
     return X, sigma
 
 
-def read_expression(
-    context: StageContext[RepresentationConfig],
+def read_expression[C: ControlProgramFitConfig](
+    context: StageContext[C],
     name: str,
 ) -> tuple[torch.Tensor, torch.Tensor, np.ndarray, np.ndarray]:
     """Transfer a declared count partition to CUDA and preserve ordered axes."""

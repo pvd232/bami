@@ -1,6 +1,6 @@
 name = "bami"
 version = "0.1.0"
-defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference"]
+defaultTargets = ["Bami.Solvers", "Bami.Certification.Selection", "Bami.Certification.Reference"]
 
 [[lean_lib]]
 name = "Bami"
@@ -32,3 +32,7 @@ root = "CnmfRepresentationScores"
 [[lean_exe]]
 name = "cnmfFactorialContrasts"
 root = "CnmfFactorialContrasts"
+
+[[lean_exe]]
+name = "verifyAnnotations"
+root = "VerifyAnnotations"

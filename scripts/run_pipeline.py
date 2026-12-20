@@ -1,78 +1,59 @@
-"""Run BAMI preparation and control diagnostics on a CUDA worker.
+"""Publish the shared K562 inputs, then fit each control bank on CUDA.
 
-Run from the repository root::
+Run from the BAMI repository root with the pinned VIPER checkout::
 
     uv run --locked python scripts/run_pipeline.py
+
+The source import is pinned in bami.data.annotation_stages. Provision the
+candidateDensity and exactKMeans Lean executables before fitting.
 """
 
 import os
 
 import torch
 from viper import execution
-from viper.authoring import experiment, plan, replicate, variant
+from viper.authoring import RunPlanDraft, plan
 from viper.runtime import CUDAComputeSpec
 from viper.storage import load_storage_settings, publication_status
 
-from bami import pipeline
-
-preparation = (
-    pipeline.K562_DOWNLOAD,
-    pipeline.GEARS_K562_DOWNLOAD,
-    pipeline.qc,
-    pipeline.normalization,
-    pipeline.control_panel,
-    pipeline.response_panel,
-    pipeline.expression,
-    pipeline.nuisance,
-    pipeline.control_programs,
-)
+from bami.pipeline import control_programs, preparation
 
 
-diagnostics = (pipeline.program_diagnostics,)
+def publish(run_plan: RunPlanDraft) -> str:
+    """Execute one VIPER plan and return its resolved path after cloud publication."""
+    result = execution.run(plan=run_plan)
+    if result.status != "succeeded" or result.publication_path is None:
+        raise RuntimeError(f"Unpublished run {result.path}")
+    status = publication_status(result.publication_path, wait=True)
+    if status.status != "complete":
+        raise RuntimeError(f"Publication failed for {result.path}: {status.error}")
+    print(result.run_id, result.path, flush=True)
+    return str(result.path)
 
 
-study = experiment(
-    experiment_id="bami_preparation",
-    variants=(
-        variant(
-            "baseline",
-            stages=(*preparation, *diagnostics),
-            estimator=pipeline.control_programs.outputs["control_programs"],
-        ),
-    ),
-    replicates=(replicate(seed=9),),
-)
+def main() -> None:
+    """Publish shared resources once and run each control variant separately."""
+    os.environ.setdefault("VIPER_PROGRESS", "1")
+    if load_storage_settings().destination != "viper_cloud":
+        raise RuntimeError("BAMI requires cloud publication")
+    gpu = CUDAComputeSpec(model=torch.cuda.get_device_name(0), count=1)
+
+    # 1. Save the catalog, annotations, TxPert assignments and control partitions.
+    shared = publish(plan(experiment=preparation(), framework="numpy"))
+
+    # 2. Each bank uses the same training artifact. Stop at the consensus output.
+    study = control_programs(shared)
+    for name in study.variants:
+        print(f"Fitting {name}", flush=True)
+        run_plan = plan(
+            experiment=study,
+            variant=name,
+            framework="torch",
+            compute=gpu,
+            reproducibility="reproducible",
+        )
+        publish(run_plan)
+
 
 if __name__ == "__main__":
-    # 1. Show progress in redirected job logs unless the caller opts out.
-    os.environ.setdefault("VIPER_PROGRESS", "1")
-
-    # 2. Read the workspace settings and require cloud publication.
-    storage = load_storage_settings()
-
-    if storage.destination != "viper_cloud":
-        raise RuntimeError("BAMI requires cloud publication")
-
-    # 3. Plan the experiment on the available GPU.
-    run_plan = plan(
-        experiment=study,
-        compute=CUDAComputeSpec(
-            model=torch.cuda.get_device_name(0),
-            count=1,
-        ),
-        reproducibility="reproducible",
-    )
-
-    # 4. Run the ten stages and capture the resolved run path.
-    result = execution.run(plan=run_plan)
-
-    # 5. Wait for VIPER to verify every cloud copy before printing the path.
-    if result.publication_path is None:
-        raise RuntimeError("Missing publication record")
-
-    publication = publication_status(result.publication_path)
-
-    if publication.status != "complete":
-        raise RuntimeError(f"Publication failed: {publication.error}")
-
-    print(result.path)
+    main()
