@@ -12,4 +12,3 @@ experiments/**/artifacts/
 /inputs/restart-comparisons.csv
 
 /inputs/cnmf02-atlas.h5ad
-/inputs/k562-download.yaml

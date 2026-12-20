@@ -5,7 +5,7 @@
     python scripts/hopfield/run.py --execute --device cuda --workers 8
 
 The journal lists producing runs. The default checks the graph offline.
-Resolution binds catalog artifacts. Only --execute starts the experiment.
+Resolution binds saved inputs. Only --execute runs the download and model.
 """
 
 import json
@@ -19,7 +19,7 @@ from viper.outputs import output
 from viper.roles import DataRole
 from viper.storage import publication_status
 
-from bami.hopfield.cohort import prepare
+from bami import pipeline
 from bami.hopfield.project import BANKS, Arm, pinned_run, project
 from bami.hopfield.response import SEED, responses
 from bami.hopfield.retrieval import (
@@ -33,7 +33,6 @@ from bami.hopfield.retrieval import (
 
 SOURCES = {
     "gene_partitions": ("01MAAKCV6EDPFGWV98B70VM0F2", "build_gene_partitions"),
-    "atlas": ("01MAAF9E0YD1V8D717AYSPR1GP", "register_k562_atlas"),
     "slim_atlas": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "response_panel": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "gene_catalog": ("01MA8M20VD0QMW1VEKM1NTSPXP", "build_gene_catalog"),
@@ -55,15 +54,12 @@ def study(device, workers, *, resolve):
 
     # 1. Read original barcodes, split, normalized responses and the shared panel.
     inputs = {key: source(key, *ref) for key, ref in SOURCES.items()}
-    inputs["candidates"] = source("candidates", BANKS["nb10_full"].fit, "fit_nb10_full")
-    cohort = stage(
-        prepare,
-        stage_id="prepare_cohort",
-        inputs=inputs,
-        outputs={"cohort": product("cohort.h5")},
+    cohort = pipeline.hopfield_cohort_stage(
+        **inputs,
+        candidates=source("candidates", BANKS["nb10_full"].fit, "fit_nb10_full"),
     )
     shared = cohort.outputs["cohort"]
-    stages = [cohort]
+    stages = [pipeline.K562_DOWNLOAD, cohort]
     comparison = {}
     for name, bank in BANKS.items():
         # 2. Recover exact coordinates, then construct the FIT cell dictionary.

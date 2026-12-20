@@ -22,7 +22,6 @@ test assignments. The BAMI catalog supplies the intervention universe and order.
 
 | VIPER producing run | Stage | Artifact |
 |---|---|---|
-| `01MAAF9E0YD1V8D717AYSPR1GP` | register_k562_atlas | atlas, lineage |
 | `01MA7BHKNKKQJR1FBTFWGSFT2H` | register_response_sources | slim_atlas, response_panel |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_gene_catalog | gene_catalog |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_annotation_matrix | annotation_matrix |
@@ -35,20 +34,18 @@ test assignments. The BAMI catalog supplies the intervention universe and order.
 | `01MA8PFAZXYN4Y50ZEPSQD6S36` | fit_poisson_clip | candidates |
 | `01MA8PG21AA8V6224TS3CCZWZE` | fit_shared_consensus | consensus |
 
-### Replaying historical inputs from a fresh checkout
+### Replaying inputs from a fresh checkout
 
-The table records original producer identities. The executable uses ten
-immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the raw
-atlas, both response files, the gene catalog, the prior, the split vector and the
-six bank files. VIPER resolves them from an empty local artifact catalog.
+The Hopfield graph starts with the same `download_k562` stage as data
+preparation. VIPER retrieves the [original K562 atlas](https://ndownloader.figshare.com/files/35773219)
+from Figshare and verifies 10,661,879,995 bytes and SHA-256
+`3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
+`prepare_cohort` consumes its `atlas` output once for all three arms.
 
-- The original `download_k562.atlas` from `01M9TJMCVBG8K0FAWF0AAE3MRC`
-  used a legacy storage layout. The one-time registration in `2f08da3`
-  authenticated the terminal document, successful attempt, download record
-  and raw bytes. Its lineage receipt preserves the original selection.
-  The experiment reuses this artifact directly. The atlas is Figshare
-  file 35773219, 10,661,879,995 bytes, SHA-256
-  `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
+The table lists the nine frozen VIPER runs in `config/exact_nnls_runs.json`.
+They supply the slim atlas, response panel, catalog, annotation matrix,
+split vector and six bank files.
+
 - `python scripts/data/build_gene_partitions.py` reproduces the split from
   the Zenodo release and the published gene catalog. VIPER retrieves bytes
   678051214 through 678055770 inclusive of `K562_single_cell_line.zip`.
@@ -275,8 +272,9 @@ python -m pytest -q tests/data/test_gene_partitions.py tests/hopfield tests/solv
 ```
 
 With VIPER cloud read access, `python scripts/hopfield/run.py --resolve`
-binds the pinned artifacts without training. After review, the following
-command runs all arms and prints the resolved run path and TUNE ranking.
+binds the saved artifacts without contacting Figshare. After review, use a
+worker with `aria2c` and Figshare access to execute the atlas stage and all
+three arms. The command prints the resolved run path and TUNE ranking.
 
 ```sh
 python scripts/hopfield/run.py --execute --device cuda --workers 8

@@ -30,6 +30,7 @@ from bami.diagnostics.control_programs import (
     ControlProgramDiagnosticConfig,
     inspect_control_programs,
 )
+from bami.hopfield.cohort import prepare as prepare_cohort
 
 # Shared inputs
 atlas = K562_DOWNLOAD.outputs["atlas"]
@@ -161,6 +162,37 @@ control_programs = stage(
         ),
     },
 )
+
+
+def hopfield_cohort_stage(
+    *,
+    slim_atlas: StageInputDraft,
+    response_panel: StageInputDraft,
+    gene_catalog: StageInputDraft,
+    annotation_matrix: StageInputDraft,
+    gene_partitions: StageInputDraft,
+    candidates: StageInputDraft,
+) -> StageDraft:
+    """Join the original K562 download to the frozen Hopfield inputs.
+
+    The slim atlas supplies QC barcodes. The original atlas supplies raw
+    counts and the treated cells missing from that selection. Share the
+    download with data preparation so VIPER records a single producer.
+    """
+    return stage(
+        prepare_cohort,
+        stage_id="prepare_cohort",
+        inputs={
+            "atlas": atlas,
+            "slim_atlas": slim_atlas,
+            "response_panel": response_panel,
+            "gene_catalog": gene_catalog,
+            "annotation_matrix": annotation_matrix,
+            "gene_partitions": gene_partitions,
+            "candidates": candidates,
+        },
+        outputs={"cohort": output(relative_path="cohort.h5", data_role=DataRole.TUNE)},
+    )
 
 
 def program_diagnostic_stage(

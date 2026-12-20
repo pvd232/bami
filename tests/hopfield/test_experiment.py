@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 import torch
 
+from bami import pipeline
 from bami.hopfield.cohort import membership
 from bami.hopfield.project import Arm, pinned_run, project_rows, transform
 from bami.hopfield.response import dictionary, transport, whiten
@@ -132,15 +133,29 @@ def test_small_projection_to_tune(tmp_path):
         check(tmp_path / "checked.h5")
 
 
+def test_replay_pins_original_atlas():
+    """Changing the download source or either identity check requires review."""
+    request = pipeline.K562_DOWNLOAD.spec.inputs["atlas"]
+    assert str(request.url) == "https://ndownloader.figshare.com/files/35773219"
+    assert request.expected_body_bytes == 10_661_879_995
+    assert request.expected_body_sha256 == (
+        "3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee"
+    )
+
+
 def test_offline_graph():
     graph = study("cpu", 2, resolve=False)
     stages = graph.variants["paired"].stages
     inputs = stages["prepare_cohort"].spec.inputs
-    assert set(inputs) == set(SOURCES) | {"candidates"}
+    assert set(inputs) == set(SOURCES) | {"atlas", "candidates"}
+    assert "atlas" not in SOURCES
+    assert list(stages)[:2] == ["download_k562", "prepare_cohort"]
+    assert inputs["atlas"].producer == stages["download_k562"]
+    assert inputs["atlas"] == pipeline.qc.spec.inputs["atlas"] == pipeline.atlas
+    assert sum(s.spec.kind == "download" for s in stages.values()) == 1
     run_id, producer = SOURCES["gene_partitions"]
     assert producer == "build_gene_partitions"
     assert pinned_run(run_id).endswith(f"/{run_id}/resolved.yaml")
-    assert len(stages) == 11
-    assert "download_k562" not in stages
+    assert len(stages) == 12
     assert sum(s.spec.kind == "train" for s in stages.values()) == 3
     assert stages["compare_tune"].spec.kind == "diagnostic"
