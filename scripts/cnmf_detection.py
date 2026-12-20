@@ -76,7 +76,7 @@ def fit_detection(treatment: str, untreated_sha256: str) -> tuple[str, str]:
         reuse="never",
     )
     study = experiment(
-        experiment_id=f"cnmf03c_{treatment}_101",
+        experiment_id=f"cnmf03d_{treatment}_101",
         variants=(
             variant(
                 "paired_detection", stages=(fit,), estimator=fit.outputs["candidates"]
@@ -94,7 +94,7 @@ def fit_detection(treatment: str, untreated_sha256: str) -> tuple[str, str]:
     )
     if result.status != "succeeded":
         raise RuntimeError(f"Detection fit failed: {result.path}")
-    print(f"CNMF03C_FIT {result.run_id} {result.path}", flush=True)
+    print(f"CNMF03D_FIT {result.run_id} {result.path}", flush=True)
     return result.run_id, str(result.path)
 
 
@@ -173,7 +173,7 @@ def score_arm(treatment: str, source_run: str, digest: str) -> str:
         reuse="never",
     )
     study = experiment(
-        experiment_id=f"cnmf03c_score_101_{treatment}",
+        experiment_id=f"cnmf03d_score_101_{treatment}",
         variants=(
             variant(
                 "paired_comparison",
@@ -232,7 +232,7 @@ def main() -> None:
             json.dumps({"run_id": run_id, "manifest": manifest, "sha256": digest})
             + "\n"
         )
-        print(f"CNMF03C_CANDIDATE {mechanism} {run_id} {digest}", flush=True)
+        print(f"CNMF03D_CANDIDATE {mechanism} {run_id} {digest}", flush=True)
     if args.kind == "fit":
         return
     for mechanism in args.arms:
