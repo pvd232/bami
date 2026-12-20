@@ -34,6 +34,24 @@ Reconstruct from the source arrays in BAMI.
 | `01MA8PFAZXYN4Y50ZEPSQD6S36` | fit_poisson_clip | candidates |
 | `01MA8PG21AA8V6224TS3CCZWZE` | fit_shared_consensus | consensus |
 
+### Replaying historical inputs from a fresh checkout
+
+The table records original producer identities. The executable uses eight
+immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the two
+response files, the catalog, the prior and the six bank files. These resolve
+without a local catalog. Two historical inputs need reconstruction.
+
+- The archived atlas run uses a legacy manifest. Reuse BAMI's `download_k562`
+  request for Figshare file 35773219, 10,661,879,995 bytes, SHA-256
+  `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
+- Rebuild the ordered split using `config/rico_gene_partitions.json`
+  from BAMI `288ae70`, SHA-256
+  `e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc`.
+  The original partition run lacks a discovery record in this workspace.
+  Require its exact HGNC JSON digest
+  `efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d`.
+  The preflight reconstruction matched this digest with the pinned catalog.
+
 Additional SHA-256 checks, candidate followed by consensus in each arm.
 
 - NB10 full `befd3d595777dedd6003410a428ab08c572ec28fa58cfc48a20edaa9fc3cf3b5`
@@ -149,7 +167,11 @@ five empty rows in the canonical 2,057-gene matrix. Use this fixed vocabulary
 without frequency pruning. Fit standardization on FIT, retaining constant
 columns with unit scale. Learn a supervised ridge map from annotations to
 64 FIT response components (Family64). Use out-of-sample FIT features to
-limit self leakage. Freeze the FIT map for TUNE queries.
+limit self leakage. Freeze the FIT map for TUNE queries. The implementation
+uses the first 64 dictionary coordinates, unit ridge penalty and analytic
+leave-one-out predictions conditional on shared FIT scales and dictionary.
+Each query excludes its own target from this ridge regression. Other FIT
+queries can still depend on that target. Only TUNE assesses transfer.
 
 Proposed training defaults for review are seed 123457, hidden width 384,
 latent width 128, temperature 0.075 and AdamW for 180 epochs at 0.0002
@@ -206,3 +228,32 @@ the completed run. The checker addresses exact NNLS for supplied input words.
 Upstream transformations, GPU instructions, transport, SVD, training and
 statistical generalization lie outside this arithmetic guarantee. Publish
 only after reviewing coverage, numerical diagnostics and input identity.
+
+## Review and execution
+
+Use a BAMI environment with the matching VIPER source checkout, Lean toolchain,
+C++17, GMP development files and aria2. The native builds stay under
+`lean/.lake`. The optional `GMP_PREFIX` selects the GMP installation.
+From the repository root, review the graph, replay proofs and run fixtures.
+
+```sh
+python scripts/hopfield/run.py
+python scripts/hopfield/verify.py
+python -m pytest -q tests/hopfield tests/solvers
+```
+
+With VIPER cloud read access, `python scripts/hopfield/run.py --resolve`
+binds the pinned artifacts without training. After review, the following
+command runs all arms and prints the resolved run path and TUNE ranking.
+
+```sh
+python scripts/hopfield/run.py --execute --device cuda --workers 8
+```
+
+Use `scripts/hopfield/benchmark.py` with the development NPZ for the separate
+CPU scaling study. Use `scripts/hopfield/replay.py` on a saved projection
+HDF5 file for arithmetic replay. VIPER authenticates artifact identity and
+the cohort validates label order. File-only replay checks the supplied rows.
+The numerical model uses the final epoch and full-batch FIT code MSE.
+VIPER certifies the mean of supplied numerical values. The underlying
+squared errors and correlations remain floating-point computations.
