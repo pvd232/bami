@@ -66,7 +66,7 @@ catalog_run = (
 catalog = artifact(catalog_run, "gene_catalog")
 ```
 
-## Annotation matrix specification (implementation ready; build pending)
+## Annotation matrix specification
 
 The matrix uses the catalog's ordered HGNC intervention IDs as rows. The
 column vocabulary is the union of HGNC gene groups and GO molecular function,
@@ -158,7 +158,7 @@ meaning, and uniqueness of a conforming matrix on fixed ordered axes.
 The formal model begins after raw-file authentication and gene identity
 resolution. It proves the reference construction, rather than the truth of
 biological database annotations or equivalence of the Python implementation
-and the saved arrays. The production matrix build remains pending.
+and the saved arrays. The production result and verification are recorded below.
 
 ### Canonical gene catalog and sufficiency
 
@@ -178,7 +178,7 @@ This ensures that the code can recover the dropped attributes under the same
 source interpretation used by the proof. Production execution is gated on
 an independent Lean checker of the actual serialized matrix and its source
 inputs. The Lean sufficiency proof and the targeted synthetic tests establish
-separate obligations; neither constitutes a production matrix validation.
+separate obligations; the production checker supplies the matrix validation.
 
 ### Independent checker
 
@@ -196,3 +196,54 @@ and returns its acceptance token. The matrix stage publishes the exact
 candidate bytes only after that acceptance. The source/serialization parsers
 and compiled executable boundary are exercised by focused corruption tests;
 the Lean theorem addresses the membership relation over decoded sources.
+
+## Verified production annotation prior
+
+The source-bound VIPER run `01MA8M20VD0QMW1VEKM1NTSPXP` succeeded on
+attempt 1. Its three stages resolved the two-field catalog, compiled and
+kernel-replayed the five Lean modules from the declared files, and constructed
+and verified the complete Boolean annotation matrix. Local VIPER readback
+confirmed the following values without any vocabulary filtering.
+
+| Family | Columns | Positive memberships |
+|---|---:|---:|
+| HGNC groups | 676 | 2,925 |
+| GO molecular function | 1,279 | 6,591 |
+| GO biological process | 3,372 | 13,017 |
+| GO cellular component | 977 | 12,974 |
+| UniProt keywords | 462 | 26,670 |
+| **Total** | **6,766** | **62,177** |
+
+The matrix has 2,057 gene rows, including five rows with zero memberships.
+Its compressed NPZ is 302,133 bytes. The catalog contains 2,057 unique canonical
+associations with exactly two fields. Its SHA-256 is
+`dc800911c795022e04a223df067929bf12f33b4d8ab60bed61c36c7efb5ee499`.
+The matrix SHA-256 is
+`d9b69e70cc0692906ab847a949b86dbd746b1edd42d2b6b45570ef56ebf78f25`.
+
+The immutable terminal run reference is:
+
+```python
+from viper import artifact
+
+annotation_prior_run = (
+    "viper://pvd232/bami_fresh_20261214@"
+    "8074822b59f947d25d70ee18ea9db416c604cba9bc699a848a3e3dc0b4e65de4/"
+    "experiments/annotation_prior/runs/baseline/"
+    "01MA8M20VD0QMW1VEKM1NTSPXP/resolved.yaml"
+)
+catalog = artifact(annotation_prior_run, "gene_catalog")
+prior = artifact(annotation_prior_run, "annotation_matrix")
+checker = artifact(annotation_prior_run, "annotation_checker")
+```
+
+The independent checker and catalog were also verified by 47 targeted tests,
+including the valid candidate and 22 distinct corruption cases. The production
+checker replay log records all five modules. The executable is a compiled
+host-specific artifact; the seven Lean project inputs preserve its build
+provenance.
+
+VIPER cloud publication completed with zero pending publications. Both the
+catalog and matrix were independently resolved through the immutable cloud
+reference from a second fresh Git checkout. Their exact SHA-256 digests matched
+the local readback above.
