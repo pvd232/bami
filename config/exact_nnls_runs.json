@@ -1,0 +1,12 @@
+{
+  "01MAAF9E0YD1V8D717AYSPR1GP": "viper://pvd232/bami_fresh_20261214@7a44dea1821b0f08f01a2c15ed7d4f2102068266b93720e74a734de42de1e674/experiments/register_k562_atlas_01maaf9e0yd1v8d717ayspr1gp/runs/baseline/01MAAF9E0YD1V8D717AYSPR1GP/resolved.yaml",
+  "01MA7BHKNKKQJR1FBTFWGSFT2H": "viper://pvd232/bami_fresh_20261214@09da2485fcb7869984ae5b5543cd4d501001cbea557f44386164072e31ae263c/experiments/register_response_sources_01ma7bhknkkqjr1fbtfwgsft2h/runs/baseline/01MA7BHKNKKQJR1FBTFWGSFT2H/resolved.yaml",
+  "01MA8M20VD0QMW1VEKM1NTSPXP": "viper://pvd232/bami_fresh_20261214@8074822b59f947d25d70ee18ea9db416c604cba9bc699a848a3e3dc0b4e65de4/experiments/annotation_prior/runs/baseline/01MA8M20VD0QMW1VEKM1NTSPXP/resolved.yaml",
+  "01MA8WGPKZFNMEQGMSZW52BZSD": "viper://pvd232/bami_fresh_20261214@73d6a4f39a44b19a20c2f7015f642f1ddab5e69b1026ec3adb75fed1e13cb105/experiments/cnmf03c_nb10_full_101/runs/paired_detection/01MA8WGPKZFNMEQGMSZW52BZSD/resolved.yaml",
+  "01MA8ZCWT502ENNBSBM60PB8KY": "viper://pvd232/bami_fresh_20261214@769970524da02485261acea24359392aaa5b23cac542e36de4c86c4a501ca0ba/experiments/cnmf03c_score_101_nb10_full/runs/paired_comparison/01MA8ZCWT502ENNBSBM60PB8KY/resolved.yaml",
+  "01MA8W3G4P93G0T585KEDVDBB5": "viper://pvd232/bami_fresh_20261214@d5930e54e0d4bfeacdb21f90154d4d396e5804f80e7976a9ef3e31711a7378df/experiments/cnmf03c_linear_double_101/runs/paired_detection/01MA8W3G4P93G0T585KEDVDBB5/resolved.yaml",
+  "01MA8WM4HZVYVMN5604FBFSWHW": "viper://pvd232/bami_fresh_20261214@34c9f8cb2ff8351464c316c40fd2113c926373eb4e7786a2ce370de291d4cf9d/experiments/cnmf03c_score_101_linear_double/runs/paired_comparison/01MA8WM4HZVYVMN5604FBFSWHW/resolved.yaml",
+  "01MA8PFAZXYN4Y50ZEPSQD6S36": "viper://pvd232/bami_fresh_20261214@a2af59a1ccc4b8f8ea27eab4c4608aeed3e32f3346881ae15329a41ca7cb7fac/experiments/cnmf03b_poisson_clip_101/runs/paired_background/01MA8PFAZXYN4Y50ZEPSQD6S36/resolved.yaml",
+  "01MA8PG21AA8V6224TS3CCZWZE": "viper://pvd232/bami_fresh_20261214@2b2fc0f6b473db337e9eb14049bf9d280abcd8f6466467f1e2da08fdfa1d108e/experiments/cnmf03_score_101_poisson_clip/runs/paired_comparison/01MA8PG21AA8V6224TS3CCZWZE/resolved.yaml",
+  "01MAAKCV6EDPFGWV98B70VM0F2": "viper://pvd232/bami_fresh_20261214@ad3b744758ab35291a9bebd84390d5e5605254db88aea3f563b2b8e147ee61f3/experiments/k562_gene_partitions/runs/catalog_order/01MAAKCV6EDPFGWV98B70VM0F2/resolved.yaml"
+}
