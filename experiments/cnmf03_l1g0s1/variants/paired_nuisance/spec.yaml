@@ -1,0 +1,10 @@
+schema_version: 3
+experiment_id: cnmf03_l1g0s1
+variant_id: paired_nuisance
+levels: {}
+config_digests:
+  fit_nuisance_coefficients: ba8f3a38a20e99d5d0849347b97f9fdc6e0ca7fa627d3456c56debb93f14ae09
+  fit_remove_shift: adbe42e273ac2204da6acdc3f57d4d701ccb08afb1f0dbdcd11ce871c25c0d46
+  fit_remove_clip: 53aac778a67992c07626e6b7744a3d19d7d521d176e5e2effbdd2028f3d5170e
+  fit_preserve_shift: 511c8e4abd2842154ce53211f65a7a966d9d059ba511dd5c495e2d9297c21a05
+  fit_preserve_clip: 2c853099c8726780314fdbb635d6c29bbff72c941c4db61c34279e933b1d977a

@@ -1,0 +1,78 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  coefficients:
+    kind: file
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/artifacts/fit_nuisance_coefficients/coefficients/coefficients.npz
+    relative_path: coefficients.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_nuisance.py
+  symbol: fit_nuisance_coefficients
+  sha256: 18d218215c713594ab4bf2159fb41b36c8a815f67e0a8d8e0b459c42a27db8cd
+  bytes: 16616
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_nuisance.py
+  symbol: CoefficientConfig
+  sha256: 18d218215c713594ab4bf2159fb41b36c8a815f67e0a8d8e0b459c42a27db8cd
+  bytes: 16616
+  definition_sha256: 642b51f467d4f38d5ef07ce83f644f1950458208a9cfeb93f51711e321c790e1
+  schema_sha256: 9b09b637387b49c149188d55d3c9a68b57fb4fd83695cb7fa9ff5ec4a07e7063
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: external
+    source: inputs/cnmf03/train.npz
+    data_role: train
+  train_nuisance:
+    kind: stored
+    pointer:
+      sha256: 27372e50b3a6e662fd4646094c71de5862de749d78a0a0466c1cba46da669b32
+      bytes: 553
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/bami-cnmf03-worker-b
+          store: .viper/store
+          commit: 15b9c9658aff31af19acb52cba81c57dfab1eb8ff93ed3ce164920b9bbd901e5
+        path: .viper/pointers/aa2116b91b5c7a561e034b379cf52f2b721c0595e8e99434e48a0cee1d902f47/prepare_nuisance/train_nuisance.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/train_nuisance/train_nuisance.npz
+    data_role: train
+    materialization: attempt_workspace
+  untreated:
+    kind: external
+    source: inputs/cnmf03/untreated_101.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  library_normalize: true
+  log1p: false
+  variance_scale: true
+  seed: 9
+  untreated_sha256: 29fa30215c761db2f5af87764ea8f03a0875a9861baeeb8442e3a41eca8188d7

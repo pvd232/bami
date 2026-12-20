@@ -1,0 +1,62 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/artifacts/fit_remove_clip/candidates/remove_clip.npz
+    relative_path: remove_clip.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_nuisance.py
+  symbol: fit_nuisance_arm
+  sha256: 18d218215c713594ab4bf2159fb41b36c8a815f67e0a8d8e0b459c42a27db8cd
+  bytes: 16616
+  dependencies: []
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_nuisance.py
+  symbol: NuisanceFitConfig
+  sha256: 18d218215c713594ab4bf2159fb41b36c8a815f67e0a8d8e0b459c42a27db8cd
+  bytes: 16616
+  definition_sha256: 6d19744a7bd5c878e680938e42d1dd1ac25aeb6dc26ab8b98ca1acfc9403afc1
+  schema_sha256: d2fc90366c173bd90bf10d277a0ab6af215c9d9aefab4b5c23b12ffdd2ad15b7
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: external
+    source: inputs/cnmf03/train.npz
+    data_role: train
+  coefficients:
+    stage_id: fit_nuisance_coefficients
+    artifact_name: coefficients
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  library_normalize: true
+  log1p: false
+  variance_scale: true
+  seed: 9
+  untreated_sha256: 29fa30215c761db2f5af87764ea8f03a0875a9861baeeb8442e3a41eca8188d7
+  treatment: remove_clip

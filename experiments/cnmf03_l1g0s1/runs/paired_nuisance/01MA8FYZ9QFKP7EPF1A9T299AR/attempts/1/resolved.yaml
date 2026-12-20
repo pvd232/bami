@@ -1,0 +1,213 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-20T01:11:05.505130Z'
+completed_at: '2026-12-20T01:13:05.410154Z'
+resolved_stages:
+- stage_id: fit_nuisance_coefficients
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf03-worker-b
+    store: .viper/store
+    commit: d7f3304f2d8b6f44cd4419cfba53c5ed16023a86cea636851482b3197d107eea
+  resolved_spec:
+    sha256: 137b1f916f880cfdd965b83c3726fa98bdc7e887735cdfc492304fede63ab682
+    bytes: 12848
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/stages/fit_nuisance_coefficients/resolved.yaml
+- stage_id: fit_remove_shift
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf03-worker-b
+    store: .viper/store
+    commit: f25685fa35a7eb747d6f897fd876330ecd77decbddce2ef522c2836b7e994b99
+  resolved_spec:
+    sha256: 82045c4b7448225e6170eaa4a8c21b5ea598ecc963597a3b4c6ea809e80d4828
+    bytes: 12060
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/stages/fit_remove_shift/resolved.yaml
+- stage_id: fit_remove_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf03-worker-b
+    store: .viper/store
+    commit: 8e9ec989cb02d3a2b266bc995731d9674f3def077b670de3ed6314c96c1b535b
+  resolved_spec:
+    sha256: 617ec132438fd25bbbb30b4c60884f1d43f7fcc16b7bf176524fadec4d59b6d2
+    bytes: 12054
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/stages/fit_remove_clip/resolved.yaml
+- stage_id: fit_preserve_shift
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf03-worker-b
+    store: .viper/store
+    commit: 3fa68f3355fe7bfceedc69a4865ac9fa122ae0ee701c6d277f29094154617a53
+  resolved_spec:
+    sha256: c7075235647a885a65aeb8d42cc980b1693aa1d7f2f9396ca61a1753d95ef6c9
+    bytes: 12072
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/stages/fit_preserve_shift/resolved.yaml
+- stage_id: fit_preserve_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-cnmf03-worker-b
+    store: .viper/store
+    commit: c0f79679e2a34544b85c68437471c637d1821b094b3ab0e3aea8b9121b853820
+  resolved_spec:
+    sha256: ed6b31bd4ac72d5e9748438e03430e9f43cd9dc38afe32abfd57cadc1fd4d1ec
+    bytes: 12066
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/stages/fit_preserve_clip/resolved.yaml
+invocations:
+- sha256: d4944a8fdceeddbafe0e0ec6e386b614f9dadcbe2a9ca477676bda43958dba61
+  bytes: 1586
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: d46368143d382e83fa92ebfaefa6a163bc1eef7e61ab6e424aa98761fb6a795f
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/invocations/fit_nuisance_coefficients.yaml
+  kind: stage_invocation
+- sha256: 0596d38b80d58dab46a9855062ce7f2464dbf73d18eed8ee681c9af29e8f45ec
+  bytes: 1430
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 09459950ece430e90aba27fd11fec5a7e4785ab3bc20c69848a116e563ac6598
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/invocations/fit_remove_shift.yaml
+  kind: stage_invocation
+- sha256: 63b56e917222f7f0c3cb15c0ac0ebcba87864825403b02fc2f75b995f832ae44
+  bytes: 1426
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: f5367916fcac041e421e3a833fa1c7d5943f7ba03164855e69434aef8bcc7ffe
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/invocations/fit_remove_clip.yaml
+  kind: stage_invocation
+- sha256: 553559fd534e1ac7f272a23da3b22a1e95eb43b6f03893c678947e97143bb05c
+  bytes: 1438
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 79ad2e68140f597367c0c6767a2f8fc1f68226dae2c304a5fe69b8765ac70312
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/invocations/fit_preserve_shift.yaml
+  kind: stage_invocation
+- sha256: 2f1add454eafcead7b1e47c88301509f97b6380d0cd88c75b494c6d4eaa040cf
+  bytes: 1434
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 4b2e29e316be419d011123ebd5aa265f25a3398ca1f8c13c41faca427088cb99
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/invocations/fit_preserve_clip.yaml
+  kind: stage_invocation
+journal:
+  sha256: a180cb8a54b17288cd43207f6cf0a0c467c61c0c1636a8a62df246de79dbac70
+  bytes: 2907
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_nuisance_coefficients.stderr.log
+- sha256: 8d805c33a4100e59f931784c2e3fed8fac7a0c1e92fdcbaeebc4c2c853e3a0a4
+  bytes: 57
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_nuisance_coefficients.stdout.log
+- sha256: c59d8c611d5ed8cbd7295fabca14bd09b5cfcb6b9973e34cde4cb18c79400132
+  bytes: 575
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_preserve_clip.stderr.log
+- sha256: c53bfe794fbbe899fedb9683a206e23fe6666275089e32409fc0937afb99f6aa
+  bytes: 205
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_preserve_clip.stdout.log
+- sha256: 7a75b99a8e6d157b1877ab2232fe53c2806205d069f5dec415ea9f3105fc6ec5
+  bytes: 575
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_preserve_shift.stderr.log
+- sha256: 7c405fe4001d7bd3b28e4e2010dcc5a018dc4b664e5cc5a9176005b85542b1a6
+  bytes: 208
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_preserve_shift.stdout.log
+- sha256: 9c79a5edf64f8c3a2a7e3ce21f477897f3f300024c7225a1cb1f802d2e052e0c
+  bytes: 575
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_remove_clip.stderr.log
+- sha256: e8c3700feb72b88c4ebe8d10107fe3856dc70634160d229002ada65fa2cbb0de
+  bytes: 198
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_remove_clip.stdout.log
+- sha256: 72c19df934b790bc35459d39255155bed4ae85cfbc8fad7bd12bf7053e3df617
+  bytes: 575
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_remove_shift.stderr.log
+- sha256: f8f8c4f2fe446bb19762fe247ba6d15ae7182612a4cb1f327508795a6e60ad1e
+  bytes: 201
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-cnmf03-worker-b
+      store: .viper/store
+      commit: 600e50e1dcaf68bbc4d0d69d0c58a57a785eca59eed59ece30fc681199c25ce5
+    path: experiments/cnmf03_l1g0s1/runs/paired_nuisance/01MA8FYZ9QFKP7EPF1A9T299AR/attempts/1/logs/fit_remove_shift.stdout.log
+failure: null
