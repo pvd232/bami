@@ -32,6 +32,7 @@ from bami.hopfield.retrieval import (
 )
 
 SOURCES = {
+    "gene_partitions": ("01MAAHDZ0F0CAPDNEMKS7VXDE4", "build_gene_partitions"),
     "atlas": ("01MAAF9E0YD1V8D717AYSPR1GP", "register_k562_atlas"),
     "slim_atlas": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "response_panel": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
@@ -54,11 +55,6 @@ def study(device, workers, *, resolve):
 
     # 1. Read original barcodes, split, normalized responses and the shared panel.
     inputs = {key: source(key, *ref) for key, ref in SOURCES.items()}
-    inputs["rico_partition_source"] = input(
-        "rico_partition_source",
-        path="config/rico_gene_partitions.json",
-        data_role=DataRole.TRAIN,
-    )
     inputs["candidates"] = source("candidates", BANKS["nb10_full"].fit, "fit_nb10_full")
     cohort = stage(
         prepare,

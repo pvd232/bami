@@ -6,11 +6,11 @@ import pytest
 import torch
 
 from bami.hopfield.cohort import membership
-from bami.hopfield.project import Arm, project_rows, transform
+from bami.hopfield.project import Arm, pinned_run, project_rows, transform
 from bami.hopfield.response import dictionary, transport, whiten
 from bami.hopfield.retrieval import family, optimize, scores
 from scripts.hopfield.replay import check
-from scripts.hopfield.run import study
+from scripts.hopfield.run import SOURCES, study
 
 
 def test_membership_restoration_and_split_integrity():
@@ -121,6 +121,11 @@ def test_small_projection_to_tune(tmp_path):
 def test_offline_graph():
     graph = study("cpu", 2, resolve=False)
     stages = graph.variants["paired"].stages
+    inputs = stages["prepare_cohort"].spec.inputs
+    assert "gene_partitions" in inputs and "rico_partition_source" not in inputs
+    run_id, producer = SOURCES["gene_partitions"]
+    assert producer == "build_gene_partitions"
+    assert pinned_run(run_id).endswith(f"/{run_id}/resolved.yaml")
     assert len(stages) == 11
     assert "download_k562" not in stages
     assert sum(s.spec.kind == "train" for s in stages.values()) == 3

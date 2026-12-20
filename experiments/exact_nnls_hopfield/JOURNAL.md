@@ -26,7 +26,7 @@ Reconstruct from the source arrays in BAMI.
 | `01MA7BHKNKKQJR1FBTFWGSFT2H` | register_response_sources | slim_atlas, response_panel |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_gene_catalog | gene_catalog |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_annotation_matrix | annotation_matrix |
-| `01MA90DMP84PYZ9ABK74YJ4YRM` | build_gene_partitions | gene_partitions |
+| `01MAAHDZ0F0CAPDNEMKS7VXDE4` | build_gene_partitions | rico_partition_source, gene_partitions |
 | `01MA8WGPKZFNMEQGMSZW52BZSD` | fit_nb10_full | candidates |
 | `01MA8ZCWT502ENNBSBM60PB8KY` | fit_shared_consensus | consensus |
 | `01MA8W3G4P93G0T585KEDVDBB5` | fit_linear_double | candidates |
@@ -36,9 +36,9 @@ Reconstruct from the source arrays in BAMI.
 
 ### Replaying historical inputs from a fresh checkout
 
-The table records original producer identities. The executable uses nine
+The table records original producer identities. The executable uses ten
 immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the raw
-atlas, both response files, the catalog, the prior and the six bank files. These resolve
+atlas, both response files, the catalog, the prior, the HGNC split and the six bank files. These resolve
 without a local catalog. The two historical inputs have explicit identity checks.
 
 - The original `download_k562.atlas` from `01M9TJMCVBG8K0FAWF0AAE3MRC`
@@ -48,13 +48,19 @@ without a local catalog. The two historical inputs have explicit identity checks
   The experiment reuses this artifact directly. The atlas is Figshare
   file 35773219, 10,661,879,995 bytes, SHA-256
   `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
-- Rebuild the ordered split using `config/rico_gene_partitions.json`
-  from BAMI `288ae70`, SHA-256
+- The dedicated `build_gene_partitions` stage in `243a2af` consumes the
+  published `gene_catalog` above and the original RICO declaration in
+  `config/rico_gene_partitions.json`. It preserves the latter verbatim as
+  `rico_partition_source`, SHA-256
   `e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc`.
-  The original partition run lacks a discovery record in this workspace.
-  Require its exact HGNC JSON digest
+  The stage translates each symbol to an HGNC identifier in place, checking
+  unique assignments and complete catalog coverage. Its `gene_partitions`
+  output reproduces the ordered lists from historical run
+  `01MA90DMP84PYZ9ABK74YJ4YRM`, SHA-256
   `efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d`.
-  The preflight reconstruction matched this digest with the pinned catalog.
+  `prepare_cohort` takes that published output directly through VIPER and
+  checks its digest before assigning cells. Both files remain independently
+  recoverable from the new producer run.
 
 Additional SHA-256 checks, candidate followed by consensus in each arm.
 

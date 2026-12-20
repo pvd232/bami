@@ -10,6 +10,7 @@ from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.fast_h5ad import FastH5ADLoader
+from bami.data.gene_partitions import PARTITION_SHA256, RICO_SPLIT_COUNTS
 
 
 def unique(keys):
@@ -50,25 +51,6 @@ def membership(raw_ids, qc_ids, labels, catalog, splits):
     return rows, codes[rows], len(first), ordered
 
 
-def partitions(source: bytes, catalog: list[dict[str, str]]) -> dict[str, list[str]]:
-    """Reproduce the saved HGNC assignments byte for byte from RICO symbols."""
-    if (
-        sha256(source).hexdigest()
-        != "e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc"
-    ):
-        raise ValueError("unexpected RICO partition source")
-    split = json.loads(source)["partitions"]
-    ids = {row["perturbation_symbol"]: row["hgnc_id"] for row in catalog}
-    result = {k: [ids[s] for s in split[k]] for k in ("fit", "tune", "hold")}
-    recorded = (json.dumps(result, indent=2) + "\n").encode()
-    if (
-        sha256(recorded).hexdigest()
-        != "efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d"
-    ):
-        raise ValueError("partition differs from the original BAMI run")
-    return result
-
-
 @build(config=BuildConfig)
 def prepare(context: StageContext[BuildConfig]) -> None:
     """Read each selected library once. Keep both feature axes explicit.
@@ -82,10 +64,13 @@ def prepare(context: StageContext[BuildConfig]) -> None:
         return json.loads(context.input_file(name).read_text())
 
     catalog, panel = map(record, ("gene_catalog", "response_panel"))
-    splits = partitions(
-        context.input_file("rico_partition_source").read_bytes(), catalog
-    )
-    if tuple(len(splits[k]) for k in ("fit", "tune", "hold")) != (1703, 82, 272):
+    # The published HGNC lists already define model row order. Preserve it
+    # through the cell join and prior lookup, even when symbols sort differently.
+    payload = context.input_file("gene_partitions").read_bytes()
+    if sha256(payload).hexdigest() != PARTITION_SHA256:
+        raise ValueError("unexpected HGNC partition artifact")
+    splits = json.loads(payload)
+    if tuple(len(splits[k]) for k in ("fit", "tune", "hold")) != RICO_SPLIT_COUNTS:
         raise ValueError("unexpected gene split sizes")
     with ExitStack() as stack:
 
