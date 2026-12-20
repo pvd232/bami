@@ -23,7 +23,7 @@ DEVELOPMENT_SHA256 = "9b3e35555b0ca93e46c9fdf65b71c75012197346d07f8730c469d277fa
 IEG_SHA256 = "bad8747ab6090c13eaa53175b4f43c0260d4131a2363123067696634895398bc"
 
 type Treatment = Literal[
-    "remove_shift", "remove_clip", "preserve_shift", "preserve_clip"
+    "remove_shift", "remove_clip", "preserve_shift", "preserve_clip", "intercept_clip"
 ]
 
 
@@ -240,7 +240,7 @@ class CoefficientConfig(RepresentationConfig):
 
 
 class NuisanceFitConfig(CoefficientConfig):
-    """Choose one of the four adjusted arms in a representation block."""
+    """Choose one of the adjusted arms in a representation block."""
 
     treatment: Treatment
 
@@ -318,6 +318,10 @@ def treatment_input(
     treatment: Treatment,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Apply the shared coefficient fit and frozen offset or zero projection."""
+    if treatment == "intercept_clip":
+        # Isolate the fitted baseline from the two centered nuisance slopes.
+        adjusted = Z - coefficients[0]
+        return adjusted, adjusted.clamp_min(0)
     if treatment.startswith("remove"):
         design = torch.cat((torch.ones_like(Q[:, :1]), Q), dim=1)
         adjusted = Z - design @ coefficients

@@ -53,6 +53,7 @@ class FitRecord(TypedDict):
 
 class Receipt(TypedDict):
     representation: str
+    untreated_sha256: str
     nuisance: FitRecord
     fit: FitRecord
 

@@ -96,6 +96,7 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "remove_clip",
         "preserve_shift",
         "preserve_clip",
+        "intercept_clip",
     ):
         raise ValueError("Unexpected nuisance treatment")
     treatment = cast(Treatment, treatment_name)
