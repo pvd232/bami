@@ -22,7 +22,7 @@ Reconstruct from the source arrays in BAMI.
 
 | VIPER producing run | Stage | Artifact |
 |---|---|---|
-| `01M9TJMCVBG8K0FAWF0AAE3MRC` | download_k562 | atlas |
+| `01MAAF9E0YD1V8D717AYSPR1GP` | register_k562_atlas | atlas, lineage |
 | `01MA7BHKNKKQJR1FBTFWGSFT2H` | register_response_sources | slim_atlas, response_panel |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_gene_catalog | gene_catalog |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_annotation_matrix | annotation_matrix |
@@ -36,13 +36,17 @@ Reconstruct from the source arrays in BAMI.
 
 ### Replaying historical inputs from a fresh checkout
 
-The table records original producer identities. The executable uses eight
-immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the two
-response files, the catalog, the prior and the six bank files. These resolve
-without a local catalog. Two historical inputs need reconstruction.
+The table records original producer identities. The executable uses nine
+immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the raw
+atlas, both response files, the catalog, the prior and the six bank files. These resolve
+without a local catalog. The two historical inputs have explicit identity checks.
 
-- The archived atlas run uses a legacy manifest. Reuse BAMI's `download_k562`
-  request for Figshare file 35773219, 10,661,879,995 bytes, SHA-256
+- The original `download_k562.atlas` from `01M9TJMCVBG8K0FAWF0AAE3MRC`
+  used a legacy storage layout. The one-time registration in `2f08da3`
+  authenticated the terminal document, successful attempt, download record
+  and raw bytes. Its lineage receipt preserves the original selection.
+  The experiment reuses this artifact directly. The atlas is Figshare
+  file 35773219, 10,661,879,995 bytes, SHA-256
   `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
 - Rebuild the ordered split using `config/rico_gene_partitions.json`
   from BAMI `288ae70`, SHA-256
@@ -232,7 +236,7 @@ only after reviewing coverage, numerical diagnostics and input identity.
 ## Review and execution
 
 Use a BAMI environment with the matching VIPER source checkout, Lean toolchain,
-C++17, GMP development files and aria2. The native builds stay under
+C++17, GMP development files. The native builds stay under
 `lean/.lake`. The optional `GMP_PREFIX` selects the GMP installation.
 From the repository root, review the graph, replay proofs and run fixtures.
 

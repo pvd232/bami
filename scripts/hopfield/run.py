@@ -19,7 +19,6 @@ from viper.outputs import output
 from viper.roles import DataRole
 from viper.storage import publication_status
 
-from bami.data.atlas import K562_DOWNLOAD
 from bami.hopfield.cohort import prepare
 from bami.hopfield.project import BANKS, Arm, pinned_run, project
 from bami.hopfield.response import SEED, responses
@@ -33,6 +32,7 @@ from bami.hopfield.retrieval import (
 )
 
 SOURCES = {
+    "atlas": ("01MAAF9E0YD1V8D717AYSPR1GP", "register_k562_atlas"),
     "slim_atlas": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "response_panel": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "gene_catalog": ("01MA8M20VD0QMW1VEKM1NTSPXP", "build_gene_catalog"),
@@ -54,7 +54,6 @@ def study(device, workers, *, resolve):
 
     # 1. Read original barcodes, split, normalized responses and the shared panel.
     inputs = {key: source(key, *ref) for key, ref in SOURCES.items()}
-    inputs["atlas"] = K562_DOWNLOAD.outputs["atlas"]
     inputs["rico_partition_source"] = input(
         "rico_partition_source",
         path="config/rico_gene_partitions.json",
@@ -68,7 +67,7 @@ def study(device, workers, *, resolve):
         outputs={"cohort": product("cohort.h5")},
     )
     shared = cohort.outputs["cohort"]
-    stages = [K562_DOWNLOAD, cohort]
+    stages = [cohort]
     comparison = {}
     for name, bank in BANKS.items():
         # 2. Recover exact coordinates, then construct the FIT cell dictionary.
@@ -166,7 +165,7 @@ def main():
     print(run.path, flush=True)
     if (
         run.publication_path is None
-        or publication_status(run.publication_path).status != "complete"
+        or publication_status(run.publication_path, wait=True).status != "complete"
     ):
         raise RuntimeError("VIPER publication incomplete")
     print(json.dumps(json.loads(run.output.read_bytes())["ranking"]))

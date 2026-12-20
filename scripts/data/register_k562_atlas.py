@@ -42,7 +42,7 @@ def main():
     print(run.path, flush=True)
     if run.publication_path is None:
         raise RuntimeError("missing VIPER publication record")
-    status = publication_status(run.publication_path)
+    status = publication_status(run.publication_path, wait=True)
     print(status.status, flush=True)
     if status.status != "complete":
         raise RuntimeError(status.error)

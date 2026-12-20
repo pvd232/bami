@@ -121,6 +121,7 @@ def test_small_projection_to_tune(tmp_path):
 def test_offline_graph():
     graph = study("cpu", 2, resolve=False)
     stages = graph.variants["paired"].stages
-    assert len(stages) == 12
+    assert len(stages) == 11
+    assert "download_k562" not in stages
     assert sum(s.spec.kind == "train" for s in stages.values()) == 3
     assert stages["compare_tune"].spec.kind == "diagnostic"
