@@ -151,11 +151,7 @@ def fit_shared_consensus(context: StageContext[BankConfig]) -> None:
         genes = archive["gene_ids"]
         seed = int(archive["seed"].item())
         arm = str(archive["arm"].item())
-        signed = (
-            str(archive["treatment"].item()) == "signed_channels"
-            if "treatment" in archive
-            else False
-        )
+        signed = "feature_ids" in archive.files
         features = archive["feature_ids"] if signed else genes
     expected_features = signed_feature_axis(genes) if signed else genes
     if (
