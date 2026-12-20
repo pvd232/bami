@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from fractions import Fraction
 from hashlib import sha256
@@ -259,6 +260,30 @@ def replay(
     }
 
 
+type ReplayResult = tuple[list[ReplayScores], dict[str, str]]
+
+
+def replay_modes(
+    programs: NDArray[np.float32],
+    density: list[Interval],
+    labels: list[NDArray[np.int32]],
+    *,
+    signed: bool,
+) -> tuple[ReplayResult, ReplayResult | None]:
+    """Replay the identical native and projected inventories concurrently.
+
+    Each executable receives the original authenticated coordinates and mask.
+    Only independent subprocess scheduling changes; result ordering, checker
+    identities, and replay receipts remain the same.
+    """
+    if not signed:
+        return replay(programs, density, labels), None
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        native = pool.submit(replay, programs, density, labels)
+        projected = pool.submit(replay, programs, density, labels, signed=True)
+        return native.result(), projected.result()
+
+
 def score_coverage(
     context: StageContext[DiagnosticConfig],
     scores: ReplayScores,
@@ -472,11 +497,12 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
     # The exact-state replay computes every eligible cross-restart cosine from
     # original binary32 coordinates. Python separately checks the full inventory.
     print("Starting exact Lean restart-score replay.", flush=True)
-    results, receipt = replay(programs, density, labels)
-    projected: list[ReplayScores] | None = None
-    projected_receipt: dict[str, str] | None = None
-    if signed:
-        projected, projected_receipt = replay(programs, density, labels, signed=True)
+    (results, receipt), projection = replay_modes(
+        programs, density, labels, signed=signed
+    )
+    projected, projected_receipt = (
+        projection if projection is not None else (None, None)
+    )
     report: dict[str, object] = {}
     for i, (policy, scores, assignments, center) in enumerate(
         zip(POLICIES, results, labels, centers, strict=True)
