@@ -81,10 +81,13 @@ def main() -> None:
     p = ArgumentParser(description=__doc__)
     for key in ("dev", "candidate", "consensus"):
         p.add_argument(key, type=Path)
+    p.add_argument("--iterations", type=int, default=1500)
     args = p.parse_args()
     name, x, b = inputs(args.dev, args.candidate, args.consensus)
     kernel = prepare_dense_nnls(b, device="cuda")
-    result = solve_dense_nnls_tensor(x, kernel, max_iterations=1500, tolerance=1e-5)
+    result = solve_dense_nnls_tensor(
+        x, kernel, max_iterations=args.iterations, tolerance=1e-5
+    )
     h = result.coefficients.cpu().numpy().astype(float)
     d = b.astype(float)
     y = x.cpu().numpy().astype(float)
@@ -108,6 +111,7 @@ def main() -> None:
             {
                 "arm": name,
                 "cells": len(y),
+                "iterations": args.iterations,
                 "features": len(d),
                 "programs": d.shape[1],
                 "max_update": result.maximum_update.item(),
@@ -122,7 +126,8 @@ def main() -> None:
     )
     np.testing.assert_allclose(encoded, reference, rtol=1e-4, atol=1e-4)
     np.testing.assert_allclose(h, ref, rtol=1e-4, atol=1e-4)
-    assert result.converged.item()
+    if not result.converged.item() or err.max() > 1e-5:
+        raise ValueError("Stored coefficients failed the NNLS tolerance")
 
 
 if __name__ == "__main__":
