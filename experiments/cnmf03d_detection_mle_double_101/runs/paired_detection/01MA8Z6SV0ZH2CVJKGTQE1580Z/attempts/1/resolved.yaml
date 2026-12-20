@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-20T05:36:18.140362Z'
+completed_at: '2026-12-20T05:36:51.902206Z'
+resolved_stages:
+- stage_id: fit_detection_mle_double
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-detection-mle
+    store: .viper/store
+    commit: 1dd8833e417b9f82ef8f1c90767fd213da186f52eeb6fcf843099dd5f389d774
+  resolved_spec:
+    sha256: c23227e83bb67efcd4cf1a01aabe9a44d3e1acdf80f4a2c59373f66a7fec7ce0
+    bytes: 11855
+    path: experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/stages/fit_detection_mle_double/resolved.yaml
+invocations:
+- sha256: d2e5dfc321ce0f0fcfef15e92525f30c9971cb480783d16fcd77c97e8337dcec
+  bytes: 1715
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: 6297320166feb16485c9c32def2bacf0b4f35f6a93980a42d2c71eb835b1442f
+    path: experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/attempts/1/invocations/fit_detection_mle_double.yaml
+  kind: stage_invocation
+journal:
+  sha256: 6d02115571a9741dbf48420d5ce3bc07286e629c45ace926ac97f40a974414d2
+  bytes: 1585
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: f77c7c3621173e9ca94d36532e9c74d7ceef3542d5cef1be099cd0a267561397
+    path: experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: ebfac487885587f51d51c2b970e064016d4528f751c76ed07f8d8b79fbc82217
+  bytes: 591
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: f77c7c3621173e9ca94d36532e9c74d7ceef3542d5cef1be099cd0a267561397
+    path: experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/attempts/1/logs/fit_detection_mle_double.stderr.log
+- sha256: d3352318d1b79cee3fa6eb92fa7adcd7cfbdf82ef900a6132c762d67e0c71aa5
+  bytes: 185
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: f77c7c3621173e9ca94d36532e9c74d7ceef3542d5cef1be099cd0a267561397
+    path: experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/attempts/1/logs/fit_detection_mle_double.stdout.log
+failure: null

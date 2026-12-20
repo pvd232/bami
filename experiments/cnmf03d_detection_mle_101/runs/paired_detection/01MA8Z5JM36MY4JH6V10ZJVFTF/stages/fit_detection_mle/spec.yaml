@@ -1,0 +1,69 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/cnmf03d_detection_mle_101/runs/paired_detection/01MA8Z5JM36MY4JH6V10ZJVFTF/artifacts/fit_detection_mle/candidates/detection_mle.npz
+    relative_path: detection_mle.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_detection.py
+  symbol: fit_detection_arm
+  sha256: 294c33a7b67f16cebf784df12e07167b9ee70011012948884c94c4272d1ea2e9
+  bytes: 14244
+  dependencies:
+  - sha256: b6bf16bb4124d9122724c91582b2967f2227b324270c5b5ffb4ad64eaab19a6e
+    bytes: 9857
+    path: src/bami/data/cnmf_background.py
+  - sha256: abb9141f7bd69bdea2ab59c6e5aee7ad6c5fa117ddda7cc8adca77340f832bf2
+    bytes: 18964
+    path: src/bami/data/cnmf_nuisance.py
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_detection.py
+  symbol: DetectionConfig
+  sha256: 294c33a7b67f16cebf784df12e07167b9ee70011012948884c94c4272d1ea2e9
+  bytes: 14244
+  definition_sha256: eccbb93f27eeed60f2968930f5884a1c4d418287bdcaa0463e0b7d90cd98e73a
+  schema_sha256: 55915a197b279d7e855a15417526c72aaa3b0b132ab62638dfac522005ae78eb
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: external
+    source: inputs/cnmf02_scores/train.npz
+    data_role: train
+  coefficients:
+    kind: external
+    source: inputs/cnmf02_scores/coefficients_101.npz
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  library_normalize: true
+  log1p: false
+  variance_scale: true
+  seed: 9
+  untreated_sha256: 29fa30215c761db2f5af87764ea8f03a0875a9861baeeb8442e3a41eca8188d7
+  mechanism: detection_mle

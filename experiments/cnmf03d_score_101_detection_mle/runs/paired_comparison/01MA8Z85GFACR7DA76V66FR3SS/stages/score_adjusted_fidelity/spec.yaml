@@ -1,0 +1,65 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids:
+- common_target_mse
+outputs:
+  fidelity:
+    kind: file
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/artifacts/score_adjusted_fidelity/fidelity/fidelity.json
+    relative_path: fidelity.json
+    loader: null
+    data_role: tune
+  predictions:
+    kind: file
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/artifacts/score_adjusted_fidelity/predictions/predictions.npz
+    relative_path: predictions.npz
+    loader: null
+    data_role: tune
+implementation:
+  path: src/bami/data/cnmf_detection.py
+  symbol: score_detection_fidelity
+  sha256: 294c33a7b67f16cebf784df12e07167b9ee70011012948884c94c4272d1ea2e9
+  bytes: 14244
+  dependencies:
+  - sha256: b6bf16bb4124d9122724c91582b2967f2227b324270c5b5ffb4ad64eaab19a6e
+    bytes: 9857
+    path: src/bami/data/cnmf_background.py
+  - sha256: 7c5b871f866b176f4743401eec69a5b3b23146d95b3dc9772abd319e541bc768
+    bytes: 12993
+    path: src/bami/data/cnmf_representation.py
+  - sha256: 025519aedf54350cefea6e20e62c5e94f57b69515645d489647dc2234bfb76c4
+    bytes: 33783
+    path: src/bami/data/control_programs.py
+  - sha256: e0363dcb9fc51f80069e1158da9b52c1ad85a4ba4b212a8a91e47d1f1de67cc4
+    bytes: 19093
+    path: src/bami/diagnostics/cnmf_secondary_scores.py
+config_type:
+  owner: viper
+  path: config.py
+  symbol: DiagnosticConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: 5818e729099b562053916883339bd89b9d830e5f5a6e8ec87725c67b0ea20785
+  schema_sha256: 283096a1ec2bdd966dc3e80e26d5e4e6b7e642f27861d7c4c24c3eb34793e23d
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: external
+    source: inputs/cnmf02_scores/detection_101_detection_mle.npz
+    data_role: train
+  consensus:
+    stage_id: fit_shared_consensus
+    artifact_name: consensus
+  train:
+    kind: external
+    source: inputs/cnmf02_scores/train.npz
+    data_role: train
+  development:
+    kind: external
+    source: inputs/cnmf02_scores/development.npz
+    data_role: tune
+input_roots: any
+config:
+  schema_version: 2

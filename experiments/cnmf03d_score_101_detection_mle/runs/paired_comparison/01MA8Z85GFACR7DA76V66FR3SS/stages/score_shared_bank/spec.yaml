@@ -1,0 +1,71 @@
+kind: diagnostic
+schema_version: 2
+env: null
+metric_ids:
+- cosine_endpoint_mean
+- mean_cluster_coverage
+- positive_separation_rate
+- retained_cluster_count
+outputs:
+  scores:
+    kind: file
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/artifacts/score_shared_bank/scores/scores.json
+    relative_path: scores.json
+    loader: null
+    data_role: benchmark
+implementation:
+  path: src/bami/diagnostics/cnmf_bank_scores.py
+  symbol: score_shared_bank
+  sha256: 947a7df1b9c6ab34cae2c1ab748b4531087569b48aa4d03a28bfc6c61088fa09
+  bytes: 20038
+  dependencies:
+  - sha256: b6bf16bb4124d9122724c91582b2967f2227b324270c5b5ffb4ad64eaab19a6e
+    bytes: 9857
+    path: src/bami/data/cnmf_background.py
+  - sha256: ac99727a82433f7d0e88eb351b083cc8524aad1f5e7779e6982607aa5c888966
+    bytes: 13139
+    path: src/bami/diagnostics/cnmf_dixit_grade.py
+  - sha256: 0d4486dc2adc7a2476202bc8cf722b45bdb004e371d04a16263f754cd547bc80
+    bytes: 10703
+    path: src/bami/diagnostics/cnmf_filter_scores.py
+  - sha256: 4a553f72db4efe2d9dbde105161d6c8138bae02e011198ddcdfdce6766ba3c8e
+    bytes: 6140
+    path: src/bami/diagnostics/consensus_matching.py
+  - sha256: c30b88bfcc26a04dc6ff0311bf8e60aefa45f7fbbffd33e4c64a4439e1257d79
+    bytes: 15115
+    path: src/bami/diagnostics/control_preprocessing.py
+  - sha256: 33c69a2a5b86ee210e949294fb103127986c5881b3d6033f3d465ba4179f1f13
+    bytes: 9357
+    path: src/bami/diagnostics/portable_reference.py
+  - sha256: c5c55b78a6f4b5147bcad277b690c52e6457f3949ae4cc67bf9acccd076f9444
+    bytes: 7667
+    path: src/bami/diagnostics/restart_similarity.py
+config_type:
+  owner: viper
+  path: config.py
+  symbol: DiagnosticConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: 5818e729099b562053916883339bd89b9d830e5f5a6e8ec87725c67b0ea20785
+  schema_sha256: 283096a1ec2bdd966dc3e80e26d5e4e6b7e642f27861d7c4c24c3eb34793e23d
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: external
+    source: inputs/cnmf02_scores/detection_101_detection_mle.npz
+    data_role: train
+  consensus:
+    stage_id: fit_shared_consensus
+    artifact_name: consensus
+  dixit_k562_coarse:
+    kind: external
+    source: inputs/cnmf02_scores/dixit_k562_coarse.npz
+    data_role: benchmark
+  dixit_k562_fine:
+    kind: external
+    source: inputs/cnmf02_scores/dixit_k562_fine.npz
+    data_role: benchmark
+input_roots: any
+config:
+  schema_version: 2

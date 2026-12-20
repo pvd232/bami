@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: 37a167fb3fa1606b3d6d1243931f48f86a52983caf0c0eca2dfcbb63be358ad7
+  bytes: 7303
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: b77f1eb51b516cb7a81d89cb335aa06f991234d820f60bccdc6dd3f18a7133f7
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 738e403c9a611e21cc2f0ad1b740a9e1b10efe8f3f6460730969f604c20b9c6d
+  bytes: 8627
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: 16897f4f4794b34331d77515957c939b67a6bc46535229564aced0c3b1945465
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-20T05:44:31.714716Z'

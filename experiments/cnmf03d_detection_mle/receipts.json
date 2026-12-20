@@ -1,0 +1,16 @@
+[
+  {
+    "run_id": "01MA8Z5JM36MY4JH6V10ZJVFTF",
+    "manifest": "experiments/cnmf03d_detection_mle_101/runs/paired_detection/01MA8Z5JM36MY4JH6V10ZJVFTF/resolved.yaml",
+    "sha256": "af925e2c68fbc90c5e16679f6c4fa0868c91dfb8e68c0eb9b3e17b5a1f656674",
+    "arm": "detection_mle",
+    "score_manifest": "experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/resolved.yaml"
+  },
+  {
+    "run_id": "01MA8Z6SV0ZH2CVJKGTQE1580Z",
+    "manifest": "experiments/cnmf03d_detection_mle_double_101/runs/paired_detection/01MA8Z6SV0ZH2CVJKGTQE1580Z/resolved.yaml",
+    "sha256": "ab85ee3f83e19b71f6e5ca3fd433db3ccc697ed900f8f1a628c205ef7cf1ac6a",
+    "arm": "detection_mle_double",
+    "score_manifest": "experiments/cnmf03d_score_101_detection_mle_double/runs/paired_comparison/01MA8ZP7GWW4VMXFPFK5G4YJSJ/resolved.yaml"
+  }
+]

@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: cnmf03d_detection_mle_double_101
+variant_id: paired_detection
+levels: {}
+config_digests:
+  fit_detection_mle_double: 9f2dd7cf64cc04acf5a3f864f47ef0ef1e81e6e8fb36a1b1bb6c40436bc5ac92

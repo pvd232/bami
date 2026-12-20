@@ -1,0 +1,8 @@
+schema_version: 3
+experiment_id: cnmf03d_score_101_detection_mle
+variant_id: paired_comparison
+levels: {}
+config_digests:
+  fit_shared_consensus: 8bd1363b5efdfdce9fe9b2403b347d7cfdf9a2ba87939c5e383de56028cce16b
+  score_shared_bank: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a
+  score_adjusted_fidelity: cbba4b59e4bc225a87e41f8ecfcd1646e5084cbddece4baffe3b3cb995d0426a

@@ -1,0 +1,182 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-20T05:37:11.651736Z'
+completed_at: '2026-12-20T05:44:31.671561Z'
+resolved_stages:
+- stage_id: fit_shared_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-detection-mle
+    store: .viper/store
+    commit: 22ff44679d2bca05be44a8ac11c5628fe8335ad354f94078f5aa04000dac2ad6
+  resolved_spec:
+    sha256: ef5a5c6cd0019996a502aa7b78e50dfd362573d7a15818ca82e2f1cdefd96b3e
+    bytes: 11576
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/stages/fit_shared_consensus/resolved.yaml
+- stage_id: score_shared_bank
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-detection-mle
+    store: .viper/store
+    commit: 47beabd735cc5cfb01e226cc3984c4def98927aae4f1a9571c62cd4bef2beec4
+  resolved_spec:
+    sha256: 4f37e88d7978b83d13e761b0b048a4c1281707d0e36e6af32bfd2d0a3f2fe03c
+    bytes: 12730
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/stages/score_shared_bank/resolved.yaml
+- stage_id: score_adjusted_fidelity
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/bami-detection-mle
+    store: .viper/store
+    commit: 2f276949ba2c03035a0f183958cb32d66a03f6fa200fc15fc65b367ca20c1b44
+  resolved_spec:
+    sha256: cf3eba15f57b2e7350b3b4e0d4971be0f7ce9c3d60a38d9e5fa2ed0e83621330
+    bytes: 13050
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/stages/score_adjusted_fidelity/resolved.yaml
+invocations:
+- sha256: dc26cfa1dcb847535d66c520c88179288cec270014348090f2caabdb8150ab94
+  bytes: 2182
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: 6eb91fa9bd42bd3444a737922ac1cb0d4b10947f8c61550161254d654299368d
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/invocations/fit_shared_consensus.yaml
+  kind: stage_invocation
+- sha256: d1882f25d89b23627b6fdee95b624eaf3853107bb46674ef48adb3a9d7e05307
+  bytes: 2803
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: 7de6c9769ed048175781d083f520cd3a43416e4decf6481a2cf88eb954b7cce3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/invocations/score_shared_bank.yaml
+  kind: stage_invocation
+- sha256: a16340dabc30f1c0b7198bfe37087ba915f3845ab7d811e8531cccd142a7af46
+  bytes: 2442
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: 837d52f21bad5eb9f1274dccbcf3abcc97f971b72377bac4489b869868ef7d53
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/invocations/score_adjusted_fidelity.yaml
+  kind: stage_invocation
+journal:
+  sha256: 7fe4c6126744e9907fc07f92b14cc7c050160f6c0661e751cd67535b07c36120
+  bytes: 2259
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 88a36bd0170660706728eb69a5c06298f8f8738f871c23fbbc5b9d13bd247603
+  bytes: 4776
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/measurements/score_adjusted_fidelity.common_target_mse.jsonl
+- sha256: 17256e48297075b225e762715cdc31557a67b23ee9df266bf1958c0170500480
+  bytes: 72695
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/measurements/score_shared_bank.cosine_endpoint_mean.jsonl
+- sha256: a5298a565fe5a3f319eff2c25bdf3f79a71f59d4ced49971a0253b84d199925b
+  bytes: 9168
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/measurements/score_shared_bank.mean_cluster_coverage.jsonl
+- sha256: 5c75092a1aa63e54b9d664e04496b84a292a10b21e89a2d17062d0fcd8a4e193
+  bytes: 9116
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/measurements/score_shared_bank.positive_separation_rate.jsonl
+- sha256: 45ad6bd249ac094cfe8ed3a968d05a8a889a8d70e48579b96826d7f2a06e731d
+  bytes: 4560
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/measurements/score_shared_bank.retained_cluster_count.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/fit_shared_consensus.stderr.log
+- sha256: e16fc1c00ac47ca55418e3cf72e26b3261cf8c2459753d5379eaec38b40a271e
+  bytes: 812
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/fit_shared_consensus.stdout.log
+- sha256: 05c46037b90ff6d97a66776c669d61299192db86e905d24e3b3b94b36b6a14b2
+  bytes: 414
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/score_adjusted_fidelity.stderr.log
+- sha256: e79eae1a7b2745051ede33c3f18cf83c29c2834d71780bc90b5c4b4ae024353e
+  bytes: 254
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/score_adjusted_fidelity.stdout.log
+- sha256: d42b6332901387f6161bc7ae9e6f21bdf8f9457ef58619d98748bcd804f1171e
+  bytes: 198
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/score_shared_bank.stderr.log
+- sha256: be400b8fe87f641860567eb8a8e549bc5976f988abda6c3be676515e7132bec0
+  bytes: 157
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/bami-detection-mle
+      store: .viper/store
+      commit: d3daccd6b47cc377a8398891b5fbfaacecde125c9c1fe2be5088189c20b2d6a3
+    path: experiments/cnmf03d_score_101_detection_mle/runs/paired_comparison/01MA8Z85GFACR7DA76V66FR3SS/attempts/1/logs/score_shared_bank.stdout.log
+failure: null
