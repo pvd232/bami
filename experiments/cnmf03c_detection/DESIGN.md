@@ -31,7 +31,7 @@ All signed encodings concatenate positive and negative magnitudes.
 | Arm | Factor input |
 | --- | --- |
 | detection | Binary detection |
-| detection_scaled | Divide detection by training Bernoulli SD |
+| detection_scaled_guarded | Divide detection by training Bernoulli SD; use unit scale at zero variance |
 | detection_centered | Signed training-frequency-centered detection |
 | detection_poisson | Signed depth-calibrated Poisson Bernoulli residual |
 | detection_nb10 | Signed depth-calibrated NB10 Bernoulli residual |
@@ -59,3 +59,17 @@ is exploratory and requires independent confirmation and biological enrichment.
 The NB10 detection probability uses a fixed count rate from the Poisson estimator;
 it is a calibrated sensitivity model rather than a fitted NB maximum-likelihood model.
 
+
+
+## Numerical amendment before biological scoring
+
+The first unguarded variance-scaled detection bank (run
+`01MA8W62MWD0DAM9BRC482NHDT`) divided constant detection columns by
+a tiny variance floor, producing 19,674,748.508% of 101 coordinate mass.
+Preserve that verified bank as a numerical failure receipt and exclude it from
+biological selection. The guarded bank uses a unit divisor for exactly constant
+training genes, preserving the feature axis and leaving all other divisors
+unchanged. The doubled negative channel is decoded for the biological endpoint
+using exact integer ranks of $2H_+-H_-$, equivalent to dividing its negative
+channel by two. Also report the fitted-weight projection as a sensitivity check.
+The projected internal geometry retains the fitted channel weight.

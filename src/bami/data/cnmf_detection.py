@@ -30,7 +30,7 @@ from bami.diagnostics.cnmf_secondary_scores import (
 
 ARMS = (
     "detection",
-    "detection_scaled",
+    "detection_scaled_guarded",
     "detection_centered",
     "detection_poisson",
     "detection_nb10",
@@ -68,9 +68,11 @@ def training_parameters(
     """Estimate all gene parameters exclusively from training cells."""
     detected = (counts > 0).to(torch.float64)
     frequency = detected.mean(dim=0)
+    variance = frequency * (1 - frequency)
+    detection_sd = torch.where(variance > 0, variance.sqrt(), torch.ones_like(variance))
     return {
         "frequency": frequency,
-        "detection_sd": (frequency * (1 - frequency)).sqrt().clamp_min(1e-8),
+        "detection_sd": detection_sd,
         "rates": fit_poisson_rates(counts, exposure),
         "training_sd": sd,
         "intercept": intercept,
@@ -97,7 +99,7 @@ def representation(
     detected = mask.to(torch.float32)
     if mechanism == "detection":
         return detected
-    if mechanism == "detection_scaled":
+    if mechanism == "detection_scaled_guarded":
         return detected / p["detection_sd"].to(torch.float32)
     if mechanism == "detection_centered":
         residual = detected - p["frequency"].to(torch.float32)

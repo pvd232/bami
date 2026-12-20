@@ -16,7 +16,7 @@ def test_mechanisms_are_nonnegative_and_preserve_axes() -> None:
     )
     for arm in ARMS:
         matrix = representation(counts, exposure, parameters, arm)
-        width = 2 if arm in ("detection", "detection_scaled") else 4
+        width = 2 if arm in ("detection", "detection_scaled_guarded") else 4
         assert matrix.shape == (4, width)
         assert torch.isfinite(matrix).all()
         assert (matrix >= 0).all()
@@ -60,3 +60,14 @@ def test_detection_residuals_use_frozen_depth_and_frequency() -> None:
     assert torch.allclose(
         (centered[:, :2] - centered[:, 2:]).mean(dim=0), torch.zeros(2), atol=1e-7
     )
+
+
+def test_constant_detection_gene_uses_unit_scale() -> None:
+    counts = torch.tensor([[1.0, 0.0], [2.0, 1.0], [3.0, 1.0]])
+    exposure = torch.tensor([10.0, 10.0, 10.0], dtype=torch.float64)
+    params = training_parameters(
+        counts, exposure, torch.ones(2, dtype=torch.float64), torch.zeros(2)
+    )
+    actual = representation(counts, exposure, params, "detection_scaled_guarded")
+    assert torch.equal(actual[:, 0], torch.ones(3))
+    assert actual.max() < 3

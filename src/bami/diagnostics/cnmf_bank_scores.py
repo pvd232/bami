@@ -346,14 +346,19 @@ def score_coverage(
     return report
 
 
-def signed_rank_surrogate(centers: NDArray[np.float32]) -> NDArray[np.float32]:
+def signed_rank_surrogate(
+    centers: NDArray[np.float32], *, negative_weight: int = 1
+) -> NDArray[np.float32]:
     r"""Preserve the exact rankings of signed H+ - H- coordinates without rounding.
 
+    For a fitted negative-channel multiplier w, compare w H+ - H- exactly.
     Each binary32 word is decoded in units of 2^-149. Exact integer subtraction
     determines the ranks; replace each distinct value with its ordinal. The
     resulting small binary32 integers preserve all orderings and ties, hence
     the Spearman endpoint on the original ordered gene axis.
     """
+    if negative_weight < 1:
+        raise ValueError("Negative channel weight must be a positive integer")
     if centers.ndim != 2 or centers.shape[1] % 2 or centers.dtype.str != "<f4":
         raise ValueError("Expected paired positive and negative binary32 channels")
     rows = np.ascontiguousarray(centers).view("<u4")
@@ -361,7 +366,7 @@ def signed_rank_surrogate(centers: NDArray[np.float32]) -> NDArray[np.float32]:
     ranked = np.empty((len(rows), width), dtype=np.float32)
     for i, row in enumerate(rows):
         projected = [
-            units(int(a)) - units(int(b))
+            negative_weight * units(int(a)) - units(int(b))
             for a, b in zip(row[:width], row[width:], strict=True)
         ]
         order = {value: rank for rank, value in enumerate(sorted(set(projected)))}
@@ -447,6 +452,9 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
         if not np.array_equal(a["gene_ids"], fit["gene_ids"]):
             raise ValueError("Consensus gene axis differs")
         signed = "feature_ids" in a.files
+        weighted = (
+            "treatment" in a.files and str(a["treatment"].item()) == "linear_double"
+        )
         if signed and (
             "feature_ids" not in fit.files
             or not np.array_equal(a["feature_ids"], signed_feature_axis(a["gene_ids"]))
@@ -474,9 +482,17 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
         zip(POLICIES, results, labels, centers, strict=True)
     ):
         internal = score_coverage(context, scores, assignments)
-        external_center = signed_rank_surrogate(center) if signed else center
+        external_center = (
+            signed_rank_surrogate(center, negative_weight=2 if weighted else 1)
+            if signed
+            else center
+        )
         external = external_score(context, external_center, genes, scores["retained"])
         endpoints = {"internal": internal, "external": external}
+        if weighted:
+            endpoints["external_weighted"] = external_score(
+                context, signed_rank_surrogate(center), genes, scores["retained"]
+            )
         if projected is not None:
             endpoints["signed_internal"] = score_coverage(
                 context, projected[i], assignments
