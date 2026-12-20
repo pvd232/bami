@@ -46,7 +46,7 @@ url = "https://pypi.org/simple"
 [tool.uv.sources]
 viper-provenance = { path = "../viper", editable = true }
 
-[tool.dgcloud]
+[tool.vp]
 viper-revision = "aac0f5e3b0b07d234e602fa6592c0ae5f02ef576"
 hydrate = false
 lean-targets = ["restartScores", "Bami.Certification.Selection", "Bami.Certification.Reference",
@@ -56,7 +56,7 @@ lean-targets = ["restartScores", "Bami.Certification.Selection", "Bami.Certifica
                 "cnmfRepresentationScores", "cnmfFactorialContrasts"]
 viper-lean-targets = ["verifyPortableOutput", "verifyScreen", "probe"]
 
-[tool.dgcloud.inputs]
+[tool.vp.inputs]
 "diagnostics.bin" = "ada15cd2168ba6dcfa339f92ce578f5bb619a6688d7bc91d862d70792cf4cf99"
 "control_programs.npz" = "04a3cd33a7e4d409ed10d66f0ad3925ede0381767a97bf8a5aea0205673b5acf"
 "fit-metadata.tgz" = "5f5ee29a9322c2c9435a336cce901d8fed08663ff992b87fe918fb65fc636343"

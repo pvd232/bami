@@ -3,7 +3,7 @@
 ## Metric developer preview
 
 BAMI uses the editable VIPER checkout at `../viper`. The
-`tool.dgcloud` section in `pyproject.toml` selects the VIPER commit for
+`tool.vp` section in `pyproject.toml` selects the VIPER commit for
 new workers. Run `uv sync --locked` after both checkouts are present.
 On macOS, use `brew install aria2` for the optional aria2 transport.
 The preview launcher builds the Lean executables with Lake.
@@ -94,7 +94,7 @@ author control. The example reports use synthetic inputs.
 
 ### Development VM
 
-Run `dgcloud cpu bami` with the updated launcher to provision both
+Run `vp cpu bami` with the updated launcher to provision both
 repositories. The launcher installs the Lean toolchain selected by
 `lean/lean-toolchain`, builds the listed Lake targets and restores the VIPER
 cache from the configured bucket. Allow roughly 24 GB for the unique payloads.
