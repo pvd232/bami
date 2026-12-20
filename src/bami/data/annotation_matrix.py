@@ -29,7 +29,7 @@ from pydantic import Field, TypeAdapter
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
-from bami.data.gene_catalog import GeneIdentity, HgncRecord
+from bami.data.gene_catalog import GeneIdentity, HgncRecord, load_gene_catalog
 
 # HGNC groups classify genes. The remaining families describe attributes
 # of proteins, assigned to genes through their associated UniProt accessions.
@@ -168,8 +168,9 @@ def collect_gene_memberships(
     """Project HGNC group and UniProt protein memberships onto intervention genes.
 
     Args:
-        catalog: Canonical intervention genes in the required matrix-row order.
-        records: Approved HGNC records from the same pinned JSON snapshot.
+        catalog: Canonical intervention mappings in the matrix-row order.
+        records: Approved HGNC records from the same pinned JSON snapshot
+            used to resolve the catalog. They supply biological attributes.
         proteins: Recorded GO terms and keywords indexed by UniProt accession.
 
     Returns:
@@ -177,8 +178,8 @@ def collect_gene_memberships(
         lacking annotations.
 
     Raises:
-        ValueError: Duplicate or inconsistent gene identities, mismatched
-            protein accession coverage, or unpaired HGNC group IDs and names.
+        ValueError: Missing or duplicate gene identities, mismatched protein
+            accession coverage, or unpaired HGNC group IDs and names.
     """
     by_id = {record["hgnc_id"]: record for record in records}
     if len(by_id) != len(records):
@@ -186,41 +187,39 @@ def collect_gene_memberships(
     if len({gene["hgnc_id"] for gene in catalog}) != len(catalog):
         raise ValueError("Duplicate canonical intervention genes")
 
-    # The catalog retains all HGNC-listed accessions. Only loci classified
-    # by HGNC as genes with a protein product contribute UniProt annotations.
+    # Read every biological attribute from its authoritative HGNC record.
+    # Selection preserves the catalog row order.
+    selected: list[HgncAnnotationRecord] = []
+    for gene in catalog:
+        record = by_id.get(gene["hgnc_id"])
+        if record is None:
+            raise ValueError(f"Missing HGNC record: {gene['hgnc_id']}")
+        selected.append(record)
+
+    # Locus classification and protein accession links come from HGNC,
+    # rather than duplicated fields in the intervention mapping.
     expected_accessions = {
         accession
-        for gene in catalog
-        if gene["locus_type"] == "gene with protein product"
-        for accession in gene["uniprot_ids"]
+        for record in selected
+        if record["locus_type"] == "gene with protein product"
+        for accession in record.get("uniprot_ids", [])
     }
     if set(proteins) != expected_accessions:
         raise ValueError(
-            "UniProt accession coverage differs from the catalog: "
+            "UniProt accession coverage differs from HGNC: "
             f"missing={sorted(expected_accessions - set(proteins))}, "
             f"extra={sorted(set(proteins) - expected_accessions)}"
         )
 
     memberships: list[set[AnnotationTerm]] = []
-    for gene in catalog:
-        record = by_id.get(gene["hgnc_id"])
-        if record is None:
-            raise ValueError(f"Missing HGNC record: {gene['hgnc_id']}")
-        if (
-            record["symbol"] != gene["symbol"]
-            or record["locus_type"] != gene["locus_type"]
-            or record.get("ensembl_gene_id") != gene["ensembl_id"]
-            or sorted(set(record.get("uniprot_ids", []))) != gene["uniprot_ids"]
-        ):
-            raise ValueError(f"Catalog and HGNC record differ: {gene['hgnc_id']}")
-
+    for record in selected:
         # HGNC stores IDs and names in two parallel arrays. Join positionally
         # rather than using the group name as its identifier.
         terms: set[AnnotationTerm] = set()
         group_ids = record.get("gene_group_id", [])
         group_names = record.get("gene_group", [])
         if len(group_ids) != len(group_names):
-            raise ValueError(f"HGNC group IDs and names differ: {gene['hgnc_id']}")
+            raise ValueError(f"HGNC group IDs and names differ: {record['hgnc_id']}")
         for group_id, label in zip(group_ids, group_names, strict=True):
             if group_id <= 0 or not label.strip():
                 raise ValueError(f"Invalid HGNC gene group: {group_id}, {label}")
@@ -228,8 +227,8 @@ def collect_gene_memberships(
 
         # Set union gives one membership per gene and term even when several
         # associated proteins contribute the same annotation.
-        if gene["locus_type"] == "gene with protein product":
-            for accession in gene["uniprot_ids"]:
+        if record["locus_type"] == "gene with protein product":
+            for accession in record.get("uniprot_ids", []):
                 terms.update(proteins[accession])
 
         memberships.append(terms)
@@ -299,9 +298,7 @@ def build_annotation_matrix(context: StageContext[AnnotationMatrixConfig]) -> No
     Raise ValueError if identity, vocabulary, or membership checks fail.
     """
     # 1. Bind the intervention universe and its canonical row ordering.
-    catalog = TypeAdapter(list[GeneIdentity]).validate_json(
-        context.input_file("gene_catalog").read_bytes()
-    )
+    catalog = load_gene_catalog(context.input_file("gene_catalog").read_bytes())
     if len(catalog) != context.config.expected_genes:
         raise ValueError("Unexpected intervention gene count")
 

@@ -1,19 +1,21 @@
-"""Build the complete annotation prior from the saved VIPER source and catalog runs.
+"""Declare the complete annotation prior workflow using one HGNC snapshot.
 
-Run from the repository root using the immutable run references recorded in
-reports/hopfield-inputs-2026-12-19/README.md::
+Both the identity resolver and annotation stage bind the same immutable
+HGNC artifact. The catalog stage supplies the matrix row mapping, rather
+than an independently selected catalog from a potentially different snapshot.
 
-    uv run python scripts/data/build_annotation_matrix.py \
-        experiments/build_gene_catalog_01ma7c8av8ttqp58c83qz071g1/runs/baseline/01MA7C8AV8TTQP58C83QZ071G1/resolved.yaml \
-        experiments/import_annotation_sources_01ma7b7xbehp8s2b1dkwgaytmb/runs/baseline/01MA7B7XBEHP8S2B1DKWGAYTMB/resolved.yaml
-
-The runner also accepts the corresponding cloud-qualified VIPER references.
+Production execution awaits the independent Lean checker.
 """
 
-from argparse import ArgumentParser
-
-from viper import artifact, execution
-from viper.authoring import plan, stage
+from viper import artifact
+from viper.authoring import (
+    ExperimentDraft,
+    experiment,
+    input,
+    replicate,
+    stage,
+    variant,
+)
 from viper.outputs import output
 from viper.roles import DataRole
 
@@ -22,30 +24,74 @@ from bami.data.annotation_matrix import (
     AnnotationMatrixConfig,
     build_annotation_matrix,
 )
+from bami.data.gene_catalog import GeneCatalogConfig, build_gene_catalog
 
-# 1. Identify the saved catalog and raw-file import runs.
-parser = ArgumentParser(description="Build the complete biological annotation prior")
-parser.add_argument("catalog_run")
-parser.add_argument("annotation_run")
-args = parser.parse_args()
 
-# 2. Wire verified inputs to a declared training-prior output.
-matrix_stage = stage(
-    build_annotation_matrix,
-    stage_id="build_annotation_matrix",
-    config=AnnotationMatrixConfig(),
-    inputs={
-        "gene_catalog": artifact(args.catalog_run, "gene_catalog"),
-        "hgnc_complete_set": artifact(args.annotation_run, "hgnc_complete_set"),
-        **{name: artifact(args.annotation_run, name) for name in UNIPROT_INPUTS},
-    },
-    outputs={
-        "annotation_matrix": output(
-            relative_path="annotation_matrix.npz", data_role=DataRole.TRAIN
-        )
-    },
-)
+def declare_annotation_prior(atlas_run: str, annotation_run: str) -> ExperimentDraft:
+    """Wire the same HGNC source and ordered catalog into the prior graph.
 
-# 3. Execute through VIPER and print the new reproducible run reference.
-result = execution.run(plan=plan(stage=matrix_stage, framework="numpy"))
-print(result.path)
+    Args:
+        atlas_run: Saved VIPER run providing the slim atlas.
+        annotation_run: Saved VIPER run providing the HGNC and UniProt files.
+
+    Returns:
+        Unexecuted experiment declaration.
+    """
+    # 1. Resolve the HGNC artifact once for both stages.
+    hgnc = artifact(annotation_run, "hgnc_complete_set")
+
+    # 2. Declare the canonical intervention mapping from the shared HGNC snapshot.
+    catalog_stage = stage(
+        build_gene_catalog,
+        stage_id="build_gene_catalog",
+        config=GeneCatalogConfig(),
+        inputs={
+            "slim_atlas": artifact(atlas_run, "slim_atlas"),
+            "hgnc_complete_set": hgnc,
+            "identity_exceptions": input(
+                "identity_exceptions",
+                path="config/gene_identity_exceptions.json",
+                data_role=DataRole.TRAIN,
+            ),
+        },
+        outputs={
+            "gene_catalog": output(
+                relative_path="gene_catalog.json", data_role=DataRole.TRAIN
+            )
+        },
+    )
+
+    # 3. Bind the catalog occurrence directly to the matrix construction.
+    matrix_stage = stage(
+        build_annotation_matrix,
+        stage_id="build_annotation_matrix",
+        config=AnnotationMatrixConfig(),
+        inputs={
+            "gene_catalog": catalog_stage.outputs["gene_catalog"],
+            "hgnc_complete_set": hgnc,
+            **{name: artifact(annotation_run, name) for name in UNIPROT_INPUTS},
+        },
+        outputs={
+            "annotation_matrix": output(
+                relative_path="annotation_matrix.npz", data_role=DataRole.TRAIN
+            )
+        },
+    )
+
+    # 4. The graph fixes the source context for both computations.
+    return experiment(
+        experiment_id="annotation_prior",
+        variants=(
+            variant(
+                "baseline",
+                stages=(catalog_stage, matrix_stage),
+                estimator=matrix_stage.outputs["annotation_matrix"],
+            ),
+        ),
+        replicates=(replicate(seed=0),),
+    )
+
+
+# Fail closed until the independently verified checker becomes a stage input.
+if __name__ == "__main__":
+    raise SystemExit("Matrix execution awaits the independent Lean checker.")

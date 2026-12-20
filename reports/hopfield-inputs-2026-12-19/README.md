@@ -159,3 +159,23 @@ The formal model begins after raw-file authentication and gene identity
 resolution. It proves the reference construction, rather than the truth of
 biological database annotations or equivalence of the Python implementation
 and the saved arrays. The production matrix build remains pending.
+
+### Canonical gene catalog and sufficiency
+
+[GeneCatalog.lean](../../lean/Bami/GeneCatalog.lean) proves that two fields,
+`source_label` and `hgnc_id`, preserve the intervention-to-gene mapping,
+expected UniProt coverage, and annotation terms of the expanded catalog.
+The theorem holds for a fixed HGNC/UniProt snapshot and expanded records
+whose copied attributes agree with it. The converse establishes minimality
+relative to those observations. Historical Ensembl evidence remains at the
+resolver boundary, including the reviewed exceptions; the raw source files
+remain immutable. The historical expanded catalog is preserved as an earlier
+artifact and the new strict reader requires the reduced representation.
+
+The VIPER experiment graph binds both the resolver and the matrix builder to
+one HGNC artifact and feeds the resolver's named output into matrix construction.
+This ensures that the code can recover the dropped attributes under the same
+source interpretation used by the proof. Production execution stays gated on
+an independent Lean checker of the actual serialized matrix and its source
+inputs. The Lean sufficiency proof and the targeted synthetic tests establish
+separate obligations; neither constitutes a production matrix validation.

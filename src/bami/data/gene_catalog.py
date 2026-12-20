@@ -3,16 +3,17 @@
 The atlas associates each targeted cell with a gene symbol and an Ensembl
 gene ID. Symbols and Ensembl IDs can change over time, whereas the pinned
 HGNC record supplies the identity used to join HGNC groups and UniProt
-protein annotations. This module retains both the atlas and HGNC identities
-so downstream membership assignment remains auditable.
+protein annotations. Ensembl evidence is validated during resolution. The
+published catalog retains only the intervention label and canonical HGNC
+identifier; downstream consumers recover attributes from the same snapshot.
 """
 
 import json
 import re
 from collections import defaultdict
-from typing import Literal, NotRequired, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
-from pydantic import Field, TypeAdapter
+from pydantic import ConfigDict, Field, TypeAdapter, with_config
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
@@ -47,41 +48,20 @@ class IdentityException(TypedDict):
     source_owners: list[str]  # HGNC IDs currently assigned the atlas Ensembl ID.
 
 
-# Symbol evidence used to identify the intervention gene. Ensembl evidence
-# disambiguates a symbol shared by multiple historical or alternative names.
-ResolutionRoute = Literal[
-    "approved_symbol",  # Exact approved symbol match.
-    "previous_symbol",  # Unique former approved symbol match.
-    "alias_symbol",  # Unique alternative symbol match.
-    "ensembl_disambiguated",  # Ensembl ID identifies one matching candidate.
-]
-
-# Independent check against the atlas Ensembl ID, after symbol resolution.
-EnsemblStatus = Literal[
-    "current",  # Atlas ID uniquely belongs to the selected gene.
-    "historical",  # Reviewed atlas ID has no owner in pinned HGNC.
-    "reviewed_override",  # Reviewed atlas ID has conflicting HGNC ownership.
-]
-
-
+@with_config(ConfigDict(extra="forbid", strict=True))
 class GeneIdentity(TypedDict):
-    """One intervention gene, with original identity and canonical join key.
+    """Canonical association between an atlas intervention and an HGNC gene.
 
-    HGNC ID serves as the row identity of the annotation matrix. The atlas
-    fields retain the experimental identity even when HGNC names have changed.
-    UniProt accessions are retained as recorded by HGNC; protein-producing
-    locus eligibility is assessed separately by the annotation matrix builder.
+    The source label joins to experimental cells. The HGNC identifier joins
+    to the authenticated HGNC snapshot, which supplies biological attributes.
+    Neither Ensembl evidence nor copies of HGNC fields belong to this interface.
     """
 
-    source_label: str  # Original atlas intervention label.
-    source_ensembl_id: str  # Original versionless atlas Ensembl ID.
-    hgnc_id: str  # Canonical HGNC identifier.
-    symbol: str  # Approved HGNC symbol in the pinned snapshot.
-    ensembl_id: str | None  # Current Ensembl ID from HGNC, if supplied.
-    locus_type: str  # HGNC classification of the genomic locus.
-    uniprot_ids: list[str]  # Sorted, unique accessions listed by HGNC.
-    resolution_route: ResolutionRoute  # Symbol-based evidence for the join.
-    ensembl_status: EnsemblStatus  # Independent Ensembl reconciliation.
+    source_label: Annotated[str, Field(min_length=1)]
+    # Original atlas intervention label.
+
+    hgnc_id: Annotated[str, Field(pattern=r"^HGNC:[0-9]+$")]
+    # Canonical gene identifier used in downstream joins.
 
 
 class GeneCatalogConfig(BuildConfig):
@@ -130,25 +110,21 @@ def _resolve_symbol(
     approved: dict[str, HgncRecord],
     previous: dict[str, list[HgncRecord]],
     aliases: dict[str, list[HgncRecord]],
-) -> tuple[HgncRecord, ResolutionRoute]:
+) -> HgncRecord:
     """Select an HGNC record using approved, previous, then alias symbols.
 
     A shared historical name requires exactly one Ensembl-matching candidate.
     Raise ValueError if the label is unresolved or remains ambiguous.
     """
     if label in approved:
-        return approved[label], "approved_symbol"
+        return approved[label]
 
-    indexes: tuple[tuple[dict[str, list[HgncRecord]], ResolutionRoute], ...] = (
-        (previous, "previous_symbol"),
-        (aliases, "alias_symbol"),
-    )
-
-    # Historical names and aliases may have multiple candidates.
-    for index, route in indexes:
+    # Previous approved names take precedence over alternative symbols.
+    # Either namespace may contain a name with multiple candidates.
+    for index in (previous, aliases):
         candidates = index.get(label, [])
         if len(candidates) == 1:
-            return candidates[0], route
+            return candidates[0]
         if len(candidates) > 1:
             # Use the independent Ensembl identifier to resolve ambiguity.
             matches = [
@@ -157,7 +133,7 @@ def _resolve_symbol(
                 if record.get("ensembl_gene_id") == ensembl_id
             ]
             if len(matches) == 1:
-                return matches[0], "ensembl_disambiguated"
+                return matches[0]
             raise ValueError(f"Ambiguous HGNC identity: {label}")
 
     raise ValueError(f"Unresolved intervention: {label}")
@@ -176,8 +152,8 @@ def resolve_gene_catalog(
         exceptions: Explicitly reviewed discrepancies in atlas Ensembl IDs.
 
     Returns:
-        Canonical gene records in the same order as pairs. Each preserves the
-        selected HGNC identity and the original atlas identifiers.
+        Canonical intervention-to-HGNC associations in the same order as pairs.
+        Source evidence is validated before projecting to the two-field catalog.
 
     Raises:
         ValueError: Missing or ambiguous identity, duplicate canonical gene,
@@ -214,17 +190,14 @@ def resolve_gene_catalog(
     catalog: list[GeneIdentity] = []
     used_exceptions: set[tuple[str, str]] = set()
     for label, source_id in pairs:
-        record, route = _resolve_symbol(label, source_id, approved, previous, aliases)
+        record = _resolve_symbol(label, source_id, approved, previous, aliases)
 
         hgnc_id = record["hgnc_id"]
         canonical_id = record.get("ensembl_gene_id")
         owners = ensembl_owners.get(source_id, set())
-        status: EnsemblStatus
-
         # Independent confirmation through the current Ensembl identity.
-        if source_id == canonical_id and owners == {hgnc_id}:
-            status = "current"
-        else:
+        current_identity = source_id == canonical_id and owners == {hgnc_id}
+        if not current_identity:
             # Any discrepancy requires an exact authorized exception.
             key = (label, source_id)
             exception = exception_index.get(key)
@@ -237,29 +210,41 @@ def resolve_gene_catalog(
                 raise ValueError(
                     f"Unreviewed identity discrepancy: {label}, {source_id}"
                 )
-            status = "reviewed_override" if owners else "historical"
             used_exceptions.add(key)
 
-        # Preserve original identity, canonical identity, and evidence.
-        catalog.append(
-            {
-                "source_label": label,
-                "source_ensembl_id": source_id,
-                "hgnc_id": hgnc_id,
-                "symbol": record["symbol"],
-                "ensembl_id": canonical_id,
-                "locus_type": record["locus_type"],
-                "uniprot_ids": sorted(set(record.get("uniprot_ids", []))),
-                "resolution_route": route,
-                "ensembl_status": status,
-            }
-        )
+        # All resolution evidence has been validated. Publish only the
+        # sufficient intervention-to-HGNC association.
+        catalog.append({"source_label": label, "hgnc_id": hgnc_id})
 
     # Require exactly one row per canonical gene and reject stale exceptions.
     if len({g["hgnc_id"] for g in catalog}) != len(catalog):
         raise ValueError("Multiple interventions resolve to the same HGNC gene")
     if used_exceptions != set(exception_index):
         raise ValueError("Some reviewed identity exceptions were unused")
+    return catalog
+
+
+def load_gene_catalog(contents: bytes) -> list[GeneIdentity]:
+    """Decode the exact canonical JSON schema and validate the ordered axis.
+
+    Args:
+        contents: Complete serialized gene catalog.
+
+    Returns:
+        Canonical intervention mappings ordered by original atlas label.
+
+    Raises:
+        ValueError: Invalid schema, duplicate identifiers, or inconsistent order.
+    """
+    catalog = TypeAdapter(list[GeneIdentity]).validate_json(contents)
+    labels = [row["source_label"] for row in catalog]
+    hgnc_ids = [row["hgnc_id"] for row in catalog]
+    if labels != sorted(labels):
+        raise ValueError("Catalog must be ordered by intervention label")
+    if len(set(labels)) != len(labels):
+        raise ValueError("Duplicate intervention labels")
+    if len(set(hgnc_ids)) != len(hgnc_ids):
+        raise ValueError("Duplicate canonical HGNC identifiers")
     return catalog
 
 
@@ -301,6 +286,6 @@ def build_gene_catalog(context: StageContext[GeneCatalogConfig]) -> None:
     catalog = resolve_gene_catalog(pairs, records, exceptions)
 
     # 5. Publish the ordered catalog for biological annotation construction.
-    context.outputs["gene_catalog"].write_text(
-        json.dumps(catalog, indent=2, allow_nan=False)
-    )
+    contents = json.dumps(catalog, indent=2, allow_nan=False).encode("utf-8")
+    load_gene_catalog(contents)
+    context.outputs["gene_catalog"].write_bytes(contents)

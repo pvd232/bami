@@ -1,9 +1,8 @@
 """Map atlas intervention labels to HGNC identities and save the catalog.
 
-The catalog retains original atlas gene symbols and Ensembl IDs, resolved
-HGNC identities, and the UniProt protein accessions needed to construct
-the annotation prior. The explicit reconciliation policy covers historical
-and conflicting Ensembl identifiers.
+Ensembl evidence and the explicit reconciliation policy resolve historical
+and conflicting identifiers. The catalog publishes only the original atlas
+label and canonical HGNC identifier; biological attributes stay in HGNC.
 
 The response and annotation run references come from
 reports/hopfield-inputs-2026-12-19/README.md.

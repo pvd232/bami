@@ -30,14 +30,7 @@ def _gene(
     symbol = f"G{identifier}"
     gene: GeneIdentity = {
         "source_label": symbol,
-        "source_ensembl_id": ensembl_id,
         "hgnc_id": hgnc_id,
-        "symbol": symbol,
-        "ensembl_id": ensembl_id,
-        "locus_type": locus_type,
-        "uniprot_ids": accessions,
-        "resolution_route": "approved_symbol",
-        "ensembl_status": "current",
     }
     record: HgncAnnotationRecord = {
         "hgnc_id": hgnc_id,
@@ -129,14 +122,14 @@ def test_missing_and_extra_accessions() -> None:
 
 
 def test_conflicting_group_and_catalog() -> None:
-    """Reject positionally inconsistent groups and altered canonical identities."""
+    """Reject unpaired group arrays and a missing canonical gene in HGNC."""
     gene, record = _gene(1, [])
     record["gene_group_id"] = [2]
     with pytest.raises(ValueError, match="IDs and names"):
         collect_gene_memberships([gene], [record], {})
     record["gene_group"] = ["Group 2"]
-    record["symbol"] = "OTHER"
-    with pytest.raises(ValueError, match="Catalog and HGNC"):
+    record["hgnc_id"] = "HGNC:9"
+    with pytest.raises(ValueError, match="Missing HGNC record"):
         collect_gene_memberships([gene], [record], {})
 
 
@@ -148,3 +141,42 @@ def test_conflicting_annotation_definitions() -> None:
     for conflict in (b, c):
         with pytest.raises(ValueError, match="Conflicting definitions"):
             build_binary_matrix([{a}, {conflict}])
+
+
+def test_catalog_order_and_direct_hgnc_lookup() -> None:
+    """HGNC supplies the attributes; only catalog order fixes the matrix rows."""
+    g1, r1 = _gene(1, [])
+    g2, r2 = _gene(2, ["P2"])
+    r1["gene_group_id"] = [3]
+    r1["gene_group"] = ["Group 3"]
+    protein_term = AnnotationTerm("GO:0005524", "ATP binding", "go_mf")
+    memberships = collect_gene_memberships([g2, g1], [r1, r2], {"P2": {protein_term}})
+    assert memberships == [
+        {protein_term},
+        {AnnotationTerm("HGNC_GROUP:3", "Group 3", "hgnc_group")},
+    ]
+
+
+def test_authoring_binds_the_same_hgnc_source(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inspect the stage graph without resolving remote artifacts or executing data."""
+    from viper.authoring import ExternalInputDraft, StageDraftOutputRef, input
+    from viper.roles import DataRole
+
+    from scripts.data import build_annotation_matrix as runner
+
+    def mock_artifact(run: str, name: str) -> ExternalInputDraft:
+        return input(name, path=f"inputs/{run}/{name}", data_role=DataRole.TRAIN)
+
+    monkeypatch.setattr(runner, "artifact", mock_artifact)
+    study = runner.declare_annotation_prior("atlas", "annotations")
+    stages = study.variants["baseline"].stages
+    catalog = stages["build_gene_catalog"]
+    matrix = stages["build_annotation_matrix"]
+    assert (
+        catalog.spec.inputs["hgnc_complete_set"]
+        == matrix.spec.inputs["hgnc_complete_set"]
+    )
+    link = matrix.spec.inputs["gene_catalog"]
+    assert isinstance(link, StageDraftOutputRef)
+    assert link.producer is catalog
+    assert link.output_name == "gene_catalog"

@@ -1,8 +1,15 @@
 """Test exact identity resolution and explicit reconciliation decisions."""
 
+import json
+
 import pytest
 
-from bami.data.gene_catalog import HgncRecord, IdentityException, resolve_gene_catalog
+from bami.data.gene_catalog import (
+    HgncRecord,
+    IdentityException,
+    load_gene_catalog,
+    resolve_gene_catalog,
+)
 
 
 def record(hgnc_id: str, symbol: str, ensembl_id: str) -> HgncRecord:
@@ -18,8 +25,7 @@ def record(hgnc_id: str, symbol: str, ensembl_id: str) -> HgncRecord:
 def test_current_identity() -> None:
     hgnc = record("HGNC:1", "GENE", "ENSG00000000001")
     result = resolve_gene_catalog([("GENE", "ENSG00000000001")], [hgnc], [])
-    assert result[0]["hgnc_id"] == "HGNC:1"
-    assert result[0]["ensembl_status"] == "current"
+    assert result == [{"source_label": "GENE", "hgnc_id": "HGNC:1"}]
 
 
 def test_ambiguous_previous_symbol() -> None:
@@ -28,8 +34,7 @@ def test_ambiguous_previous_symbol() -> None:
     a["prev_symbol"] = ["OLD"]
     b["prev_symbol"] = ["OLD"]
     result = resolve_gene_catalog([("OLD", "ENSG00000000002")], [a, b], [])
-    assert result[0]["hgnc_id"] == "HGNC:2"
-    assert result[0]["resolution_route"] == "ensembl_disambiguated"
+    assert result == [{"source_label": "OLD", "hgnc_id": "HGNC:2"}]
     with pytest.raises(ValueError, match="Ambiguous"):
         resolve_gene_catalog([("OLD", "ENSG00000000003")], [a, b], [])
 
@@ -48,7 +53,7 @@ def test_explicit_conflict_requires_exact_owner() -> None:
         "source_owners": ["HGNC:2"],
     }
     result = resolve_gene_catalog(pair, [a, b], [exception])
-    assert result[0]["ensembl_status"] == "reviewed_override"
+    assert result == [{"source_label": "GENE1", "hgnc_id": "HGNC:1"}]
     exception["source_owners"] = []
     with pytest.raises(ValueError, match="Unreviewed"):
         resolve_gene_catalog(pair, [a, b], [exception])
@@ -70,3 +75,58 @@ def test_unused_exception_and_duplicate_canonical_gene() -> None:
         resolve_gene_catalog(
             [("GENE1", "ENSG00000000001"), ("OLD", "ENSG00000000001")], [a], []
         )
+
+
+def test_reviewed_historical_identity() -> None:
+    """Retain the reviewed continuation when the historical ID has no owner."""
+    a = record("HGNC:1", "GENE", "ENSG00000000001")
+    pair = [("GENE", "ENSG00000000002")]
+    exception: IdentityException = {
+        "source_label": "GENE",
+        "source_ensembl_id": "ENSG00000000002",
+        "hgnc_id": "HGNC:1",
+        "ensembl_id": "ENSG00000000001",
+        "source_owners": [],
+    }
+    with pytest.raises(ValueError, match="Unreviewed"):
+        resolve_gene_catalog(pair, [a], [])
+    assert resolve_gene_catalog(pair, [a], [exception]) == [
+        {"source_label": "GENE", "hgnc_id": "HGNC:1"}
+    ]
+
+
+def test_reduced_catalog_round_trip() -> None:
+    """The persisted artifact contains exactly the two ordered identity fields."""
+    catalog = [
+        {"source_label": "A", "hgnc_id": "HGNC:2"},
+        {"source_label": "B", "hgnc_id": "HGNC:1"},
+    ]
+    assert load_gene_catalog(json.dumps(catalog).encode()) == catalog
+
+
+@pytest.mark.parametrize(
+    "catalog",
+    [
+        [{"source_label": "A", "hgnc_id": "HGNC:1", "ensembl_id": "ENSG00000000001"}],
+        [{"source_label": "A", "hgnc_id": "ENSG00000000001"}],
+        [{"source_label": "", "hgnc_id": "HGNC:1"}],
+        [{"source_label": "A"}],
+        [{"source_label": 1, "hgnc_id": "HGNC:1"}],
+        [
+            {"source_label": "B", "hgnc_id": "HGNC:1"},
+            {"source_label": "A", "hgnc_id": "HGNC:2"},
+        ],
+        [
+            {"source_label": "A", "hgnc_id": "HGNC:1"},
+            {"source_label": "A", "hgnc_id": "HGNC:2"},
+        ],
+        [
+            {"source_label": "A", "hgnc_id": "HGNC:1"},
+            {"source_label": "B", "hgnc_id": "HGNC:1"},
+        ],
+    ],
+)
+def test_reject_invalid_catalog(catalog: list[dict[str, object]]) -> None:
+    """Reject legacy fields, malformed identifiers, duplicate rows, and reordered labels."""
+    with pytest.raises(ValueError):
+        load_gene_catalog(json.dumps(catalog).encode())
