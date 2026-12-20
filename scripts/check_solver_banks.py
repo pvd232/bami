@@ -105,19 +105,19 @@ def main() -> None:
     reference = np.linalg.solve(d.T @ d + 1e-3 * np.eye(d.shape[1]), d.T @ y.T).T
     print(
         json.dumps(
-            dict(
-                arm=name,
-                cells=len(y),
-                features=len(d),
-                programs=d.shape[1],
-                max_update=result.maximum_update.item(),
-                max_kkt=err.max(),
-                failed_rows=int((err > 1e-5).sum()),
-                converged=bool(result.converged.item()),
-                nnls_max_abs=float(np.max(np.abs(h - ref))),
-                ridge_max_abs=float(np.max(np.abs(encoded - reference))),
-                consensus_sha256=sha256(args.consensus.read_bytes()).hexdigest(),
-            )
+            {
+                "arm": name,
+                "cells": len(y),
+                "features": len(d),
+                "programs": d.shape[1],
+                "max_update": result.maximum_update.item(),
+                "max_kkt": err.max(),
+                "failed_rows": int((err > 1e-5).sum()),
+                "converged": bool(result.converged.item()),
+                "nnls_max_abs": float(np.max(np.abs(h - ref))),
+                "ridge_max_abs": float(np.max(np.abs(encoded - reference))),
+                "consensus_sha256": sha256(args.consensus.read_bytes()).hexdigest(),
+            }
         )
     )
     np.testing.assert_allclose(encoded, reference, rtol=1e-4, atol=1e-4)

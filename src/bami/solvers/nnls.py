@@ -17,6 +17,7 @@ class DenseNNLSKernel:
     basis: torch.Tensor
     gram: torch.Tensor
     step_size: torch.Tensor
+    momentum: torch.Tensor
 
 
 @dataclass(frozen=True)
@@ -69,23 +70,31 @@ def prepare_dense_nnls(
 
     basis_tensor = torch.tensor(
         matrix,
-        dtype=torch.float32,
+        dtype=torch.float64,
         device=execution_device,
     )
     gram = basis_tensor.T @ basis_tensor
     if not torch.isfinite(gram).all().item():
         raise ValueError("NNLS Gram matrix overflowed")
-    spectral_norm = torch.linalg.matrix_norm(gram, ord=2)
+    # The eigenvalues bound the curvature of the quadratic loss. Use
+    # ordinary projected descent when the columns are numerically dependent.
+    eigenvalues = torch.linalg.eigvalsh(gram)
+    spectral_norm = eigenvalues[-1]
     if (
         spectral_norm.item() <= 0.0
         or not torch.isfinite(spectral_norm.reciprocal()).item()
     ):
         raise ValueError("NNLS basis has zero spectral norm")
 
+    ratio = (eigenvalues[0].clamp_min(0) / spectral_norm).sqrt()
+    momentum = torch.where(
+        ratio > math.sqrt(torch.finfo(gram.dtype).eps), (1 - ratio) / (1 + ratio), 0.0
+    )
     return DenseNNLSKernel(
         basis=basis_tensor,
         gram=gram,
         step_size=torch.reciprocal(spectral_norm),
+        momentum=momentum,
     )
 
 
@@ -136,13 +145,16 @@ def solve_dense_nnls(
 
 def _projected_gradient_step(
     coefficients: torch.Tensor,
+    previous: torch.Tensor,
+    momentum: torch.Tensor,
     cross_product: torch.Tensor,
     gram: torch.Tensor,
     step_size: torch.Tensor,
 ) -> torch.Tensor:
     """Apply one projected-gradient update without host synchronization."""
-    gradient = coefficients @ gram - cross_product
-    return torch.clamp_min(coefficients - step_size * gradient, 0.0)
+    extrapolated = coefficients + momentum * (coefficients - previous)
+    gradient = extrapolated @ gram - cross_product
+    return torch.clamp_min(extrapolated - step_size * gradient, 0.0)
 
 
 @cache
@@ -183,6 +195,8 @@ def solve_dense_nnls_tensor(
 ) -> DenseNNLSTensorResult:
     """Project cells × features onto a fixed decoder, returning cells × programs.
 
+    Nesterov acceleration uses the two extreme Gram eigenvalues. Internal
+    arithmetic is binary64. The returned coefficients and RMSE are binary32.
     The caller selects eligible cells. The fixed budget avoids host reads
     inside the loop. Convergence requires both the last absolute coefficient
     update and the maximum absolute KKT residual to meet tolerance. Inspect
@@ -203,20 +217,30 @@ def solve_dense_nnls_tensor(
     if not math.isfinite(tolerance) or tolerance <= 0.0:
         raise ValueError("tolerance must be positive")
 
-    cross_product = expression @ kernel.basis
+    # Convert only the current input block. The iterative state scales
+    # with the number of programs, independently of the feature count.
+    cross_product = torch.cat(
+        [block.double() @ kernel.basis for block in expression.split(4096)]
+    )
     coefficients = torch.relu(cross_product)
     update = _compiled_step() if expression.is_cuda else _projected_gradient_step
     previous = coefficients
     for _ in range(max_iterations):
-        previous = coefficients
-        coefficients = update(
+        previous, coefficients = (
             coefficients,
-            cross_product,
-            kernel.gram,
-            kernel.step_size,
+            update(
+                coefficients,
+                previous,
+                kernel.momentum,
+                cross_product,
+                kernel.gram,
+                kernel.step_size,
+            ),
         )
     # Only the last update is observed. All earlier reductions were discarded.
     maximum_update = (coefficients - previous).abs().amax()
+    # Verify the returned binary32 values, including the last rounding.
+    coefficients = coefficients.float()
     rmse, violation = _check_solution(expression, kernel.basis, coefficients)
     if not (torch.isfinite(rmse).all() & torch.isfinite(violation)).item():
         raise FloatingPointError("NNLS produced nonfinite diagnostics")
