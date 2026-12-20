@@ -1,8 +1,9 @@
 """Compare Linear Double inputs on one shared training split.
 
-From the repository root, with the pinned atlas in inputs/cnmf02-atlas.h5ad,
-run python -c 'from experiments.linear_double_invariance.check import prepare, run; run(prepare())'.
-To reuse a preparation, pass its VIPER run path to run().
+From the repository root run
+python -c 'from experiments.linear_double_invariance.check import prepare, run; run(prepare())'.
+Pass a saved download_k562 run to prepare(atlas_run) to reuse its atlas.
+Pass a saved preparation to run(preparation) to skip preprocessing.
 """
 
 import json
@@ -12,13 +13,13 @@ from hashlib import sha256
 import numpy as np
 import torch
 from viper import artifact, execution
-from viper.authoring import experiment, input, plan, replicate, stage, variant
+from viper.authoring import experiment, plan, replicate, stage, variant
 from viper.metrics import metric
-from viper.roles import DataRole
 from viper.runtime import CUDAComputeSpec
 from viper.stages import StageContext, build
 from viper.storage import publication_status
 
+from bami.data.atlas import K562_DOWNLOAD
 from bami.data.cnmf_representation import RepresentationConfig, read_expression, transform_expression
 from bami.data.control_candidates import CandidateConfig, linear_residuals
 from bami.data.control_programs import _regress_control_expression
@@ -152,9 +153,14 @@ def published(job):
     return str(result.path)
 
 
-def prepare():
-    """Use the same CellQC, control split and measurements as the pipeline."""
-    atlas = input("atlas", path="inputs/cnmf02-atlas.h5ad", data_role=DataRole.TRAIN)
+def prepare(atlas_run: str | None = None):
+    """Bind all three readers to one VIPER producer for the K562 atlas."""
+    if atlas_run is None:
+        source = (K562_DOWNLOAD,)
+        atlas = K562_DOWNLOAD.outputs["atlas"]
+    else:
+        source = ()
+        atlas = artifact(atlas_run, "atlas", stage="download_k562")
     qc, controls = control_stages(atlas)
     train = controls.outputs["train"]
     nuisance = stage(
@@ -164,7 +170,7 @@ def prepare():
     )
     study = experiment(
         experiment_id="linear_double_preparation",
-        variants=(variant("shared", stages=(qc, controls, nuisance), estimator=train),),
+        variants=(variant("shared", stages=(*source, qc, controls, nuisance), estimator=train),),
         replicates=(replicate(seed=9),),
     )
     return published(plan(experiment=study, framework="numpy"))
