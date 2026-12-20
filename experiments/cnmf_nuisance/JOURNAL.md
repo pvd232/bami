@@ -142,12 +142,12 @@ For nonnegative arms the table selects `report.primary.internal.covered`; for si
 | Treatment | Programs | Consistency ↑ | Separation ↑ | Dixit-11 ↑ | Dixit-17 ↑ | Development RMSE ↓ | Training mass ratio (descriptive) | Producing run |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Untreated 101 | 23 | 0.8202 | 0.5326 | 0.2456 | 0.2379 | 0.3407 | 100% (baseline) | `01MA83W7JRP9QY9S04CN207AMQ` / fidelity `01MA8D20HMFEAJF82X4X3GCPV9` |
-| Preserve intercept + shift | 22 | 0.7825 | 0.3618 | 0.2127 | 0.2036 | 0.3431 | — | `01MA8MA4E5BDY9XHJ17CJ1B1AP` |
-| Remove intercept + shift | 21 | 0.7835 | 0.3653 | 0.2055 | 0.1888 | 0.3434 | — | `01MA8M3KE0STJV5S6BKEH3AW61` |
-| Nuisance only + clip | 22 | 0.8358 | 0.5556 | 0.2350 | 0.2241 | 0.3423 | — | `01MA8KWW8VN2J3DHX8EAGBTV75` |
-| Full regression + clip | 22 | 0.8952 | 0.7146 | 0.2569 | 0.2278 | 0.3441 | — | `01MA8KNM2M1TWTP4D0GZ9DACEG` |
+| Preserve intercept + shift | 22 | 0.7825 | 0.3618 | 0.2127 | 0.2036 | 0.3431 | 160.10% (replayed) | `01MA8MA4E5BDY9XHJ17CJ1B1AP` |
+| Remove intercept + shift | 21 | 0.7835 | 0.3653 | 0.2055 | 0.1888 | 0.3434 | 159.99% (replayed) | `01MA8M3KE0STJV5S6BKEH3AW61` |
+| Nuisance only + clip | 22 | 0.8358 | 0.5556 | 0.2350 | 0.2241 | 0.3423 | 101.62% (replayed) | `01MA8KWW8VN2J3DHX8EAGBTV75` |
+| Full regression + clip | 22 | 0.8952 | 0.7146 | 0.2569 | 0.2278 | 0.3441 | 48.04% (replayed) | `01MA8KNM2M1TWTP4D0GZ9DACEG` |
 | Intercept threshold 0.5 | 25 | 0.8710 | 0.6489 | 0.2527 | 0.2435 | 0.3413 | 71.44% | `01MA8PXNRMXHF3RGM92WSER975` |
-| Intercept only + clip | 21 | 0.8924 | 0.7041 | 0.2612 | 0.2292 | 0.3436 | — | `01MA8N9TPD37FKHT3B1BY8X9T5` |
+| Intercept only + clip | 21 | 0.8924 | 0.7041 | 0.2612 | 0.2292 | 0.3436 | 48.35% (replayed) | `01MA8N9TPD37FKHT3B1BY8X9T5` |
 | Intercept threshold 1.5 | 26 | 0.9058 | 0.7455 | 0.2538 | 0.2156 | 0.3455 | 33.41% | `01MA8Q5G4J24J0KS4FRY3RP8QZ` |
 | Intercept threshold 2 | 22 | 0.9316 | 0.7932 | 0.2115 | 0.1838 | 0.3474 | 24.07% | `01MA8QCX0CEQABD4JHMZEE1WCZ` |
 | Poisson clip | 27 | 0.9396 | 0.8263 | 0.2455 | 0.2204 | 0.3437 | 54.82% | `01MA8PG21AA8V6224TS3CCZWZE` |
@@ -167,7 +167,7 @@ For nonnegative arms the table selects `report.primary.internal.covered`; for si
 | Detection MLE | 13 | 0.6595 | 0.6991 | 0.2198 | 0.1957 | 0.3453 | 104.88% | `01MA8Z85GFACR7DA76V66FR3SS` |
 | Detection MLE double | 15 | 0.7221 | 0.6443 | 0.2406 | 0.1974 | 0.3455 | 157.26% | `01MA8ZP7GWW4VMXFPFK5G4YJSJ` |
 
-Mass ratios are the existing training diagnostics `diagnostics.train_transformed_to_101_mass_ratio` or `train_mass.mass_ratio_to_101`; these stored scalar summaries do not have separate certified metric occurrences. Different coordinate units (e.g. Pearson residuals and doubled negative channels) make the ratio a magnitude diagnostic rather than a common measure of retained positive expression. A dash means that this specific field was absent in the recovered report. The original `detection_scaled` fit has a published terminal record, but its score run was not found; the guarded-scaled arm is distinct.
+Mass ratios are the existing training diagnostics `diagnostics.train_transformed_to_101_mass_ratio` or `train_mass.mass_ratio_to_101`; these stored scalar summaries do not have separate certified metric occurrences. Different coordinate units (e.g. Pearson residuals and doubled negative channels) make the ratio a magnitude diagnostic rather than a common measure of retained positive expression. Five original OLS arms are filled from the independently checked replay below. A dash means that this specific field was absent in the recovered report. The original `detection_scaled` fit has a published terminal record, but its score run was not found; the guarded-scaled arm is distinct.
 
 Score stage `score_shared_bank`, artifact `scores`; fidelity stage `score_adjusted_fidelity`, artifact `fidelity`. Every individual run is linked to the exact artifact and measurement file in the evidence index. The common-target MSE measures development reconstruction in a common scale, rather than reconstruction loss in each arm's native input coordinates.
 
@@ -177,4 +177,26 @@ The intercept threshold trajectory orders separation monotonically upward (0.532
 
 The linear double-channel arm reaches the best recovered Dixit-11 and Dixit-17 means (0.2943, 0.2635) among the recovered adjusted score runs. NB10 full channels and NB10 zero-negative channels achieve much higher signed-space separation while preserving competitive Dixit correspondence. The evidence supports keeping biologically promising alternatives rather than selecting by separation alone.
 
-The original published Pulver run covers the eight untreated representation arms only. The signed-channel and NB10 candidates require a common-population Pulver comparison with original gene identifiers, independently specified inverse-scale projection and matched nulls before a biological ranking is treated as final. Earlier exploratory projected results are not inserted as certified results. Missing mass certificates, split recovery outside arm 101, and the missing CNMF-01 terminal score remain open. No confirmation data were examined in this recovery.
+The original published Pulver run covers the eight untreated representation arms only. The signed-channel and NB10 candidates require a common-population Pulver comparison with original gene identifiers, independently specified inverse-scale projection and matched nulls before a biological ranking is treated as final. Earlier exploratory projected results are not inserted as certified results. Separate certification of the other stored mass summaries and split recovery outside arm 101 remain open. The original CNMF-01 score now has a [published replay](../cnmf_filter_scores/JOURNAL.md). No confirmation data were examined in this recovery.
+
+### Recovery of five missing training-mass ratios — 20 December 2026
+
+The [frozen replay script](replay_mass.py) and [Lean checker](MassReplay.lean) were committed before execution at `cdaffc40cae68872d04234ac1a00c077cd7417d0`. The original count partition and coefficient artifact were retrieved by their recorded SHA-256, with all cell and gene axes and binary64 training SD checked against each archived candidate bank. The CUDA transformation used the original binary32 operation sequence; negative counts and negative mass were checked against the original fit summaries for all five treatments. No NMF was refitted.
+
+For each stored finite nonnegative binary32 coordinate, let $m$ be its integer significand and $e$ its biased exponent. Its value is $m2^{\max(0,e-1)}2^{-149}$, including subnormals. Let $b_e=\sum m$ over all coordinates in exponent bin $e$. The exact mass ratio is
+
+$$
+\frac{\sum_{e=0}^{254} b^{(X)}_e2^{\max(0,e-1)}}{\sum_{e=0}^{254} b^{(Z)}_e2^{\max(0,e-1)}}.
+$$
+
+CUDA int64 scatter-add and an independent NumPy binary64 integer-bin reduction agreed exactly; the integer bound is below $2^{53}$ per bin. Lean independently evaluated the exact bin sums and ratio, using the existing rational division specification. The [mass replay record](mass_replay.json) preserves all 256 bins, exact fractions, and data/source/checker hashes. This constitutes an independent exact arithmetic replay of the reconstructed matrices, not a new VIPER MetricResult occurrence. Different hardware's floating-point matrix products are not guaranteed to reproduce the original bit pattern; the original observed negative counts and masses and SD agreed on this replay.
+
+| Treatment | Relative mass | Negative entries before projection |
+|---|---:|---:|
+| Intercept only + clip | 48.346429% | 11,264,739 / 16,730,000 |
+| Nuisance only + clip | 101.615153% | 4,308,152 / 16,730,000 |
+| Preserve intercept + shift | 160.099284% | 4,308,152 / 16,730,000 |
+| Full regression + clip | 48.039307% | 11,251,100 / 16,730,000 |
+| Remove intercept + shift | 159.988632% | 11,251,100 / 16,730,000 |
+
+Minimum shifting adds roughly 60% coordinate mass; removing the intercept and clipping retains roughly 48%. The latter greatly increases geometric separation at the expense of mass and a small deterioration in common-target fidelity. The mass statistic alone does not validate biological realism.
