@@ -22,35 +22,36 @@ def prepare_ridge_encoder(
     ridge: float,
     device: str,
 ) -> RidgeEncoder:
-    """Validate a decoder and prepare its ridge projection on one device."""
+    """Prepare the unconstrained signed encoder for a features × rank decoder.
+
+    Solve (DᵀD + λI) Pᵀ = Dᵀ once in double precision. A positive penalty
+    can disappear when added to a large binary32 diagonal. Cache P in
+    binary32 for subsequent batched row encoding.
+    """
 
     matrix = np.asarray(decoder, dtype=np.float32, order="C")
-    if matrix.ndim != 2:
+    if matrix.ndim != 2 or 0 in matrix.shape:
         raise ValueError("ridge decoder must be two-dimensional")
     if not np.isfinite(matrix).all():
         raise ValueError("ridge decoder must be finite")
-    if ridge <= 0.0:
+    if not np.isfinite(ridge) or ridge <= 0.0:
         raise ValueError("ridge must be positive")
 
     execution_device = torch.device(device)
     if execution_device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is unavailable")
 
-    decoder_tensor = torch.as_tensor(
+    decoder_tensor = torch.tensor(
         matrix,
         dtype=torch.float32,
         device=execution_device,
     )
-    gram = decoder_tensor.T @ decoder_tensor
-    identity = torch.eye(
-        gram.shape[0],
-        dtype=torch.float32,
-        device=execution_device,
-    )
-    projection = decoder_tensor @ torch.linalg.solve(
-        gram + ridge * identity,
-        identity,
-    )
+    d = decoder_tensor.double()
+    gram = d.T @ d
+    gram.diagonal().add_(ridge)
+    projection = torch.linalg.solve(gram, d.T).T.float().contiguous()
+    if not torch.isfinite(projection).all().item():
+        raise FloatingPointError("Nonfinite ridge projection")
     return RidgeEncoder(
         decoder=decoder_tensor,
         projection=projection,
@@ -79,6 +80,8 @@ def encode_ridge(
         )
         @ encoder.projection
     )
+    if not torch.isfinite(encoded).all().item():
+        raise FloatingPointError("Nonfinite ridge encoding")
     return encoded.detach().cpu().numpy().astype(np.float32, copy=False)
 
 
@@ -94,4 +97,9 @@ def decode_ridge(
         raise ValueError("ridge coefficients and decoder must be matrices")
     if encoded.shape[1] != basis.shape[1]:
         raise ValueError("ridge coefficient and decoder widths differ")
-    return np.asarray(encoded @ basis.T, dtype=np.float32, order="C")
+    if not np.isfinite(encoded).all() or not np.isfinite(basis).all():
+        raise ValueError("Ridge coefficients and decoder must be finite")
+    result = np.asarray(encoded @ basis.T, dtype=np.float32, order="C")
+    if not np.isfinite(result).all():
+        raise FloatingPointError("Nonfinite ridge reconstruction")
+    return result

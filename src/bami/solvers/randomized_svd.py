@@ -52,7 +52,9 @@ def _validate_svd_request(
     """Validate matrix, rank, batching, and execution-device constraints."""
     if values.ndim != 2:
         raise ValueError("SVD input must be two-dimensional")
-    if not np.isfinite(values).all():
+    if not np.isfinite(values).all() or np.max(np.abs(values), initial=0) > float(
+        np.finfo(np.float32).max
+    ):
         raise ValueError("SVD input must be finite")
     if rank <= 0 or rank >= min(values.shape):
         raise ValueError("SVD rank must be below both input dimensions")
@@ -86,7 +88,7 @@ def _left_projection(
             torch.as_tensor(batch, device=right_projection.device) @ right_projection
         )
         transfer_count += 1
-        transfer_bytes += int(batch.nbytes)
+        transfer_bytes += batch.nbytes
     return projected, transfer_count, transfer_bytes
 
 
@@ -111,7 +113,7 @@ def _right_projection(
             @ left_vectors[start:stop]
         )
         transfer_count += 1
-        transfer_bytes += int(batch.nbytes)
+        transfer_bytes += batch.nbytes
     return projected, transfer_count, transfer_bytes
 
 
@@ -125,7 +127,13 @@ def randomized_right_singular_vectors(
     random_seed: int,
     device: str,
 ) -> RandomizedSVDResult:
-    """Approximate leading right singular vectors using bounded row transfers."""
+    """Return an approximate features × rank basis for the supplied rows.
+
+    The caller supplies centering and selects training rows. Keep a single
+    batch resident when it fits the requested row budget. Larger inputs use
+    2 + 2 * power_iterations streaming passes. The subspace and reconstruction
+    error are meaningful even when singular vectors change sign or rotate.
+    """
     values = np.asarray(matrix)
     execution_device = _validate_svd_request(
         values,
@@ -146,6 +154,19 @@ def randomized_right_singular_vectors(
         device=execution_device,
         generator=generator,
     )
+
+    # Reuse X across all power iterations when the row budget permits.
+    if values.shape[0] <= batch_rows:
+        x = torch.as_tensor(
+            np.asarray(values, dtype=np.float32, order="C"), device=execution_device
+        )
+        left = torch.linalg.qr(x @ omega, mode="reduced").Q
+        for _ in range(power_iterations):
+            right = torch.linalg.qr(x.T @ left, mode="reduced").Q
+            left = torch.linalg.qr(x @ right, mode="reduced").Q
+        return _decompose(
+            left.T @ x, rank, projected_rank, 1, 1, x.numel() * x.element_size()
+        )
 
     projected, input_transfer_count, input_transfer_bytes = _left_projection(
         values,
@@ -188,11 +209,34 @@ def randomized_right_singular_vectors(
     input_transfer_count += transfer_count
     input_transfer_bytes += transfer_bytes
 
+    return _decompose(
+        compressed,
+        rank,
+        projected_rank,
+        batch_count,
+        input_transfer_count,
+        input_transfer_bytes,
+    )
+
+
+def _decompose(
+    compressed: torch.Tensor,
+    rank: int,
+    projected_rank: int,
+    batch_count: int,
+    input_transfer_count: int,
+    input_transfer_bytes: int,
+) -> RandomizedSVDResult:
+    """Diagonalize the compressed matrix and return leading right columns."""
     _, singular_values, right_vectors = torch.linalg.svd(
         compressed,
         full_matrices=False,
     )
 
+    if not (
+        torch.isfinite(singular_values).all() & torch.isfinite(right_vectors).all()
+    ).item():
+        raise FloatingPointError("Nonfinite randomized SVD output")
     return RandomizedSVDResult(
         right_vectors=(
             right_vectors[:rank].T.detach().cpu().numpy().astype(np.float32, copy=False)
