@@ -163,7 +163,7 @@ and the saved arrays. The production matrix build remains pending.
 ### Canonical gene catalog and sufficiency
 
 [GeneCatalog.lean](../../lean/Bami/GeneCatalog.lean) proves that two fields,
-`source_label` and `hgnc_id`, preserve the intervention-to-gene mapping,
+`perturbation_symbol` and `hgnc_id`, preserve the intervention-to-gene mapping,
 expected UniProt coverage, and annotation terms of the expanded catalog.
 The theorem holds for a fixed HGNC/UniProt snapshot and expanded records
 whose copied attributes agree with it. The converse establishes minimality
@@ -175,7 +175,24 @@ artifact and the new strict reader requires the reduced representation.
 The VIPER experiment graph binds both the resolver and the matrix builder to
 one HGNC artifact and feeds the resolver's named output into matrix construction.
 This ensures that the code can recover the dropped attributes under the same
-source interpretation used by the proof. Production execution stays gated on
+source interpretation used by the proof. Production execution is gated on
 an independent Lean checker of the actual serialized matrix and its source
 inputs. The Lean sufficiency proof and the targeted synthetic tests establish
 separate obligations; neither constitutes a production matrix validation.
+
+### Independent checker
+
+The canonical catalog now uses `perturbation_symbol` and `hgnc_id`.
+The reviewed discrepancy file uses the same perturbation-symbol field.
+The prior workflow builds the checker from seven declared Lean project
+files, replays the five modules through VIPER, and binds the resulting
+executable and isolated standard-library NPZ decoder to the matrix stage.
+
+`Bami.AnnotationCheck.checkRows_spec` establishes the row-set checker
+correspondence under unique and complete term axes. The executable independently
+reads the catalog, original HGNC JSON and all UniProt TSVs, derives the exact
+ordered column descriptors, verifies the decoded axes and Boolean payload,
+and returns its acceptance token. The matrix stage publishes the exact
+candidate bytes only after that acceptance. The source/serialization parsers
+and compiled executable boundary are exercised by focused corruption tests;
+the Lean theorem addresses the membership relation over decoded sources.

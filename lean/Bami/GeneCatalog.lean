@@ -8,7 +8,7 @@ open Bami.Annotations
     HGNC gene. The first identifies the intervention in the atlas; the
     second identifies its gene in the biological sources. -/
 structure Entry where
-  sourceLabel : String
+  perturbationSymbol : String
   hgncId : GeneId
   deriving DecidableEq, Repr
 

@@ -1,6 +1,6 @@
 name = "bami"
 version = "0.1.0"
-defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference", "Bami.Annotations", "Bami.GeneCatalog"]
+defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference", "Bami.Annotations", "Bami.GeneCatalog", "Bami.AnnotationCheck", "Bami.AnnotationSources"]
 
 [[lean_lib]]
 name = "Bami"
@@ -12,3 +12,7 @@ root = "RestartScores"
 [[lean_exe]]
 name = "restartSimilarity"
 root = "RestartSimilarity"
+
+[[lean_exe]]
+name = "verifyAnnotations"
+root = "VerifyAnnotations"

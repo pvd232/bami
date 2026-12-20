@@ -29,7 +29,7 @@ def _gene(
     ensembl_id = f"ENSG{identifier:011d}"
     symbol = f"G{identifier}"
     gene: GeneIdentity = {
-        "source_label": symbol,
+        "perturbation_symbol": symbol,
         "hgnc_id": hgnc_id,
     }
     record: HgncAnnotationRecord = {
@@ -180,3 +180,8 @@ def test_authoring_binds_the_same_hgnc_source(monkeypatch: pytest.MonkeyPatch) -
     assert isinstance(link, StageDraftOutputRef)
     assert link.producer is catalog
     assert link.output_name == "gene_catalog"
+    checker = stages["build_annotation_checker"]
+    checker_link = matrix.spec.inputs["annotation_checker"]
+    assert isinstance(checker_link, StageDraftOutputRef)
+    assert checker_link.producer is checker
+    assert checker_link.output_name == "annotation_checker"

@@ -29,6 +29,7 @@ from pydantic import Field, TypeAdapter
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
+from bami.data.annotation_checker import verify_candidate
 from bami.data.gene_catalog import GeneIdentity, HgncRecord, load_gene_catalog
 
 # HGNC groups classify genes. The remaining families describe attributes
@@ -286,6 +287,8 @@ def build_annotation_matrix(context: StageContext[AnnotationMatrixConfig]) -> No
         gene_catalog: Ordered JSON array of canonical intervention genes.
         hgnc_complete_set: Original HGNC JSON.
         uniprot_chunk_000 through uniprot_chunk_032: Original UniProt TSVs.
+        annotation_decoder: Isolated NPY/NPZ serialization decoder.
+        annotation_checker: Compiled, kernel-replayed Lean executable.
 
     VIPER output:
         annotation_matrix: Compressed NPZ with five arrays:
@@ -298,18 +301,19 @@ def build_annotation_matrix(context: StageContext[AnnotationMatrixConfig]) -> No
     Raise ValueError if identity, vocabulary, or membership checks fail.
     """
     # 1. Bind the intervention universe and its canonical row ordering.
-    catalog = load_gene_catalog(context.input_file("gene_catalog").read_bytes())
+    catalog_bytes = context.input_file("gene_catalog").read_bytes()
+    catalog = load_gene_catalog(catalog_bytes)
     if len(catalog) != context.config.expected_genes:
         raise ValueError("Unexpected intervention gene count")
 
     # 2. Decode the gene and protein attribute records from pinned files.
-    response = json.loads(context.input_file("hgnc_complete_set").read_text())
+    hgnc_bytes = context.input_file("hgnc_complete_set").read_bytes()
+    response = json.loads(hgnc_bytes)
     records = TypeAdapter(list[HgncAnnotationRecord]).validate_python(
         response["response"]["docs"]
     )
-    proteins = parse_uniprot(
-        [context.input_file(name).read_text() for name in UNIPROT_INPUTS]
-    )
+    chunks = [context.input_file(name).read_bytes() for name in UNIPROT_INPUTS]
+    proteins = parse_uniprot([chunk.decode("utf-8") for chunk in chunks])
 
     # 3. Project protein annotations onto genes and encode observed membership.
     memberships = collect_gene_memberships(catalog, records, proteins)
@@ -327,9 +331,11 @@ def build_annotation_matrix(context: StageContext[AnnotationMatrixConfig]) -> No
     if np.count_nonzero(~matrix.any(axis=1)) != context.config.expected_empty_genes:
         raise ValueError("Unexpected number of genes without recorded annotations")
 
-    # 5. Publish the Boolean prior together with its ordered axis definitions.
+    # 5. Encode the candidate exactly once. The checker validates the same
+    # immutable bytes that VIPER will publish.
+    buffer = io.BytesIO()
     np.savez_compressed(
-        context.outputs["annotation_matrix"],
+        buffer,
         matrix=matrix,
         hgnc_ids=np.asarray([gene["hgnc_id"] for gene in catalog], dtype=np.str_),
         annotation_ids=np.asarray([term.identifier for term in columns], dtype=np.str_),
@@ -338,3 +344,14 @@ def build_annotation_matrix(context: StageContext[AnnotationMatrixConfig]) -> No
             [term.family for term in columns], dtype=np.str_
         ),
     )
+
+    payload = buffer.getvalue()
+    verify_candidate(
+        payload,
+        catalog=catalog_bytes,
+        hgnc=hgnc_bytes,
+        uniprot=chunks,
+        decoder=context.input_file("annotation_decoder").read_bytes(),
+        checker=context.input_file("annotation_checker").read_bytes(),
+    )
+    context.outputs["annotation_matrix"].write_bytes(payload)

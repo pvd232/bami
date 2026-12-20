@@ -1,9 +1,9 @@
 [
-  {"source_label": "ARHGAP11B", "source_ensembl_id": "ENSG00000284906", "hgnc_id": "HGNC:15782", "ensembl_id": "ENSG00000285077", "source_owners": []},
-  {"source_label": "F8A1", "source_ensembl_id": "ENSG00000277203", "hgnc_id": "HGNC:3547", "ensembl_id": "ENSG00000288722", "source_owners": []},
-  {"source_label": "HIST2H2AA3", "source_ensembl_id": "ENSG00000203812", "hgnc_id": "HGNC:4736", "ensembl_id": "ENSG00000288825", "source_owners": []},
-  {"source_label": "HSPA14", "source_ensembl_id": "ENSG00000284024", "hgnc_id": "HGNC:29526", "ensembl_id": "ENSG00000187522", "source_owners": ["HGNC:56248"]},
-  {"source_label": "MTRNR2L1", "source_ensembl_id": "ENSG00000256618", "hgnc_id": "HGNC:37155", "ensembl_id": null, "source_owners": []},
-  {"source_label": "SOD2", "source_ensembl_id": "ENSG00000112096", "hgnc_id": "HGNC:11180", "ensembl_id": "ENSG00000291237", "source_owners": []},
-  {"source_label": "TBCE", "source_ensembl_id": "ENSG00000285053", "hgnc_id": "HGNC:11582", "ensembl_id": "ENSG00000284770", "source_owners": []}
+  {"perturbation_symbol": "ARHGAP11B", "source_ensembl_id": "ENSG00000284906", "hgnc_id": "HGNC:15782", "ensembl_id": "ENSG00000285077", "source_owners": []},
+  {"perturbation_symbol": "F8A1", "source_ensembl_id": "ENSG00000277203", "hgnc_id": "HGNC:3547", "ensembl_id": "ENSG00000288722", "source_owners": []},
+  {"perturbation_symbol": "HIST2H2AA3", "source_ensembl_id": "ENSG00000203812", "hgnc_id": "HGNC:4736", "ensembl_id": "ENSG00000288825", "source_owners": []},
+  {"perturbation_symbol": "HSPA14", "source_ensembl_id": "ENSG00000284024", "hgnc_id": "HGNC:29526", "ensembl_id": "ENSG00000187522", "source_owners": ["HGNC:56248"]},
+  {"perturbation_symbol": "MTRNR2L1", "source_ensembl_id": "ENSG00000256618", "hgnc_id": "HGNC:37155", "ensembl_id": null, "source_owners": []},
+  {"perturbation_symbol": "SOD2", "source_ensembl_id": "ENSG00000112096", "hgnc_id": "HGNC:11180", "ensembl_id": "ENSG00000291237", "source_owners": []},
+  {"perturbation_symbol": "TBCE", "source_ensembl_id": "ENSG00000285053", "hgnc_id": "HGNC:11582", "ensembl_id": "ENSG00000284770", "source_owners": []}
 ]

@@ -41,7 +41,7 @@ class IdentityException(TypedDict):
     the atlas Ensembl ID in the pinned HGNC snapshot.
     """
 
-    source_label: str  # Original intervention label in the atlas.
+    perturbation_symbol: str  # Original intervention label in the atlas.
     source_ensembl_id: str  # Versionless Ensembl ID from the atlas.
     hgnc_id: str  # Reviewed canonical HGNC identity.
     ensembl_id: str | None  # Current HGNC-associated Ensembl ID, if supplied.
@@ -52,16 +52,26 @@ class IdentityException(TypedDict):
 class GeneIdentity(TypedDict):
     """Canonical association between an atlas intervention and an HGNC gene.
 
-    The source label joins to experimental cells. The HGNC identifier joins
+    The perturbation symbol joins to experimental cells. The HGNC identifier joins
     to the authenticated HGNC snapshot, which supplies biological attributes.
     Neither Ensembl evidence nor copies of HGNC fields belong to this interface.
     """
 
-    source_label: Annotated[str, Field(min_length=1)]
-    # Original atlas intervention label.
+    perturbation_symbol: Annotated[
+        str,
+        Field(
+            min_length=1,
+            description="Gene symbol recorded in the perturbation dataset.",
+        ),
+    ]
 
-    hgnc_id: Annotated[str, Field(pattern=r"^HGNC:[0-9]+$")]
-    # Canonical gene identifier used in downstream joins.
+    hgnc_id: Annotated[
+        str,
+        Field(
+            pattern=r"^HGNC:[0-9]+$",
+            description="Canonical gene identifier used in downstream joins.",
+        ),
+    ]
 
 
 class GeneCatalogConfig(BuildConfig):
@@ -182,7 +192,7 @@ def resolve_gene_catalog(
 
     # Index reviewed exceptions by exact source identity.
     exception_index = {
-        (e["source_label"], e["source_ensembl_id"]): e for e in exceptions
+        (e["perturbation_symbol"], e["source_ensembl_id"]): e for e in exceptions
     }
     if len(exception_index) != len(exceptions):
         raise ValueError("Duplicate identity exceptions")
@@ -214,7 +224,7 @@ def resolve_gene_catalog(
 
         # All resolution evidence has been validated. Publish only the
         # sufficient intervention-to-HGNC association.
-        catalog.append({"source_label": label, "hgnc_id": hgnc_id})
+        catalog.append({"perturbation_symbol": label, "hgnc_id": hgnc_id})
 
     # Require exactly one row per canonical gene and reject stale exceptions.
     if len({g["hgnc_id"] for g in catalog}) != len(catalog):
@@ -237,7 +247,7 @@ def load_gene_catalog(contents: bytes) -> list[GeneIdentity]:
         ValueError: Invalid schema, duplicate identifiers, or inconsistent order.
     """
     catalog = TypeAdapter(list[GeneIdentity]).validate_json(contents)
-    labels = [row["source_label"] for row in catalog]
+    labels = [row["perturbation_symbol"] for row in catalog]
     hgnc_ids = [row["hgnc_id"] for row in catalog]
     if labels != sorted(labels):
         raise ValueError("Catalog must be ordered by intervention label")
