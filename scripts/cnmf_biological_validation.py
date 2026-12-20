@@ -62,7 +62,13 @@ def main() -> None:
     ]
     for name, (run, stage_id) in bindings.items():
         print(f"Resolving {name}: {run}/{stage_id}", flush=True)
-        inputs.append(input(name, source=artifact(run, "consensus", stage=stage_id)))
+        inputs.append(
+            input(
+                name,
+                source=artifact(run, "consensus", stage=stage_id),
+                path=f"inputs/{name}/consensus.npz",
+            )
+        )
 
     comparison = stage(
         grade_pulver,
