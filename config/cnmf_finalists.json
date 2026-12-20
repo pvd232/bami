@@ -1,0 +1,196 @@
+{
+  "schema": "bami-cnmf-finalists-v1",
+  "representation": "101",
+  "selection_date": "2026-12-20",
+  "selection_scope": "Exploratory development selection for Hopfield evaluation. Independent confirmation remains separate.",
+  "selection_policy": "Primary NB10 full balances structural separation and reference correspondence; linear double retains strongest exploratory reference correspondence and lower development RMSE; Poisson clip is the stability comparator. Freeze these banks without further NMF tuning.",
+  "consensus_policy": {
+    "name": "primary",
+    "min_distinct_restarts": 9,
+    "total_restarts": 12,
+    "initial_rank": 30,
+    "retained_programs": "Select rows of primary_centers where primary_counts >= 9."
+  },
+  "banks": [
+    {
+      "role": "primary",
+      "arm": "nb10_full",
+      "fit": {
+        "run_id": "01MA8WGPKZFNMEQGMSZW52BZSD",
+        "manifest_path": "experiments/cnmf03c_nb10_full_101/runs/paired_detection/01MA8WGPKZFNMEQGMSZW52BZSD/resolved.yaml",
+        "resolved_run_sha256": "053e5f2c872c1bc5fcd14aeb487f40351ca0e668d18c1d9a5d9562781150bf41",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03c_nb10_full_101/runs/paired_detection/01MA8WGPKZFNMEQGMSZW52BZSD/resolved.yaml/17cf9bded5c9a70bf8fbdec821abea9446dad063e0fb043afa0bb1b34d94a621.json",
+        "verified_attempt_id": 1
+      },
+      "score": {
+        "run_id": "01MA8ZCWT502ENNBSBM60PB8KY",
+        "manifest_path": "experiments/cnmf03c_score_101_nb10_full/runs/paired_comparison/01MA8ZCWT502ENNBSBM60PB8KY/resolved.yaml",
+        "resolved_run_sha256": "70be6f28f0f953fc5c9a7481650c6523cdc8d2fefa5c96f032cc235c4b239233",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03c_score_101_nb10_full/runs/paired_comparison/01MA8ZCWT502ENNBSBM60PB8KY/resolved.yaml/0ca95d2bde5026d2dbb9876fa2bfc3f8467bf08f7356a2a3f0e9a247b5a2536e.json",
+        "verified_attempt_id": 1
+      },
+      "artifacts": {
+        "candidates": {
+          "run_id": "01MA8WGPKZFNMEQGMSZW52BZSD",
+          "stage": "fit_nb10_full",
+          "artifact": "candidates",
+          "sha256": "befd3d595777dedd6003410a428ab08c572ec28fa58cfc48a20edaa9fc3cf3b5",
+          "bytes": 12739230,
+          "resolved_stage_sha256": "2929bd97b1cccc36d4788c0918e30cfc9da35f27d360a3e81d4c58bd4cdee23f"
+        },
+        "consensus": {
+          "run_id": "01MA8ZCWT502ENNBSBM60PB8KY",
+          "stage": "fit_shared_consensus",
+          "artifact": "consensus",
+          "sha256": "9b4f903b38ba5a7b80905a597e1bf1f0b8e2f5a655462db117aeb75c99876ab1",
+          "bytes": 11767502,
+          "resolved_stage_sha256": "ec23c91383b8655327fe10a2669a460afa36576d0ec753f213008e211d45fd37"
+        },
+        "scores": {
+          "run_id": "01MA8ZCWT502ENNBSBM60PB8KY",
+          "stage": "score_shared_bank",
+          "artifact": "scores",
+          "sha256": "11fd7dd79ceaea5df40ef67066b8473357c26939ee72a729ff7fa4d5980c1dd1",
+          "bytes": 18706580,
+          "resolved_stage_sha256": "8b796b254ed20460070955c1d38a07a88665e1d9b856110ba71b6e46a94154f5"
+        },
+        "fidelity": {
+          "run_id": "01MA8ZCWT502ENNBSBM60PB8KY",
+          "stage": "score_adjusted_fidelity",
+          "artifact": "fidelity",
+          "sha256": "7c8936c84e388a0e21f6b7dd8063017a0c193f8ecb56a1e6817323deebb708b7",
+          "bytes": 3286,
+          "resolved_stage_sha256": "3373ca9a21b30ea1627ec5ddfbf0be6d8c6d620fa7b80af6fab74ad64b9847f5"
+        }
+      },
+      "metrics": {
+        "retained_programs": 28,
+        "consistency": 0.8619558637552776,
+        "separation": 0.8869545045522239,
+        "development_rmse": 0.3424864301638477,
+        "dixit_k562_coarse": 0.2740512559144056,
+        "dixit_k562_fine": 0.25716149918129305
+      }
+    },
+    {
+      "role": "alternative",
+      "arm": "linear_double",
+      "fit": {
+        "run_id": "01MA8W3G4P93G0T585KEDVDBB5",
+        "manifest_path": "experiments/cnmf03c_linear_double_101/runs/paired_detection/01MA8W3G4P93G0T585KEDVDBB5/resolved.yaml",
+        "resolved_run_sha256": "871d355e428f40eaabafaf0b568488a1b9b40de8170ef52e8b3574b3db2ad6b9",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03c_linear_double_101/runs/paired_detection/01MA8W3G4P93G0T585KEDVDBB5/resolved.yaml/12bbb87d4a64df534b29892284d7e1da9450388c09ae380dc6f7bac089768df4.json",
+        "verified_attempt_id": 1
+      },
+      "score": {
+        "run_id": "01MA8WM4HZVYVMN5604FBFSWHW",
+        "manifest_path": "experiments/cnmf03c_score_101_linear_double/runs/paired_comparison/01MA8WM4HZVYVMN5604FBFSWHW/resolved.yaml",
+        "resolved_run_sha256": "d8810c93dca66c20df8d3a1b46f2c5c89ad7329a11e4c69a83e7eb7a9bea8ca8",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03c_score_101_linear_double/runs/paired_comparison/01MA8WM4HZVYVMN5604FBFSWHW/resolved.yaml/ff70caf15576a75dc520fa637499d25649e54be3b3f608dfa4b14d02eead3854.json",
+        "verified_attempt_id": 1
+      },
+      "artifacts": {
+        "candidates": {
+          "run_id": "01MA8W3G4P93G0T585KEDVDBB5",
+          "stage": "fit_linear_double",
+          "artifact": "candidates",
+          "sha256": "093930433c202fce384321a073615a5013d5a7e574a5005e19258331828abfed",
+          "bytes": 12739238,
+          "resolved_stage_sha256": "b9fb4c3c00c39967b171f18c5f91ffaf5ed93918021402aeb5a16b29d68d8423"
+        },
+        "consensus": {
+          "run_id": "01MA8WM4HZVYVMN5604FBFSWHW",
+          "stage": "fit_shared_consensus",
+          "artifact": "consensus",
+          "sha256": "dde67e696f260f248ffb97840a271c1ddf328ac070ed86e2daff26b6c707a4c2",
+          "bytes": 11771062,
+          "resolved_stage_sha256": "7130a8d410eb62761d406e0b507ed3b0a47a23cc6712d9d6ba5db1cdac7e182f"
+        },
+        "scores": {
+          "run_id": "01MA8WM4HZVYVMN5604FBFSWHW",
+          "stage": "score_shared_bank",
+          "artifact": "scores",
+          "sha256": "a1f099e885b06607da73dae3cdf80c5615334f7675676460b6ba364f14cc5f53",
+          "bytes": 13292665,
+          "resolved_stage_sha256": "b3d114827f816085969333dd97841bd7be1697afc3c4bc5cc7612dac1a5f85ab"
+        },
+        "fidelity": {
+          "run_id": "01MA8WM4HZVYVMN5604FBFSWHW",
+          "stage": "score_adjusted_fidelity",
+          "artifact": "fidelity",
+          "sha256": "09889b026f3a8a60eafce0572cb1641cb47646ef74f51af7de0babc243feeae9",
+          "bytes": 3291,
+          "resolved_stage_sha256": "7e163c57bbdefa11c4f274da903e2832c75a9d9ac7fb55403fe98f4bbc90465b"
+        }
+      },
+      "metrics": {
+        "retained_programs": 24,
+        "consistency": 0.6849087476006642,
+        "separation": 0.6565726306738046,
+        "development_rmse": 0.3411250091064032,
+        "dixit_k562_coarse": 0.29431719752955077,
+        "dixit_k562_fine": 0.2635057025152968
+      }
+    },
+    {
+      "role": "comparator",
+      "arm": "poisson_clip",
+      "fit": {
+        "run_id": "01MA8PFAZXYN4Y50ZEPSQD6S36",
+        "manifest_path": "experiments/cnmf03b_poisson_clip_101/runs/paired_background/01MA8PFAZXYN4Y50ZEPSQD6S36/resolved.yaml",
+        "resolved_run_sha256": "5381f2095988f53c8d5ec3e231787ad498b490e16a763f6293fa85aa89a143a1",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03b_poisson_clip_101/runs/paired_background/01MA8PFAZXYN4Y50ZEPSQD6S36/resolved.yaml/fdd76ed2c029b59a9d9c7a6bb6f03af053d3810d54802f90975f28b6e4726645.json",
+        "verified_attempt_id": 1
+      },
+      "score": {
+        "run_id": "01MA8PG21AA8V6224TS3CCZWZE",
+        "manifest_path": "experiments/cnmf03_score_101_poisson_clip/runs/paired_comparison/01MA8PG21AA8V6224TS3CCZWZE/resolved.yaml",
+        "resolved_run_sha256": "19fe564ba01e5aea3e12f38514ff1778e67900c6cac5f8b2064434b4255ddc4a",
+        "discovery_uri": "gs://bami-viper-495543090294/viper/pvd232/bami_fresh_20261214/discovery/paths/experiments/cnmf03_score_101_poisson_clip/runs/paired_comparison/01MA8PG21AA8V6224TS3CCZWZE/resolved.yaml/7e75197933cb999c951324f11433639ac3ebad62d91d95609636a8d78b61bf28.json",
+        "verified_attempt_id": 1
+      },
+      "artifacts": {
+        "candidates": {
+          "run_id": "01MA8PFAZXYN4Y50ZEPSQD6S36",
+          "stage": "fit_poisson_clip",
+          "artifact": "candidates",
+          "sha256": "1c7cfd266a6bc3b5c65ef6d262cf5d8962898a5e4ae611b3c2c1e344dfe0ed08",
+          "bytes": 6556068,
+          "resolved_stage_sha256": "56f5b8934ba0e762bc247aeb1a344f9bf8b6213d69fce36e210506254be9b84a"
+        },
+        "consensus": {
+          "run_id": "01MA8PG21AA8V6224TS3CCZWZE",
+          "stage": "fit_shared_consensus",
+          "artifact": "consensus",
+          "sha256": "15146ca6de9b811b6139b43903ec656aeecce39321ddb4d447529ef215c1c94c",
+          "bytes": 6101876,
+          "resolved_stage_sha256": "d904b7941c107b363b010178d4ece9eb2f744ea154461387f81c9cfadf80ada6"
+        },
+        "scores": {
+          "run_id": "01MA8PG21AA8V6224TS3CCZWZE",
+          "stage": "score_shared_bank",
+          "artifact": "scores",
+          "sha256": "c7d1f1d3a904426250a9595bf5b90690103c6eec8d1938feeeed055fdd50f881",
+          "bytes": 9832491,
+          "resolved_stage_sha256": "ef84303884c21a37659f1e74e3e9e6c29a4d743eba2df6abb7c8b25891cdaf69"
+        },
+        "fidelity": {
+          "run_id": "01MA8PG21AA8V6224TS3CCZWZE",
+          "stage": "score_adjusted_fidelity",
+          "artifact": "fidelity",
+          "sha256": "2cbecfb4252312ca90fca509344242a6154adfb711786f706857adaa01e5205e",
+          "bytes": 4356,
+          "resolved_stage_sha256": "63af6af3cffa26eb2ef21fd35aa950320afa0903dfc6dcab25fef66887760263"
+        }
+      },
+      "metrics": {
+        "retained_programs": 27,
+        "consistency": 0.9395747551100015,
+        "separation": 0.8262732381197451,
+        "development_rmse": 0.3436531626774914,
+        "dixit_k562_coarse": 0.245455915928856,
+        "dixit_k562_fine": 0.22042119947301447
+      }
+    }
+  ]
+}
