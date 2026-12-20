@@ -4,6 +4,7 @@ import json
 from csv import DictReader
 from dataclasses import dataclass
 from fractions import Fraction
+from hashlib import sha256
 from io import BytesIO, StringIO
 
 import numpy as np
@@ -22,6 +23,7 @@ type IntMatrix = NDArray[np.int64]
 type BoolMatrix = NDArray[np.bool_]
 
 POLICIES = ("primary", "unfiltered")
+TRAIN_SHA256 = "957eb247d50a66f776549d6c1a4fd6c64ff8ff8cfa7b57ce8f199320b9dd3ee3"
 
 
 class PulverConfig(DiagnosticConfig):
@@ -81,6 +83,8 @@ def read_banks(raw: bytes, name: str) -> list[Bank]:
 
 def training_strata(raw: bytes, genes: tuple[str, ...]) -> IntMatrix:
     """Stratify genes by discovery-training prevalence and normalized variance."""
+    if sha256(raw).hexdigest() != TRAIN_SHA256:
+        raise ValueError("Training partition digest differs")
     with np.load(BytesIO(raw), allow_pickle=False) as archive:
         source_genes = canonical_genes(archive["gene_ids"])
         lookup = {gene: i for i, gene in enumerate(source_genes)}
