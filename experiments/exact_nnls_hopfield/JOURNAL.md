@@ -16,9 +16,9 @@ VIPER binds this template on completion. Record the executed BAMI commit,
 VIPER revision, lockfile, hardware, compiler and GMP versions, seeds, ordered
 axes and resolved artifact digests with the run. Stop on unavailable inputs,
 identity mismatches, duplicate barcodes, inconsistent feature order or overlap
-between splits. The solver reference is BAMI `0a5d3bb`. The methodological
-reference is [RICO](https://github.com/pvd232/rico-rebuild/tree/671a72b8a082c382bf8f8311bd277b89aef8c167/src/rico/domain).
-Reconstruct from the source arrays in BAMI.
+between splits. The solver reference is BAMI `0a5d3bb`.
+[TxPert](https://zenodo.org/records/15420279) supplies the K562 validation and
+test assignments. The BAMI catalog supplies the intervention universe and order.
 
 | VIPER producing run | Stage | Artifact |
 |---|---|---|
@@ -26,7 +26,8 @@ Reconstruct from the source arrays in BAMI.
 | `01MA7BHKNKKQJR1FBTFWGSFT2H` | register_response_sources | slim_atlas, response_panel |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_gene_catalog | gene_catalog |
 | `01MA8M20VD0QMW1VEKM1NTSPXP` | build_annotation_matrix | annotation_matrix |
-| `01MAAHDZ0F0CAPDNEMKS7VXDE4` | build_gene_partitions | rico_partition_source, gene_partitions |
+| `01MAAKCV6EDPFGWV98B70VM0F2` | download_txpert_split | txpert_deflate |
+| `01MAAKCV6EDPFGWV98B70VM0F2` | build_gene_partitions | txpert_split, gene_partitions |
 | `01MA8WGPKZFNMEQGMSZW52BZSD` | fit_nb10_full | candidates |
 | `01MA8ZCWT502ENNBSBM60PB8KY` | fit_shared_consensus | consensus |
 | `01MA8W3G4P93G0T585KEDVDBB5` | fit_linear_double | candidates |
@@ -38,8 +39,8 @@ Reconstruct from the source arrays in BAMI.
 
 The table records original producer identities. The executable uses ten
 immutable VIPER cloud URIs from `config/exact_nnls_runs.json` for the raw
-atlas, both response files, the catalog, the prior, the HGNC split and the six bank files. These resolve
-without a local catalog. The two historical inputs have explicit identity checks.
+atlas, both response files, the gene catalog, the prior, the split vector and the
+six bank files. VIPER resolves them from an empty local artifact catalog.
 
 - The original `download_k562.atlas` from `01M9TJMCVBG8K0FAWF0AAE3MRC`
   used a legacy storage layout. The one-time registration in `2f08da3`
@@ -48,19 +49,21 @@ without a local catalog. The two historical inputs have explicit identity checks
   The experiment reuses this artifact directly. The atlas is Figshare
   file 35773219, 10,661,879,995 bytes, SHA-256
   `3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee`.
-- The dedicated `build_gene_partitions` stage in `243a2af` consumes the
-  published `gene_catalog` above and the original RICO declaration in
-  `config/rico_gene_partitions.json`. It preserves the latter verbatim as
-  `rico_partition_source`, SHA-256
-  `e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc`.
-  The stage translates each symbol to an HGNC identifier in place, checking
-  unique assignments and complete catalog coverage. Its `gene_partitions`
-  output reproduces the ordered lists from historical run
-  `01MA90DMP84PYZ9ABK74YJ4YRM`, SHA-256
-  `efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d`.
-  `prepare_cohort` takes that published output directly through VIPER and
-  checks its digest before assigning cells. Both files remain independently
-  recoverable from the new producer run.
+- `python scripts/data/build_gene_partitions.py` reproduces the split from
+  the Zenodo release and the published gene catalog. VIPER retrieves bytes
+  678051214 through 678055770 inclusive of `K562_single_cell_line.zip`.
+  They hold the compressed data for
+  `K562_single_cell_line/splits/train_test_split.pkl`, SHA-256
+  `eb6cb0b8bde64d7abd39321967e45a460bf206782b5c5a5656afc90315f23e65`.
+  After decompression, the exact 14,254-byte member has SHA-256
+  `d05a0fe13bf24a4892a54ed8840d67c0a8322456e8a7ba50625b3ab0dd6f464c`.
+  VIPER retains both representations. The builder reads literal strings
+  without executing the pickle.
+- `prepare_cohort` authenticates the catalog and partition together. The
+  catalog SHA-256 is
+  `dc800911c795022e04a223df067929bf12f33b4d8ab60bed61c36c7efb5ee499`.
+  The 2,057-byte `gene_partitions.uint8` SHA-256 is
+  `3714a882c638731b9cdbed0ba88fcf98bb27e6a34ae699174e84fa2ef208053f`.
 
 Additional SHA-256 checks, candidate followed by consensus in each arm.
 
@@ -75,7 +78,26 @@ Additional SHA-256 checks, candidate followed by consensus in each arm.
 
 ## Methods
 
-### Cell and gene membership
+### Gene membership and row order
+
+Read the original perturbation symbols from the authenticated HGNC catalog
+in atlas-label order. Require each released TxPert gene to resolve uniquely.
+Exclude the untreated `ctrl` label. Preserve all 82 validation genes as TUNE
+and all 272 test genes as HOLD. FIT comprises the remaining 1,703 genes,
+including 733 released training genes and 970 additional interventions.
+
+Byte $i$ encodes the assignment of catalog row $i$. Values 0, 1 and 2 mean
+FIT, TUNE and HOLD respectively. Filter the catalog by this vector to obtain
+each ordered split. Concatenate FIT then TUNE for model rows and join the
+annotation matrix by HGNC ID. Cell population codes use a separate convention
+with zero for controls and positive values for those model rows.
+
+`Bami.GenePartitions` proves the split rules, unique membership, preservation
+of catalog order and lossless byte encoding for a fixed axis. Python checks
+the release, counts, unique identities and file digests. The proof assumes
+correct parsing and symbol resolution.
+
+### Cell membership
 
 Index original cells by unique barcode in $U$. Let $Q$ denote QC survivors.
 Control $C$, FIT $F$, TUNE $T$ and HOLD $H$ are disjoint subsets of $U$.
@@ -163,7 +185,7 @@ sum to one. Retain convergence and weight-concentration diagnostics.
 Subtract the donor-weighted log1p counts per 10,000 from each treated
 response vector. Save perturbation means and a global-control-mean baseline.
 Fit a centered, signed randomized SVD of rank 210 to FIT **cell residuals**.
-RICO's Hopfield dictionary uses FIT population means. The cell design gives
+Fitting on individual cells gives
 larger populations more weight and retains within-perturbation variation.
 Freeze the mean and directions, fit the ridge encoder with penalty 0.001,
 and encode FIT and TUNE population means. Save singular values, reconstruction
@@ -225,7 +247,7 @@ write times, and report hardware. Choose GPU deployment from end-to-end cost.
 
 Require all three arms to pass the same checks. Rank by mean TUNE correlation,
 report paired differences and baseline sensitivity, and flag ties or conflicting
-rankings. The previous RICO study used HOLD. Treat this as comparative evidence.
+rankings. Earlier model development used HOLD. Treat this as comparative evidence.
 Reserve any further HOLD analysis for a separate decision.
 
 ## Evidence and verification scope
@@ -249,7 +271,7 @@ From the repository root, review the graph, replay proofs and run fixtures.
 ```sh
 python scripts/hopfield/run.py
 python scripts/hopfield/verify.py
-python -m pytest -q tests/hopfield tests/solvers
+python -m pytest -q tests/data/test_gene_partitions.py tests/hopfield tests/solvers
 ```
 
 With VIPER cloud read access, `python scripts/hopfield/run.py --resolve`

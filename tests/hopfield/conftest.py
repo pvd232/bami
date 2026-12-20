@@ -17,6 +17,9 @@ def native_tools():
         for name in (
             "lean/Bami/ExactNNLS.lean",
             "lean/Bami/Solvers.lean",
+            "lean/Bami/Annotations.lean",
+            "lean/Bami/GeneCatalog.lean",
+            "lean/Bami/GenePartitions.lean",
             "scripts/hopfield/exact_nnls.cpp",
             "scripts/hopfield/verify.py",
         )

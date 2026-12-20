@@ -1,7 +1,10 @@
 """Verify the TxPert boundary, catalog alignment and uint8 interpretation."""
 
+import json
 import pickle
+import zlib
 from hashlib import sha256
+from types import SimpleNamespace
 
 import pytest
 
@@ -69,3 +72,53 @@ def test_count_preserving_substitution(monkeypatch):
     for corrupt in (original[:-1], original + b"\0", b"\3" + original[1:]):
         with pytest.raises(ValueError, match="length"):
             gp.check_partition(corrupt)
+
+
+def test_producer_writes_raw_bytes_in_catalog_order(tmp_path, monkeypatch):
+    """A nonalphabetic release plus new genes still yields one byte per catalog row."""
+    rows = [
+        {"perturbation_symbol": f"G{i:04d}", "hgnc_id": f"HGNC:{2057 - i}"}
+        for i in range(2057)
+    ]
+    catalog = json.dumps(rows).encode()
+    # Create an independent test oracle with interleaved validation and test rows.
+    expected = bytearray(2057)
+    expected[0:164:2] = bytes([1]) * 82
+    expected[1:545:2] = bytes([2]) * 272
+    labels = {k: [] for k in range(3)}
+    for row, code in zip(rows, expected, strict=True):
+        labels[code].append(row["perturbation_symbol"] + "+ctrl")
+    raw = pickle.dumps(
+        {
+            "test": labels[2][::-1],
+            "train": ["ctrl", *labels[0][-733:]],
+            "val": labels[1][::-1],
+        },
+        protocol=4,
+    )
+    monkeypatch.setattr(gp, "CATALOG_SHA256", sha256(catalog).hexdigest())
+    monkeypatch.setattr(gp, "TXPERT_SHA256", sha256(raw).hexdigest())
+    monkeypatch.setattr(gp, "PARTITION_SHA256", sha256(expected).hexdigest())
+    (tmp_path / "gene_catalog").write_bytes(catalog)
+    (tmp_path / "txpert_deflate").write_bytes(zlib.compress(raw, wbits=-15))
+    outputs = {k: tmp_path / k for k in ("txpert_split", "gene_partitions")}
+    gp.build_gene_partitions(
+        SimpleNamespace(input_file=tmp_path.joinpath, outputs=outputs)
+    )
+    assert outputs["txpert_split"].read_bytes() == raw
+    assert outputs["gene_partitions"].read_bytes() == expected
+    with pytest.raises(ValueError, match="gene catalog"):
+        gp.partition_catalog(json.dumps(rows[::-1]).encode())
+
+
+@pytest.mark.parametrize("field", ["perturbation_symbol", "hgnc_id"])
+def test_catalog_must_be_one_to_one(monkeypatch, field):
+    rows = [
+        {"perturbation_symbol": "A", "hgnc_id": "HGNC:1"},
+        {"perturbation_symbol": "B", "hgnc_id": "HGNC:2"},
+    ]
+    rows[1][field] = rows[0][field]
+    raw = json.dumps(rows).encode()
+    monkeypatch.setattr(gp, "CATALOG_SHA256", sha256(raw).hexdigest())
+    with pytest.raises(ValueError, match="Duplicate"):
+        gp.partition_catalog(raw)

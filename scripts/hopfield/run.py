@@ -32,7 +32,7 @@ from bami.hopfield.retrieval import (
 )
 
 SOURCES = {
-    "gene_partitions": ("01MAAHDZ0F0CAPDNEMKS7VXDE4", "build_gene_partitions"),
+    "gene_partitions": ("01MAAKCV6EDPFGWV98B70VM0F2", "build_gene_partitions"),
     "atlas": ("01MAAF9E0YD1V8D717AYSPR1GP", "register_k562_atlas"),
     "slim_atlas": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),
     "response_panel": ("01MA7BHKNKKQJR1FBTFWGSFT2H", "register_response_sources"),

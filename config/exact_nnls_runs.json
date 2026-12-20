@@ -8,5 +8,5 @@
   "01MA8WM4HZVYVMN5604FBFSWHW": "viper://pvd232/bami_fresh_20261214@34c9f8cb2ff8351464c316c40fd2113c926373eb4e7786a2ce370de291d4cf9d/experiments/cnmf03c_score_101_linear_double/runs/paired_comparison/01MA8WM4HZVYVMN5604FBFSWHW/resolved.yaml",
   "01MA8PFAZXYN4Y50ZEPSQD6S36": "viper://pvd232/bami_fresh_20261214@a2af59a1ccc4b8f8ea27eab4c4608aeed3e32f3346881ae15329a41ca7cb7fac/experiments/cnmf03b_poisson_clip_101/runs/paired_background/01MA8PFAZXYN4Y50ZEPSQD6S36/resolved.yaml",
   "01MA8PG21AA8V6224TS3CCZWZE": "viper://pvd232/bami_fresh_20261214@2b2fc0f6b473db337e9eb14049bf9d280abcd8f6466467f1e2da08fdfa1d108e/experiments/cnmf03_score_101_poisson_clip/runs/paired_comparison/01MA8PG21AA8V6224TS3CCZWZE/resolved.yaml",
-  "01MAAHDZ0F0CAPDNEMKS7VXDE4": "viper://pvd232/bami_fresh_20261214@5a6f44c40c8bc1a88f644b5ccd1dc12fa83631d29d56471200a94c0650575ea7/experiments/build_gene_partitions_01maahdz0f0capdnemks7vxde4/runs/baseline/01MAAHDZ0F0CAPDNEMKS7VXDE4/resolved.yaml"
+  "01MAAKCV6EDPFGWV98B70VM0F2": "viper://pvd232/bami_fresh_20261214@ad3b744758ab35291a9bebd84390d5e5605254db88aea3f563b2b8e147ee61f3/experiments/k562_gene_partitions/runs/catalog_order/01MAAKCV6EDPFGWV98B70VM0F2/resolved.yaml"
 }

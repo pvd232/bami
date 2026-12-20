@@ -1,4 +1,4 @@
-"""Build the independent CPU solver and replay both project proofs via VIPER.
+"""Build the independent CPU solver and replay project proofs via VIPER.
 
     python scripts/hopfield/verify.py
 
@@ -42,7 +42,17 @@ def build() -> None:
         link.symlink_to(source, target_is_directory=True)
     if link.resolve() != source:
         raise ValueError("Stale VIPER modules in Lean build directory")
-    verify(lean, ["Bami.Solvers", "Bami.ExactNNLS"], verbose=True)
+    verify(
+        lean,
+        [
+            "Bami.Annotations",
+            "Bami.GeneCatalog",
+            "Bami.GenePartitions",
+            "Bami.Solvers",
+            "Bami.ExactNNLS",
+        ],
+        verbose=True,
+    )
     from viper.metrics import compile_many
 
     from bami.hopfield.retrieval import fit_mse, tune_mean
