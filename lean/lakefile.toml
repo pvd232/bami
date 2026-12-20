@@ -1,6 +1,6 @@
 name = "bami"
 version = "0.1.0"
-defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference"]
+defaultTargets = ["Bami.Certification.Selection", "Bami.Certification.Reference", "Bami.Annotations"]
 
 [[lean_lib]]
 name = "Bami"

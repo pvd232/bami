@@ -92,3 +92,70 @@ Expected dimensions: 2,057 × 6,766. Expected distinct positive memberships:
 counts before writing the Boolean matrix and its ordered axes as a compressed
 NPZ. These are source-audit expectations; the VIPER matrix build awaits
 review and execution.
+
+## Keyword-frequency review and formal membership specification
+
+The [RICO annotation builder](https://github.com/pvd232/rico-rebuild/blob/0d2c5246a0964248edaf67b5fbab5475a1eb5bb5/src/rico/priors/modern_annotations.py#L77-L85)
+excludes keywords shared by more than 30% of the full catalog. For 2,057 genes
+the threshold is 617 positive memberships. The
+[model input documentation](https://github.com/pvd232/rico-rebuild/blob/0d2c5246a0964248edaf67b5fbab5475a1eb5bb5/docs/MODEL_INPUT_SEMANTICS.md)
+records the rule, but provides no controlled comparison isolating the choice of
+cutoff. Removing ubiquitous annotations is a plausible motivation rather than
+an established performance result.
+
+The review independently read all 33 TSVs enumerated by the
+[source manifest](../../config/annotation_sources.json), checked each file's
+size and SHA-256, and matched all 2,053 returned accessions against the RICO
+saved UniProt request manifest
+(`01M450ZPB3R6BY6ZVEYYC3RAPP`, `build_modern_annotations/request_manifest`).
+For each of its 2,051 protein-producing gene assignments, the audit counted
+the union of the keyword labels across the associated accessions. The six
+other genes contribute zero keyword memberships. This audit is independent
+of the pending BAMI matrix build.
+
+| Excluded keyword in RICO | Genes | % of 2,057 |
+|---|---:|---:|
+| Reference proteome | 2,051 | 99.71 |
+| Proteomics identification | 2,002 | 97.33 |
+| 3D-structure | 1,585 | 77.05 |
+| Phosphoprotein | 1,360 | 66.12 |
+| Nucleus | 1,207 | 58.68 |
+| Alternative splicing | 1,123 | 54.59 |
+| Acetylation | 939 | 45.65 |
+| Cytoplasm | 866 | 42.10 |
+| Ubl conjugation | 654 | 31.79 |
+
+The nine terms constitute 0.133% of the complete 6,766-column vocabulary
+but account for 11,787 positive memberships (18.96% of the previously
+audited 62,177). The cutoff selects a subset of columns, rather than learning
+a new basis. BAMI retains the entire source-derived vocabulary; a downstream
+feature-selection experiment can compare filtered and complete designs
+under matched training and evaluation settings.
+
+### Worked join from the archived files
+
+The pinned HGNC record for ABHD17A, HGNC:28756, lists group IDs
+`[4, 1749, 4119]` alongside names
+`["Abhydrolase domain containing", "Depalmitoylases", "Thioester hydrolases"]`.
+These arrays are positional: for example, group 1749 means Depalmitoylases.
+The same record lists UniProt accession Q96GS6. The matching row in
+`chunk_022.tsv` records `GO:0008474` (palmitoyl-(protein) hydrolase activity),
+`GO:0002084` (protein depalmitoylation), `GO:0005886` (plasma membrane),
+and the keyword Hydrolase, among other terms. Those records establish the
+corresponding positive gene–term memberships. No experimental expression
+measurements enter this construction.
+
+### Lean ontology
+
+[Annotations.lean](../../lean/Bami/Annotations.lean) defines typed gene and
+protein identifiers, three disjoint term identifier namespaces (HGNC group,
+GO accession, and keyword label), and the source-recorded membership
+relation. The five persisted column families refine those namespaces by
+the three GO aspects. Theorems establish the reference join's soundness and
+completeness, the distinct unfiltered vocabulary, exact Boolean coordinate
+meaning, and uniqueness of a conforming matrix on fixed ordered axes.
+
+The formal model begins after raw-file authentication and gene identity
+resolution. It proves the reference construction, rather than the truth of
+biological database annotations or equivalence of the Python implementation
+and the saved arrays. The production matrix build remains pending.
