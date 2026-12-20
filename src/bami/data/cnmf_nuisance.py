@@ -11,8 +11,7 @@ from bami.data.cnmf_representation import ExpressionConfig, open_verified_atlas
 from bami.data.control_nuisance import IEG
 from bami.data.fast_h5ad import FastH5ADLoader
 
-# These two inputs fix the training population and the covariate definition.
-TRAIN_SHA256 = "957eb247d50a66f776549d6c1a4fd6c64ff8ff8cfa7b57ce8f199320b9dd3ee3"
+# Preserve the original immediate-early gene definition across control fits.
 IEG_SHA256 = "bad8747ab6090c13eaa53175b4f43c0260d4131a2363123067696634895398bc"
 
 
@@ -26,20 +25,32 @@ def authenticate(stream: BinaryIO, digest: str) -> None:
     stream.seek(0)
 
 
-def read_partition(
-    context: StageContext[ExpressionConfig], name: str, digest: str
+def read_training_controls(
+    context: StageContext[ExpressionConfig],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Recover exactly the preparation's cell rows and full-axis libraries."""
-    with context.input_file(name).open() as stream:
-        authenticate(stream, digest)
-        with np.load(stream, allow_pickle=False) as archive:
-            cells = archive["cell_ids"]
-            genes = archive["gene_ids"]
-            rows = archive["atlas_rows"]
-            libraries = archive["library_sizes"]
+    """Read the training artifact bound by VIPER to this preparation run.
+
+    Its rows and digest follow the CellQC selection in this run. The earlier
+    training-only QC experiment partitioned the controls before selection.
+    """
+    with (
+        context.input_file("train").open() as stream,
+        np.load(stream, allow_pickle=False) as archive,
+    ):
+        cells = archive["cell_ids"]
+        genes = archive["gene_ids"]
+        rows = archive["atlas_rows"]
+        libraries = archive["library_sizes"]
     if (
-        len(np.unique(cells)) != len(cells)
-        or len(np.unique(rows)) != len(rows)
+        cells.ndim != 1
+        or len(cells) < 2
+        or rows.shape != cells.shape
+        or libraries.shape != cells.shape
+        or genes.shape != (2000,)
+        or rows.dtype.kind not in "iu"
+        or np.any(rows < 0)
+        or np.any(rows[1:] <= rows[:-1])
+        or len(np.unique(cells)) != len(cells)
         or len(np.unique(genes)) != 2000
         or not np.isfinite(libraries).all()
         or np.any(libraries <= 0)
@@ -99,17 +110,15 @@ def resolve_ieg(
 
 def read_raw_nuisance(
     context: StageContext[ExpressionConfig],
-    name: str,
-    digest: str,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Read one authenticated partition and its frozen atlas-measurement definition."""
-    cells, genes, rows, libraries = read_partition(context, name, digest)
+    """Read the training controls and the pinned immediate-early gene list."""
+    cells, genes, rows, libraries = read_training_controls(context)
     with context.input_file("immediate_early_genes").open() as stream:
         authenticate(stream, IEG_SHA256)
         symbols = TypeAdapter(IEG).validate_json(stream.read())["symbols"]
     with open_verified_atlas(context) as atlas:
         columns, present, missing = resolve_ieg(atlas, symbols)
-        print(f"Measuring {len(present)} IEG genes for {name}.", flush=True)
+        print(f"Measuring {len(present)} IEG genes for training controls.", flush=True)
         raw = nuisance_values(atlas, cells, rows, libraries, columns)
         ieg_gene_ids = atlas.var_names[columns]
     if not np.isfinite(raw).all():
@@ -155,9 +164,7 @@ def save_nuisance(
 @build(config=ExpressionConfig)
 def prepare_nuisance(context: StageContext[ExpressionConfig]) -> None:
     """Fit raw covariate mean and population SD on training cells alone."""
-    cells, genes, raw, present, missing, ieg_gene_ids = read_raw_nuisance(
-        context, "train", TRAIN_SHA256
-    )
+    cells, genes, raw, present, missing, ieg_gene_ids = read_raw_nuisance(context)
     save_nuisance(
         context,
         "train_nuisance",

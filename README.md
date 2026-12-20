@@ -113,18 +113,23 @@ Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
 run ID and resolved path after cloud verification. Set `VIPER_PROGRESS=0` for
 quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
 
-1. Retrieve the original K562 atlas from Figshare. Select cells and normalize
-   to 10,000 counts per cell followed by log1p. Read the intervention labels
-   from the saved observations. [The gene stages](src/bami/data/annotation_stages.py)
-   use the original HGNC and UniProt files from VIPER run
-   `01MA7B7XBEHP8S2B1DKWGAYTMB`. The 2,057 catalog entries determine the
-   row order of the 6,766-column annotation matrix and the TxPert split vector.
-   The vector assigns 1,703 interventions to FIT, 82 to TUNE and 272 to HOLD.
-2. In that same preparation run, split the non-targeting controls from the
-   original counts into training, development and confirmation sets. Use only
-   training controls to estimate QC thresholds and rank the 2,000 panel genes.
-   These cell sets are independent of the TxPert intervention assignments.
-3. Run NB10 Full, Linear Double and Poisson Clip as separate CUDA variants.
+1. Retrieve the original K562 atlas from Figshare. Estimate the three 5-MAD
+   bounds from all non-targeting controls once. Keep every perturbed cell and
+   the controls that pass. [CellQC](src/bami/data/qc.py) supplies the original
+   row indices and cell IDs to both normalization and control preparation.
+   Normalize retained cells to 10,000 counts per cell followed by log1p.
+2. Split the retained controls by cell ID with seed 9 into approximately 80%
+   training, 10% development and 10% confirmation. Rank the 2,000 panel genes
+   using raw counts from training controls alone. All three partitions use
+   that panel and the original full-library totals. Development and confirmation
+   cells contribute to global QC bounds before the split.
+3. Independently, [the gene stages](src/bami/data/annotation_stages.py) read
+   intervention labels and identifiers from the original atlas observations.
+   The HGNC and UniProt files come from VIPER run `01MA7B7XBEHP8S2B1DKWGAYTMB`.
+   The 2,057 catalog entries determine the order of the 6,766-column matrix
+   and the TxPert split vector (1,703 FIT, 82 TUNE, 272 HOLD). Both resources
+   are published alongside the cell artifacts for later use.
+4. Run NB10 Full, Linear Double and Poisson Clip as separate CUDA variants.
    Each reads the shared training artifact. Linear Double also uses two
    standardized training covariates to estimate its intercept. Each fit supplies
    360 candidates to [consensus clustering](src/bami/data/control_consensus.py).

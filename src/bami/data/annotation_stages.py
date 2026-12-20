@@ -24,10 +24,10 @@ ANNOTATION_RUN = (
 )
 
 
-def annotation_stages(slim_atlas: StageInputDraft) -> tuple[StageDraft, ...]:
+def annotation_stages(atlas: StageInputDraft) -> tuple[StageDraft, ...]:
     """Return the source-bound catalog, checker, matrix and TxPert stages.
 
-    The slim atlas supplies perturbation labels and source identifiers only.
+    Read intervention labels and source identifiers from the original atlas.
     Matrix row i and split byte i both refer to catalog entry i.
     """
     # 1. Resolve the HGNC artifact once for both stages.
@@ -39,7 +39,7 @@ def annotation_stages(slim_atlas: StageInputDraft) -> tuple[StageDraft, ...]:
         stage_id="build_gene_catalog",
         config=GeneCatalogConfig(),
         inputs={
-            "slim_atlas": slim_atlas,
+            "atlas": atlas,
             "hgnc_complete_set": hgnc,
             "identity_exceptions": input(
                 "identity_exceptions",

@@ -263,7 +263,7 @@ def build_gene_catalog(context: StageContext[GeneCatalogConfig]) -> None:
     """Build the ordered HGNC identities used for the annotation matrix rows.
 
     VIPER inputs:
-        slim_atlas: H5AD with intervention labels and Ensembl IDs on obs.
+        atlas: Original K562 H5AD with intervention labels and Ensembl IDs on obs.
         hgnc_complete_set: Original HGNC JSON.
         identity_exceptions: JSON of explicitly reviewed Ensembl discrepancies.
 
@@ -271,9 +271,9 @@ def build_gene_catalog(context: StageContext[GeneCatalogConfig]) -> None:
         gene_catalog: JSON array with one GeneIdentity per targeted gene,
             sorted by its original intervention label.
     """
-    # 1. Extract the intervention identity universe from the saved atlas.
+    # 1. Read the original observation metadata independently of cell selection.
     with (
-        context.input_file("slim_atlas").open() as stream,
+        context.input_file("atlas").open() as stream,
         FastH5ADLoader(stream) as atlas,
     ):
         pairs = _read_target_pairs(atlas)

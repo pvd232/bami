@@ -18,7 +18,7 @@ python scripts/solvers/benchmark.py development.npz --device cpu
 python scripts/solvers/replay.py projection.h5
 ```
 
-The replay command requires a saved projection from the archived experiment. The control pipeline ends before projection. The development file comes from the `development` output of `prepare_cnmf_expression`.
+The replay command requires a saved projection from the archived experiment. The control pipeline ends before projection. For the historical comparison, use the original `development` output of `prepare_cnmf_expression` with the digest below. The current pipeline partitions controls after CellQC. Its development rows and gene panel can differ from the historical inputs.
 
 ## Coordinates and solver contracts
 

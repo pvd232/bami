@@ -1,7 +1,16 @@
 """Prepare the K562 gene resources and fit three control-program banks."""
 
 from viper import artifact
-from viper.authoring import ExperimentDraft, experiment, input, replicate, stage, variant
+from viper.authoring import (
+    ExperimentDraft,
+    StageDraft,
+    StageInputDraft,
+    experiment,
+    input,
+    replicate,
+    stage,
+    variant,
+)
 from viper.outputs import OutputDraft, output
 from viper.roles import DataRole
 
@@ -16,14 +25,24 @@ from bami.data.qc import select_cells
 from bami.diagnostics.cell_retention import cell_retention
 
 
+immediate_early_genes = input(
+    "immediate_early_genes",
+    path="config/immediate_early_genes.json",
+    data_role=DataRole.TRAIN,
+)
+
+
 def training_file(path: str) -> OutputDraft:
     """Declare a file that VIPER allows later training stages to consume."""
     return output(relative_path=path, data_role=DataRole.TRAIN)
 
 
-def preparation() -> ExperimentDraft:
-    """Download the atlas once. Keep whole-atlas QC separate from training QC."""
-    atlas = K562_DOWNLOAD.outputs["atlas"]
+def control_stages(atlas: StageInputDraft) -> tuple[StageDraft, StageDraft]:
+    """Use the same CellQC selection in the main and standalone cNMF runs.
+
+    All original controls determine the 5-MAD bounds. Keep every perturbed
+    cell and each passing control. Only retained controls enter the split.
+    """
     qc = stage(
         select_cells,
         stage_id="select_cells",
@@ -31,26 +50,13 @@ def preparation() -> ExperimentDraft:
         computations=(cell_retention,),
         outputs={"cell_qc": training_file("cell_qc.json")},
     )
-    normalized = stage(
-        normalize_atlas,
-        stage_id="normalize_atlas",
-        inputs=(atlas, qc.outputs["cell_qc"]),
-        computations=(scaling_error,),
-        outputs={"slim_atlas": training_file("slim_atlas.h5ad")},
-    )
-    genes = annotation_stages(normalized.outputs["slim_atlas"])
-
-    # Split raw controls first so only training cells determine QC and gene ranking.
-    ieg = input(
-        "immediate_early_genes", path="config/immediate_early_genes.json", data_role=DataRole.TRAIN
-    )
     exclusions = input(
         "gene_exclusions", path="config/control_gene_exclusions.json", data_role=DataRole.TRAIN
     )
     controls = stage(
         prepare_cnmf_expression,
         stage_id="prepare_cnmf_expression",
-        inputs=(atlas, exclusions, ieg),
+        inputs=(atlas, qc.outputs["cell_qc"], exclusions, immediate_early_genes),
         outputs={
             "train": training_file("train.npz"),
             "development": output(relative_path="development.npz", data_role=DataRole.TUNE),
@@ -58,16 +64,35 @@ def preparation() -> ExperimentDraft:
             "manifest": training_file("manifest.json"),
         },
     )
+    return qc, controls
+
+
+def preparation() -> ExperimentDraft:
+    """Share one atlas download across cell processing and gene annotation."""
+    atlas = K562_DOWNLOAD.outputs["atlas"]
+    qc, controls = control_stages(atlas)
+
+    # Normalization and the raw-count control split use the same cell selection.
+    normalized = stage(
+        normalize_atlas,
+        stage_id="normalize_atlas",
+        inputs=(atlas, qc.outputs["cell_qc"]),
+        computations=(scaling_error,),
+        outputs={"slim_atlas": training_file("slim_atlas.h5ad")},
+    )
     train = controls.outputs["train"]
     nuisance = stage(
         prepare_nuisance,
         stage_id="prepare_nuisance",
-        inputs=(atlas, train, ieg),
+        inputs=(atlas, train, immediate_early_genes),
         outputs={"train_nuisance": training_file("train_nuisance.npz")},
     )
+
+    # Intervention identities come directly from atlas metadata, independent of QC.
+    genes = annotation_stages(atlas)
     shared = variant(
         "shared",
-        stages=(K562_DOWNLOAD, qc, normalized, *genes, controls, nuisance),
+        stages=(K562_DOWNLOAD, qc, normalized, controls, nuisance, *genes),
         estimator=train,
     )
     return experiment(
