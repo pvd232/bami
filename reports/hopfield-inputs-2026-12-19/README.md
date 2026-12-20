@@ -247,3 +247,22 @@ VIPER cloud publication completed with zero pending publications. Both the
 catalog and matrix were independently resolved through the immutable cloud
 reference from a second fresh Git checkout. Their exact SHA-256 digests matched
 the local readback above.
+
+## Experimental gene partitions
+
+BAMI reuses RICO's exact ordered intervention assignments for comparative
+evaluation. The source is [RICO's pinned partition declaration](
+https://github.com/pvd232/rico-rebuild/blob/0d2c5246a0964248edaf67b5fbab5475a1eb5bb5/configs/inputs/model_partition_source.json).
+The original 31,295-byte JSON is preserved verbatim in
+`config/rico_gene_partitions.json` and matches SHA-256
+`e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc`.
+It explicitly designates FIT as the supervised population.
+
+The resolver translates each perturbation symbol to the catalog's HGNC ID
+without changing list position. Complete, disjoint coverage is required:
+1,703 FIT, 82 TUNE, and 272 HOLD genes. The Lean module
+`Bami.GenePartitions` proves that an injective identity map preserves
+membership, uniqueness, and exhaustive coverage; eight targeted tests
+exercise the Python resolver and source integrity. RICO's HOLD outcomes
+have informed model development, making this a comparative benchmark
+rather than an untouched independent test.
