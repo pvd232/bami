@@ -2,7 +2,12 @@
 
 import torch
 
-from bami.data.cnmf_detection import ARMS, representation, training_parameters
+from bami.data.cnmf_detection import (
+    ARMS,
+    fit_detection_rates,
+    representation,
+    training_parameters,
+)
 
 
 def test_mechanisms_are_nonnegative_and_preserve_axes() -> None:
@@ -14,6 +19,7 @@ def test_mechanisms_are_nonnegative_and_preserve_axes() -> None:
         torch.ones(2, dtype=torch.float64),
         torch.tensor([500.0, 1500.0]),
     )
+    parameters["detection_rates"] = fit_detection_rates(counts, exposure)
     for arm in ARMS:
         matrix = representation(counts, exposure, parameters, arm)
         width = 2 if arm in ("detection", "detection_scaled_guarded") else 4
@@ -71,3 +77,12 @@ def test_constant_detection_gene_uses_unit_scale() -> None:
     actual = representation(counts, exposure, params, "detection_scaled_guarded")
     assert torch.equal(actual[:, 0], torch.ones(3))
     assert actual.max() < 3
+
+
+def test_smoothed_detection_likelihood_matches_equal_exposure_solution() -> None:
+    counts = torch.tensor([[1.0, 0.0, 1.0], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0]])
+    exposure = torch.full((3,), 10.0, dtype=torch.float64)
+    rates = fit_detection_rates(counts, exposure)
+    probability = -torch.expm1(-10 * rates)
+    expected = ((counts > 0).sum(dim=0).double() + 0.5) / 4
+    assert torch.allclose(probability, expected, atol=1e-9, rtol=1e-9)

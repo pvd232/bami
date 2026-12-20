@@ -452,8 +452,9 @@ def score_shared_bank(context: StageContext[DiagnosticConfig]) -> None:
         if not np.array_equal(a["gene_ids"], fit["gene_ids"]):
             raise ValueError("Consensus gene axis differs")
         signed = "feature_ids" in a.files
-        weighted = (
-            "treatment" in a.files and str(a["treatment"].item()) == "linear_double"
+        weighted = "treatment" in a.files and str(a["treatment"].item()) in (
+            "linear_double",
+            "detection_mle_double",
         )
         if signed and (
             "feature_ids" not in fit.files

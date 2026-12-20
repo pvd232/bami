@@ -40,6 +40,8 @@ ARMS = (
     "nb10_detected",
     "linear_double",
     "nb10_full",
+    "detection_mle",
+    "detection_mle_double",
 )
 COEFFICIENT_SHA256 = "2a0d6dcd7eda44308ad4c135e7388594b8bc4a848c626f18150e1edb124092d9"
 
@@ -51,6 +53,7 @@ class DetectionFields(TypedDict, total=False, closed=True):
     training_sd: np.ndarray
     intercept: np.ndarray
     feature_ids: np.ndarray
+    detection_rates: np.ndarray
 
 
 class DetectionConfig(CoefficientConfig):
@@ -79,6 +82,51 @@ def training_parameters(
     }
 
 
+@torch.no_grad()
+def fit_detection_rates(counts: torch.Tensor, exposure: torch.Tensor) -> torch.Tensor:
+    r"""Fit the strictly convex smoothed Bernoulli exposure likelihood.
+
+    A_ig = 1[C_ig > 0], x_i = L_i / mean(L), and p_ig = 1-exp(-x_i t_g).
+    Add half a detected and half an undetected pseudo-cell at x=1.
+    The derivative is sum_{A=0} x + 1/2 - sum_{A=1} x/expm1(x t)
+    - 1/(2 expm1(t)). Its derivative is strictly positive.
+    Solve the independent bracketed roots by binary64 bisection.
+    """
+    if (
+        counts.ndim != 2
+        or exposure.shape != (counts.shape[0],)
+        or exposure.dtype != torch.float64
+        or (exposure <= 0).any().item()
+        or not torch.isfinite(exposure).all().item()
+    ):
+        raise ValueError("Invalid Bernoulli exposure axes")
+    average = exposure.mean()
+    x = (exposure / average)[:, None]
+    detected = counts > 0
+    zero_exposure = ((~detected) * x).sum(dim=0) + 0.5
+
+    def reciprocal_expm1(z: torch.Tensor) -> torch.Tensor:
+        return torch.exp(-z) / (-torch.expm1(-z))
+
+    def gradient(t: torch.Tensor) -> torch.Tensor:
+        detected_term = (detected * x * reciprocal_expm1(x * t)).sum(dim=0)
+        return zero_exposure - detected_term - 0.5 * reciprocal_expm1(t)
+
+    lo = torch.full_like(zero_exposure, 1e-8)
+    hi = torch.full_like(zero_exposure, 1e4)
+    if (gradient(lo) >= 0).any().item() or (gradient(hi) <= 0).any().item():
+        raise ValueError("Bernoulli likelihood root outside frozen bracket")
+    for _ in range(48):
+        mid = (lo + hi) * 0.5
+        below = gradient(mid) < 0
+        lo = torch.where(below, mid, lo)
+        hi = torch.where(below, hi, mid)
+    rates = (lo + hi) * (0.5 / average)
+    if not torch.isfinite(rates).all().item() or (rates <= 0).any().item():
+        raise ValueError("Invalid detection likelihood optimum")
+    return rates
+
+
 def representation(
     counts: torch.Tensor,
     exposure: torch.Tensor,
@@ -103,10 +151,20 @@ def representation(
         return detected / p["detection_sd"].to(torch.float32)
     if mechanism == "detection_centered":
         residual = detected - p["frequency"].to(torch.float32)
-    elif mechanism in ("detection_poisson", "detection_nb10"):
-        mean = exposure[:, None] * p["rates"]
+    elif mechanism in (
+        "detection_poisson",
+        "detection_nb10",
+        "detection_mle",
+        "detection_mle_double",
+    ):
+        rates = (
+            p["detection_rates"]
+            if mechanism.startswith("detection_mle")
+            else p["rates"]
+        )
+        mean = exposure[:, None] * rates
         log_zero = (
-            -mean if mechanism == "detection_poisson" else -10 * torch.log1p(mean / 10)
+            -10 * torch.log1p(mean / 10) if mechanism == "detection_nb10" else -mean
         )
         probability = (-torch.expm1(log_zero)).clamp(1e-8, 1 - 1e-8)
         variance = probability * (1 - probability)
@@ -129,7 +187,7 @@ def representation(
         negative = negative * (~mask)
     elif mechanism.endswith("_detected"):
         negative = negative * mask
-    elif mechanism == "linear_double":
+    elif mechanism in ("linear_double", "detection_mle_double"):
         negative = 2 * negative
     return torch.cat((positive, negative), dim=1)
 
@@ -173,6 +231,8 @@ def fit_detection_arm(context: StageContext[DetectionConfig]) -> None:
             intercept = torch.from_numpy(archive["coefficients"][0]).to(counts.device)
             expected_rng = str(archive["initial_rng_sha256"].item())
     params = training_parameters(counts, exposure, sd, intercept)
+    if cfg.mechanism.startswith("detection_mle"):
+        params["detection_rates"] = fit_detection_rates(counts, exposure)
     x = representation(counts, exposure, params, cfg.mechanism)
     if not torch.isfinite(x).all().item() or (x < 0).any().item():
         raise ValueError("Invalid factor coordinates")
@@ -183,6 +243,8 @@ def fit_detection_arm(context: StageContext[DetectionConfig]) -> None:
         "training_sd": params["training_sd"].cpu().numpy(),
         "intercept": params["intercept"].cpu().numpy(),
     }
+    if "detection_rates" in params:
+        extra["detection_rates"] = params["detection_rates"].cpu().numpy()
     if x.shape[1] == 2 * len(genes):
         extra["feature_ids"] = signed_feature_axis(genes)
     mass = mass_summary(x, z)
@@ -239,6 +301,10 @@ def score_detection_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         key: torch.from_numpy(candidates[key]).to(c.device)
         for key in ("frequency", "detection_sd", "rates", "training_sd", "intercept")
     }
+    if "detection_rates" in candidates:
+        params["detection_rates"] = torch.from_numpy(candidates["detection_rates"]).to(
+            c.device
+        )
     target_cfg = RepresentationConfig(
         library_normalize=True, log1p=True, variance_scale=False
     )
