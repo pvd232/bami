@@ -4,17 +4,18 @@ This is an independent audit, not a new VIPER metric occurrence. The original
 fit's negative-count and mass summaries are checked before any ratio is used.
 Both CUDA and NumPy independently accumulate exact mantissa totals by exponent.
 """
+
+import json
+import subprocess
+import sys
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-import json
-import subprocess
-import sys
 
-from google.cloud import storage
 import numpy as np
 import torch
+from google.cloud import storage
 
 TRAIN = "957eb247d50a66f776549d6c1a4fd6c64ff8ff8cfa7b57ce8f199320b9dd3ee3"
 COEFFICIENTS = "2a0d6dcd7eda44308ad4c135e7388594b8bc4a848c626f18150e1edb124092d9"
@@ -23,12 +24,16 @@ BANKS: dict[str, str] = {
     "preserve_clip": "54adf5e1b5ca15c1c29dcee4cbdb1e1bd6d3a17a6a03b1a07928a8b00a7ac16e",
     "preserve_shift": "88fdbfc28d379a1ac6fd20d2a393f50752169afe31b27a40d1f7153d69860604",
     "remove_clip": "b1b78065b1f844fcbc635faeb49be63e15ed909bb1fc9e53f962ac4bb07881c5",
-    "remove_shift": "2a74480c1f7e7ff44bfa854f09f22db5ce39e61740e7a7201e34515b88c7217a"
+    "remove_shift": "2a74480c1f7e7ff44bfa854f09f22db5ce39e61740e7a7201e34515b88c7217a",
 }
+
 
 def exact_bins(matrix: torch.Tensor) -> list[int]:
     """Represent a sum of nonnegative binary32 values in units of 2**-149."""
-    if matrix.dtype != torch.float32 or not (torch.isfinite(matrix) & (matrix >= 0)).all().item():
+    if (
+        matrix.dtype != torch.float32
+        or not (torch.isfinite(matrix) & (matrix >= 0)).all().item()
+    ):
         raise ValueError("Expected finite nonnegative binary32 coordinates")
     # A bin cannot exceed 2**53; both integer and float64 accumulation are exact.
     if matrix.numel() * ((1 << 24) - 1) >= 1 << 53:
@@ -48,9 +53,11 @@ def exact_bins(matrix: torch.Tensor) -> list[int]:
         raise ArithmeticError("Independent mantissa-bin accumulations differ")
     return [int(x) for x in cpu]
 
+
 def exact_units(bins: list[int]) -> int:
     """Recover the integer sum, including zero and subnormal values."""
     return sum(m << max(0, e - 1) for e, m in enumerate(bins))
+
 
 def main() -> None:
     out = Path(sys.argv[1])
@@ -67,10 +74,14 @@ def main() -> None:
     torch.set_float32_matmul_precision("highest")
     with np.load(BytesIO(fetch(TRAIN)), allow_pickle=False) as train:
         counts = torch.from_numpy(train["counts"]).to("cuda", dtype=torch.float32)
-        libraries = torch.from_numpy(train["library_sizes"]).to("cuda", dtype=torch.float64)
+        libraries = torch.from_numpy(train["library_sizes"]).to(
+            "cuda", dtype=torch.float64
+        )
         cells, genes = train["cell_ids"], train["gene_ids"]
     with np.load(BytesIO(fetch(COEFFICIENTS)), allow_pickle=False) as c:
-        if not np.array_equal(c["cell_ids"], cells) or not np.array_equal(c["gene_ids"], genes):
+        if not np.array_equal(c["cell_ids"], cells) or not np.array_equal(
+            c["gene_ids"], genes
+        ):
             raise ValueError("Training axis mismatch")
         Q = torch.from_numpy(c["nuisance"]).to("cuda")
         B = torch.from_numpy(c["coefficients"]).to("cuda")
@@ -97,10 +108,16 @@ def main() -> None:
             remove = treatment.startswith("remove")
             D = torch.cat((torch.ones_like(Q[:, :1]), Q), dim=1) if remove else Q
             adjusted = Z - D @ (B if remove else B[1:])
-            X = adjusted + offsets[0 if remove else 1] if treatment.endswith("shift") else adjusted.clamp_min(0)
+            X = (
+                adjusted + offsets[0 if remove else 1]
+                if treatment.endswith("shift")
+                else adjusted.clamp_min(0)
+            )
 
         with np.load(BytesIO(fetch(digest)), allow_pickle=False) as saved:
-            if not np.array_equal(saved["cell_ids"], cells) or not np.array_equal(saved["gene_ids"], genes):
+            if not np.array_equal(saved["cell_ids"], cells) or not np.array_equal(
+                saved["gene_ids"], genes
+            ):
                 raise ValueError("Candidate axis differs")
             if not np.array_equal(saved["training_sd"], frozen_sd):
                 raise ValueError("Candidate SD differs")
@@ -110,35 +127,56 @@ def main() -> None:
             saved_negative = float(saved["negative_mass"].item())
             saved_base = float(saved["untreated_total_mass"].item())
             # These originally persisted scalars were numerical summaries.
-            if count != saved_count or abs(negative - saved_negative) > 1e-6 or abs(float(Fraction(base_units, 1 << 149)) - saved_base) > 1e-6:
-                raise ArithmeticError(f"Original diagnostic does not replay: {treatment}, {count}, {saved_count}, {negative}, {saved_negative}")
+            if (
+                count != saved_count
+                or abs(negative - saved_negative) > 1e-6
+                or abs(float(Fraction(base_units, 1 << 149)) - saved_base) > 1e-6
+            ):
+                raise ArithmeticError(
+                    f"Original diagnostic does not replay: {treatment}, {count}, {saved_count}, {negative}, {saved_negative}"
+                )
 
         bins = exact_bins(X)
         input_bins.append(bins)
         ratio = Fraction(exact_units(bins), base_units)
-        results.append({
-            "treatment": treatment, "candidate_sha256": digest,
-            "negative_count": count, "negative_mass": negative,
-            "untreated_mass_original": saved_base, "ratio_exact": str(ratio),
-            "ratio": float(ratio),
-        })
-        print(f"{treatment}: {100 * float(ratio):.6f}% mass; negative count {count}", flush=True)
+        results.append(
+            {
+                "treatment": treatment,
+                "candidate_sha256": digest,
+                "negative_count": count,
+                "negative_mass": negative,
+                "untreated_mass_original": saved_base,
+                "ratio_exact": str(ratio),
+                "ratio": float(ratio),
+            }
+        )
+        print(
+            f"{treatment}: {100 * float(ratio):.6f}% mass; negative count {count}",
+            flush=True,
+        )
 
     packet = json.dumps(input_bins, separators=(",", ":")).encode()
-    result = subprocess.run([str(checker)], input=packet, stdout=subprocess.PIPE, check=True)
+    result = subprocess.run(
+        [str(checker)], input=packet, stdout=subprocess.PIPE, check=True
+    )
     ratios = json.loads(result.stdout)
-    if [Fraction(x) for x in ratios] != [Fraction(str(row["ratio_exact"])) for row in results]:
+    if [Fraction(x) for x in ratios] != [
+        Fraction(str(row["ratio_exact"])) for row in results
+    ]:
         raise ArithmeticError("Lean replay differs from exact Python arithmetic")
     report = {
-        "training_sha256": TRAIN, "coefficients_sha256": COEFFICIENTS,
+        "training_sha256": TRAIN,
+        "coefficients_sha256": COEFFICIENTS,
         "source_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         "checker_sha256": sha256(checker.read_bytes()).hexdigest(),
         "input_sha256": sha256(packet).hexdigest(),
         "output_sha256": sha256(result.stdout).hexdigest(),
         "scope": "Frozen-input GPU transformation; independently agreeing exact CUDA/NumPy mantissa bins; Lean exact bin reduction and ratio. Not a VIPER MetricResult.",
-        "bins": input_bins, "results": results,
+        "bins": input_bins,
+        "results": results,
     }
     out.write_text(json.dumps(report, indent=2) + "\n")
+
 
 if __name__ == "__main__":
     main()
