@@ -13,6 +13,8 @@ from viper.stages import StageContext, diagnostic
 from bami.data.cnmf_background import fit_poisson_rates, poisson_pearson_residuals
 from bami.data.cnmf_nuisance import (
     DEVELOPMENT_SHA256,
+    INTERCEPT_THRESHOLDS,
+    THRESHOLD_ARMS,
     TRAIN_SHA256,
     Treatment,
     treatment_input,
@@ -81,6 +83,35 @@ def negative_summary(
     }
 
 
+def coordinate_support(
+    untreated: torch.Tensor, transformed: torch.Tensor
+) -> dict[str, object]:
+    """Preserve exact support inventories in the original cell and gene order.
+
+    Positive-to-zero fraction uses the originally positive coordinates as its
+    denominator. Empty row and column indices refer to the unchanged axes.
+    """
+    if untreated.shape != transformed.shape or untreated.ndim != 2:
+        raise ValueError("Expression support axes differ")
+    positive = untreated > 0
+    support = transformed > 0
+    original_count = int(positive.sum().item())
+    lost_positive = int((positive & ~support).sum().item())
+    cell_counts = support.sum(dim=1)
+    gene_counts = support.sum(dim=0)
+    return {
+        "original_positive_count": original_count,
+        "positive_to_zero_count": lost_positive,
+        "positive_to_zero_fraction": (
+            lost_positive / original_count if original_count else None
+        ),
+        "nonzero_per_cell": cell_counts.cpu().tolist(),
+        "nonzero_per_gene": gene_counts.cpu().tolist(),
+        "empty_cell_indices": torch.nonzero(cell_counts == 0).flatten().cpu().tolist(),
+        "empty_gene_indices": torch.nonzero(gene_counts == 0).flatten().cpu().tolist(),
+    }
+
+
 @diagnostic(config=DiagnosticConfig)
 def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
     """Apply the exact training-only nuisance fit before fixed-basis usage inference.
@@ -99,6 +130,7 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "preserve_clip",
         "intercept_clip",
         "poisson_clip",
+        *THRESHOLD_ARMS,
     ):
         raise ValueError("Unexpected nuisance treatment")
     treatment = cast(Treatment, treatment_name)
@@ -185,7 +217,7 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         development = development.clamp_min(0)
     else:
         final_projection = {"count": 0, "fraction": 0.0, "mass_ratio": 0.0}
-    diagnostics = {
+    diagnostics: dict[str, object] = {
         "train_negative": train_negative,
         "train_zero_fraction": float((train == 0).sum().item()) / train.numel(),
         "development_zero_fraction": float((development == 0).sum().item())
@@ -208,6 +240,14 @@ def score_adjusted_fidelity(context: StageContext[DiagnosticConfig]) -> None:
         "development_untreated_association": association(dev_raw, q_dev),
         "development_adjusted_association": association(development, q_dev),
     }
+    if treatment in THRESHOLD_ARMS:
+        diagnostics.update(
+            {
+                "intercept_threshold": INTERCEPT_THRESHOLDS[treatment],
+                "train_support": coordinate_support(train_raw, train),
+                "development_support": coordinate_support(dev_raw, development),
+            }
+        )
     del train_raw, train_adjusted, dev_raw, dev_adjusted, x, d
     target = np.ascontiguousarray(target_dev.cpu().numpy())
     report: dict[str, object] = {}

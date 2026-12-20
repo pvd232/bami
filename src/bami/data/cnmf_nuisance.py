@@ -30,8 +30,26 @@ type Treatment = Literal[
     "preserve_shift",
     "preserve_clip",
     "intercept_clip",
+    "intercept_tau_0_5",
+    "intercept_tau_1_5",
+    "intercept_tau_2",
     "poisson_clip",
 ]
+
+
+# The existing intercept-only arm is the tau=1 baseline. Separate names preserve
+# the exact treatment identity in the producer and the development scorer.
+INTERCEPT_THRESHOLDS: dict[Treatment, float] = {
+    "intercept_tau_0_5": 0.5,
+    "intercept_clip": 1.0,
+    "intercept_tau_1_5": 1.5,
+    "intercept_tau_2": 2.0,
+}
+THRESHOLD_ARMS: tuple[Treatment, ...] = (
+    "intercept_tau_0_5",
+    "intercept_tau_1_5",
+    "intercept_tau_2",
+)
 
 
 class PoissonCandidateFields(TypedDict, total=False, closed=True):
@@ -333,9 +351,12 @@ def treatment_input(
     """Apply the shared coefficient fit and frozen offset or zero projection."""
     if treatment == "poisson_clip":
         raise ValueError("Poisson residuals require original counts and exposure")
-    if treatment == "intercept_clip":
-        # Isolate the fitted baseline from the two centered nuisance slopes.
-        adjusted = Z - coefficients[0]
+    threshold = INTERCEPT_THRESHOLDS.get(treatment)
+    if threshold is not None:
+        # Use the training intercept alone; both nuisance slopes are excluded.
+        adjusted = Z - threshold * coefficients[0]
+        if not torch.isfinite(adjusted).all().item():
+            raise ValueError("Nonfinite threshold-adjusted expression")
         return adjusted, adjusted.clamp_min(0)
     if treatment.startswith("remove"):
         design = torch.cat((torch.ones_like(Q[:, :1]), Q), dim=1)
@@ -404,6 +425,14 @@ def fit_nuisance_arm(context: StageContext[NuisanceFitConfig]) -> None:
         f"before projection; negative mass fraction {negative_mass / total_mass:.8g}.",
         flush=True,
     )
+    if cfg.treatment in THRESHOLD_ARMS:
+        empty_cells = int((torch.count_nonzero(X, dim=1) == 0).sum().item())
+        empty_genes = int((torch.count_nonzero(X, dim=0) == 0).sum().item())
+        print(
+            f"Threshold support: {empty_cells} empty cells; {empty_genes} empty genes. "
+            "Preserving the full ordered panel and cell axis.",
+            flush=True,
+        )
     del Z, adjusted
 
     torch.manual_seed(cfg.seed)
