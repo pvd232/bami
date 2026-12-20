@@ -1,11 +1,12 @@
 """CNMF-03 training-only nuisance measurements and paired candidate fits."""
 
 from hashlib import sha256
-from typing import BinaryIO, Literal, TypedDict
+from typing import BinaryIO, Literal
 
 import numpy as np
 import torch
 from pydantic import TypeAdapter
+from typing_extensions import TypedDict
 from viper.stages import StageContext, build
 
 from bami.data.cnmf_background import fit_poisson_rates, poisson_pearson_residuals
