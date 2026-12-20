@@ -1,7 +1,7 @@
 {
   "training_sha256": "957eb247d50a66f776549d6c1a4fd6c64ff8ff8cfa7b57ce8f199320b9dd3ee3",
   "coefficients_sha256": "2a0d6dcd7eda44308ad4c135e7388594b8bc4a848c626f18150e1edb124092d9",
-  "source_sha256": "a9bae2688422324c9ea1051f4352dc0ae3fbd550a4e2c7ec4123ef417c7c4d07",
+  "source_sha256": "0a7810b28a5e70b40ebd28e18e427816f2494baa12eb03c3cafeeec5a0680fec",
   "checker_sha256": "c4588e64fb42500dad3d71994b7a5b9a3c46a93ba59654e2b0adedb873414d4e",
   "input_sha256": "011c5d1918074efe365b9af14617730da7406afb0ecc0828a1a37edaaf806494",
   "output_sha256": "2d6b89592cbb730c23b54063af8f9e0f0b6cb6cff1b46f43c9e4ca7c44d8897c",
@@ -1603,5 +1603,8 @@
       "ratio": 1.5998863152357201
     }
   ],
-  "checker_lean_source_sha256": "1596fc5a7356523965582eafc4d222ce33e03103f378c94e6ba39da16199f1ed"
+  "checker_lean_source_sha256": "1596fc5a7356523965582eafc4d222ce33e03103f378c94e6ba39da16199f1ed",
+  "source_commit": "32e99efc1642e46fb682b4ce3029f8e536cd002a",
+  "original_source_sha256": "a9bae2688422324c9ea1051f4352dc0ae3fbd550a4e2c7ec4123ef417c7c4d07",
+  "replay_identical_except_source_sha256": true
 }

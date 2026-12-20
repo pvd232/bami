@@ -126,9 +126,9 @@ Use existing VIPER declarations and reusable certified metrics rather than ad ho
 ### Additional background and detection treatments
 
 Let $Z_{ij}=10^4 C_{ij}/(L_i\sigma_j)$ be representation 101. For a frozen gene intercept $\widehat\alpha_j$, the threshold trajectory uses
-$
+$$
 X_{ij}^{(\tau)}=\max(0,Z_{ij}-\tau\widehat\alpha_j).
-$
+$$
 The intercept-only clip is $\tau=1$. For the paired-channel representation, let $r_{ij}=Z_{ij}-\widehat\alpha_j$, $r_+ = \max(0,r)$, and $r_-=\max(0,-r)$. The ordinary signed channels retain the two nonnegative magnitudes; the linear double arm instead encodes $(r_+,2r_-)$. Selective negative channels multiply $r_-$ by $\mathbf 1[C_{ij}>0]$ or $\mathbf 1[C_{ij}=0]$. Recover the signed gene projection using the original channel encoding; weighted and inverse-scaled projections remain distinct score populations.
 
 The count-based background uses training-derived rate $\widehat\lambda_j$ and expected count $\mu_{ij}=L_i\widehat\lambda_j$. The Poisson residual divides $C_{ij}-\mu_{ij}$ by $\sqrt{\mu_{ij}}$; the NB10 variant divides it by $\sqrt{\mu_{ij}+\mu_{ij}^2/10}$. The binary indicator $A_{ij}=\mathbf 1[C_{ij}>0]$ can instead be centered by its training detection frequency or standardized around the modeled probability $p_{ij}$. Poisson gives $p_{ij}=1-e^{-\mu_{ij}}$; NB10 gives $p_{ij}=1-(1+\mu_{ij}/10)^{-10}$. The standardized residual is $(A_{ij}-p_{ij})/\sqrt{p_{ij}(1-p_{ij})}$, with frozen numerical guards and clipping in the implementation. The detection-MLE variant fits the Bernoulli exposure likelihood with half a detected and half an undetected pseudo-cell, then uses the same two-channel residual encoding. Learned background is a separate additive fitting treatment.
@@ -181,7 +181,7 @@ The original published Pulver run covers the eight untreated representation arms
 
 ### Recovery of five missing training-mass ratios — 20 December 2026
 
-The [frozen replay script](replay_mass.py) and [Lean checker](MassReplay.lean) were committed before execution at `cdaffc40cae68872d04234ac1a00c077cd7417d0`. The original count partition and coefficient artifact were retrieved by their recorded SHA-256, with all cell and gene axes and binary64 training SD checked against each archived candidate bank. The CUDA transformation used the original binary32 operation sequence; negative counts and negative mass were checked against the original fit summaries for all five treatments. No NMF was refitted.
+The [frozen replay script](replay_mass.py) and [Lean checker](MassReplay.lean) were first committed before execution at `cdaffc40cae68872d04234ac1a00c077cd7417d0`. The formatted and lint-clean Python source was committed at `32e99efc1642e46fb682b4ce3029f8e536cd002a` and replayed again, with identical evidence other than its source hash. Ruff and Pyrefly (basic preset) report zero errors. The original count partition and coefficient artifact were retrieved by their recorded SHA-256, with all cell and gene axes and binary64 training SD checked against each archived candidate bank. The CUDA transformation used the original binary32 operation sequence; negative counts and negative mass were checked against the original fit summaries for all five treatments. No NMF was refitted.
 
 For each stored finite nonnegative binary32 coordinate, let $m$ be its integer significand and $e$ its biased exponent. Its value is $m2^{\max(0,e-1)}2^{-149}$, including subnormals. Let $b_e=\sum m$ over all coordinates in exponent bin $e$. The exact mass ratio is
 
