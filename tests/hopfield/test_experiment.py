@@ -15,7 +15,7 @@ from scripts.hopfield.run import SOURCES, study
 
 def test_membership_restoration_and_split_integrity():
     catalog = [{"perturbation_symbol": s, "hgnc_id": "g" + s} for s in "abc"]
-    splits = {"fit": ["ga"], "tune": ["gb"], "hold": ["gc"]}
+    splits = bytes([0, 1, 2])
     ids = np.array(list("01234"))
     labels = ["non-targeting", "a", "b", "c", "non-targeting"]
     args = (ids, ids[[3, 0, 2]], labels, catalog)
@@ -27,9 +27,23 @@ def test_membership_restoration_and_split_integrity():
         ["ga", "gb"],
     )
     with pytest.raises(ValueError):
-        membership(*args, dict(splits, hold=["gb"]))
+        membership(*args, bytes([0, 1, 3]))
     with pytest.raises(ValueError):
         membership(ids, ids[[0, 0]], labels, catalog, splits)
+
+
+def test_model_rows_follow_catalog_within_each_split():
+    catalog = [{"perturbation_symbol": s, "hgnc_id": "g" + s} for s in "abcde"]
+    ids = np.arange(6)
+    labels = ["non-targeting", *"edcba"]
+    rows, codes, _, genes = membership(
+        ids, ids, labels, catalog, bytes([1, 0, 2, 1, 0])
+    )
+    assert genes == ["gb", "ge", "ga", "gd"]
+    assert rows.tolist() == [0, 1, 2, 4, 5]
+    assert codes.tolist() == [0, 2, 4, 1, 3]
+    with pytest.raises(ValueError, match="partition vector"):
+        membership(ids, ids, labels, catalog, bytes([1, 0, 2, 1]))
 
 
 def test_channel_order_and_control_only_whitening():
@@ -122,7 +136,7 @@ def test_offline_graph():
     graph = study("cpu", 2, resolve=False)
     stages = graph.variants["paired"].stages
     inputs = stages["prepare_cohort"].spec.inputs
-    assert "gene_partitions" in inputs and "rico_partition_source" not in inputs
+    assert set(inputs) == set(SOURCES) | {"candidates"}
     run_id, producer = SOURCES["gene_partitions"]
     assert producer == "build_gene_partitions"
     assert pinned_run(run_id).endswith(f"/{run_id}/resolved.yaml")

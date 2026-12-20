@@ -2,7 +2,6 @@
 
 import json
 from contextlib import ExitStack
-from hashlib import sha256
 
 import h5py
 import numpy as np
@@ -10,7 +9,7 @@ from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.fast_h5ad import FastH5ADLoader
-from bami.data.gene_partitions import PARTITION_SHA256, RICO_SPLIT_COUNTS
+from bami.data.gene_partitions import Split, check_partition, partition_catalog
 
 
 def unique(keys):
@@ -21,7 +20,7 @@ def unique(keys):
     return index
 
 
-def membership(raw_ids, qc_ids, labels, catalog, splits):
+def membership(raw_ids, qc_ids, labels, catalog, splits: bytes):
     """Return original row indices and population codes in P0 then P1 order.
 
     Code zero denotes a QC donor. Positive codes index FIT followed by TUNE,
@@ -33,11 +32,19 @@ def membership(raw_ids, qc_ids, labels, catalog, splits):
         raise ValueError("invalid QC selection")
     symbols = [r["perturbation_symbol"] for r in catalog]
     ids = [r["hgnc_id"] for r in catalog]
-    ordered = splits["fit"] + splits["tune"]
-    if unique(ordered + splits["hold"]).keys() != unique(ids).keys() or unique(
-        symbols
-    ).keys() != set(labels) - {"non-targeting"}:
+    # Membership bytes index the catalog. The model uses consecutive population
+    # IDs, grouping FIT before TUNE while preserving each catalog subsequence.
+    if len(splits) != len(ids) or any(code > Split.HOLD for code in splits):
+        raise ValueError("invalid partition vector")
+    unique(ids)
+    if unique(symbols).keys() != set(labels) - {"non-targeting"}:
         raise ValueError("partition coverage differs from atlas")
+    ordered = [
+        gene
+        for group in (Split.FIT, Split.TUNE)
+        for gene, code in zip(ids, splits, strict=True)
+        if code == group
+    ]
     population = {gene: i + 1 for i, gene in enumerate(ordered)}
     by_symbol = {s: population.get(g, -1) for s, g in zip(symbols, ids, strict=True)}
     by_symbol["non-targeting"] = 0
@@ -60,18 +67,11 @@ def prepare(context: StageContext[BuildConfig]) -> None:
     The full raw library supplies the offset for every control transform.
     """
 
-    def record(name):
-        return json.loads(context.input_file(name).read_text())
-
-    catalog, panel = map(record, ("gene_catalog", "response_panel"))
-    # The published HGNC lists already define model row order. Preserve it
-    # through the cell join and prior lookup, even when symbols sort differently.
-    payload = context.input_file("gene_partitions").read_bytes()
-    if sha256(payload).hexdigest() != PARTITION_SHA256:
-        raise ValueError("unexpected HGNC partition artifact")
-    splits = json.loads(payload)
-    if tuple(len(splits[k]) for k in ("fit", "tune", "hold")) != RICO_SPLIT_COUNTS:
-        raise ValueError("unexpected gene split sizes")
+    panel = json.loads(context.input_file("response_panel").read_text())
+    catalog = partition_catalog(context.input_file("gene_catalog").read_bytes())
+    splits = context.input_file("gene_partitions").read_bytes()
+    check_partition(splits)
+    nfit = splits.count(Split.FIT)
     with ExitStack() as stack:
 
         def stream(name):
@@ -105,10 +105,10 @@ def prepare(context: StageContext[BuildConfig]) -> None:
         out.attrs.update(
             first_pass=n0,
             restored=len(rows) - n0,
-            fit=len(splits["fit"]),
+            fit=nfit,
             donors=int((codes == 0).sum()),
-            fit_cells=int(((codes > 0) & (codes <= len(splits["fit"]))).sum()),
-            tune_cells=int((codes > len(splits["fit"])).sum()),
+            fit_cells=int(((codes > 0) & (codes <= nfit)).sum()),
+            tune_cells=int((codes > nfit).sum()),
         )
         out["barcode"] = raw.obs_names[rows].astype("S")
         out["population"] = codes

@@ -1,74 +1,71 @@
-"""Check exact partition coverage, identity translation, and source integrity."""
+"""Verify the TxPert boundary, catalog alignment and uint8 interpretation."""
 
-from pathlib import Path
+import pickle
+from hashlib import sha256
 
 import pytest
 
-from bami.data.gene_catalog import GeneIdentity
-from bami.data.gene_partitions import (
-    GenePartitions,
-    read_rico_partitions,
-    resolve_gene_partitions,
-)
-
-ROOT = Path(__file__).resolve().parents[2]
+from bami.data import gene_partitions as gp
+from bami.data.gene_partitions import Split
+from scripts.data.build_gene_partitions import txpert_download
 
 
-def catalog() -> list[GeneIdentity]:
-    """Three intervention identities whose canonical order differs from symbol order."""
-    return [
-        {"perturbation_symbol": "A", "hgnc_id": "HGNC:7"},
-        {"perturbation_symbol": "B", "hgnc_id": "HGNC:1"},
-        {"perturbation_symbol": "C", "hgnc_id": "HGNC:4"},
-        {"perturbation_symbol": "D", "hgnc_id": "HGNC:3"},
+def test_catalog_order_and_expansion():
+    # Deliberately reverse source order and leave C out of the benchmark.
+    catalog = [
+        {"perturbation_symbol": g, "hgnc_id": f"HGNC:{i}"}
+        for i, g in enumerate("ABCDE", start=1)
     ]
+    assigned = {"E": Split.FIT, "D": Split.TUNE, "B": Split.HOLD, "A": Split.TUNE}
+    assert gp.partition_bytes(catalog, assigned) == bytes([1, 2, 0, 1, 0])
+    with pytest.raises(ValueError, match="absent"):
+        gp.partition_bytes(catalog, {**assigned, "Z": Split.HOLD})
 
 
-def test_partition_order() -> None:
-    """Mapping preserves the original split order rather than sorting HGNC IDs."""
-    source: GenePartitions = {"fit": ["C", "A"], "tune": ["D"], "hold": ["B"]}
-    assert resolve_gene_partitions(source, catalog()) == {
-        "fit": ["HGNC:4", "HGNC:7"],
-        "tune": ["HGNC:3"],
-        "hold": ["HGNC:1"],
+def test_source_range():
+    source = txpert_download().spec
+    request = source.inputs["txpert_deflate"]
+    assert request.headers["range"] == "bytes=678051214-678055770"
+    assert request.expected_body_bytes == 4557
+    assert source.policy.accepted_statuses == {206}
+    assert set(source.outputs) == {"txpert_deflate"}
+
+
+def test_pins_reject_replacements():
+    with pytest.raises(ValueError, match="gene catalog"):
+        gp.partition_catalog(b"[]")
+    with pytest.raises(ValueError, match="TxPert"):
+        gp.txpert_assignments(b"untrusted")
+
+
+def test_parse_released_layout(monkeypatch):
+    def read(source):
+        payload = pickle.dumps(source, protocol=4)
+        monkeypatch.setattr(gp, "TXPERT_SHA256", sha256(payload).hexdigest())
+        return gp.txpert_assignments(payload)
+
+    source = {
+        "test": [f"H{i}+ctrl" for i in range(272)],
+        "train": ["ctrl", *(f"F{i}+ctrl" for i in range(733))],
+        "val": [f"T{i}+ctrl" for i in range(82)],
     }
+    result = read(source)
+    assert len(result) == 1087 and "ctrl" not in result
+    assert (result["F0"], result["T0"], result["H0"]) == (0, 1, 2)
+    with pytest.raises(ValueError, match="counts"):
+        read({**source, "val": []})
+    with pytest.raises(ValueError, match="Repeated"):
+        read({**source, "val": ["H0+ctrl"]})
+    with pytest.raises(ValueError, match="intervention"):
+        read({**source, "val": ["A+B"]})
 
 
-@pytest.mark.parametrize(
-    "source",
-    [
-        {"fit": ["C", "A", "B"], "tune": ["D"], "hold": ["B"]},
-        {"fit": ["C", "C", "A"], "tune": ["D"], "hold": ["B"]},
-        {"fit": ["A"], "tune": ["D"], "hold": ["B"]},
-        {"fit": ["C", "A"], "tune": ["X"], "hold": ["B"]},
-        {"fit": [], "tune": ["D"], "hold": ["B", "A", "C"]},
-    ],
-)
-def test_reject_invalid_partition(source: GenePartitions) -> None:
-    """Every gene must occur once in exactly one nonempty experimental split."""
-    with pytest.raises(ValueError):
-        resolve_gene_partitions(source, catalog())
-
-
-def test_reject_duplicate_catalog_id() -> None:
-    """The Lean injectivity assumption is enforced at the resolver boundary."""
-    genes = catalog()
-    genes[0]["hgnc_id"] = genes[1]["hgnc_id"]
-    with pytest.raises(ValueError, match="one-to-one"):
-        resolve_gene_partitions(
-            {"fit": ["A", "B"], "tune": ["C"], "hold": ["D"]}, genes
-        )
-
-
-def test_pinned_rico_source() -> None:
-    """Authenticate the exact source and reject a single changed byte."""
-    data = (ROOT / "config/rico_gene_partitions.json").read_bytes()
-    split = read_rico_partitions(data)
-    assert (len(split["fit"]), len(split["tune"]), len(split["hold"])) == (
-        1703,
-        82,
-        272,
-    )
-    assert len(set(split["fit"] + split["tune"] + split["hold"])) == 2057
-    with pytest.raises(ValueError, match="pinned declaration"):
-        read_rico_partitions(data[:-1] + bytes([data[-1] ^ 1]))
+def test_count_preserving_substitution(monkeypatch):
+    original = bytes(1703) + bytes([1]) * 82 + bytes([2]) * 272
+    monkeypatch.setattr(gp, "PARTITION_SHA256", sha256(original).hexdigest())
+    gp.check_partition(original)
+    with pytest.raises(ValueError, match="assignments"):
+        gp.check_partition(original[::-1])
+    for corrupt in (original[:-1], original + b"\0", b"\3" + original[1:]):
+        with pytest.raises(ValueError, match="length"):
+            gp.check_partition(corrupt)

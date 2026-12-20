@@ -1,14 +1,8 @@
-"""Publish the original RICO partition and its canonical HGNC interpretation.
-
-From the BAMI root, use the frozen annotation prior.
-
-    python scripts/data/build_gene_partitions.py
-
-The partition source is the exact 31,295-byte RICO input declaration.
-"""
+"""Publish the TxPert source and BAMI split with python scripts/data/build_gene_partitions.py."""
 
 from viper import artifact, execution
-from viper.authoring import input, plan, stage
+from viper.authoring import download, experiment, plan, replicate, stage, variant
+from viper.http import HttpRequestSpec, HttpRetrievalPolicy
 from viper.outputs import output
 from viper.roles import DataRole
 from viper.storage import publication_status
@@ -17,38 +11,87 @@ from bami.data.gene_partitions import build_gene_partitions
 from bami.hopfield.project import pinned_run
 
 
-def main() -> None:
-    """Bind the catalog and frozen source, execute, and print the run path."""
-    # 1. Bind the same published catalog used by the annotation matrix.
-    catalog_run = pinned_run("01MA8M20VD0QMW1VEKM1NTSPXP")
+def txpert_download():
+    """Retrieve only K562_single_cell_line/splits/train_test_split.pkl.
+
+    The central directory of this Zenodo release locates the ZIP local header
+    at 678051103. Skip its 111 header, name and extra bytes to fetch the raw
+    DEFLATE stream. Require a partial response and authenticate its contents.
+    """
+    return download(
+        stage_id="download_txpert_split",
+        inputs={
+            "txpert_deflate": HttpRequestSpec(
+                url="https://zenodo.org/api/records/15420279/files/K562_single_cell_line.zip/content",
+                version="zenodo:15420279:K562_single_cell_line/splits/train_test_split.pkl",
+                headers={
+                    "range": "bytes=678051214-678055770",
+                    "accept-encoding": "identity",
+                },
+                expected_body_bytes=4557,
+                expected_body_sha256="eb6cb0b8bde64d7abd39321967e45a460bf206782b5c5a5656afc90315f23e65",
+            )
+        },
+        outputs={
+            "txpert_deflate": output(
+                relative_path="train_test_split.deflate", data_role=DataRole.TRAIN
+            )
+        },
+        http="httpx",
+        policy=HttpRetrievalPolicy(
+            allowed_schemes=frozenset({"https"}),
+            allowed_hosts=frozenset({"zenodo.org"}),
+            allowed_ports=frozenset({443}),
+            accepted_statuses=frozenset({206}),
+            max_redirects=0,
+            max_body_bytes=4557,
+            timeout_seconds=90,
+        ),
+    )
+
+
+def partition_plan(catalog):
+    """Join the public split and the exact annotation catalog in one VIPER run."""
+    source = txpert_download()
     task = stage(
         build_gene_partitions,
         stage_id="build_gene_partitions",
         inputs={
-            "gene_catalog": artifact(
-                catalog_run, "gene_catalog", stage="build_gene_catalog"
-            ),
-            "rico_partition_source": input(
-                "rico_partition_source",
-                path="config/rico_gene_partitions.json",
-                data_role=DataRole.TRAIN,
-            ),
+            "gene_catalog": catalog,
+            "txpert_deflate": source.outputs["txpert_deflate"],
         },
         outputs={
-            "rico_partition_source": output(
-                relative_path="rico_partition_source.json", data_role=DataRole.TRAIN
+            "txpert_split": output(
+                relative_path="train_test_split.pkl", data_role=DataRole.TRAIN
             ),
             "gene_partitions": output(
-                relative_path="gene_partitions.json", data_role=DataRole.TRAIN
+                relative_path="gene_partitions.uint8", data_role=DataRole.TRAIN
             ),
         },
     )
-    # 2. Save the original declaration and the translated assignments.
-    result = execution.run(
-        plan(stage=task, framework="numpy", output="gene_partitions")
+    study = experiment(
+        experiment_id="k562_gene_partitions",
+        variants=(
+            variant(
+                "catalog_order",
+                stages=(source, task),
+                estimator=task.outputs["gene_partitions"],
+            ),
+        ),
+        replicates=(replicate(seed=0),),
     )
+    return plan(experiment=study, framework="numpy")
+
+
+def main() -> None:
+    """Publish the three artifacts and wait for durable VIPER provenance."""
+    catalog = artifact(
+        pinned_run("01MA8M20VD0QMW1VEKM1NTSPXP"),
+        "gene_catalog",
+        stage="build_gene_catalog",
+    )
+    result = execution.run(partition_plan(catalog))
     print(result.path, flush=True)
-    # 3. Wait for both files to reach the configured VIPER destination.
     if result.publication_path is None:
         raise RuntimeError("Missing VIPER publication")
     status = publication_status(result.publication_path, wait=True)

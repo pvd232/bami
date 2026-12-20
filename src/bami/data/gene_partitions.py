@@ -1,111 +1,107 @@
-"""Preserve RICO's experimental split and translate its gene identities."""
+"""Assign each K562 intervention to one experimental split in catalog order.
 
-import hashlib
-import json
-from typing import Literal, TypedDict
+TxPert defines validation and test membership. Training includes every other
+catalog intervention, including 970 absent from the released benchmark.
+The catalog supplies the identities. Byte i describes catalog row i.
+"""
 
-from pydantic import ConfigDict, TypeAdapter, with_config
+import pickletools
+import zlib
+from collections import Counter
+from enum import IntEnum
+from hashlib import sha256
+
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
 from bami.data.gene_catalog import GeneIdentity, load_gene_catalog
 
-# RICO's pinned model_partition_source.json identifies the original declaration.
-RICO_SPLIT_BYTES = 31_295
-RICO_SPLIT_SHA256 = "e8ae9a66809fedef05348d29d56529c7887f9b2769185a1c2e944984f7e7b5dc"
-# Historical BAMI output, including the final newline. Order is part of identity.
-PARTITION_SHA256 = "efaae8ef11526d3906ba48546def9a4316537624166a2bb77ca2f4e139fcc07d"
-RICO_SPLIT_COUNTS = (1703, 82, 272)
+
+class Split(IntEnum):
+    """Unsigned byte values persisted by BAMI. These differ from cell population IDs."""
+
+    FIT = 0
+    TUNE = 1
+    HOLD = 2
 
 
-@with_config(ConfigDict(extra="forbid", strict=True))
-class GenePartitions(TypedDict):
-    """Ordered gene assignments in one identifier namespace.
+# These pins bind the positional vector to one specific interpretation.
+CATALOG_SHA256 = "dc800911c795022e04a223df067929bf12f33b4d8ab60bed61c36c7efb5ee499"
+PARTITION_SHA256 = "3714a882c638731b9cdbed0ba88fcf98bb27e6a34ae699174e84fa2ef208053f"
+TXPERT_SHA256 = "d05a0fe13bf24a4892a54ed8840d67c0a8322456e8a7ba50625b3ab0dd6f464c"
 
-    Source lists contain perturbation symbols; the published BAMI lists contain
-    canonical HGNC identifiers. Position within each list fixes the model axis.
+
+def partition_catalog(raw: bytes) -> list[GeneIdentity]:
+    """Authenticate the ordered atlas-symbol to HGNC mapping before indexing it."""
+    if sha256(raw).hexdigest() != CATALOG_SHA256:
+        raise ValueError("Unexpected gene catalog for the K562 partition")
+    return load_gene_catalog(raw)
+
+
+def txpert_assignments(source: bytes) -> dict[str, Split]:
+    """Read the pinned TxPert K562 train_test_split.pkl without executing pickle.
+
+    The release stores three lists of single interventions named SYMBOL+ctrl
+    and one untreated train entry named ctrl. Inspect its literal strings only
+    after verifying the entire member. Reject repeats, including split overlap.
     """
+    if sha256(source).hexdigest() != TXPERT_SHA256:
+        raise ValueError("Unexpected TxPert split file")
+    names = {"train": Split.FIT, "val": Split.TUNE, "test": Split.HOLD}
+    assigned: dict[str, Split] = {}
+    split = None
+    for opcode, text, _ in pickletools.genops(source):
+        if opcode.name != "SHORT_BINUNICODE":
+            continue
+        if text in names:
+            split = names[text]
+        elif text == "ctrl" and split == Split.FIT:
+            continue
+        else:
+            symbol, separator, control = text.partition("+")
+            if split is None or not symbol or not separator or control != "ctrl":
+                raise ValueError(f"Unexpected TxPert intervention {text!r}")
+            if symbol in assigned:
+                raise ValueError(f"Repeated TxPert intervention {symbol}")
+            assigned[symbol] = split
+    counts = Counter(assigned.values())
+    if tuple(counts[k] for k in Split) != (733, 82, 272):
+        raise ValueError("Unexpected TxPert gene counts")
+    return assigned
 
-    fit: list[str]  # Intervention genes eligible for parameter estimation.
-    tune: list[str]  # Intervention genes reserved for model selection.
-    hold: list[str]  # Intervention genes reserved for comparative evaluation.
 
+def partition_bytes(catalog: list[GeneIdentity], assigned: dict[str, Split]) -> bytes:
+    """Project validated assignments onto the unique catalog axis.
 
-@with_config(ConfigDict(extra="forbid", strict=True))
-class RicoPartitionSource(TypedDict):
-    """Exact structure of RICO's original ordered split declaration."""
-
-    partitions: GenePartitions  # Lists of original perturbation symbols.
-    supervised_partition: Literal["fit"]  # Only FIT supplies supervised targets.
-
-
-def resolve_gene_partitions(
-    source: GenePartitions, catalog: list[GeneIdentity]
-) -> GenePartitions:
-    """Translate each RICO perturbation symbol through the canonical catalog.
-
-    Require unique symbol and HGNC identities and exact, disjoint coverage
-    of the catalog. Preserve the source order within FIT, TUNE, and HOLD.
-    Reject an unknown symbol, omitted gene, or duplicate assignment.
+    TxPert members must resolve exactly once. Walking the catalog gives all
+    three splits the same ordering rule, regardless of source list order.
     """
-    by_symbol = {row["perturbation_symbol"]: row["hgnc_id"] for row in catalog}
-    if len(by_symbol) != len(catalog) or len(set(by_symbol.values())) != len(catalog):
-        raise ValueError("Catalog identities must be one-to-one")
-
-    declared = source["fit"] + source["tune"] + source["hold"]
-    if any(not source[name] for name in ("fit", "tune", "hold")):
-        raise ValueError("Every partition must contain a gene")
-    if len(declared) != len(set(declared)):
-        raise ValueError("Duplicate intervention assignment")
-    missing = set(by_symbol) - set(declared)
-    extra = set(declared) - set(by_symbol)
-    if missing or extra:
-        raise ValueError(
-            f"Partition coverage differs from catalog: missing={sorted(missing)}, extra={sorted(extra)}"
-        )
-
-    return {
-        "fit": [by_symbol[symbol] for symbol in source["fit"]],
-        "tune": [by_symbol[symbol] for symbol in source["tune"]],
-        "hold": [by_symbol[symbol] for symbol in source["hold"]],
-    }
+    symbols = [row["perturbation_symbol"] for row in catalog]
+    if missing := assigned.keys() - set(symbols):
+        raise ValueError(f"TxPert symbols absent from the catalog: {sorted(missing)}")
+    return bytes(assigned.get(symbol, Split.FIT) for symbol in symbols)
 
 
-def read_rico_partitions(contents: bytes) -> GenePartitions:
-    """Authenticate RICO's exact original bytes and decode the supervised split."""
-    if (
-        len(contents) != RICO_SPLIT_BYTES
-        or hashlib.sha256(contents).hexdigest() != RICO_SPLIT_SHA256
-    ):
-        raise ValueError("RICO partition source differs from the pinned declaration")
-    source = TypeAdapter(RicoPartitionSource).validate_json(contents)
-    partitions = source["partitions"]
-    if (
-        tuple(len(partitions[name]) for name in ("fit", "tune", "hold"))
-        != RICO_SPLIT_COUNTS
-    ):
-        raise ValueError("Unexpected RICO partition counts")
-    return partitions
+def check_partition(vector: bytes) -> None:
+    """Check the frozen K562 vector, including changes that preserve counts."""
+    if len(vector) != 2057 or tuple(vector.count(k) for k in Split) != (1703, 82, 272):
+        raise ValueError("Invalid K562 partition length, codes or split sizes")
+    if sha256(vector).hexdigest() != PARTITION_SHA256:
+        raise ValueError("Unexpected catalog assignments")
 
 
 @build(config=BuildConfig)
 def build_gene_partitions(context: StageContext[BuildConfig]) -> None:
-    """Publish RICO's original split bytes and ordered HGNC intervention lists.
+    """Publish the original TxPert member and the catalog-aligned uint8 vector.
 
-    VIPER inputs:
-        rico_partition_source: Original RICO JSON, whose digest is pinned above.
-        gene_catalog: Authenticated two-field BAMI gene catalog.
-
-    VIPER outputs:
-        rico_partition_source: Exact original declaration for future replays.
-        gene_partitions: Canonical HGNC lists in the original model row order.
+    VIPER supplies the authenticated DEFLATE stream of the ZIP member and the
+    gene_catalog used by the annotation matrix. Only gene_partitions enters
+    the cohort alongside that same catalog. The source remains replayable.
     """
-    source_bytes = context.input_file("rico_partition_source").read_bytes()
-    source = read_rico_partitions(source_bytes)
-    catalog = load_gene_catalog(context.input_file("gene_catalog").read_bytes())
-    partitions = resolve_gene_partitions(source, catalog)
-    payload = (json.dumps(partitions, indent=2, allow_nan=False) + "\n").encode()
-    if hashlib.sha256(payload).hexdigest() != PARTITION_SHA256:
-        raise ValueError("HGNC assignments differ from the historical split")
-    context.outputs["rico_partition_source"].write_bytes(source_bytes)
-    context.outputs["gene_partitions"].write_bytes(payload)
+    catalog = partition_catalog(context.input_file("gene_catalog").read_bytes())
+    compressed = context.input_file("txpert_deflate").read_bytes()
+    source = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)
+    vector = partition_bytes(catalog, txpert_assignments(source))
+    check_partition(vector)
+    context.outputs["txpert_split"].write_bytes(source)
+    context.outputs["gene_partitions"].write_bytes(vector)

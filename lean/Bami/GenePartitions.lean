@@ -2,82 +2,61 @@ import Bami.GeneCatalog
 
 namespace Bami.GenePartitions
 
-/-- Ordered gene assignments. Each list is an axis of a separate model
-    population; concatenation retains the declared split and row order. -/
-structure Partitions (α : Type) where
-  fit : List α
-  tune : List α
-  hold : List α
+/-- Each position names exactly one row of the authenticated catalog. -/
+inductive Split where
+  | fit | tune | hold
+  deriving DecidableEq
 
-def Partitions.all (p : Partitions α) : List α :=
-  p.fit ++ p.tune ++ p.hold
+abbrev Assignment (n : Nat) := Fin n → Split
 
-/-- Every intervention occurs exactly once across the three lists. -/
-def Valid (p : Partitions α) (genes : List α) : Prop :=
-  p.all.Nodup ∧ ∀ x, x ∈ p.all ↔ x ∈ genes
+/-- TxPert validation and test sets live on catalog rows after symbol lookup.
+    Both the released training rows and omitted interventions default to FIT. -/
+def assign (tune hold : Fin n → Bool) : Assignment n :=
+  fun i => if hold i then .hold else if tune i then .tune else .fit
 
-/-- Translate each identity while preserving all partition positions. -/
-def Partitions.map (p : Partitions α) (f : α → β) : Partitions β :=
-  ⟨p.fit.map f, p.tune.map f, p.hold.map f⟩
+theorem fit_iff (t h : Fin n → Bool) (i : Fin n) :
+    assign t h i = .fit ↔ t i = false ∧ h i = false := by
+  cases ht : t i <;> cases hh : h i <;> simp [assign, ht, hh]
 
-theorem map_all (p : Partitions α) (f : α → β) :
-    (p.map f).all = p.all.map f := by
-  simp [Partitions.all, Partitions.map, List.map_append]
+theorem hold_iff (t h : Fin n → Bool) (i : Fin n) :
+    assign t h i = .hold ↔ h i = true := by
+  cases ht : t i <;> cases hh : h i <;> simp [assign, ht, hh]
 
-/-- An injective identity resolver preserves membership in either direction. -/
-theorem map_mem_iff (f : α → β) (injective : Function.Injective f)
-    (xs : List α) (x : α) :
-    f x ∈ xs.map f ↔ x ∈ xs := by
-  constructor
-  · intro h
-    obtain ⟨y, hy, eq⟩ := List.mem_map.mp h
-    have hxy := injective eq
-    simpa [hxy] using hy
-  · intro h
-    exact List.mem_map.mpr ⟨x, h, rfl⟩
+theorem tune_iff (t h : Fin n → Bool)
+    (disjoint : ∀ i, t i = true → h i = false) (i : Fin n) :
+    assign t h i = .tune ↔ t i = true := by
+  cases ht : t i with
+  | false => cases hh : h i <;> simp [assign, ht, hh]
+  | true => simp [assign, disjoint i ht, ht]
 
-/-- Mapping unique perturbation symbols through an injective catalog
-    preserves uniqueness in the canonical gene axis. -/
-theorem map_nodup (f : α → β) (injective : Function.Injective f)
-    (xs : List α) (h : xs.Nodup) : (xs.map f).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    rw [List.nodup_cons] at h
-    simp only [List.map_cons, List.nodup_cons]
-    exact ⟨fun hm => h.1 ((map_mem_iff f injective xs x).mp hm), ih h.2⟩
+/-- Membership covers the entire axis. Any two labels for a row agree. -/
+theorem exactly_one (p : Assignment n) (i : Fin n) :
+    ∃ s, p i = s ∧ ∀ r, p i = r → r = s :=
+  ⟨p i, rfl, fun _ e => e.symm⟩
 
-/-- Translating an exhaustive, disjoint source partition preserves
-    exhaustive coverage and disjointness over the translated genes. -/
-theorem map_valid (p : Partitions α) (genes : List α)
-    (f : α → β) (injective : Function.Injective f)
-    (h : Valid p genes) : Valid (p.map f) (genes.map f) := by
-  constructor
-  · rw [map_all]
-    exact map_nodup f injective p.all h.1
-  · intro y
-    rw [map_all]
-    simp only [List.mem_map]
-    constructor
-    · rintro ⟨x, hx, eq⟩
-      exact ⟨x, (h.2 x).mp hx, eq⟩
-    · rintro ⟨x, hx, eq⟩
-      exact ⟨x, (h.2 x).mpr hx, eq⟩
+def encode : Split → UInt8
+  | .fit => 0
+  | .tune => 1
+  | .hold => 2
 
-/-- A source symbol receives the same FIT assignment after translation. -/
-theorem fit_membership (p : Partitions α) (f : α → β)
-    (injective : Function.Injective f) (x : α) :
-    f x ∈ (p.map f).fit ↔ x ∈ p.fit :=
-  map_mem_iff f injective p.fit x
+def decode (b : UInt8) : Option Split :=
+  if b = 0 then some .fit else if b = 1 then some .tune
+  else if b = 2 then some .hold else none
 
-theorem tune_membership (p : Partitions α) (f : α → β)
-    (injective : Function.Injective f) (x : α) :
-    f x ∈ (p.map f).tune ↔ x ∈ p.tune :=
-  map_mem_iff f injective p.tune x
+theorem roundtrip (s : Split) : decode (encode s) = some s := by
+  cases s <;> decide
 
-theorem hold_membership (p : Partitions α) (f : α → β)
-    (injective : Function.Injective f) (x : α) :
-    f x ∈ (p.map f).hold ↔ x ∈ p.hold :=
-  map_mem_iff f injective p.hold x
+/-- For a fixed catalog, equal byte vectors determine identical partitions. -/
+theorem sufficient (p q : Assignment n)
+    (same : ∀ i, encode (p i) = encode (q i)) : p = q := by
+  funext i
+  have e := congrArg decode (same i)
+  simpa only [roundtrip, Option.some.injEq] using e
+
+/-- Selection is a stable filter, so the model axes preserve catalog order. -/
+theorem catalog_order (p : Assignment n) (s : Split) :
+    ((List.finRange n).filter (fun i => decide (p i = s))).Sublist
+      (List.finRange n) :=
+  List.filter_sublist
 
 end Bami.GenePartitions
