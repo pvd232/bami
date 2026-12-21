@@ -1,0 +1,600 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  annotation_matrix:
+    kind: file
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/artifacts/build_annotation_matrix/annotation_matrix/annotation_matrix.npz
+    relative_path: annotation_matrix.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/annotation_matrix.py
+  symbol: build_annotation_matrix
+  sha256: 2e9f4511b305cb87c572f72d543cda0701cb6c0252ce5395015f96559e7f6234
+  bytes: 14943
+  dependencies:
+  - sha256: 47406bd394a50008efdbda421b1a73cd54e70d03936746ec6a3be99888903066
+    bytes: 2494
+    path: src/bami/data/annotation_checker.py
+  - sha256: 4ff28e0568ea16900b83f63e0c204a20652d70ea2690091afcb0a6d74fe11166
+    bytes: 12145
+    path: src/bami/data/gene_catalog.py
+config_type:
+  owner: workspace
+  path: src/bami/data/annotation_matrix.py
+  symbol: AnnotationMatrixConfig
+  sha256: 2e9f4511b305cb87c572f72d543cda0701cb6c0252ce5395015f96559e7f6234
+  bytes: 14943
+  definition_sha256: b449a56e14fd502a4c3f787fcb5ece058a02ea09a46313809ede57b34a51769f
+  schema_sha256: d282e2bd1a6608206364dde9fc5d78b6099ffd49051e557e1c18c4b854a08042
+reuse: verified
+file_access: unrestricted
+inputs:
+  gene_catalog:
+    stage_id: build_gene_catalog
+    artifact_name: gene_catalog
+  annotation_checker:
+    stage_id: build_annotation_checker
+    artifact_name: annotation_checker
+  annotation_decoder:
+    kind: external
+    source: scripts/data/decode_annotation_npz.py
+    data_role: train
+  hgnc_complete_set:
+    kind: stored
+    pointer:
+      sha256: 8f349f5e629c37a9af26b2d56fd527a71e98c36d87f39eab0533ebb92dbac0c2
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: fb72c84c39ae3461e1b8c525b91d645b619e7cf05ab76c1099eb983034a601e8
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/hgnc_complete_set.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/hgnc_complete_set/hgnc_complete_set.json
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_000:
+    kind: stored
+    pointer:
+      sha256: c2a748f8eeac399cbd4689a55c27a463a279d5c28052f7330faf643eb4c16f40
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 70ff031be60e0f2976e4aaeee319a28239efd2003de2057d32ac6673de2f65bb
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_000.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_000/chunk_000.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_001:
+    kind: stored
+    pointer:
+      sha256: c85b40b9354ffef4c66cd2568cec13edcd54243a37e852d9faaa425defec4029
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 870ed373810c5541b57b75cdb8626a827e3d8e307bf50300e63ddecbf741be2c
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_001.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_001/chunk_001.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_002:
+    kind: stored
+    pointer:
+      sha256: e3b3184a88ecd134c283f97cf794fbb7b2bac5a3a4c1293a8c33e0e59368d248
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 0b562fd506c8e6f694bee7be1388586ac4adb73ccae67d92eb1806068414c889
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_002.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_002/chunk_002.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_003:
+    kind: stored
+    pointer:
+      sha256: ff6625f8d375a1932d3e4aa88971062880c6a958c0d048efe21ffdb5b8620d60
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: a7ce51c84e4a5ac16d5b301abc6571ee6fa76ac3580825ac260b123f57d35eed
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_003.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_003/chunk_003.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_004:
+    kind: stored
+    pointer:
+      sha256: 43edb07d236f62a2e6565c22ca453dedb1b33488c9227d9532c9a807c4acbb1a
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 6fdcc58cd562b25db799cf069df4839794ee24f677816ccbfe16f722bec1af76
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_004.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_004/chunk_004.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_005:
+    kind: stored
+    pointer:
+      sha256: 2eccc9c62e032429c547d4ace3a3a3a6d7b98711e1b33c59a1d41982cdcde170
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 03e428d2ba93ab12dae23f9a58c587ac5481aed7b01b065e0eb94628e5b6dddd
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_005.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_005/chunk_005.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_006:
+    kind: stored
+    pointer:
+      sha256: f879dcbf03d2d1f09c7b63842090d85c438b18782e3621a1d2a99a78548c1621
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 61e775aa963a61995bfb6c00418dc5925e4f9c1899d614a74fb353b71c2351ab
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_006.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_006/chunk_006.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_007:
+    kind: stored
+    pointer:
+      sha256: a47d969fd3e4a6865bf90029146c50efc37e057c24fdd3d58bff948efee94218
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: dea583a9f6362d93dffca78d1a326631272e988eb79a2a5152818fd969d6d8b7
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_007.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_007/chunk_007.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_008:
+    kind: stored
+    pointer:
+      sha256: e6b4796844fb2c9b8c40eb54b1fa84dfe4a8c53245cc0f091c9d2ba4afe24c62
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: ee681105303832d1ef4393535b1e273ce089251858a74a93525608a01952184b
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_008.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_008/chunk_008.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_009:
+    kind: stored
+    pointer:
+      sha256: 95c163f04c8f8c1aaa64a49629e544ede36dadfe573a212ed9107f6895e55e95
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: bff8886ab3b3f87af04b5f6d60fa263b367df3b2cc26a7d50d771d61dc89d07b
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_009.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_009/chunk_009.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_010:
+    kind: stored
+    pointer:
+      sha256: 1c558c2fe9bb6d737678d8b0f0fb5f9d6177f9653137153279999b3396a91315
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: d2f6ff13a691db0dfce4601a60dfc0410af9ae1086fe2895b0a88cedb38df71b
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_010.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_010/chunk_010.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_011:
+    kind: stored
+    pointer:
+      sha256: 82093cd7670564700f83c5a5e287c9bffd68fb43cd8b3e7db4bcc669e9b442f3
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 5d85eca28bc505d3846028aaddd5dbc8038cf174e3550552f2cf96a80462c771
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_011.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_011/chunk_011.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_012:
+    kind: stored
+    pointer:
+      sha256: fdcc8b8f01e1c1265401a193524d5db08f5a240e97229a3bbe5af3f014850ed4
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 970843f43582f3d7e8db9067427c55f010407a95d4a8d6d9019c579c1abcfda8
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_012.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_012/chunk_012.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_013:
+    kind: stored
+    pointer:
+      sha256: 9916dcafbde03986674ea799645a262b32e4c09314c8ec17c40428683082da45
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 6da49f7f68849838771ab6c6af02119ea02ef9903a994f4dc45a597bb6d66e31
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_013.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_013/chunk_013.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_014:
+    kind: stored
+    pointer:
+      sha256: 52d86ecf5b2a26ba6c89e4b8071d6307f67f97c4208cd9ec44c82ec0cdf9f1bd
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: c5a07d9b36523687c683a6d1abc9b994a27096e97e4269260d27484a451b14ce
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_014.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_014/chunk_014.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_015:
+    kind: stored
+    pointer:
+      sha256: 1eebdcc00f1db109d5cfc360253b73565a80d46b5e440ccedbef76fdbb77dd4d
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 0315679f62836365b566f456f69698d289902861b17790188855a90f2d37f0e8
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_015.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_015/chunk_015.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_016:
+    kind: stored
+    pointer:
+      sha256: 637f7782db58f078f84e015b56a01e4a29c0a6dbb40e9603ee4b414ba20a1037
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: ebf9f4c55c8bc4aacd79f0db746717350cd04734bd3d9317b681b2930a494f4e
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_016.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_016/chunk_016.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_017:
+    kind: stored
+    pointer:
+      sha256: cd7d30f2134071e3e34b2ce7eb8f0a69b9657a9e614511cba6ff02530556f3c6
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 0ce4496e5e6e220f8421c8f64489517eb5e36836c8c9256ac643005d4bbfa429
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_017.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_017/chunk_017.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_018:
+    kind: stored
+    pointer:
+      sha256: b5477967ee5d55603d2df60bdfe5047dd4cc576c53365055e75736bb579cf1bb
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: cc0838a893ff9a8196f13b691b73e9a8cf738682fffb9f10f912390a73b0340c
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_018.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_018/chunk_018.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_019:
+    kind: stored
+    pointer:
+      sha256: c3f6db0ed482b2652240c6e8bad78f43f053ee8d847d572863558f3a91dc6350
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 4af9247ec69e38e52c990fc2b95799d8bb42b9deb38ab59b698fc77c529e98e4
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_019.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_019/chunk_019.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_020:
+    kind: stored
+    pointer:
+      sha256: ccfecbf7ca9e568c7d85f6a5b24c0d6b1cd637690411f9459a427a1844921972
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 1162219516da2b4555a782b12fad1ae6bf53995d9aa7c1b31ef5d5bab359ce70
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_020.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_020/chunk_020.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_021:
+    kind: stored
+    pointer:
+      sha256: 595d46e78fca972f5cbeb699dd73bbb64e19f4460c941b8a93e54989096fc8b6
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: c33bb0f385fbdaa51bd4e313347cafcc305e56c758810688f1a3ce7bdda075b4
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_021.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_021/chunk_021.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_022:
+    kind: stored
+    pointer:
+      sha256: f51f0fcd69d9e6697b1a9d8118522224913e74c1df530c8b21429ffeb9ea5fbe
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: e2805c4773b390f88e58486600001a65219f9379ed7f520abda4decd894ed493
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_022.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_022/chunk_022.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_023:
+    kind: stored
+    pointer:
+      sha256: 854174be37b8f7c0d7de56a5b031953cb095d04a32206ec98763b3290ace313d
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 05d0ea2f31c082f078b304332428519e461d50fcbfcc45787c1461b5e486e6fe
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_023.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_023/chunk_023.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_024:
+    kind: stored
+    pointer:
+      sha256: 35c4f1d0f89fe8ccf63645bfc4ee240cdbce2318c16f373251682f913d6a0a3c
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: f15491880b3f40d9b483c8920ce8e655d63650ed0cef7fc7a3c7f923a5db4460
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_024.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_024/chunk_024.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_025:
+    kind: stored
+    pointer:
+      sha256: 200d229cbab87dd35ad01b5945a8211329009b53d17fa3fe96a8d22298d69f2f
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 5805a0760a59df544c2cdcf5c573353ac58cb030c94781ebd2bcb58f6dd07f87
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_025.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_025/chunk_025.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_026:
+    kind: stored
+    pointer:
+      sha256: 8e489a8ab76c6c07013f03e364615b7a7e137f32888741c5e3d14051f826b147
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: e9395e028e91b86762d8070b0ce87ede7c2ab415dc3ce63ab2932bb7f70f7fcf
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_026.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_026/chunk_026.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_027:
+    kind: stored
+    pointer:
+      sha256: 800e4a8283891c8160bed1a5cdb9c7f01add4f611ddbfd66da174dc1a4b9604e
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: dab0c3df81d51d2aa83bc19eaac6ac08fa27c776c46878bc684a2d84b328813b
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_027.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_027/chunk_027.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_028:
+    kind: stored
+    pointer:
+      sha256: 3120d9957ae572ec93f88fa3f09160797bbc17584cd12533fc8c1116603cb124
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 561c3dfd23d3a85069b04522e9eec255a23ca7464428c55c2c2fa9b98699fc6c
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_028.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_028/chunk_028.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_029:
+    kind: stored
+    pointer:
+      sha256: 314781072ff2fae53adc4def1eea07c1ebd2d2f9ada1c6edb34bcc8d5003ff17
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 421780d0b6b38b552cc8470e631c7f0834d5b8d6db5d564ec87d516b25a8514b
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_029.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_029/chunk_029.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_030:
+    kind: stored
+    pointer:
+      sha256: 1df244fd18a750d6a60df4b160980641884f02b01a1aac0265e8925569d0fa07
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 2198413f84c9eb0d761cfb7578e97d01ed7db66db7bfe922ad91becaf733f6fd
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_030.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_030/chunk_030.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_031:
+    kind: stored
+    pointer:
+      sha256: ed4f29c8fdb99d0ec24aadbfaff1e728d1972d04cbbc14061aa74aa94984a711
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: e0e27558ffe0634e998096e63051a3c3b9c009f3cfe54bc5806512131ca5e411
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_031.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_031/chunk_031.tsv
+    data_role: train
+    materialization: attempt_workspace
+  uniprot_chunk_032:
+    kind: stored
+    pointer:
+      sha256: d87ed7ad6ad6d140637ddc273a10c25f6c535e00d3440b13e1a81d4093a29402
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 957bc024385aca55a686eb56ba16fc5a9dad5efda7d0cb3fdd05b608f3eb6450
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/uniprot_chunk_032.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/uniprot_chunk_032/chunk_032.tsv
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  expected_genes: 2057
+  expected_family_counts:
+  - 676
+  - 1279
+  - 3372
+  - 977
+  - 462
+  expected_memberships: 62177
+  expected_empty_genes: 5

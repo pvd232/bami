@@ -1,0 +1,377 @@
+schema_version: 2
+run_id: 01MAB84TQ4EYQZ45VH98D1Q70K
+experiment_id: k562_control_preparation
+variant_id: shared
+replicate_id: seed_9
+benchmark_id: null
+seed: 9
+source:
+  kind: git
+  repository: https://github.com/pvd232/bami
+  commit: 843ba3bd9b709258f1660e3860f621db6aa84d4e
+env:
+  kind: local
+  compute: cpu
+  lockfile:
+    kind: git
+    repository: https://github.com/pvd232/bami
+    commit: 843ba3bd9b709258f1660e3860f621db6aa84d4e
+    path: uv.lock
+  python_env:
+    python_version: 3.14.6
+    distributions:
+    - - absl-py
+      - 2.5.1
+    - - aiohappyeyeballs
+      - 2.7.1
+    - - aiohttp
+      - 3.14.5
+    - - aiosignal
+      - 1.4.0
+    - - anndata
+      - 0.12.19
+    - - annotated-types
+      - 0.8.0
+    - - anyio
+      - 4.16.0
+    - - aria2
+      - 0.0.1b0
+    - - array-api-compat
+      - 1.16.0
+    - - attrs
+      - 26.1.0
+    - - bami
+      - 0.1.0
+    - - certifi
+      - 2026.11.20
+    - - cffi
+      - 2.1.1
+    - - charset-normalizer
+      - 3.5.3
+    - - cloudpickle
+      - 3.1.3
+    - - contourpy
+      - 1.4.0
+    - - cryptography
+      - 51.0.1
+    - - cuda-bindings
+      - 13.5.1
+    - - cuda-pathfinder
+      - 1.9.1
+    - - cuda-toolkit
+      - 13.2.2
+    - - cycler
+      - 0.12.1
+    - - docrep
+      - 0.3.2
+    - - donfig
+      - 0.8.1.post1
+    - - et-xmlfile
+      - 2.0.0
+    - - fast-array-utils
+      - 1.6.0
+    - - filelock
+      - 4.5.1
+    - - fonttools
+      - 4.69.1
+    - - formulaic
+      - 1.2.2
+    - - frozenlist
+      - 1.8.0
+    - - fsspec
+      - 2026.9.0
+    - - google-api-core
+      - 2.45.0
+    - - google-auth
+      - 2.63.3
+    - - google-cloud-core
+      - 2.8.0
+    - - google-cloud-storage
+      - 3.17.3
+    - - google-crc32c
+      - 1.9.1
+    - - google-resumable-media
+      - 2.11.0
+    - - googleapis-common-protos
+      - 1.76.0
+    - - grpcio
+      - 1.86.1
+    - - h11
+      - 0.16.0
+    - - h5py
+      - 3.16.0
+    - - httpcore
+      - 1.0.9
+    - - httpx
+      - 0.29.0
+    - - idna
+      - '3.21'
+    - - igraph
+      - 1.0.0
+    - - iniconfig
+      - 2.3.1
+    - - interface-meta
+      - 2.0.1
+    - - jinja2
+      - 3.1.6
+    - - joblib
+      - 1.6.0
+    - - kiwisolver
+      - 1.5.1
+    - - legacy-api-wrap
+      - '1.5'
+    - - lightning
+      - 2.6.6
+    - - lightning-utilities
+      - 0.15.3
+    - - llvmlite
+      - 0.50.0
+    - - markdown
+      - 3.11.4
+    - - markdown-it-py
+      - 4.4.0
+    - - markupsafe
+      - 3.0.4
+    - - matplotlib
+      - 3.11.2
+    - - mdurl
+      - 0.1.2
+    - - ml-collections
+      - 1.1.0
+    - - mpmath
+      - 1.3.0
+    - - msgspec
+      - 0.23.0
+    - - mudata
+      - 0.4.2
+    - - multidict
+      - 7.3.0
+    - - narwhals
+      - 2.31.0
+    - - natsort
+      - 8.4.0
+    - - networkx
+      - '3.7'
+    - - numba
+      - 0.68.1
+    - - numcodecs
+      - 0.17.1
+    - - numpy
+      - 2.5.5
+    - - numpy-typing-compat
+      - 20260602.2.5
+    - - nvidia-cublas
+      - 13.4.1.3
+    - - nvidia-cuda-cccl
+      - 13.3.5.0.6
+    - - nvidia-cuda-cupti
+      - 13.2.86
+    - - nvidia-cuda-nvrtc
+      - 13.2.86
+    - - nvidia-cuda-runtime
+      - 13.2.86
+    - - nvidia-cudnn-cu13
+      - 9.26.0.51
+    - - nvidia-cufft
+      - 12.2.0.57
+    - - nvidia-cufile
+      - 1.17.1.22
+    - - nvidia-cusolver
+      - 12.2.0.11
+    - - nvidia-cusparse
+      - 12.7.10.12
+    - - nvidia-cusparselt-cu13
+      - 0.8.1
+    - - nvidia-nccl-cu13
+      - 2.30.7
+    - - nvidia-nvjitlink
+      - 13.5.79
+    - - nvidia-nvshmem-cu13
+      - 3.7.2
+    - - nvidia-nvtx
+      - 13.2.86
+    - - openpyxl
+      - 3.1.5
+    - - opentelemetry-api
+      - 1.45.3
+    - - opt-einsum
+      - 3.4.0
+    - - optype
+      - 0.19.0
+    - - packaging
+      - '26.4'
+    - - pandas
+      - 2.3.3
+    - - patsy
+      - 1.0.3
+    - - pillow
+      - 13.0.0
+    - - platformdirs
+      - 4.14.10
+    - - pluggy
+      - 1.7.0
+    - - pooch
+      - 1.9.0
+    - - propcache
+      - 0.5.4
+    - - proto-plus
+      - 1.29.0
+    - - protobuf
+      - 7.36.2
+    - - pyasn1
+      - 0.6.5
+    - - pyasn1-modules
+      - 0.4.2
+    - - pycparser
+      - '3.12'
+    - - pydantic
+      - 2.14.4
+    - - pydantic-core
+      - 2.50.5
+    - - pydantic-settings
+      - 2.16.4
+    - - pygments
+      - 2.21.0
+    - - pynndescent
+      - 0.8.0
+    - - pyparsing
+      - 3.3.3
+    - - pyrefly
+      - 1.5.2
+    - - pyro-api
+      - 0.1.2
+    - - pyro-ppl
+      - 1.9.2
+    - - pytest
+      - 9.2.0
+    - - python-dateutil
+      - 4.0.0
+    - - python-dotenv
+      - 1.2.4
+    - - pytorch-lightning
+      - 2.6.6
+    - - pytz
+      - '2026.6'
+    - - pyyaml
+      - 6.0.4
+    - - requests
+      - 2.34.2
+    - - rich
+      - 15.0.0
+    - - ruff
+      - 0.17.6
+    - - scanpy
+      - 1.13.0
+    - - scikit-learn
+      - 1.10.0
+    - - scikit-misc
+      - 0.5.3
+    - - scipy
+      - 1.18.1
+    - - scipy-stubs
+      - 1.18.1.1
+    - - scverse-misc
+      - 0.1.10
+    - - scvi-tools
+      - 1.5.2
+    - - seaborn
+      - 0.13.2
+    - - session-info2
+      - 0.4.2
+    - - setuptools
+      - 84.2.1
+    - - six
+      - 1.17.0
+    - - sparse
+      - 0.19.3
+    - - statsmodels
+      - 0.15.0
+    - - sympy
+      - 1.14.0
+    - - tensorboard
+      - 2.22.0
+    - - tensorboard-data-server
+      - 0.7.2
+    - - texttable
+      - 1.7.5
+    - - threadpoolctl
+      - 3.8.0
+    - - torch
+      - 2.15.0
+    - - torchmetrics
+      - 1.9.0
+    - - tqdm
+      - 4.70.1
+    - - triton
+      - 3.9.0
+    - - types-openpyxl
+      - 3.1.5.20261216
+    - - typing-extensions
+      - 4.16.0
+    - - typing-inspection
+      - 0.4.5
+    - - tzdata
+      - '2026.6'
+    - - umap-learn
+      - 0.6.0
+    - - urllib3
+      - 2.8.0
+    - - viper-provenance
+      - 0.7.6b5
+    - - werkzeug
+      - 3.1.9
+    - - wrapt
+      - 2.5.2
+    - - xarray
+      - 2026.12.0
+    - - yarl
+      - 1.25.1
+    - - zarr
+      - 3.4.2
+reproducibility:
+  framework: numpy
+  threads: 1
+  numpy_randomness:
+    generators: {}
+    capture_legacy_global: true
+execution_policy: reproducible
+stages:
+- stage_id: download_k562
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/download_k562/spec.yaml
+  sha256: d815612a1f1787d9921ea4b205a2be61685b1a0c95611e8bef1c742865af379c
+  bytes: 1090
+- stage_id: select_cells
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/select_cells/spec.yaml
+  sha256: 183ba99ed5b9fd2e20374803a4ef36ec85015da76990655a947dfb40c040db7c
+  bytes: 1425
+- stage_id: normalize_atlas
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/normalize_atlas/spec.yaml
+  sha256: a1d5a4a55fdf84e14914cc5a6497af4715a716b030ed57fa37f37b1b094aaa58
+  bytes: 1368
+- stage_id: prepare_cnmf_expression
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/prepare_cnmf_expression/spec.yaml
+  sha256: f0fa2b942d3acbb8e073537242b91ab2651bff8e0edbcd2c8b3438f1a289189c
+  bytes: 2477
+- stage_id: build_gene_catalog
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_gene_catalog/spec.yaml
+  sha256: a80ad2a248d5eba882f5afd8d0a938b02b10377a4826a72d06a0ef1a257b3cbd
+  bytes: 1956
+- stage_id: build_annotation_checker
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_annotation_checker/spec.yaml
+  sha256: 55e5649a5b46f2aa934591bd10c20f7a1138663d6177f1ea41b7648bb39f1374
+  bytes: 1626
+- stage_id: build_annotation_matrix
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_annotation_matrix/spec.yaml
+  sha256: e337dddd8f2ae5fb9fa608479f584ab0b4bc44a8cf7009ade95c35f171a23d08
+  bytes: 24262
+- stage_id: download_txpert_split
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/download_txpert_split/spec.yaml
+  sha256: 4f6888d48f1b8234ba9a5961fa3116930039552f36bb200d34d3f83793e553aa
+  bytes: 1015
+- stage_id: build_gene_partitions
+  spec: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_gene_partitions/spec.yaml
+  sha256: 28a0c0f0cf282d92ba5be9b5e9d564d7bfff8214dedf111ac2227009a7755aa7
+  bytes: 1511
+estimator:
+  stage_id: prepare_cnmf_expression
+  artifact_name: train

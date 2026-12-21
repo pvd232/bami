@@ -1,0 +1,76 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  candidates:
+    kind: file
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/artifacts/fit_linear_double/candidates/candidates.npz
+    relative_path: candidates.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/control_candidates.py
+  symbol: fit_candidates
+  sha256: 5754cb0567b00417247b40f22e3152d7c02b47d66af0640f45a46e4551cd1133
+  bytes: 6710
+  dependencies:
+  - sha256: 3b8cad855f771751791dd7896b5c1852de4c9e640a509f2379dfaa11788d39d0
+    bytes: 12397
+    path: src/bami/data/cnmf_representation.py
+  - sha256: b376d128efc5d8cb47544497388cefb6163efaab54197bb8a8179bace9761e2b
+    bytes: 33629
+    path: src/bami/data/control_programs.py
+  - sha256: f82a0fc0d4ee07bc5cb24e5b60d8389182f897f24a9f707334fb3e25e58481ce
+    bytes: 10723
+    path: src/bami/diagnostics/exact_kmeans.py
+config_type:
+  owner: workspace
+  path: src/bami/data/control_candidates.py
+  symbol: CandidateConfig
+  sha256: 5754cb0567b00417247b40f22e3152d7c02b47d66af0640f45a46e4551cd1133
+  bytes: 6710
+  definition_sha256: 31151a03cc21e94601471571b24e0bca7e11e04dcc2c349176e0365cbae5b92d
+  schema_sha256: 88caf30a53a04289b60ba02f10141f768e32b983361c83e25410bcfa3cac4c97
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: stored
+    pointer:
+      sha256: 7e5ad1f30cf5c8da8949ba991540202213fa22b75752100fc3ad55c62d7f22fb
+      bytes: 526
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 4e16e2d86f9321620e3b6a87ce904fee80b9572b892912750b5d935d59cbc981
+        path: .viper/pointers/47ad6975164bf524a94bed5e4ee857bd6efcc66f3ec34a31909ab24141a843cd/prepare_cnmf_expression/train.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/train/train.npz
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  seed: 9
+  treatment: linear_double

@@ -1,0 +1,11 @@
+schema_version: 2
+experiment_id: k562_control_programs
+factors: []
+variant_ids:
+- linear_double
+- nb10_full
+- poisson_clip
+replicates:
+- - seed_9
+  - 9
+metrics: []

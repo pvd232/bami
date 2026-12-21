@@ -1,0 +1,99 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T03:00:28.286637Z'
+completed_at: '2026-12-21T03:01:25.545750Z'
+resolved_stages:
+- stage_id: fit_nb10_full
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 8f4a213694aaedd45d8e904d9bf233b94e73d908377f1ad9893da9b70b8837b1
+  resolved_spec:
+    sha256: 11b8266b2b500c2cfa0ac7ebc444eacd1d3754f16a4c5d3c2d582b3eda2a8a36
+    bytes: 12257
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/stages/fit_nb10_full/resolved.yaml
+- stage_id: fit_shared_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 2cac075e409db937ef86398323233e379805ff177a49280543ca5af8d215fcef
+  resolved_spec:
+    sha256: 894a83428533054fbbeefeaf9db896f6228255f84d8791f720812fad396d1f07
+    bytes: 11778
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/stages/fit_shared_consensus/resolved.yaml
+invocations:
+- sha256: cb91121333c2d77c0088f5a4bd9715aa558aeaab3b3a9223824373236f51d74e
+  bytes: 1696
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9e1c30ff38b322965dc96208770fadfc4aa66de3a818b3ef5b02111fe5bf74a4
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/invocations/fit_nb10_full.yaml
+  kind: stage_invocation
+- sha256: 6b90abd8f8f18db9c801d41e1810f7bd4fa71d43aae61a29086fc6082ed97d1e
+  bytes: 2002
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: d9b424d7a7c5fc82980d6c8c817d313512b997118977a7d91eda9221f2d0839c
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/invocations/fit_shared_consensus.yaml
+  kind: stage_invocation
+journal:
+  sha256: 64ce4188c60749d79e74e11441dfb435313f2efb25711e3489f05f1e19933bb6
+  bytes: 1878
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a9d9aa03a04f9fe5c818dc05496e199092a0e32cd72f586c3eed68712e94f158
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: 216b94921290ec43cb8886d2954b9d4279c8e847f7620b6de0f5ab026aae727b
+  bytes: 598
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a9d9aa03a04f9fe5c818dc05496e199092a0e32cd72f586c3eed68712e94f158
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/logs/fit_nb10_full.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a9d9aa03a04f9fe5c818dc05496e199092a0e32cd72f586c3eed68712e94f158
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/logs/fit_nb10_full.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a9d9aa03a04f9fe5c818dc05496e199092a0e32cd72f586c3eed68712e94f158
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/logs/fit_shared_consensus.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a9d9aa03a04f9fe5c818dc05496e199092a0e32cd72f586c3eed68712e94f158
+    path: experiments/k562_control_programs/runs/nb10_full/01MAB8K5F59WZD83B5391B0XC0/attempts/1/logs/fit_shared_consensus.stdout.log
+failure: null
