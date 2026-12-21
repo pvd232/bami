@@ -1,0 +1,43 @@
+schema_version: 2
+experiment_id: linear_double_preparation
+factors: []
+variant_ids:
+- shared
+replicates:
+- - seed_9
+  - 9
+metrics:
+- schema_version: 2
+  signature:
+    version: metric/array/v1
+    names:
+    - is_control
+    - passes_qc
+    positional_only: 0
+    keyword_only: []
+    optional: []
+    annotated: true
+    specification:
+      kind: boolean-rates
+      definition: Bami.Metrics.CellRetention.rates
+      specification_sha256: b22e9468187de3a8eddae3b93436582787628f139b6d7821f35875fcf8906fa8
+      plan: a75d55682c27531af325b7d4fba2cf5c7d4919249d1e3466d2f3d205181c5199
+  metric_id: cell_retention
+  implementation:
+    path: src/bami/diagnostics/cell_retention.py
+    symbol: cell_retention
+    sha256: 9a50e50b9ef710190dea6208844e2d9344fd9d0aeca8c93232e6c0c5982fe602
+    bytes: 629
+  config_type:
+    owner: viper
+    path: config.py
+    symbol: MetricConfig
+    sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+    bytes: 3983
+    definition_sha256: 17b03f0f4b2a2a932ca451e937c04a6c874c5ffa22f2b4f283abacec1d73b268
+    schema_sha256: 9dab5822299e0b90a3bfaba63236a11a0c26c24b56662ca58703d9854d3b610b
+  config:
+    schema_version: 2
+  mode: stateless
+  dependencies: []
+  comparator: null

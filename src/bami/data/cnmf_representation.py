@@ -7,14 +7,14 @@ from hashlib import sha256
 
 import numpy as np
 import torch
+from pydantic import TypeAdapter
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
-from bami.data.atlas import control_mask
 from bami.data.control_programs import ControlProgramFitConfig, _fit_nmf_restarts
 from bami.data.fast_h5ad import FastH5ADLoader
-from bami.data.gene_panels import _rank_control_genes
-from bami.data.qc import _qc_decisions
+from bami.data.gene_panels import _rank_control_genes, _select_control_rows
+from bami.data.qc import CellQcSelection
 
 ATLAS_SHA256 = "3e5a63a9e892b21029bb55fca4e12517a49aad7af6c14133ca63d12cf68c6cee"
 ATLAS_BYTES = 10_661_879_995
@@ -25,7 +25,6 @@ class ExpressionConfig(BuildConfig):
 
     seed: int = 9
     n_genes: int = 2000
-    qc_mad: float = 5.0
     span: float = 0.3
     chunk_size: int = 1024
 
@@ -71,8 +70,8 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
     """Select a common 2,000-gene panel using QC-passing training controls.
 
     For cell i and atlas gene g, L_i = sum_g C_ig over the entire raw atlas
-    gene axis, before restriction to the panel. QC bounds and gene ranking
-    are calculated exclusively from the training partition. Each output
+    gene axis, before restriction to the panel. CellQC fixes membership
+    before the split. Only training controls determine gene ranks. Each output
     preserves ordered cell IDs, gene IDs, atlas row/column identities,
     raw counts and full-atlas library sizes.
     """
@@ -81,15 +80,17 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
     ieg = json.loads(context.input_file("immediate_early_genes").read_text())
 
     with open_verified_atlas(context) as atlas:
-        rows = np.flatnonzero(control_mask(atlas)).astype(np.int32)
+        # Validate the saved indices and IDs against the original atlas first.
+        qc = TypeAdapter(CellQcSelection).validate_json(
+            context.input_file("cell_qc").read_bytes()
+        )
+        rows = _select_control_rows(atlas, qc)
         cells = atlas.obs_names[rows].astype(str)
         split = partition_controls(cells, cfg.seed)
         n = len(rows)
         libraries = np.empty(n, dtype=np.float64)
-        detected = np.empty(n, dtype=np.float64)
-        concentration = np.empty(n, dtype=np.float64)
 
-        print(f"Measuring full-atlas QC for {n:,} non-targeting controls.", flush=True)
+        # The count models need the full library size, including excluded genes.
         offset = 0
         for chunk_rows, X in atlas.iter_X_chunks(
             row_idx=rows, chunk_size=cfg.chunk_size
@@ -103,26 +104,11 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
             if np.any(L <= 0) or np.any(L >= 2**53):
                 raise ValueError("Invalid full-atlas count total")
             libraries[offset:stop] = L
-            detected[offset:stop] = np.count_nonzero(X, axis=1)
-            top = min(20, X.shape[1])
-            X.partition(X.shape[1] - top, axis=1)
-            concentration[offset:stop] = (
-                100.0 * X[:, -top:].sum(axis=1, dtype=np.float64) / L
-            )
             offset = stop
-            print(f"QC measurements: {offset:,}/{n:,}.", flush=True)
         if offset != n:
             raise ValueError("Incomplete control inventory")
 
-        passed, bounds = _qc_decisions(
-            {
-                "log1p_library": np.log1p(libraries),
-                "log1p_detected_genes": np.log1p(detected),
-                "top20_count_percent": concentration,
-            },
-            split == 0,
-            cfg.qc_mad,
-        )
+        # Select one common panel using only the retained training controls.
         symbols = np.char.upper(atlas.read_var_column("gene_name").astype(str))
         excluded = np.isin(symbols, exclusions["symbols"] + ieg["symbols"])
         for prefix in exclusions["prefixes"]:
@@ -133,7 +119,7 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
             )
             excluded |= np.isin(chromosomes, exclusions["chromosomes"])
         eligible = np.flatnonzero(~excluded).astype(np.int32)
-        train = passed & (split == 0)
+        train = split == 0
         if train.sum() < 2 or eligible.size < cfg.n_genes:
             raise ValueError("Insufficient training controls or eligible genes")
         print(
@@ -149,7 +135,7 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
             raise ValueError("Invalid common panel")
 
         for label, name in enumerate(("train", "development", "confirmation")):
-            selected = passed & (split == label)
+            selected = split == label
             if not selected.any():
                 raise ValueError(f"Empty {name} partition")
             X = atlas.read_X_rows_cols(row_idx=rows[selected], col_idx=columns)
@@ -172,10 +158,8 @@ def prepare_cnmf_expression(context: StageContext[ExpressionConfig]) -> None:
                 "seed": cfg.seed,
                 "atlas_sha256": ATLAS_SHA256,
                 "atlas_bytes": ATLAS_BYTES,
-                "qc_bounds": bounds,
                 "cell_ids": cells.tolist(),
                 "partitions": split.tolist(),
-                "qc_passed": passed.tolist(),
                 "gene_ids": genes.tolist(),
                 "gene_columns": columns.tolist(),
             },
@@ -244,8 +228,8 @@ def transform_expression(
     return X, sigma
 
 
-def read_expression(
-    context: StageContext[RepresentationConfig],
+def read_expression[C: ControlProgramFitConfig](
+    context: StageContext[C],
     name: str,
 ) -> tuple[torch.Tensor, torch.Tensor, np.ndarray, np.ndarray]:
     """Transfer a declared count partition to CUDA and preserve ordered axes."""

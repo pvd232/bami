@@ -109,10 +109,40 @@ the locked Python environment and aria2 on a development machine.
 ## Run on a CUDA worker
 
 Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
-The driver writes progress to stderr, including in redirected job logs, and
-prints the resolved run path to stdout after cloud verification. Set
-`VIPER_PROGRESS=0` for a quiet run. Both source downloads use the byte counts
-and SHA-256 digests verified in the December 14 run.
+[The driver](scripts/run_pipeline.py) publishes four VIPER runs and prints each
+run ID and resolved path at verification and publication. GPU fitting overlaps
+cloud publication. One VIPER workflow shares verified input identities across
+all four runs. The driver waits for their combined publication before exiting. Set `VIPER_PROGRESS=0` for
+quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
+
+1. Retrieve the original K562 atlas from Figshare. Estimate the three 5-MAD
+   bounds from all non-targeting controls once. Keep every perturbed cell and
+   the controls that pass. [CellQC](src/bami/data/qc.py) supplies the original
+   row indices and cell IDs to both normalization and control preparation.
+   Normalize retained cells to 10,000 counts per cell followed by log1p.
+2. Split the retained controls by cell ID with seed 9 into approximately 80%
+   training, 10% development and 10% confirmation. Rank the 2,000 panel genes
+   using raw counts from training controls alone. All three partitions use
+   that panel and the original full-library totals. Development and confirmation
+   cells contribute to global QC bounds before the split.
+3. Independently, [the gene stages](src/bami/data/annotation_stages.py) read
+   intervention labels and identifiers from the original atlas observations.
+   The HGNC and UniProt files come from VIPER run `01MA7B7XBEHP8S2B1DKWGAYTMB`.
+   The 2,057 catalog entries determine the order of the 6,766-column matrix
+   and the TxPert split vector (1,703 FIT, 82 TUNE, 272 HOLD). Both resources
+   are published alongside the cell artifacts for later use.
+4. Run NB10 Full, Linear Double and Poisson Clip as separate CUDA variants.
+   Each reads only the shared training artifact. Linear Double centers each
+   scaled gene on its training mean, rounded once to binary32. Each fit supplies
+   360 candidates to [consensus clustering](src/bami/data/control_consensus.py).
+   Apply the same strict density cutoff of 0.7214 to every representation.
+   Lean checks all ten K-means starts together before selecting the minimum inertia.
+   Keep primary clusters represented in at least nine distinct restarts.
+   The rows of `programs` in each `consensus.npz` follow `retained_cluster_ids`.
+
+Provision the `candidateDensity` and `exactKMeans` targets listed in
+`pyproject.toml` before fitting. The matrix stage builds its own Lean checker.
+[Solver verification](scripts/solvers/README.md) is independent of this pipeline.
 
 ## Storage
 

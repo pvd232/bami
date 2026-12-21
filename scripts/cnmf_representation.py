@@ -1,4 +1,11 @@
-"""Execute CNMF-02 preparation and eight independently published NMF banks."""
+"""Prepare CellQC-selected controls or fit the eight CNMF-02 representations.
+
+From the repository root with the original K562 file in inputs/cnmf02-atlas.h5ad::
+
+    uv run --locked python scripts/cnmf_representation.py prepare
+
+The optional atlas_run selects the download_k562 output from a saved VIPER run.
+"""
 
 from argparse import ArgumentParser
 from itertools import product
@@ -13,59 +20,37 @@ from viper.runtime import CUDAComputeSpec
 from viper.storage import publication_status
 
 from bami.data.cnmf_representation import (
-    ExpressionConfig,
     RepresentationConfig,
     fit_representation,
-    prepare_cnmf_expression,
 )
+from bami.pipeline import control_stages
 
 DEFAULT_ATLAS_FILE = "inputs/cnmf02-atlas.h5ad"
 ARMS = tuple(f"l{l}g{g}s{s}" for l, g, s in product(range(2), repeat=3))
 
 
 def prepare(atlas_run: str | None, atlas_file: str = DEFAULT_ATLAS_FILE) -> str:
-    """Publish the shared training, development, and untouched confirmation data."""
+    """Publish training, development and confirmation data after shared CellQC."""
     atlas = (
         input("atlas", path=atlas_file, data_role=DataRole.TRAIN)
         if atlas_run is None
         else artifact(atlas_run, "atlas", stage="download_k562")
     )
-    preparation = stage(
-        prepare_cnmf_expression,
-        stage_id="prepare_cnmf_expression",
-        config=ExpressionConfig(),
-        inputs={
-            "atlas": atlas,
-            "gene_exclusions": input(
-                "gene_exclusions",
-                path="config/control_gene_exclusions.json",
-                data_role=DataRole.TRAIN,
-            ),
-            "immediate_early_genes": input(
-                "immediate_early_genes",
-                path="config/immediate_early_genes.json",
-                data_role=DataRole.TRAIN,
-            ),
-        },
-        outputs={
-            "train": output(relative_path="train.npz", data_role=DataRole.TRAIN),
-            "development": output(
-                relative_path="development.npz", data_role=DataRole.TUNE
-            ),
-            "confirmation": output(
-                relative_path="confirmation.npz", data_role=DataRole.TEST
-            ),
-            "manifest": output(relative_path="manifest.json", data_role=DataRole.TRAIN),
-        },
+    # 1. Use the same selection and training-only gene ranking as the three banks.
+    qc, controls = control_stages(atlas)
+    shared = variant("shared", stages=(qc, controls), estimator=controls.outputs["train"])
+    study = experiment(
+        experiment_id="cnmf02_control_preparation",
+        variants=(shared,),
+        replicates=(replicate(seed=9),),
     )
-    print("CNMF-02: preparing shared training-selected gene axis.", flush=True)
-    run = execution.run(
-        plan(stage=preparation, output="train", framework="numpy", seed=9)
-    )
+
+    # 2. Publish the original CellQC record and the three disjoint control sets.
+    run = execution.run(plan(experiment=study, framework="numpy"))
     print(f"Preparation run: {run.run_id}; awaiting publication.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing preparation publication")
-    status = publication_status(run.publication_path)
+    status = publication_status(run.publication_path, wait=True)
     if status.status != "complete":
         raise RuntimeError(status.error)
     print(f"PREPARATION_RUN={run.run_id} ({run.path})", flush=True)
@@ -117,7 +102,7 @@ def fit_arm(preparation_run: str, arm: str) -> str:
     print(f"{arm}: run {run.run_id}; awaiting publication.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing candidate publication")
-    status = publication_status(run.publication_path)
+    status = publication_status(run.publication_path, wait=True)
     if status.status != "complete":
         raise RuntimeError(status.error)
     print(f"CANDIDATE_RUN {arm} {run.run_id} {run.path}", flush=True)
@@ -150,6 +135,8 @@ def main() -> None:
         for arm in args.arm or ARMS:
             fit_arm(args.preparation_run, arm)
     else:
+        # Keep the earlier split-before-QC receipts available for historical runs.
+        args.receipts = args.receipts / "cell_qc_first"
         args.receipts.mkdir(parents=True, exist_ok=True)
         prepared = args.receipts / "preparation.txt"
         if prepared.exists():

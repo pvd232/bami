@@ -1,0 +1,46 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids:
+- scaling_error
+outputs:
+  slim_atlas:
+    kind: file
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/artifacts/normalize_atlas/slim_atlas/slim_atlas.h5ad
+    relative_path: slim_atlas.h5ad
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/normalize.py
+  symbol: normalize_atlas
+  sha256: efd68ec64fecb7f65723231c9063f57b6ff6294c57692d99109086078b377c76
+  bytes: 5471
+  dependencies:
+  - sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+    path: src/bami/data/fast_h5ad.py
+  - sha256: 0ee44e4927d1db93d7b11ad9f48a6af90c8f4405d29a423616eb51c03a1b7941
+    bytes: 11224
+    path: src/bami/data/qc.py
+config_type:
+  owner: workspace
+  path: src/bami/data/normalize.py
+  symbol: NormalizeConfig
+  sha256: efd68ec64fecb7f65723231c9063f57b6ff6294c57692d99109086078b377c76
+  bytes: 5471
+  definition_sha256: 0ff71ce89aa1049afe14c8a694b7e3c31d1c86c905e93fffa8884c595634e061
+  schema_sha256: 485b28535d1bda661c3129aadc5f7bcbb070cc14c339dfedc9798c24901f361d
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    stage_id: download_k562
+    artifact_name: atlas
+  cell_qc:
+    stage_id: select_cells
+    artifact_name: cell_qc
+input_roots: any
+config:
+  schema_version: 2
+  target_sum: 10000.0
+  chunk_size: 2048

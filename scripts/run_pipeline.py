@@ -1,78 +1,68 @@
-"""Run BAMI preparation and control diagnostics on a CUDA worker.
+"""Publish the shared K562 inputs, then fit each control bank on CUDA.
 
-Run from the repository root::
+Run from the BAMI repository root with the pinned VIPER checkout::
 
     uv run --locked python scripts/run_pipeline.py
+
+The source import is pinned in bami.data.annotation_stages. Provision the
+candidateDensity and exactKMeans Lean executables before fitting.
 """
 
 import os
 
 import torch
 from viper import execution
-from viper.authoring import experiment, plan, replicate, variant
+from viper.authoring import RunPlanDraft, plan
+from viper.execution.results import RunExecutionResult
 from viper.runtime import CUDAComputeSpec
-from viper.storage import load_storage_settings, publication_status
+from viper.storage import load_storage_settings, publication_status, workflow
 
-from bami import pipeline
-
-preparation = (
-    pipeline.K562_DOWNLOAD,
-    pipeline.GEARS_K562_DOWNLOAD,
-    pipeline.qc,
-    pipeline.normalization,
-    pipeline.control_panel,
-    pipeline.response_panel,
-    pipeline.expression,
-    pipeline.nuisance,
-    pipeline.control_programs,
-)
+from bami.pipeline import control_programs, preparation
 
 
-diagnostics = (pipeline.program_diagnostics,)
+def execute(run_plan: RunPlanDraft) -> RunExecutionResult:
+    """Return the verified local run while VIPER publishes its immutable files."""
+    result = execution.run(plan=run_plan)
+    if result.status != "succeeded" or result.publication_path is None:
+        raise RuntimeError(f"Missing verified run or publication for {result.path}")
+    print("Verified", result.run_id, result.path, flush=True)
+    return result
 
 
-study = experiment(
-    experiment_id="bami_preparation",
-    variants=(
-        variant(
-            "baseline",
-            stages=(*preparation, *diagnostics),
-            estimator=pipeline.control_programs.outputs["control_programs"],
-        ),
-    ),
-    replicates=(replicate(seed=9),),
-)
+def main() -> None:
+    """Publish four independently verified runs under a single VIPER workflow."""
+    os.environ.setdefault("VIPER_PROGRESS", "1")
+    if getattr(load_storage_settings().destination, "kind", None) != "viper_cloud":
+        raise RuntimeError("BAMI requires cloud publication")
+    gpu = CUDAComputeSpec(model=torch.cuda.get_device_name(0), count=1)
+
+    # Keep a single inventory of verified files and producer runs. Each fit
+    # consumes the same training reference and keeps its own seed and run ID.
+    with workflow() as publication:
+        shared = execute(plan(experiment=preparation(), framework="numpy"))
+        runs = [shared]
+        study = control_programs(shared.reference)
+        for name in study.variants:
+            print(f"Fitting {name}", flush=True)
+            fit = plan(
+                experiment=study,
+                variant=name,
+                framework="torch",
+                compute=gpu,
+                reproducibility="reproducible",
+            )
+            runs.append(execute(fit))
+
+        if any(r.publication_path != publication.operation_path for r in runs):
+            raise RuntimeError("Run escaped the shared publication workflow")
+
+    # Exiting workflow seals its inventory. Only then can cloud publication finish.
+    status = publication_status(publication.operation_path, wait=True)
+    if status.status != "complete":
+        raise RuntimeError(f"Publication failed: {status.error}")
+    for result in runs:
+        print("Published", result.run_id, result.path, flush=True)
+
 
 if __name__ == "__main__":
-    # 1. Show progress in redirected job logs unless the caller opts out.
-    os.environ.setdefault("VIPER_PROGRESS", "1")
-
-    # 2. Read the workspace settings and require cloud publication.
-    storage = load_storage_settings()
-
-    if storage.destination != "viper_cloud":
-        raise RuntimeError("BAMI requires cloud publication")
-
-    # 3. Plan the experiment on the available GPU.
-    run_plan = plan(
-        experiment=study,
-        compute=CUDAComputeSpec(
-            model=torch.cuda.get_device_name(0),
-            count=1,
-        ),
-        reproducibility="reproducible",
-    )
-
-    # 4. Run the ten stages and capture the resolved run path.
-    result = execution.run(plan=run_plan)
-
-    # 5. Wait for VIPER to verify every cloud copy before printing the path.
-    if result.publication_path is None:
-        raise RuntimeError("Missing publication record")
-
-    publication = publication_status(result.publication_path)
-
-    if publication.status != "complete":
-        raise RuntimeError(f"Publication failed: {publication.error}")
-
-    print(result.path)
+    main()

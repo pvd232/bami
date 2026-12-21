@@ -1,10 +1,7 @@
-"""Select gene panels for control-state representation ."""
+"""Select gene panels for control-state representation."""
 
 import json
-from shutil import copyfileobj
-from tempfile import TemporaryFile
-from typing import BinaryIO, TypedDict
-from zipfile import ZipFile
+from typing import TypedDict
 
 import numpy as np
 import scanpy as sc
@@ -161,67 +158,3 @@ def select_control_genes(
         context.outputs["control_panel"].write_text(
             json.dumps(panel, indent=2, allow_nan=False)
         )
-
-
-def _read_response_gene_ids(
-    archive_stream: BinaryIO,
-) -> np.ndarray:
-    """Read the ordered gene IDs from the archived GEARS reference ."""
-    with ZipFile(archive_stream) as archive, TemporaryFile(mode="w+b") as tmp:
-        with archive.open("replogle_k562_essential/perturb_processed.h5ad") as source:
-            copyfileobj(source, tmp)
-
-        tmp.seek(0)
-        with FastH5ADLoader(tmp) as ref:
-            gene_ids = ref.var_names.copy()
-
-    if gene_ids.size != 5000:
-        raise ValueError(
-            f"GEARS reference must contain 5000 genes; found {gene_ids.size}"
-        )
-
-    return gene_ids
-
-
-def _map_response_genes(
-    atlas: FastH5ADLoader,
-    gene_ids: np.ndarray,
-) -> np.ndarray:
-    """Return atlas columns in reference order, requiring every gene to match ."""
-    atlas_col = {str(gene_id): col for col, gene_id in enumerate(atlas.var_names)}
-    cols = np.asanyarray(
-        [atlas_col.get(str(gene_id), -1) for gene_id in gene_ids], dtype=np.int32
-    )
-
-    missing = cols < 0
-    if missing.any():
-        examples = ", ".join(gene_ids[missing][:10].tolist())
-        raise ValueError(
-            f"{int(missing.sum())} reference genes are missing from the atlas: "
-            f"{examples}"
-        )
-
-    return cols
-
-
-@build(config=BuildConfig)
-def select_response_genes(
-    context: StageContext[BuildConfig],
-) -> None:
-    """Write the GEARS response genes and their original atlas columns ."""
-    with context.input_file("gears_archive").open() as stream:
-        gene_ids = _read_response_gene_ids(stream)
-
-    with context.input_file("atlas").open() as stream, FastH5ADLoader(stream) as atlas:
-        cols = _map_response_genes(atlas, gene_ids)
-        gene_symbols = atlas.read_var_column("gene_name")
-
-        panel = {
-            "gene_ids": atlas.var_names[cols].tolist(),
-            "gene_symbols": gene_symbols[cols].tolist(),
-            "gene_columns": cols.tolist(),
-        }
-
-    context.outputs["response_panel"].write_text(
-        json.dumps(panel, indent=2, allow_nan=False)
-    )

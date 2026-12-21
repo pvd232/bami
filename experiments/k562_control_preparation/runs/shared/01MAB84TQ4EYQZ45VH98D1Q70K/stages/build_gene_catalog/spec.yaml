@@ -1,0 +1,58 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  gene_catalog:
+    kind: file
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/artifacts/build_gene_catalog/gene_catalog/gene_catalog.json
+    relative_path: gene_catalog.json
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/gene_catalog.py
+  symbol: build_gene_catalog
+  sha256: 4ff28e0568ea16900b83f63e0c204a20652d70ea2690091afcb0a6d74fe11166
+  bytes: 12145
+  dependencies:
+  - sha256: 3840da359c0bbf0dd36324586dabb0c3413dc5c541c28f0caf0f62abde214720
+    bytes: 18839
+    path: src/bami/data/fast_h5ad.py
+config_type:
+  owner: workspace
+  path: src/bami/data/gene_catalog.py
+  symbol: GeneCatalogConfig
+  sha256: 4ff28e0568ea16900b83f63e0c204a20652d70ea2690091afcb0a6d74fe11166
+  bytes: 12145
+  definition_sha256: d92b5e0e68215f649723ff8d52549ba835582f70079dd9bc969953e59ad376f3
+  schema_sha256: 589a029990810d5fde4a4d214ba2e7c6e336f906bee1897b4ed968c917bf4f50
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    stage_id: download_k562
+    artifact_name: atlas
+  hgnc_complete_set:
+    kind: stored
+    pointer:
+      sha256: 8f349f5e629c37a9af26b2d56fd527a71e98c36d87f39eab0533ebb92dbac0c2
+      bytes: 608
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: fb72c84c39ae3461e1b8c525b91d645b619e7cf05ab76c1099eb983034a601e8
+        path: .viper/pointers/c92789d07aa28b8d5df58be4a9d26ec21570766d581575e7d9dfce5685643785/import_annotation_sources/hgnc_complete_set.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/hgnc_complete_set/hgnc_complete_set.json
+    data_role: train
+    materialization: attempt_workspace
+  identity_exceptions:
+    kind: external
+    source: config/gene_identity_exceptions.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  expected_genes: 2057

@@ -86,10 +86,8 @@ theorem carry_bound (n carry : Nat) (hn : n < 2 ^ 31) (hc : carry ≤ n) :
 
 /-- Recompute each cluster's exact coordinate totals from original words.
 Rows with missing/invalid labels or empty clusters fail. -/
-def verifyCentroids (rows : Array (Array Nat)) (labels : Array Nat)
-    (centers : Array (Array Nat)) : Option (Array (Array Nat) × Array (Array Nat)) := do
-  let x ← decodeMatrix rows
-  let c ← decodeMatrix centers
+private def checkCenters (x c : Array (Array Nat)) (labels : Array Nat)
+    (centers : Array (Array Nat)) (scale : Nat) : Option Unit := do
   let n := x.size
   let k := c.size
   let first ← x[0]?
@@ -113,32 +111,108 @@ def verifyCentroids (rows : Array (Array Nat)) (labels : Array Nat)
     for b in [:p] do
       let s ← total[b]?
       let w ← words[b]?
-      guard (roundedCentroid s count w)
-  return (x,c)
+      guard (roundedCentroid (s * scale) count w)
 
-/-- Verify every final assignment against exact distances to the rounded
-centers, with an exact lower bound to avoid unnecessary big-integer work. -/
-def checkedInertia (rows : Array (Array Nat)) (labels : Array Nat)
+/-- Reuse the density checker's proved dot-product lower bound. The cap
+and width guard match packed_dot_sound. Wider or larger inputs always
+take the exact path. -/
+private structure Screen where
+  packed : List UInt64
+  norm : Nat
+  mass : Nat
+
+private def prepareScreen (grid : Nat) (row : List Nat) : Option Screen := do
+  let q := row.map (· / grid)
+  guard (q.length * (2^24 * 2^24) < 2^64)
+  guard (q.all (· ≤ 2^24))
+  return ⟨q.map UInt64.ofNat, squareNorm q, q.sum⟩
+
+private def lowerBound (x y : Option Screen) : Nat :=
+  match x, y with
+  | some a, some b =>
+    let dot := (dot64Acc a.packed b.packed 0).toNat
+    a.norm + b.norm - (2 * dot + 2 * (a.mass + b.mass))
+  | _, _ => 0
+
+/-- The exact rows and their distance bounds are shared by all starts. -/
+structure Bank where
+  private scale : Nat
+  private values : Array (Array Nat)
+  private rows : Array (List Nat)
+  private screens : Array (Option Screen)
+
+private def prepareRows (values : Array (Array Nat)) (scale : Nat) : Bank :=
+  let grid := 2^125 / scale
+  let rows := values.map Array.toList
+  ⟨scale, values, rows, rows.map (prepareScreen grid)⟩
+
+/-- Restoring a common exact factor before rounding recovers the original sum. -/
+theorem scaled_sum (xs : List Nat) (s : Nat) :
+    (xs.map (· * s)).sum = xs.sum * s := by
+  induction xs with
+  | nil => simp
+  | cons a as ih => simp [Nat.add_mul, ih]
+
+/-- Exact squared distances scale by the square of the common factor. -/
+theorem scaled_distance (x y : List Nat) (s : Nat) :
+    exactSum (x.map (· * s)) (y.map (· * s)) = exactSum x y * (s*s) := by
+  induction x generalizing y with
+  | nil => simp [exactSum]
+  | cons a xs ih =>
+    cases y with
+    | nil => simp [exactSum]
+    | cons b ys =>
+      have h : gap (a*s) (b*s) = gap a b * s := by
+        simp only [gap, Nat.add_mul, Nat.sub_mul]
+      simp only [List.map_cons, exactSum, h, ih, Nat.add_mul]
+      ac_rfl
+
+/-- Factor out 91 trailing zero bits when every entry allows it. This
+keeps binary32 inputs in [2^-35, 1] inside Lean's immediate integer range.
+Subnormals and arbitrary finite banks keep their full integer precision. -/
+private def compact (values : Array (Array Nat)) (scale : Nat) :
+    Option (Array (Array Nat)) := do
+  if scale = 1 then return values
+  values.mapM fun row => row.mapM fun x => do
+    let q := x / scale
+    guard (q * scale = x)
+    return q
+
+def prepareBank (words : Array (Array Nat)) : Option Bank := do
+  let values ← decodeMatrix words
+  if let some small := compact values (2^91) then return prepareRows small (2^91)
+  return prepareRows values 1
+
+/-- Every assigned distance contributes its exact integer value. A competing
+center can be skipped only when its certified lower bound is strictly larger.
+On equality the lower cluster index wins. -/
+def Bank.check (bank : Bank) (labels : Array Nat)
     (centers : Array (Array Nat)) : Option Nat := do
-  let (x,c) ← verifyCentroids rows labels centers
-  let x := x.map fun row => row.toList
-  let c := c.map fun row => row.toList
-  let grid := 2 ^ 125
-  let gx := x.map (List.map (· / grid))
-  let gc := c.map (List.map (· / grid))
+  let decoded ← decodeMatrix centers
+  -- A smaller centroid may require more bits than any nonzero input.
+  let (bank, c) := match compact decoded bank.scale with
+    | some small => (bank, small)
+    | none => (prepareRows (bank.values.map (Array.map (· * bank.scale))) 1, decoded)
+  checkCenters bank.values c labels centers bank.scale
+  let c := c.map Array.toList
+  let grid := 2^125 / bank.scale
+  let square := grid * grid
+  let screens := c.map (prepareScreen grid)
   let mut inertia := 0
-  for i in [:x.size] do
+  for i in [:bank.rows.size] do
     let a ← labels[i]?
-    let r ← x[i]?
+    let r ← bank.rows[i]?
     let best := exactSum r c[a]!
     inertia := inertia + best
     for j in [:c.size] do
-      if j != a then
-        let lower := coarseSumFast gx[i]! gc[j]! * (grid * grid)
-        if lower ≤ best then
-          let actual := exactSum r c[j]!
-          guard (best < actual ∨ (best = actual ∧ a < j))
-  return inertia
+      if j != a && lowerBound bank.screens[i]! screens[j]! * square ≤ best then
+        let actual := exactSum r c[j]!
+        guard (best < actual ∨ (best = actual ∧ a < j))
+  return inertia * (bank.scale * bank.scale)
+
+def checkedInertia (rows : Array (Array Nat)) (labels : Array Nat)
+    (centers : Array (Array Nat)) : Option Nat := do
+  (← prepareBank rows).check labels centers
 
 def verifyLloyd (rows : Array (Array Nat)) (labels : Array Nat)
     (centers : Array (Array Nat)) : Bool :=

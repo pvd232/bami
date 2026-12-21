@@ -18,7 +18,7 @@ from viper.stages import StageContext, build
 from bami.data.atlas import control_mask
 from bami.data.fast_h5ad import FastH5ADLoader
 from bami.data.gene_panels import GenePanel
-from bami.diagnostics.exact_kmeans import certify_kmeans, exact_kmeans
+from bami.diagnostics.exact_kmeans import certify_kmeans_batch, exact_kmeans
 
 
 def _read_control_expression(
@@ -646,8 +646,7 @@ def cluster_normalized_programs(
         # remain unchanged and every Lloyd iteration stays on CUDA.
         gpu = torch.from_numpy(candidates).to("cuda")
         random_state = np.random.RandomState(seed)
-        best = None
-        best_inertia: int | None = None
+        results = []
         for _ in range(config.consensus_initializations):
             initial, _ = kmeans_plusplus(
                 candidates, n_clusters=config.n_programs, random_state=random_state
@@ -657,11 +656,9 @@ def cluster_normalized_programs(
                 torch.from_numpy(initial).to("cuda"),
                 max_iterations=config.consensus_max_iterations,
             )
-            inertia = certify_kmeans(gpu, result)
-            if best_inertia is None or inertia < best_inertia:
-                best, best_inertia = result, inertia
-        if best is None:
-            raise ArithmeticError("GPU consensus produced no valid fit")
+            results.append(result)
+        inertias = certify_kmeans_batch(gpu, results)
+        best = results[inertias.index(min(inertias))]
         assignments = (
             best.labels.cpu()
             .numpy()

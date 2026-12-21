@@ -1,0 +1,8 @@
+schema_version: 3
+experiment_id: linear_double_preparation
+variant_id: shared
+levels: {}
+config_digests:
+  select_cells: a780caca3feee6ecc19c45c4e433922b482e49890d8a5465f329a122d95ef72b
+  prepare_cnmf_expression: b90d8ab3ac63fe5cc6b82d3c6419cd42a25f6a0379cedeb967f75b1f358c3100
+  prepare_nuisance: b90d8ab3ac63fe5cc6b82d3c6419cd42a25f6a0379cedeb967f75b1f358c3100

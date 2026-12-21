@@ -14,7 +14,7 @@ class CellRetention:
         module="Bami.Metrics.CellRetention",
         exporter="ExportCellRetention.lean",
         definition="Bami.Metrics.CellRetention.rates",
-        sha256="483656e96e3f7793a395e1ec584874975a31f81cf9be71f4182143dff53fb410",
+        sha256="b22e9468187de3a8eddae3b93436582787628f139b6d7821f35875fcf8906fa8",
     )
 
 
@@ -26,7 +26,7 @@ class PopulationRate:
         module="Bami.Metrics.PopulationRate",
         definition="Bami.Metrics.PopulationRate.rate",
         inputs=('kept', 'total'),
-        sha256="69dc4fcf3f8f47286b460efdb7e2cb8b703a43193d3779fd60e9dae440dcb0ad",
+        sha256="17c6a171df9dd9e040d705f05d4ab9c040c48f5887a361068747eeddf44c3c79",
         imports=('Bami.Metrics.CellRetention',),
     )
 
@@ -39,7 +39,7 @@ class Normalize:
         module="Bami.Metrics.Normalize",
         definition="Bami.Metrics.Normalize.scalingError",
         inputs=('upper', 'lower'),
-        sha256="c27ec4c7b2267aecbd2b70ae4862867436a25870a56d4b808ad52b9ec7cfddae",
+        sha256="bd3340204785468d59eed54a2caa23f9905c238209b2f813150b19d13fb1cc6f",
     )
 
 
@@ -51,7 +51,7 @@ class Recovery:
         module="Bami.Metrics.Recovery",
         definition="Bami.Metrics.Recovery.average",
         inputs=('score_sum', 'partitions'),
-        sha256="99e8293e32a823304352025fa1b132b5992a5701471fb9707f50012daecdfbef",
+        sha256="7cba8ca237ed533e2f7d3b7f29e6939367f257e37436c10b668dc8316edbf914",
     )
 
 
@@ -63,7 +63,7 @@ class RestartCoverage:
         module="Bami.Metrics.RestartCoverage",
         definition="Bami.Metrics.RestartCoverage.remaining",
         inputs=('total', 'excluded'),
-        sha256="cdddb9e241b2f3c7c26593bfeaf357e2eebdb78ab760f9b3893ae4d164b589c0",
+        sha256="937b49b06ca6f7fbf4a85891b72060f679a5457017a41efbfcc787fa34cfba6e",
     )
 
     mean: Final[RationalSpec] = RationalSpec(
@@ -71,5 +71,5 @@ class RestartCoverage:
         module="Bami.Metrics.RestartCoverage",
         definition="Bami.Metrics.RestartCoverage.meanCoverage",
         inputs=('observed', 'programs', 'restarts'),
-        sha256="bc5fd2d0c8d44f4be54e7b5bbb3c36f0f03f3fb399db19b9b520f3af0a2e69d5",
+        sha256="d49f66ec7ac694b111f86fad2c46f870984031486a4029c75d3d77ff0ddb92d2",
     )

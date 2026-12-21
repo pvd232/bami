@@ -1,0 +1,327 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T02:51:07.863772Z'
+completed_at: '2026-12-21T02:58:46.625419Z'
+resolved_stages:
+- stage_id: download_k562
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 217af99c53f9ff8aa5aa40ae9e303c0de621e21586f66be8b3daab1085ac7595
+  resolved_spec:
+    sha256: 1dc9aedd1b5b394fff77ef33adf449a95cb2f4f1781048b7b6767edc261b516b
+    bytes: 8619
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/download_k562/resolved.yaml
+- stage_id: select_cells
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 78c57974c214f6ad4b429172620c20a1ecec03c45697ae98096519873b1e0a09
+  resolved_spec:
+    sha256: d05616cf5b4cd17a3bb67111a2f9c6343cb1fc283332d214725995f2f29005e8
+    bytes: 9827
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/select_cells/resolved.yaml
+- stage_id: normalize_atlas
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 790f88e9a60f057470d06c08e25bae9107ffbd4d9e3b8a0d4aa9d2e2257ec856
+  resolved_spec:
+    sha256: 718acae1472f7f6d71122005a62c970b4664d4be377cab5d65a6040ef047d535
+    bytes: 10411
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/normalize_atlas/resolved.yaml
+- stage_id: prepare_cnmf_expression
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: ac49df9433b7be0e314814c3e99571d4aed88283cd4eab76aeaa9cbfaba6fe6f
+  resolved_spec:
+    sha256: ccc30c2fca92be3dfa4255516a315389a4f9baf9ec4d8232f3b30460d48f9d30
+    bytes: 11953
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/prepare_cnmf_expression/resolved.yaml
+- stage_id: build_gene_catalog
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: e1a6f8b0edabfbf07ee4894db719297ec41a807af20de8f8602f3fba1e96f2f7
+  resolved_spec:
+    sha256: 1cc473b790da20190835b52ae3d601f6f106fedd01e30fdd056e3c7ac7a6d784
+    bytes: 11303
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_gene_catalog/resolved.yaml
+- stage_id: build_annotation_checker
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: ca7626bd98261863a9c58327b64e3d2cc4992e575296b980a429e826b8db9f85
+  resolved_spec:
+    sha256: b92479811d7e6c2c322790c17743746d1a3c3428c3611b73e515c6cbaa8cbe7f
+    bytes: 11205
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_annotation_checker/resolved.yaml
+- stage_id: build_annotation_matrix
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: d8fb9398b17a0e387ed18054287585423d1fa9eff5cf289595e7ed87f44e3e62
+  resolved_spec:
+    sha256: 90ce7fbc7092919209434a006723c871e2784b1dbb61d4ee8884b6c97d6af996
+    bytes: 49854
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_annotation_matrix/resolved.yaml
+- stage_id: download_txpert_split
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: abcb5a7b0a4924b730a02e28ab31cd87b2aca7c4f98f168c72b89011f694cc07
+  resolved_spec:
+    sha256: 029ce4bde0d45d010b2225122d245a71a3ebb92c5509a71d193f19af73e9f6fd
+    bytes: 8250
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/download_txpert_split/resolved.yaml
+- stage_id: build_gene_partitions
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 33e3f0d716e4b21bee4ae8ea40d783ce0eb5d2659b10ff951e5fbc3161d13cfb
+  resolved_spec:
+    sha256: 70fd9837437ffe3b6a5852930a4645dc92a449053bb7476fd10725d0c31a9550
+    bytes: 10840
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/stages/build_gene_partitions/resolved.yaml
+invocations:
+- sha256: a3daaf47d7d18725eb5db82ecfd9b7cfbbeec34de243c5571bb8f588ade6665a
+  bytes: 1662
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: d733684a0a8b5dec63785ea052c590a82dea1f85dd7fc4a731b886d46c146b9b
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/select_cells.yaml
+  kind: stage_invocation
+- sha256: 62cf9c4bd0533f10b0170393f51a5e099d31032624f1a96077251312eaf5ebf2
+  bytes: 1685
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: ebc42cb0a0c5bee9407b3cc2e509c4e18658896b37de2ccc71b171d1694f9733
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/normalize_atlas.yaml
+  kind: stage_invocation
+- sha256: 23f9b24b0f033cf11e30662d7c3bdc13e9b60fce73a7a474d3694aa7cadd8872
+  bytes: 2555
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 4f3add952d30c6a3d4d4b34c52822571052cf8b718188fb4df179e20f291ac1f
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/prepare_cnmf_expression.yaml
+  kind: stage_invocation
+- sha256: 361a0916c8a96cf647bfc17ba936a3c63215ca7eb6dac8f1a1d2131495a6da51
+  bytes: 1732
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: d24e3ee5bf4c89f38b57afd559afd9c1294dfcbafa17c4b8178ff741bc076ff3
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/build_gene_catalog.yaml
+  kind: stage_invocation
+- sha256: 6829cd57302ddf8b149f0a28d4474a9853116603ebf9ca01451fe61036950824
+  bytes: 2053
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: e43589262c5938c033e306d271f147b5ff527fc7eec7615340f220c89ccea533
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/build_annotation_checker.yaml
+  kind: stage_invocation
+- sha256: 15d82b449e0e2aeee53899f2feeea01927d91af3876a7de7bf95e4a646dc0bf0
+  bytes: 7370
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: dc682b16d6a9eac7d87f61dfa6bac577f77d1fae150748da1ad7115e4ba66221
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/build_annotation_matrix.yaml
+  kind: stage_invocation
+- sha256: e61a3b9c35ce8dcf3a9255b5df5c1409bacf310c159cc5a865318e9784dde73e
+  bytes: 1786
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: fb5218496d123d9201484e38046b2bd6b92c2e27810e02f9e39bba40fcb20bfa
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/invocations/build_gene_partitions.yaml
+  kind: stage_invocation
+journal:
+  sha256: 3f398a881d8d77c64ca1b9a11fc05910a7bc5fb22bba168e2ef664b56d72d2c2
+  bytes: 4266
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: e4dd2a947eec1d71138dce8f3d994d79dd57f4642fed5d8a47ce9da035f7fcea
+  bytes: 1136
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/measurements/normalize_atlas.scaling_error.jsonl
+- sha256: 9401fa2ae91039f496245b6a68e4c7d5ea2b2fdf03bc72d8603d2f6d69be5deb
+  bytes: 1267
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/measurements/select_cells.cell_retention.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_annotation_checker.stderr.log
+- sha256: 84a5e440559b736172c2185d8b88e0ed37bfa466d5a5433b9fc182edd797a580
+  bytes: 806
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_annotation_checker.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_annotation_matrix.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_annotation_matrix.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_gene_catalog.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_gene_catalog.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_gene_partitions.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/build_gene_partitions.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/normalize_atlas.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/normalize_atlas.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/prepare_cnmf_expression.stderr.log
+- sha256: ec6197ba1b8a4194e762dd7a8d4d11811b014554fb6f02d7cc6ae3ec961f3ab0
+  bytes: 218
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/prepare_cnmf_expression.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/select_cells.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 2cfb1fbb354f62738f3b2b142c3bfb66bcac715f2089b1173a37d359e4c20896
+    path: experiments/k562_control_preparation/runs/shared/01MAB84TQ4EYQZ45VH98D1Q70K/attempts/1/logs/select_cells.stdout.log
+failure: null

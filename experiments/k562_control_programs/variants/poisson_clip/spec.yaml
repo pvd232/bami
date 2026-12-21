@@ -1,0 +1,7 @@
+schema_version: 3
+experiment_id: k562_control_programs
+variant_id: poisson_clip
+levels: {}
+config_digests:
+  fit_poisson_clip: f127cb90fa6ad84d4aa9e33ebb1df4d40174c4041d1592e853379b2fdc4d32d7
+  fit_shared_consensus: 3c02eecdc276e4df5d9c5bbe747fbfa9c9587ca97c0a13cbc35dc3eba1b19e10

@@ -1,0 +1,99 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T03:04:13.621576Z'
+completed_at: '2026-12-21T03:04:57.521524Z'
+resolved_stages:
+- stage_id: fit_poisson_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 4746a59a6a80390bad0ce1531e307b34397054568c12dc61553c334645127c9f
+  resolved_spec:
+    sha256: 205f75a478a280bc4190afba55f58d16667d3fb7c988860b07aa624b6beb7b58
+    bytes: 12274
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/stages/fit_poisson_clip/resolved.yaml
+- stage_id: fit_shared_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 8fe909b600da6121567f78270813a034b9cd6b6be9491ce412c9cdb1b99530bb
+  resolved_spec:
+    sha256: 770134f93724d009754c1047a578555dc6fea3be1f7a6b0bb0a24d506b83dde8
+    bytes: 11796
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/stages/fit_shared_consensus/resolved.yaml
+invocations:
+- sha256: 296721945de92b213e858e6fd058b87ece3f6d97f8d9287aea3e9006d7073d2a
+  bytes: 1708
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 5566cda97e9f05d52a03404d388fba8a1fa65864119a601df6cb1a47889ed391
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/invocations/fit_poisson_clip.yaml
+  kind: stage_invocation
+- sha256: 356de5336e6870cb799a04cbe22d6a7e41d4807751515c52d7c7c8149f6592e2
+  bytes: 2011
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 6efb11fae0c98060205ff7d36e3a7c7bbc8579e5bdd86cd5973e51e2bf9327c1
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/invocations/fit_shared_consensus.yaml
+  kind: stage_invocation
+journal:
+  sha256: c1d207a7e8a5d327e31e33fc7f4ca773308b0c02439622fbcbd87ac1571eb513
+  bytes: 1887
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 56e556877b3f1dedef10bb84711ac268927ee9e5886294c52c111521a18e4613
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: a13f6d467dac8271c2ba5a13ff449660cd055e75c0d2d64ab97ea7360ee36681
+  bytes: 598
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 56e556877b3f1dedef10bb84711ac268927ee9e5886294c52c111521a18e4613
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/logs/fit_poisson_clip.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 56e556877b3f1dedef10bb84711ac268927ee9e5886294c52c111521a18e4613
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/logs/fit_poisson_clip.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 56e556877b3f1dedef10bb84711ac268927ee9e5886294c52c111521a18e4613
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/logs/fit_shared_consensus.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 56e556877b3f1dedef10bb84711ac268927ee9e5886294c52c111521a18e4613
+    path: experiments/k562_control_programs/runs/poisson_clip/01MAB8VC889VPCKQKSSB3X0D2D/attempts/1/logs/fit_shared_consensus.stdout.log
+failure: null

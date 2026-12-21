@@ -1,0 +1,99 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T03:02:21.717358Z'
+completed_at: '2026-12-21T03:03:17.531162Z'
+resolved_stages:
+- stage_id: fit_linear_double
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 6f79f2e840a98c2f4d9eab05c175089f45e863bad4cccfc5a2f2eb5693343697
+  resolved_spec:
+    sha256: 6ddcb633626c122fd64a73e2aabfd460d8ca4a38dd1e40e7fdffadd07ee8dbd1
+    bytes: 12281
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/stages/fit_linear_double/resolved.yaml
+- stage_id: fit_shared_consensus
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 5c76f16aea0a627d964717d352a55a9007cdb6c15b27b39be885bf2430abf68b
+  resolved_spec:
+    sha256: ac48e946e8465178757f3c60b3278ac7da3264b59d96b8ce6c03fadf6d3e38a2
+    bytes: 11802
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/stages/fit_shared_consensus/resolved.yaml
+invocations:
+- sha256: c29063c80799a18cdefd6d33c1b3c5d595e38bd8a0fc3b46fd432eb2a6300d97
+  bytes: 1712
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f83b57fb0ffce934f48d7ddfd816f408a2465eea5d1144706f4eff70e9ff0362
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/invocations/fit_linear_double.yaml
+  kind: stage_invocation
+- sha256: 3f29579af671c4237241ddb8b6d45ff044efde1bf7d3aafb3056453b92ddd59f
+  bytes: 2014
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: e05a739b3883485bce75591db3da1847cf7f657954ec3bdb75743d54af81623b
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/invocations/fit_shared_consensus.yaml
+  kind: stage_invocation
+journal:
+  sha256: 13a261e23745af94f272524fd66e904450c22d8a40fa0948faa89f73374e32e7
+  bytes: 1890
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f4e87b9367b3226de56ab43e76ec1a7b561607a54664918b73cc45d6c68d2dac
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: 59d29a510c7c0219797f164a2afe641f27aa05bc892a5b0f55fdd1305e2cda3a
+  bytes: 598
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f4e87b9367b3226de56ab43e76ec1a7b561607a54664918b73cc45d6c68d2dac
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/logs/fit_linear_double.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f4e87b9367b3226de56ab43e76ec1a7b561607a54664918b73cc45d6c68d2dac
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/logs/fit_linear_double.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f4e87b9367b3226de56ab43e76ec1a7b561607a54664918b73cc45d6c68d2dac
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/logs/fit_shared_consensus.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: f4e87b9367b3226de56ab43e76ec1a7b561607a54664918b73cc45d6c68d2dac
+    path: experiments/k562_control_programs/runs/linear_double/01MAB8QYX9SZQDXP8A8B2RYSFE/attempts/1/logs/fit_shared_consensus.stdout.log
+failure: null
