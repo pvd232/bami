@@ -99,8 +99,9 @@ def record(data):
     (out / "meta.tmp").replace(out / "meta.json")
 
 
-# Measure whole-worker resource deltas, including background publication.
+# Measure host activity through driver exit. Uploads may continue afterward.
 meta = {
+    "measurement_end": "driver_exit",
     "commit": git("rev-parse", "HEAD"),
     "host": os.uname().nodename,
     "cpus": os.cpu_count(),
