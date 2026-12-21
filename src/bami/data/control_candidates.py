@@ -17,11 +17,8 @@ from bami.data.cnmf_representation import (
     read_expression,
     transform_expression,
 )
-from bami.data.control_programs import (
-    ControlProgramFitConfig,
-    _fit_nmf_restarts,
-    _regress_control_expression,
-)
+from bami.data.control_programs import ControlProgramFitConfig, _fit_nmf_restarts
+from bami.diagnostics.exact_kmeans import PackedCandidates
 
 
 class CandidateConfig(ControlProgramFitConfig):
@@ -74,38 +71,23 @@ def signed_feature_axis(genes: np.ndarray) -> np.ndarray:
 
 
 def linear_residuals(
-    context: StageContext[CandidateConfig],
-    counts: torch.Tensor,
-    libraries: torch.Tensor,
-    cells: np.ndarray,
-    genes: np.ndarray,
+    counts: torch.Tensor, libraries: torch.Tensor
 ) -> tuple[torch.Tensor, dict[str, np.ndarray]]:
-    """Subtract only the intercept of the training nuisance regression.
+    """Center each scaled gene on its correctly rounded training mean.
 
-    The regression includes mitochondrial percentage and immediate-early
-    expression. Its first coefficient is the intercept for each gene.
+    The intercept of an intercept-only fit is the mean. Keep it alongside
+    the training SD so held-out cells use the same origin and scale.
     """
-    with context.input_file("train_nuisance").open() as stream, np.load(stream) as data:
-        if not np.array_equal(cells, data["cell_ids"]) or not np.array_equal(
-            genes, data["gene_ids"]
-        ):
-            raise ValueError("Nuisance measurements and training axes differ")
-        nuisance = torch.from_numpy(data["standardized"]).to(counts.device)
-    if nuisance.shape != (len(cells), 2) or nuisance.dtype != counts.dtype:
-        raise ValueError("Expected two standardized covariates per control")
     linear = RepresentationConfig(library_normalize=True, log1p=False, variance_scale=True)
     scaled, sd = transform_expression(counts, libraries, linear)
-    residual, coefficients = _regress_control_expression(scaled, nuisance)
-    design = torch.cat((torch.ones_like(nuisance[:, :1]), nuisance), dim=1).double()
-    error = (design.T @ residual.double()).abs().max().item()
-    scale = (design.abs().T @ scaled.double().abs()).max().item()
-    if not torch.isfinite(coefficients).all() or error > 1e-4 * max(1.0, scale):
-        raise ValueError("Training regression failed its normal-equation check")
-    intercept = coefficients[0]
-    return scaled - intercept, {
-        "training_sd": sd.cpu().numpy(),
-        "intercept": intercept.cpu().numpy(),
-    }
+
+    # One group containing every training cell gives one mean per gene.
+    # The centroid reducer sums the stored binary32 values exactly and
+    # rounds the quotient once, to nearest binary32 with ties to even.
+    group = torch.zeros(len(scaled), dtype=torch.int64, device=scaled.device)
+    centers, _ = PackedCandidates.prepare(scaled).centers(group, k=1)
+    mean = centers[0]
+    return scaled - mean, {"training_sd": sd.cpu().numpy(), "intercept": mean.cpu().numpy()}
 
 
 @build(config=CandidateConfig)
@@ -122,7 +104,7 @@ def fit_candidates(context: StageContext[CandidateConfig]) -> None:
 
     # 1. Library sizes cover all atlas genes, including genes outside the panel.
     if cfg.treatment == "linear_double":
-        residual, parameters = linear_residuals(context, counts, libraries, cells, genes)
+        residual, parameters = linear_residuals(counts, libraries)
     else:
         rates = fit_poisson_rates(counts, libraries)
         mean = libraries[:, None] * rates

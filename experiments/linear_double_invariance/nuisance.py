@@ -1,4 +1,4 @@
-"""Measure mitochondrial and immediate-early expression on training controls."""
+"""Reproduce the two covariates for the historical regression comparison."""
 
 from hashlib import sha256
 from typing import BinaryIO

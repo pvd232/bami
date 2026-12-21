@@ -23,8 +23,9 @@ from bami.data.atlas import K562_DOWNLOAD
 from bami.data.cnmf_representation import RepresentationConfig, read_expression, transform_expression
 from bami.data.control_candidates import CandidateConfig, linear_residuals
 from bami.data.control_programs import _regress_control_expression
-from bami.pipeline import control_stages, immediate_early_genes, prepare_nuisance, training_file
+from bami.pipeline import control_stages, immediate_early_genes, training_file
 from bami.proofs import PopulationRate
+from experiments.linear_double_invariance.nuisance import prepare_nuisance
 
 
 @metric(specification=PopulationRate.rate)
@@ -77,17 +78,19 @@ def digest(matrix):
 def compare(context: StageContext[CandidateConfig]) -> None:
     """Hold cell order, genes, scaling and the two-channel encoding fixed."""
     counts, libs, cells, genes = read_expression(context, "train")
-    baseline, saved = linear_residuals(context, counts, libs, cells, genes)
     with context.input_file("train_nuisance").open() as stream, np.load(stream) as data:
+        if not np.array_equal(cells, data["cell_ids"]) or not np.array_equal(genes, data["gene_ids"]):
+            raise ValueError("Historical nuisance axes differ from training")
         q = data["standardized"]
+        if q.shape != (len(cells), 2) or q.dtype != np.float32:
+            raise ValueError("Expected two binary32 covariates per training cell")
     cfg = RepresentationConfig(library_normalize=True, log1p=False, variance_scale=True)
     z, _ = transform_expression(counts, libs, cfg)
     _, fit = _regress_control_expression(z, torch.from_numpy(q).to(z.device))
+    baseline = z - fit[0]
     beta = fit.cpu().numpy()
     if len(genes) != 2000 or not torch.isfinite(fit).all() or not torch.isfinite(baseline).all():
         raise ValueError("Invalid training panel or regression")
-    if beta[0].tobytes() != saved["intercept"].tobytes() or digest(z - fit[0]) != digest(baseline):
-        raise ValueError("Independent reconstruction differs from production")
 
     # Evaluate the signed terms in Bami.LinearDouble.candidate_gap on stored values.
     means = exact_means(z.cpu().numpy())
@@ -98,10 +101,14 @@ def compare(context: StageContext[CandidateConfig]) -> None:
         center.append(-(b*u + c*v))
         normal.append(-(mean - a - b*u - c*v))
     ref = np.array([nearest(m) for m in means])
+    production, saved = linear_residuals(counts, libs)
+    reference = torch.from_numpy(ref).to(z.device)
+    if saved["intercept"].tobytes() != ref.tobytes() or digest(production) != digest(z - reference):
+        raise ValueError("Production centering differs from the independent rational mean")
     candidates = {
         "torch32": z.mean(dim=0),
         "torch64_to_32": z.double().mean(dim=0).float(),
-        "exact_to_32": torch.from_numpy(ref).to(z.device),
+        "exact_to_32": reference,
     }
     expected = encode(baseline)
     report = dict(cells=len(cells), genes=len(genes), words=expected.numel(),

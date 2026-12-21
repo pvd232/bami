@@ -130,8 +130,8 @@ quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
    and the TxPert split vector (1,703 FIT, 82 TUNE, 272 HOLD). Both resources
    are published alongside the cell artifacts for later use.
 4. Run NB10 Full, Linear Double and Poisson Clip as separate CUDA variants.
-   Each reads the shared training artifact. Linear Double also uses two
-   standardized training covariates to estimate its intercept. Each fit supplies
+   Each reads only the shared training artifact. Linear Double centers each
+   scaled gene on its training mean, rounded once to binary32. Each fit supplies
    360 candidates to [consensus clustering](src/bami/data/control_consensus.py).
    Keep primary clusters represented in at least nine distinct restarts.
    The rows of `programs` in each `consensus.npz` follow `retained_cluster_ids`.
