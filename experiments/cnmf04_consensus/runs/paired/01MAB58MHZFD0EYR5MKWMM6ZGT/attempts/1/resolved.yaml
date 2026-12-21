@@ -1,0 +1,137 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T02:00:41.553249Z'
+completed_at: '2026-12-21T02:08:08.310654Z'
+resolved_stages:
+- stage_id: screen_linear_double
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: dd55568c118f2ec294fa4afa4c4a6b21ab1a094a4ef26ee0348fd15eb13471de
+  resolved_spec:
+    sha256: 7df1c495fb29cb3bd7bd0a7be1b6cd8b4ab0d13c1d4bc2c21b4eca6b234f6a43
+    bytes: 12195
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/stages/screen_linear_double/resolved.yaml
+- stage_id: screen_nb10_full
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 2a9afb244e8d9741e5cb189f579b3dcdb811407c6404b76e59d96543eb81c782
+  resolved_spec:
+    sha256: 3c0d618b0d6446af3caa9b1208f3520d69daf15d274003547f47659553b7ed73
+    bytes: 12194
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/stages/screen_nb10_full/resolved.yaml
+- stage_id: screen_poisson_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: d627b69e9217a46f5ec58bfe0645a34b2444ea1f322a1454d0c05ffc8269ba67
+  resolved_spec:
+    sha256: 6503147036ab59be508fc1f52635c55313d45c211d445d3fcb5be0ddc4557111
+    bytes: 12211
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/stages/screen_poisson_clip/resolved.yaml
+invocations:
+- sha256: 6eac36e9eecb3f50dc12bd853c2f5d655cae838e2f0926805c247d792159d12b
+  bytes: 2260
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 080506a26f2f93550dbe6878d933fb8840a04a8dd3546d171281e492898abdaa
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/invocations/screen_linear_double.yaml
+  kind: stage_invocation
+- sha256: b8062cacaaf10e5610b57c6e5e49e57b4d0e68078dfe596c78e84abb6786d503
+  bytes: 2260
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 50b5086cf1c61e65aaa9906402200aa0ca3ea9694f69b58f1cf2e8b7657a0866
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/invocations/screen_nb10_full.yaml
+  kind: stage_invocation
+- sha256: 57fc2e87081a75a58a64c818cc9de124c98df78589109fb33cab8413d8863bae
+  bytes: 2269
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: e43715ff326c6798cda694bae78829f6ae3d60e315372033b250f8e02d7a6ecf
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/invocations/screen_poisson_clip.yaml
+  kind: stage_invocation
+journal:
+  sha256: 94dcd3f841a32c3f84633c078073cd12a186f3cdf43859a83bedfb3be0d20bd7
+  bytes: 2216
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_linear_double.stderr.log
+- sha256: 42901be8e810d58a7c0c9910181fadd0491940cc9152e4300dcd1d5e277acda1
+  bytes: 1125
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_linear_double.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_nb10_full.stderr.log
+- sha256: b8d90a7e242c52037bce77d24b9b5f7320011c340bcccd740d2723c87d3a1c19
+  bytes: 1017
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_nb10_full.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_poisson_clip.stderr.log
+- sha256: 3035014ff9343784c0a1b7fc32494c5ff146d345ed0dafab0c42d037818b1a85
+  bytes: 1085
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 9ebfdc8cda703457183c52209ef24629b65844920518881ba7b3b0fb5b9190df
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/attempts/1/logs/screen_poisson_clip.stdout.log
+failure: null

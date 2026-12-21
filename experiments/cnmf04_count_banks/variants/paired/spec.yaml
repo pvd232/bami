@@ -1,0 +1,7 @@
+schema_version: 3
+experiment_id: cnmf04_count_banks
+variant_id: paired
+levels: {}
+config_digests:
+  fit_nb10_full: 255d29c61a9a1bf26c232141649ccfdc3d3d6ec935cad53b3fc8e1c43a54987b
+  fit_poisson_clip: f127cb90fa6ad84d4aa9e33ebb1df4d40174c4041d1592e853379b2fdc4d32d7

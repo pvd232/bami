@@ -1,0 +1,97 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T02:09:27.262061Z'
+completed_at: '2026-12-21T02:21:00.580924Z'
+resolved_stages:
+- stage_id: compare
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: 18671c66531788e6109824a7cbdd03d7ca32198c2900d266c86d42859e2c76d8
+  resolved_spec:
+    sha256: 34c23c194cb0206b99539f2f53fe2af6b42f5c524c921bac26aa7c100247abf1
+    bytes: 16880
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/stages/compare/resolved.yaml
+invocations:
+- sha256: 47755ee6a374bffe7c7415fad48ce4f481110c6db4a79c07d97f52e143189dea
+  bytes: 3089
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: d4d2c4eb42a21464e4dbf5a4e3ff3ec1889b54f0df8d6bb04b153ca7dabd57d4
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/invocations/compare.yaml
+  kind: stage_invocation
+journal:
+  sha256: 8bafe72c3991abaf9ef9bd890e53e68f5667b044612918c3b6fd49f56b94cb59
+  bytes: 1515
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 57c3058da4688c20acb7c4325aafa3dbe59163bb6db2a8a3d82642a18a3b1d83
+  bytes: 475506
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/measurements/compare.cosine_endpoint_mean.jsonl
+- sha256: 94ecaef092dbecc945969fe451cfa9e86b60d91520f237acdda7976c20b9aed8
+  bytes: 20454
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/measurements/compare.mean_cluster_coverage.jsonl
+- sha256: 2724ae2c2d376671f56ef18097d210aad81204cac5204b380da84f23cb00e86f
+  bytes: 20352
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/measurements/compare.positive_separation_rate.jsonl
+- sha256: df62e380075074f829f6be63ae8a64335a70514cd0f2d5af1ea223767e590c53
+  bytes: 10170
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/measurements/compare.retained_cluster_count.jsonl
+metric_verification_files: []
+log_files:
+- sha256: 01f587d3f5610a30637d378a050f075858fc697afb0e17df689ae08279541bc9
+  bytes: 348
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/logs/compare.stderr.log
+- sha256: d264284c3a9152df75af0d4b5d3c7a01032a73291814c396cd7e12497234d39d
+  bytes: 428
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 3f1d2b1cdae4df201ee3cb313aaf75aabe9dec5e9fb30520dc575e264bcb6fa6
+    path: experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/attempts/1/logs/compare.stdout.log
+failure: null

@@ -1,0 +1,8 @@
+schema_version: 3
+experiment_id: cnmf04_consensus
+variant_id: paired
+levels: {}
+config_digests:
+  screen_linear_double: 4f63e1bcff581d84d229854d29009c50c79e4e761af3cc8f02bbcaf597b31af5
+  screen_nb10_full: 24915e43c6ea943bfbe39d5974ec6bfdbdd960675a7d7e8e33624694aecdb3db
+  screen_poisson_clip: 3fb106d875d98b9164d0f46a0aa195fce7f32c4dfb62db5c846c04249bb7956b

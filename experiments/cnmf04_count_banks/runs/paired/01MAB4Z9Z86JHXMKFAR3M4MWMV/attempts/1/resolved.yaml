@@ -1,0 +1,99 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T01:55:33.859992Z'
+completed_at: '2026-12-21T01:56:35.207584Z'
+resolved_stages:
+- stage_id: fit_nb10_full
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: d5a4eb03c4490de79f1939597e8ab167a514a1341885fe0ddab2a4d171e9f5db
+  resolved_spec:
+    sha256: 023f38025739004153d3db7a13eeab14feadc43fca093dceefb20df5f433f44b
+    bytes: 12246
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/stages/fit_nb10_full/resolved.yaml
+- stage_id: fit_poisson_clip
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/cnmf04/bami
+    store: .viper/store
+    commit: f851a479b513de802ad4f9245c16ab721fcf4439655cb1780f7c011fc66fe138
+  resolved_spec:
+    sha256: ca947b512bed717f48a789edf24c6037687074768aa295bed5be02e42622fe0c
+    bytes: 12254
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/stages/fit_poisson_clip/resolved.yaml
+invocations:
+- sha256: f3dca79671a17c336083b2e80dcd65307c94de1bfde60c0b120c7702fcd93076
+  bytes: 1690
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: e5932e7b19e3e0bfc3bc8cd210e2d99dd89802d6a65ad3fb6736b7292e1912d3
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/invocations/fit_nb10_full.yaml
+  kind: stage_invocation
+- sha256: 6030805670da39bd61055d2612f53b14b6ca2a2438675fee38b7f8a13ca6816d
+  bytes: 1699
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: 93e7d00170261ab836b908788ad708f2990f852ae7b5231d9a09b7d720005b6f
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/invocations/fit_poisson_clip.yaml
+  kind: stage_invocation
+journal:
+  sha256: d72f3ab97b9c66bc423d688d47340ccf517ff6d04f895dc58cbd6a69f2ad301d
+  bytes: 1864
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a0f26c98d94c5e014c32550a3e03e430c3d5bab60b4efa5ee431e958cda34b58
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: 8bb6b61a68c01e11608b843fb30abf1a6f087310426785043e44202ed6bc44e9
+  bytes: 597
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a0f26c98d94c5e014c32550a3e03e430c3d5bab60b4efa5ee431e958cda34b58
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/logs/fit_nb10_full.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a0f26c98d94c5e014c32550a3e03e430c3d5bab60b4efa5ee431e958cda34b58
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/logs/fit_nb10_full.stdout.log
+- sha256: 63b25c0706d7fff49701785e338e859eb7abbc3b5d5dd1c4c23b8d685c63df35
+  bytes: 597
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a0f26c98d94c5e014c32550a3e03e430c3d5bab60b4efa5ee431e958cda34b58
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/logs/fit_poisson_clip.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/cnmf04/bami
+      store: .viper/store
+      commit: a0f26c98d94c5e014c32550a3e03e430c3d5bab60b4efa5ee431e958cda34b58
+    path: experiments/cnmf04_count_banks/runs/paired/01MAB4Z9Z86JHXMKFAR3M4MWMV/attempts/1/logs/fit_poisson_clip.stdout.log
+failure: null

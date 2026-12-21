@@ -1,0 +1,69 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  fits:
+    kind: file
+    path: experiments/cnmf04_consensus/runs/paired/01MAB58MHZFD0EYR5MKWMM6ZGT/artifacts/screen_poisson_clip/fits/fits.npz
+    relative_path: fits.npz
+    loader: null
+    data_role: train
+implementation:
+  path: experiments/cnmf04/consensus.py
+  symbol: screen
+  sha256: 374dcd6a173a8d2ad59b428c18ea142b0a7caf146b0ad46203ce50d88f558f14
+  bytes: 5788
+  dependencies:
+  - sha256: 5754cb0567b00417247b40f22e3152d7c02b47d66af0640f45a46e4551cd1133
+    bytes: 6710
+    path: src/bami/data/control_candidates.py
+  - sha256: 685ab78d2a56775f26919bbd790ce3413c3f40fe9493075430b461827eb6d650
+    bytes: 6691
+    path: src/bami/data/control_consensus.py
+  - sha256: 2857bd519a7f67a7d67412af4a2579f14bd592b95bf80bb0cc1697be660fa5f9
+    bytes: 10495
+    path: src/bami/diagnostics/candidate_density.py
+  - sha256: f231d92243eb33d007392fcf618a7443a3f21b80573f6f04a06e966bc3ddc7e2
+    bytes: 1857
+    path: src/bami/diagnostics/consensus_recovery.py
+  - sha256: f82a0fc0d4ee07bc5cb24e5b60d8389182f897f24a9f707334fb3e25e58481ce
+    bytes: 10723
+    path: src/bami/diagnostics/exact_kmeans.py
+  - sha256: 33c69a2a5b86ee210e949294fb103127986c5881b3d6033f3d465ba4179f1f13
+    bytes: 9357
+    path: src/bami/diagnostics/portable_reference.py
+  - sha256: c5c55b78a6f4b5147bcad277b690c52e6457f3949ae4cc67bf9acccd076f9444
+    bytes: 7667
+    path: src/bami/diagnostics/restart_similarity.py
+config_type:
+  owner: workspace
+  path: experiments/cnmf04/consensus.py
+  symbol: BankConfig
+  sha256: 374dcd6a173a8d2ad59b428c18ea142b0a7caf146b0ad46203ce50d88f558f14
+  bytes: 5788
+  definition_sha256: 47ddecde6f018a34305cfdf75767827b8ddd30860ecce9ab9fbdee642146de34
+  schema_sha256: 23dab03c0670c5db24afa2e4db02673fc52a6d88b80447652e66e5f753ea7168
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    kind: stored
+    pointer:
+      sha256: 8862f97d5c416ab107609aabe63a5fdd3eb6ad9b16b04fdc8286deb8516c5ec1
+      bytes: 518
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/cnmf04/bami
+          store: .viper/store
+          commit: 4622b0043638235a57a0aac5a4fcac6868057777ef75ebfc3134688fa1d5bdfe
+        path: .viper/pointers/ce375c629564b9dff764dda9c0ec1e258d78fcc35b6787977891e430c51da451/fit_poisson_clip/candidates.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/candidates/candidates.npz
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  treatment: poisson_clip
