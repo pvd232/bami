@@ -1,0 +1,146 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-20T23:48:24.752251Z'
+completed_at: '2026-12-21T00:03:37.405643Z'
+resolved_stages:
+- stage_id: select_cells
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: 987fda37680a91b3089dfdde9e022b9b20bf22748c326e004c82d2dc2f950e08
+  resolved_spec:
+    sha256: f9286093e65623e81b856b3145d252f05072dcf572c0f8f0fbd02b25602dc22c
+    bytes: 9533
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/stages/select_cells/resolved.yaml
+- stage_id: prepare_cnmf_expression
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: d5b4ff726d059297221e15531a59badafe179ecdc9194addda33f55fae9a92a4
+  resolved_spec:
+    sha256: 7958d9efa03c14c091aba15227284b019126e057b11591610a3936b55da117f0
+    bytes: 11680
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/stages/prepare_cnmf_expression/resolved.yaml
+- stage_id: prepare_nuisance
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: 093bab7cef13e17d44c7aa2fb5079168791a0773b3c589361ac4dd0b5de3192c
+  resolved_spec:
+    sha256: a941f647edbe6c0c00edf0fff6fce1a34ba45d18a43d0e71db4471f9ae65b5b6
+    bytes: 10443
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/stages/prepare_nuisance/resolved.yaml
+invocations:
+- sha256: 13507ec9fe523851ef0ff3173cc5863aae8422c07dedeb5c4489cb7f6cf9be91
+  bytes: 1633
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7cdbb876c2b4fa62652ec0c2e76411aa77ec8e231c803caecfb081c9c8b0b05f
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/invocations/select_cells.yaml
+  kind: stage_invocation
+- sha256: f918475b2fbe7477cc03bd2b1c0a1a75cf6284865cb73402d46f433940db43f9
+  bytes: 2541
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 4fcff9f22db45e58afdfbd06ab21064db0764600eddb6f99523c251435df6f53
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/invocations/prepare_cnmf_expression.yaml
+  kind: stage_invocation
+- sha256: 61801030c4f793d93cae21f09d2c8db700c04de0571ff593761c17069889f07c
+  bytes: 1695
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7c97529a0cd67bcb8ed54e597d222802a13c5028abb7f7d6a878a997afdd2015
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/invocations/prepare_nuisance.yaml
+  kind: stage_invocation
+journal:
+  sha256: 0412d440bc266140e6b256963afb677bb26094f4c48b29acc79a7ea41dab9353
+  bytes: 2223
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: d233d32a64ab5cf2a1fdd1a151c08381ba61f8df3fc473cbd61b4a39560db548
+  bytes: 1267
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/measurements/select_cells.cell_retention.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/prepare_cnmf_expression.stderr.log
+- sha256: ec6197ba1b8a4194e762dd7a8d4d11811b014554fb6f02d7cc6ae3ec961f3ab0
+  bytes: 218
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/prepare_cnmf_expression.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/prepare_nuisance.stderr.log
+- sha256: b2fdec5c5087c345cc2d5192a76f551c7c8cae00b4ebdc87c7b9d778e8bc38bd
+  bytes: 156
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/prepare_nuisance.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/select_cells.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 94bc68de682a354fddd2add67c17273b6bfe6e4e67e272ef927fe06ae93eb474
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/attempts/1/logs/select_cells.stdout.log
+failure: null

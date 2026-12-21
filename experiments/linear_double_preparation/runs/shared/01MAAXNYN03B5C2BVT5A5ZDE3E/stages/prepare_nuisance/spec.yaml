@@ -1,0 +1,49 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  train_nuisance:
+    kind: file
+    path: experiments/linear_double_preparation/runs/shared/01MAAXNYN03B5C2BVT5A5ZDE3E/artifacts/prepare_nuisance/train_nuisance/train_nuisance.npz
+    relative_path: train_nuisance.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/cnmf_nuisance.py
+  symbol: prepare_nuisance
+  sha256: c3bde54e6ce2250851363a565c83f93a183dd907468adc8fec72ac8712186d46
+  bytes: 6712
+  dependencies:
+  - sha256: a6ee49411fd055b1edfc209efad6263957013978e6ff6a122f63a4eaa44832a1
+    bytes: 3845
+    path: src/bami/data/control_nuisance.py
+config_type:
+  owner: workspace
+  path: src/bami/data/cnmf_representation.py
+  symbol: ExpressionConfig
+  sha256: 3b8cad855f771751791dd7896b5c1852de4c9e640a509f2379dfaa11788d39d0
+  bytes: 12397
+  definition_sha256: c85c57b41256169f717463e63de626a6d022730d334e89cad614b09bf93afb97
+  schema_sha256: 0c8e91aa187f952503f7f763b92f41b425d213e55fd82b502cd9d882552712fc
+reuse: verified
+file_access: unrestricted
+inputs:
+  atlas:
+    kind: external
+    source: inputs/cnmf02-atlas.h5ad
+    data_role: train
+  train:
+    stage_id: prepare_cnmf_expression
+    artifact_name: train
+  immediate_early_genes:
+    kind: external
+    source: config/immediate_early_genes.json
+    data_role: train
+input_roots: any
+config:
+  schema_version: 2
+  seed: 9
+  n_genes: 2000
+  span: 0.3
+  chunk_size: 1024

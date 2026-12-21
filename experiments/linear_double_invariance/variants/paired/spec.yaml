@@ -1,0 +1,6 @@
+schema_version: 3
+experiment_id: linear_double_invariance
+variant_id: paired
+levels: {}
+config_digests:
+  compare: 755e0981ef653374fea83f82282e016f1b13fa1cf9070e1862199c74dda1a47d
