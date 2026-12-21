@@ -47,18 +47,18 @@ def prepare(atlas_run: str | None, atlas_file: str = DEFAULT_ATLAS_FILE) -> str:
 
     # 2. Publish the original CellQC record and the three disjoint control sets.
     run = execution.run(plan(experiment=study, framework="numpy"))
-    print(f"Preparation run: {run.run_id}; awaiting publication.", flush=True)
+    print(f"Preparation run: {run.run_id}.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing preparation publication")
-    status = publication_status(run.publication_path, wait=True)
-    if status.status != "complete":
+    status = publication_status(run.publication_path)
+    if status.status == "failed":
         raise RuntimeError(status.error)
     print(f"PREPARATION_RUN={run.run_id} ({run.path})", flush=True)
     return str(run.path)
 
 
 def fit_arm(preparation_run: str, arm: str) -> str:
-    """Run one paired candidate fit; publish its bank before proceeding."""
+    """Run one paired candidate fit; queue its bank for publication."""
     if arm not in ARMS:
         raise ValueError("Unknown representation")
     if not torch.cuda.is_available():
@@ -99,11 +99,11 @@ def fit_arm(preparation_run: str, arm: str) -> str:
             reproducibility="reproducible",
         )
     )
-    print(f"{arm}: run {run.run_id}; awaiting publication.", flush=True)
+    print(f"{arm}: run {run.run_id}.", flush=True)
     if run.publication_path is None:
         raise RuntimeError("Missing candidate publication")
-    status = publication_status(run.publication_path, wait=True)
-    if status.status != "complete":
+    status = publication_status(run.publication_path)
+    if status.status == "failed":
         raise RuntimeError(status.error)
     print(f"CANDIDATE_RUN {arm} {run.run_id} {run.path}", flush=True)
     return str(run.path)

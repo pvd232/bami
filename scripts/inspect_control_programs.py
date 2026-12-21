@@ -74,7 +74,7 @@ result = execution.run(plan=plan(stage=diagnostic, framework="numpy"))
 if result.publication_path is not None:
     publication = publication_status(result.publication_path)
 
-    if publication.status != "complete":
+    if publication.status == "failed":
         raise RuntimeError(f"Publication failed: {publication.error}")
 
 

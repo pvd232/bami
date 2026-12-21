@@ -1,4 +1,4 @@
-"""Publish the shared K562 inputs, then fit each control bank on CUDA.
+"""Prepare shared K562 inputs and fit each control bank during background upload.
 
 Run from the BAMI repository root with the pinned VIPER checkout::
 
@@ -30,7 +30,7 @@ def execute(run_plan: RunPlanDraft) -> RunExecutionResult:
 
 
 def main() -> None:
-    """Publish four independently verified runs under a single VIPER workflow."""
+    """Verify four runs locally and report their shared publication state."""
     os.environ.setdefault("VIPER_PROGRESS", "1")
     if getattr(load_storage_settings().destination, "kind", None) != "viper_cloud":
         raise RuntimeError("BAMI requires cloud publication")
@@ -56,12 +56,11 @@ def main() -> None:
         if any(r.publication_path != publication.operation_path for r in runs):
             raise RuntimeError("Run escaped the shared publication workflow")
 
-    # Exiting workflow seals its inventory. Only then can cloud publication finish.
-    status = publication_status(publication.operation_path, wait=True)
-    if status.status != "complete":
+    # The detached worker can continue after this process exits.
+    status = publication_status(publication.operation_path)
+    if status.status == "failed":
         raise RuntimeError(f"Publication failed: {status.error}")
-    for result in runs:
-        print("Published", result.run_id, result.path, flush=True)
+    print("Publication", status.status, status.operation_path, flush=True)
 
 
 if __name__ == "__main__":

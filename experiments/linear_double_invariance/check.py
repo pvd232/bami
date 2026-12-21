@@ -154,8 +154,8 @@ def compare(context: StageContext[CandidateConfig]) -> None:
 def published(job):
     result = execution.run(job)
     print(result.run_id, result.path, flush=True)
-    status = publication_status(result.publication_path, wait=True)
-    if status.status != "complete":
+    status = publication_status(result.publication_path)
+    if status.status == "failed":
         raise RuntimeError(status.error)
     return str(result.path)
 
