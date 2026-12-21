@@ -47,7 +47,7 @@ url = "https://pypi.org/simple"
 viper-provenance = { path = "../viper", editable = true }
 
 [tool.vp]
-viper-revision = "6dcf6e965b885e049899aec28359bd8af9af278d"
+viper-revision = "a738e2a1c8e0d40a0bc7aaf62c5403d6f888c122"
 hydrate = false
 lean-targets = ["restartScores", "Bami.Certification.Selection", "Bami.Certification.Reference",
                 "Bami.Metrics.CellRetention", "Bami.Metrics.PopulationRate",

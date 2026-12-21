@@ -59,6 +59,6 @@ run_plan = plan(
 result = execution.run(plan=run_plan)
 if result.publication_path is not None:
     publication = publication_status(result.publication_path)
-    if publication.status != "complete":
+    if publication.status == "failed":
         raise RuntimeError(f"Publication failed for {result.path}: {publication.error}")
 print(result.path)

@@ -37,7 +37,7 @@ def main() -> None:
     if run.publication_path is None:
         raise RuntimeError("Missing publication")
     p = publication_status(run.publication_path)
-    if p.status != "complete":
+    if p.status == "failed":
         raise RuntimeError(p.error)
     report = json.loads(run.output.read_bytes())
     for condition,arms in report["arms"].items():

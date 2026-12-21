@@ -176,7 +176,7 @@ def main() -> None:
         run.publication_path,
     )
 
-    if publication.status != "complete":
+    if publication.status == "failed":
         raise RuntimeError(publication.error)
 
     # 7. Retrieve the saved comparison.

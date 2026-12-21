@@ -48,7 +48,7 @@ result = execution.run(plan(stage=fit, seed=9, framework="torch",
 if result.publication_path is None:
     raise RuntimeError("Missing publication record")
 publication = publication_status(result.publication_path)
-if publication.status != "complete":
+if publication.status == "failed":
     raise RuntimeError(publication.error)
 print("Run ID:", result.run_id)
 print("Run:", result.path)

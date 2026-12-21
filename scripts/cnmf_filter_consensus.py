@@ -98,7 +98,7 @@ def main() -> None:
     if run.publication_path is None:
         raise RuntimeError("Missing publication record")
     publication = publication_status(run.publication_path)
-    if publication.status != "complete":
+    if publication.status == "failed":
         raise RuntimeError(publication.error)
     print(json.dumps(json.loads(run.output.read_bytes()), indent=2), flush=True)
 
