@@ -15,7 +15,7 @@ from viper import execution
 from viper.authoring import RunPlanDraft, plan
 from viper.execution.results import RunExecutionResult
 from viper.runtime import CUDAComputeSpec
-from viper.storage import load_storage_settings, publication_status
+from viper.storage import load_storage_settings, publication_status, workflow
 
 from bami.pipeline import control_programs, preparation
 
@@ -30,33 +30,37 @@ def execute(run_plan: RunPlanDraft) -> RunExecutionResult:
 
 
 def main() -> None:
-    """Overlap cloud publication with CUDA work and require all four receipts."""
+    """Publish four independently verified runs under a single VIPER workflow."""
     os.environ.setdefault("VIPER_PROGRESS", "1")
     if getattr(load_storage_settings().destination, "kind", None) != "viper_cloud":
         raise RuntimeError("BAMI requires cloud publication")
     gpu = CUDAComputeSpec(model=torch.cuda.get_device_name(0), count=1)
 
-    shared = execute(plan(experiment=preparation(), framework="numpy"))
-    runs = [shared]
-    study = control_programs(shared.reference)
-    for name in study.variants:
-        print(f"Fitting {name}", flush=True)
-        runs.append(
-            execute(
-                plan(
-                    experiment=study,
-                    variant=name,
-                    framework="torch",
-                    compute=gpu,
-                    reproducibility="reproducible",
-                )
+    # Keep a single inventory of verified files and producer runs. Each fit
+    # consumes the same training reference and keeps its own seed and run ID.
+    with workflow() as publication:
+        shared = execute(plan(experiment=preparation(), framework="numpy"))
+        runs = [shared]
+        study = control_programs(shared.reference)
+        for name in study.variants:
+            print(f"Fitting {name}", flush=True)
+            fit = plan(
+                experiment=study,
+                variant=name,
+                framework="torch",
+                compute=gpu,
+                reproducibility="reproducible",
             )
-        )
+            runs.append(execute(fit))
 
+        if any(r.publication_path != publication.operation_path for r in runs):
+            raise RuntimeError("Run escaped the shared publication workflow")
+
+    # Exiting workflow seals its inventory. Only then can cloud publication finish.
+    status = publication_status(publication.operation_path, wait=True)
+    if status.status != "complete":
+        raise RuntimeError(f"Publication failed: {status.error}")
     for result in runs:
-        status = publication_status(result.publication_path, wait=True)
-        if status.status != "complete":
-            raise RuntimeError(f"Publication failed for {result.path}: {status.error}")
         print("Published", result.run_id, result.path, flush=True)
 
 

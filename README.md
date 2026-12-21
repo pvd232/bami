@@ -111,7 +111,8 @@ the locked Python environment and aria2 on a development machine.
 Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
 [The driver](scripts/run_pipeline.py) publishes four VIPER runs and prints each
 run ID and resolved path at verification and publication. GPU fitting overlaps
-cloud publication. The driver waits for all four receipts before exiting. Set `VIPER_PROGRESS=0` for
+cloud publication. One VIPER workflow shares verified input identities across
+all four runs. The driver waits for their combined publication before exiting. Set `VIPER_PROGRESS=0` for
 quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
 
 1. Retrieve the original K562 atlas from Figshare. Estimate the three 5-MAD
