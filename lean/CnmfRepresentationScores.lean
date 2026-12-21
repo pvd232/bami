@@ -16,7 +16,9 @@ private def intervalJson (v : Interval) : Json :=
   toJson [toString v.lower, toString v.upper]
 
 private def grid (rows : Array (Array Nat)) : Option (Array Interval) := do
-  guard (rows.size = 360 ∧ rows.all (fun row => row.size = 2000))
+  let row ← rows[0]?
+  guard (row.size = 2000 ∨ row.size = 4000)
+  guard (rows.size = 360 ∧ rows.all (fun r => r.size = row.size))
   let data ← rows.mapM (fun row => row.mapM Selection.units)
   let norms := data.map (fun row => (dot row row).natAbs)
   guard (norms.all (· > 0))

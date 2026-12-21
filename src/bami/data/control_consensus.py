@@ -46,7 +46,6 @@ def cluster(
     seed: int,
 ) -> Clustering:
     """Fit ten checked Lloyd initializations to one density-surviving inventory."""
-    r, k, p = programs.shape
     selected = np.asarray(
         [
             i
@@ -55,6 +54,16 @@ def cluster(
         ],
         dtype=np.int32,
     )
+    return cluster_selected(programs, selected, seed)
+
+
+def cluster_selected(
+    programs: NDArray[np.float32], selected: NDArray[np.int32], seed: int
+) -> Clustering:
+    """Keep original occurrence IDs across filtering, restarts and all ten starts."""
+    r, k, p = programs.shape
+    if selected.ndim != 1 or (selected < 0).any() or (selected >= r*k).any() or (np.diff(selected) <= 0).any():
+        raise ValueError("Expected ordered unique candidate IDs")
     if len(selected) < k:
         raise ValueError("Fewer candidates than clusters")
     candidates = np.ascontiguousarray(programs.reshape(r * k, p)[selected])
