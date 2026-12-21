@@ -15,6 +15,12 @@ VIPER `6dcf6e96` ran on Work 2 with one L4. BAMI used `7fee7a6` for the count ba
 | `01MA7AFZMWRN2XCRRJFTGAY93B` | `reconstruct_dixit_gene_states` | `state_signatures` (11 states) |
 | `01MA7AD38XZQHRKPRT6W1XTSP1` | `reconstruct_dixit_gene_states` | `state_signatures` (17 states) |
 
+The following VIPER reference resolves the scoring run. Select stage `compare` and artifact `results` or `evidence`. The recovered `results` digest matched the local run.
+
+```text
+viper://pvd232/bami_fresh_20261214@b4d177163b2b4666576f06c70979b3148d74edabcb0567edd1b319e439dbf5ad/experiments/cnmf04_scores/runs/paired/01MAB5RDHV33PFW6P1R80HPSNY/resolved.yaml
+```
+
 ## Methods
 
 Each representation supplies 30 candidates from each of 12 restarts. [The count fits](banks.py) use seed 9. Linear Double reuses the [correctly rounded mean bank](../linear_double_invariance/JOURNAL.md). Each comparison holds that representation's candidate bank fixed.
