@@ -12,7 +12,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from sklearn.metrics import adjusted_rand_score
 from viper import artifact
-from viper.authoring import experiment, plan, replicate, stage, variant
+from viper.authoring import experiment, input, plan, replicate, stage, variant
 from viper.config import BuildConfig
 from viper.stages import StageContext, build
 
@@ -113,11 +113,18 @@ def compare(context: StageContext[BuildConfig]) -> None:
     context.outputs["effect"].write_text(json.dumps(report, indent=2, allow_nan=False))
 
 
-def run():
-    inputs = {}
+def saved_inputs():
+    """Give the identically named consensus outputs distinct materialization paths."""
+    sources = []
     for name in ("regression", "mean"):
-        inputs[name] = artifact(FIT, name, stage="paired_fit")
-        inputs[name + "_bank"] = artifact(FIT, "consensus", stage="consensus_" + name)
+        sources.append(artifact(FIT, name, stage="paired_fit"))
+        bank = artifact(FIT, "consensus", stage="consensus_" + name)
+        sources.append(input(name + "_bank", source=bank, path="inputs/" + name + "_bank.npz"))
+    return tuple(sources)
+
+
+def run():
+    inputs = saved_inputs()
     compare_stage = stage(compare, stage_id="compare_programs", inputs=inputs,
                           outputs={"effect": training_file("effect.json")},
                           computations=(population_rate,), reuse="never")
