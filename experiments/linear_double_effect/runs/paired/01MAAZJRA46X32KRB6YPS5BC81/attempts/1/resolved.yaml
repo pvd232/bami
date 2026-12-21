@@ -1,0 +1,70 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T00:21:28.391732Z'
+completed_at: '2026-12-21T00:21:52.256174Z'
+resolved_stages:
+- stage_id: compare_programs
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: 4c675044fb3560fd87c160ad7be4e12b8a840a3b2542777d0b659dde40d878da
+  resolved_spec:
+    sha256: 761034d2c456d10166bcc1cd7daa5012dc307901fad01a5a03dd58f11a04492d
+    bytes: 13501
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/stages/compare_programs/resolved.yaml
+invocations:
+- sha256: db4951fb5050716733df927d3f82c035c72df5e30dc5784413900634a30af909
+  bytes: 1780
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 2e09a91441809f77e5c901b1d7db0f570a266cd2e1cbf10becef6f068151f4dd
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/attempts/1/invocations/compare_programs.yaml
+  kind: stage_invocation
+journal:
+  sha256: 73fd3b87b4805efa8fda612bb06f17fbd9aec7be429934bd4d26f1b0b36abd09
+  bytes: 1546
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 899b4b167e6424de61e0f5f5e4108ed53530c332e67c2808b9ae11458a06567c
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files:
+- sha256: 1b1357dbed6562957312387735302574ec3bf9b818ea369b28d957aac9955144
+  bytes: 1131
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 899b4b167e6424de61e0f5f5e4108ed53530c332e67c2808b9ae11458a06567c
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/attempts/1/measurements/compare_programs.population_rate.jsonl
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 899b4b167e6424de61e0f5f5e4108ed53530c332e67c2808b9ae11458a06567c
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/attempts/1/logs/compare_programs.stderr.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 899b4b167e6424de61e0f5f5e4108ed53530c332e67c2808b9ae11458a06567c
+    path: experiments/linear_double_effect/runs/paired/01MAAZJRA46X32KRB6YPS5BC81/attempts/1/logs/compare_programs.stdout.log
+failure: null

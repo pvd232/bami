@@ -1,0 +1,114 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  regression:
+    kind: file
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/artifacts/paired_fit/regression/regression.npz
+    relative_path: regression.npz
+    loader: null
+    data_role: train
+  mean:
+    kind: file
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/artifacts/paired_fit/mean/mean.npz
+    relative_path: mean.npz
+    loader: null
+    data_role: train
+implementation:
+  path: experiments/linear_double_programs/fit.py
+  symbol: paired_fit
+  sha256: 11322f8db777cf1ed5840066b3dee1daa25c1ea0ab9b9907acde93a91eaeff2a
+  bytes: 4702
+  dependencies:
+  - sha256: 6706ebe8c851cf6aad4c2f768740a4761f2bb16bcdd384218e0de8e95d697c43
+    bytes: 9117
+    path: experiments/linear_double_invariance/check.py
+  - sha256: 3b8cad855f771751791dd7896b5c1852de4c9e640a509f2379dfaa11788d39d0
+    bytes: 12397
+    path: src/bami/data/cnmf_representation.py
+  - sha256: 025519aedf54350cefea6e20e62c5e94f57b69515645d489647dc2234bfb76c4
+    bytes: 33783
+    path: src/bami/data/control_programs.py
+config_type:
+  owner: workspace
+  path: src/bami/data/control_candidates.py
+  symbol: CandidateConfig
+  sha256: b432b2851347f68c73e626a834330c08a731f09da52485dcaa3efb08840abba5
+  bytes: 7468
+  definition_sha256: 31151a03cc21e94601471571b24e0bca7e11e04dcc2c349176e0365cbae5b92d
+  schema_sha256: 88caf30a53a04289b60ba02f10141f768e32b983361c83e25410bcfa3cac4c97
+reuse: never
+file_access: unrestricted
+inputs:
+  train:
+    kind: stored
+    pointer:
+      sha256: 4fcc4118de24669ea92042d33a5baa020502a9927c64da43d9ddb031fbb13b4a
+      bytes: 533
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/linear-invariance
+          store: .viper/store
+          commit: 7dab79b02dd7e8a7368ffb421c1dc376f3e6fec57f32d288b021306e759186fd
+        path: .viper/pointers/76829d3b83e195d830bbb00c7bd6ea2a1a12f67786e3fcb3e87ca0256eaa41c5/prepare_cnmf_expression/train.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/train/train.npz
+    data_role: train
+    materialization: attempt_workspace
+  terms:
+    kind: stored
+    pointer:
+      sha256: 5e67cb9c415c56745cab2486b2071b55e8cb96d255f3a61ce19c775b4933ca17
+      bytes: 516
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/linear-invariance
+          store: .viper/store
+          commit: ee4d710a3c0d55fc9e95f4c2e8da7beab3ad91ada1cadd25a7e422afad2f8467
+        path: .viper/pointers/77951054ec7bcc809dab2056138603853d47bd6f0e0fab771e05e4c77747a1c9/compare/terms.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/terms/terms.npz
+    data_role: train
+    materialization: attempt_workspace
+  comparison:
+    kind: stored
+    pointer:
+      sha256: c7fe3e00618f112bad59f6e703c947144f006372d93429017db21f62d69b7dfb
+      bytes: 521
+      stored_at:
+        snapshot:
+          kind: local
+          workspace: /home/machina/projects/linear-invariance
+          store: .viper/store
+          commit: 2c58bb403cbbba08aa9d698cf2907ef4e6af64f0a45e9d49dfa9384e53e73c15
+        path: .viper/pointers/77951054ec7bcc809dab2056138603853d47bd6f0e0fab771e05e4c77747a1c9/compare/comparison.pointer.yaml
+      kind: artifact_pointer
+    path: inputs/comparison/comparison.json
+    data_role: train
+    materialization: attempt_workspace
+input_roots: any
+config:
+  schema_version: 2
+  n_programs: 30
+  n_restarts: 12
+  max_iterations: 500
+  program_regularization: 0.0
+  cell_weight_regularization: 0.0
+  l1_ratio: 1.0
+  compile_updates: true
+  initialization_scale: 0.1
+  epsilon: 1.0e-09
+  max_factor_value: 10000.0
+  check_every: 10
+  target_mean_rmse: 0.0001
+  consensus_backend: sklearn
+  consensus_initializations: 10
+  consensus_max_iterations: 300
+  consensus_tolerance: 0.0001
+  minimum_restart_coverage: 0.7
+  refit_initial_weight: 0.1
+  seed: 9
+  treatment: linear_double

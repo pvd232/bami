@@ -1,0 +1,61 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T00:21:22.675850Z'
+completed_at: '2026-12-21T00:22:57.437700Z'
+resolved_stages:
+- stage_id: exchange
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: 1708dcb318ed6641c02f714a6b0858f43adf8eb525ffa5cfcea2f5845ba4a717
+  resolved_spec:
+    sha256: e7aa632f61166e9fe6df0f4dcb1935f1c8568786fb602b8fbef5f4903986b7ca
+    bytes: 15682
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/stages/exchange/resolved.yaml
+invocations:
+- sha256: b31b6383908e221a3e9107b0852cd3e3ed354ccca8ebbf2ca969d364450a8e9c
+  bytes: 2285
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 93ce97584441701ebbfe9d438ab6d116c5f02c37cdadf27ad49095caf7ceaa0d
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/attempts/1/invocations/exchange.yaml
+  kind: stage_invocation
+journal:
+  sha256: 9213b3521997d52960dde1d3bb7262af8df752d3212b8f61c4e8406d61e3c173
+  bytes: 1530
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: e4eeb61367d24fc05c1b2b62d22b3454543fd2a3e499e85f603f2c5ea90db91d
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: e4eeb61367d24fc05c1b2b62d22b3454543fd2a3e499e85f603f2c5ea90db91d
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/attempts/1/logs/exchange.stderr.log
+- sha256: 95061546ee0f91ad1e0cee8e64bf672f0bc085ed1455a75b958bff229f681f00
+  bytes: 782
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: e4eeb61367d24fc05c1b2b62d22b3454543fd2a3e499e85f603f2c5ea90db91d
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/attempts/1/logs/exchange.stdout.log
+failure: null

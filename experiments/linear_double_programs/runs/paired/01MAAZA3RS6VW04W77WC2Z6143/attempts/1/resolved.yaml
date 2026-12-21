@@ -1,0 +1,137 @@
+schema_version: 2
+attempt_id: 1
+purpose: run
+status: succeeded
+started_at: '2026-12-21T00:16:37.486150Z'
+completed_at: '2026-12-21T00:19:30.799287Z'
+resolved_stages:
+- stage_id: paired_fit
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: a500f6d1fe5f8e8180fbf97eb99550881a6e27f60065b5f886530a9574aa0e77
+  resolved_spec:
+    sha256: 2b403c9fb431431269f8a37d3014ac340569ff54e0f72c6de622d036264a89fb
+    bytes: 14613
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/stages/paired_fit/resolved.yaml
+- stage_id: consensus_regression
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: e29ad238774c96e6218424f18be432dc895775c1823b110ecf5b4c2ea9b40265
+  resolved_spec:
+    sha256: 513435b3159be1e7d7b5434d9fc2551c76609cc02ad383136b9d728e8033218e
+    bytes: 11782
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/stages/consensus_regression/resolved.yaml
+- stage_id: consensus_mean
+  snapshot:
+    kind: local
+    workspace: /home/machina/projects/linear-invariance
+    store: .viper/store
+    commit: d85ceede1039a42b48cc9bba072cb00cb79dd628ee4edbacf9f5b3f4b6036d6c
+  resolved_spec:
+    sha256: 7c0de6cc5291b556a98ff4a4a6cb8e6cfc8bdd7c4fac2f1e0d9221616893cb03
+    bytes: 11758
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/stages/consensus_mean/resolved.yaml
+invocations:
+- sha256: 3379f3afe1aec2cdfeefe2ac09c1e52f5a834bf28ac9fc148d825c43eee51a4c
+  bytes: 2047
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 1ec5808fc250b9d50d3e6f32d8e11b4875055b31895165a9d0b2873a9a0b81a5
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/invocations/paired_fit.yaml
+  kind: stage_invocation
+- sha256: 79e87dac919764b9dd397cfcced70b3167a2b99096db104381f109d3d11b5b1e
+  bytes: 1994
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 42eba5746228c02337f21ec298b5cb994af14ff2dceb047e4d6da65f5d796449
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/invocations/consensus_regression.yaml
+  kind: stage_invocation
+- sha256: ad8a49f5b7561d39cd6070a4612f9e8c730d13e06788b3fa3d6b8da85e5402d8
+  bytes: 1970
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 0a86020870d88206f939a743e6878e3fec87a11735005222ecc3aade4c028980
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/invocations/consensus_mean.yaml
+  kind: stage_invocation
+journal:
+  sha256: 149d6733343e05ae181b7201ca8bb9c5aaba2e45abdafc1fc4223ca5b37ea971
+  bytes: 2206
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/journal.jsonl
+  kind: attempt_journal
+measurement_files: []
+metric_verification_files: []
+log_files:
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/consensus_mean.stderr.log
+- sha256: 6e7c9f7f49f62d540c6e71d92819797243c49855639fed727bffb13243e4f080
+  bytes: 391
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/consensus_mean.stdout.log
+- sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  bytes: 0
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/consensus_regression.stderr.log
+- sha256: 6e7c9f7f49f62d540c6e71d92819797243c49855639fed727bffb13243e4f080
+  bytes: 391
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/consensus_regression.stdout.log
+- sha256: 9a6faad106faf961fd7d4c10a895da4fbd22987370383b482b7f0419a50523e5
+  bytes: 604
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/paired_fit.stderr.log
+- sha256: 873fcec099e6f25b47d6a61195c6b0b8fb433a0824081654c3c9ee460fe27728
+  bytes: 504
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 7e0dd4c49ba2fa46dca46bcd64746bcbea282d72451e3faaf3b13c1596bdb724
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/attempts/1/logs/paired_fit.stdout.log
+failure: null

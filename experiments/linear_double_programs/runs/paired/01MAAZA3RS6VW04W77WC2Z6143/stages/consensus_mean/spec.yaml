@@ -1,0 +1,49 @@
+kind: build
+schema_version: 2
+env: null
+metric_ids: []
+outputs:
+  consensus:
+    kind: file
+    path: experiments/linear_double_programs/runs/paired/01MAAZA3RS6VW04W77WC2Z6143/artifacts/consensus_mean/consensus/consensus.npz
+    relative_path: consensus.npz
+    loader: null
+    data_role: train
+implementation:
+  path: src/bami/data/control_consensus.py
+  symbol: fit_consensus
+  sha256: 5cfaff35651d217f56ae555272b80d813df5427819908acd3d143b7e9d2885f3
+  bytes: 6352
+  dependencies:
+  - sha256: b432b2851347f68c73e626a834330c08a731f09da52485dcaa3efb08840abba5
+    bytes: 7468
+    path: src/bami/data/control_candidates.py
+  - sha256: 2857bd519a7f67a7d67412af4a2579f14bd592b95bf80bb0cc1697be660fa5f9
+    bytes: 10495
+    path: src/bami/diagnostics/candidate_density.py
+  - sha256: 03515249892485aa9ccbbb13db3248d90750ee7e234c88f9fce3a58b0f310047
+    bytes: 8858
+    path: src/bami/diagnostics/exact_kmeans.py
+  - sha256: 33c69a2a5b86ee210e949294fb103127986c5881b3d6033f3d465ba4179f1f13
+    bytes: 9357
+    path: src/bami/diagnostics/portable_reference.py
+  - sha256: c5c55b78a6f4b5147bcad277b690c52e6457f3949ae4cc67bf9acccd076f9444
+    bytes: 7667
+    path: src/bami/diagnostics/restart_similarity.py
+config_type:
+  owner: viper
+  path: config.py
+  symbol: BuildConfig
+  sha256: 0ac12b273137fd5233229fe31f42087f0b93b13f5dfc31858d3bbc7e996bc291
+  bytes: 3983
+  definition_sha256: a8aef10be7be6c20db7491b0ce5a9eb7970e43406b4f07d119d4670939762f26
+  schema_sha256: 990865898ef06ad22c6a887cd09582e39e886b005688a83b7a424372a9750c30
+reuse: never
+file_access: unrestricted
+inputs:
+  candidates:
+    stage_id: paired_fit
+    artifact_name: mean
+input_roots: any
+config:
+  schema_version: 2

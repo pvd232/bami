@@ -1,0 +1,26 @@
+schema_version: 2
+spec:
+  sha256: f21e8d4329f5492fcd031756d83f0d2ab5acba4dfdc35c857c2829faebba4599
+  bytes: 6695
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 976d91380639fbceea6e37e7c0535a181c47dcdb7bd7dace23501fae739a7726
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/spec.yaml
+  kind: run_spec
+status: succeeded
+attempts:
+- sha256: 430fa19f71179dffe4c1bf3ca1530a2fddb5143b80dca55c24ecff1f5341d01c
+  bytes: 2389
+  stored_at:
+    snapshot:
+      kind: local
+      workspace: /home/machina/projects/linear-invariance
+      store: .viper/store
+      commit: 52f03d99a81df9b4e10bda6f7dd660259f5bd4b210c6f660634b1b87c9c2db70
+    path: experiments/linear_double_filter/runs/paired/01MAAZJRF9SBHCBQM5BRHTR032/attempts/1/resolved.yaml
+  kind: resolved_attempt
+successful_attempt_id: 1
+completed_at: '2026-12-21T00:22:57.470622Z'
