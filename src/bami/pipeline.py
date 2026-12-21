@@ -12,6 +12,7 @@ from viper.authoring import (
     variant,
 )
 from viper.outputs import OutputDraft, output
+from viper.references import RunKey
 from viper.roles import DataRole
 
 from bami.data.annotation_stages import annotation_stages
@@ -94,7 +95,7 @@ def preparation() -> ExperimentDraft:
     )
 
 
-def control_programs(preparation_run: str) -> ExperimentDraft:
+def control_programs(preparation_run: RunKey) -> ExperimentDraft:
     """Bind all three variants to the same published training rows and genes."""
     train = artifact(preparation_run, "train", stage="prepare_cnmf_expression")
     variants = []

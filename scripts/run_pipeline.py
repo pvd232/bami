@@ -13,46 +13,51 @@ import os
 import torch
 from viper import execution
 from viper.authoring import RunPlanDraft, plan
+from viper.execution.results import RunExecutionResult
 from viper.runtime import CUDAComputeSpec
 from viper.storage import load_storage_settings, publication_status
 
 from bami.pipeline import control_programs, preparation
 
 
-def publish(run_plan: RunPlanDraft) -> str:
-    """Execute one VIPER plan and return its resolved path after cloud publication."""
+def execute(run_plan: RunPlanDraft) -> RunExecutionResult:
+    """Return the verified local run while VIPER publishes its immutable files."""
     result = execution.run(plan=run_plan)
     if result.status != "succeeded" or result.publication_path is None:
-        raise RuntimeError(f"Unpublished run {result.path}")
-    status = publication_status(result.publication_path, wait=True)
-    if status.status != "complete":
-        raise RuntimeError(f"Publication failed for {result.path}: {status.error}")
-    print(result.run_id, result.path, flush=True)
-    return str(result.path)
+        raise RuntimeError(f"Missing verified run or publication for {result.path}")
+    print("Verified", result.run_id, result.path, flush=True)
+    return result
 
 
 def main() -> None:
-    """Publish shared resources once and run each control variant separately."""
+    """Overlap cloud publication with CUDA work and require all four receipts."""
     os.environ.setdefault("VIPER_PROGRESS", "1")
-    if load_storage_settings().destination != "viper_cloud":
+    if getattr(load_storage_settings().destination, "kind", None) != "viper_cloud":
         raise RuntimeError("BAMI requires cloud publication")
     gpu = CUDAComputeSpec(model=torch.cuda.get_device_name(0), count=1)
 
-    # 1. Save the catalog, annotations, TxPert assignments and control partitions.
-    shared = publish(plan(experiment=preparation(), framework="numpy"))
-
-    # 2. Each bank uses the same training artifact. Stop at the consensus output.
-    study = control_programs(shared)
+    shared = execute(plan(experiment=preparation(), framework="numpy"))
+    runs = [shared]
+    study = control_programs(shared.reference)
     for name in study.variants:
         print(f"Fitting {name}", flush=True)
-        run_plan = plan(
-            experiment=study,
-            variant=name,
-            framework="torch",
-            compute=gpu,
-            reproducibility="reproducible",
+        runs.append(
+            execute(
+                plan(
+                    experiment=study,
+                    variant=name,
+                    framework="torch",
+                    compute=gpu,
+                    reproducibility="reproducible",
+                )
+            )
         )
-        publish(run_plan)
+
+    for result in runs:
+        status = publication_status(result.publication_path, wait=True)
+        if status.status != "complete":
+            raise RuntimeError(f"Publication failed for {result.path}: {status.error}")
+        print("Published", result.run_id, result.path, flush=True)
 
 
 if __name__ == "__main__":

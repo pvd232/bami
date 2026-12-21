@@ -1,6 +1,6 @@
 """Declare the VIPER stages sharing the ordered K562 intervention catalog."""
 
-from viper import artifact
+from viper import artifact, runs
 from viper.authoring import StageDraft, StageInputDraft, input, stage
 from viper.outputs import output
 from viper.roles import DataRole
@@ -31,7 +31,8 @@ def annotation_stages(atlas: StageInputDraft) -> tuple[StageDraft, ...]:
     Matrix row i and split byte i both refer to catalog entry i.
     """
     # 1. Resolve the HGNC artifact once for both stages.
-    hgnc = artifact(ANNOTATION_RUN, "hgnc_complete_set")
+    source_run = runs.resolve(ANNOTATION_RUN)
+    hgnc = artifact(source_run, "hgnc_complete_set")
 
     # 2. Declare the canonical intervention mapping from the shared HGNC snapshot.
     catalog = stage(
@@ -83,7 +84,7 @@ def annotation_stages(atlas: StageInputDraft) -> tuple[StageDraft, ...]:
                 data_role=DataRole.TRAIN,
             ),
             "hgnc_complete_set": hgnc,
-            **{name: artifact(ANNOTATION_RUN, name) for name in UNIPROT_INPUTS},
+            **{name: artifact(source_run, name) for name in UNIPROT_INPUTS},
         },
         outputs={
             "annotation_matrix": output(

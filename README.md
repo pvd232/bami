@@ -110,7 +110,8 @@ the locked Python environment and aria2 on a development machine.
 
 Run `uv run --locked python scripts/run_pipeline.py` from the repository root.
 [The driver](scripts/run_pipeline.py) publishes four VIPER runs and prints each
-run ID and resolved path after cloud verification. Set `VIPER_PROGRESS=0` for
+run ID and resolved path at verification and publication. GPU fitting overlaps
+cloud publication. The driver waits for all four receipts before exiting. Set `VIPER_PROGRESS=0` for
 quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
 
 1. Retrieve the original K562 atlas from Figshare. Estimate the three 5-MAD
@@ -133,6 +134,8 @@ quiet logs. [The pipeline](src/bami/pipeline.py) declares the following work.
    Each reads only the shared training artifact. Linear Double centers each
    scaled gene on its training mean, rounded once to binary32. Each fit supplies
    360 candidates to [consensus clustering](src/bami/data/control_consensus.py).
+   Apply the same strict density cutoff of 0.7214 to every representation.
+   Lean checks all ten K-means starts together before selecting the minimum inertia.
    Keep primary clusters represented in at least nine distinct restarts.
    The rows of `programs` in each `consensus.npz` follow `retained_cluster_ids`.
 
