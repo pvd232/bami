@@ -22,7 +22,7 @@ from bami.diagnostics.control_preprocessing import (
     retained_cluster_count,
 )
 from bami.diagnostics.exact_kmeans import (
-    certify_kmeans,
+    certify_kmeans_batch,
     exact_kmeans,
 )
 from bami.diagnostics.restart_similarity import Interval
@@ -147,9 +147,9 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
     starts: list[NDArray[np.int32]] = []
     all_labels: list[NDArray[np.int32]] = []
     all_centers: list[NDArray[np.float32]] = []
-    inertias: list[int] = []
+    results = []
     iterations: list[int] = []
-    for i in range(context.config.initializations):
+    for _ in range(context.config.initializations):
         initial, initial_positions = kmeans_plusplus(
             candidates,
             n_clusters=K,
@@ -160,20 +160,14 @@ def fit_filter_consensus(context: StageContext[FilterConsensusConfig]) -> None:
             torch.from_numpy(initial).to("cuda"),
             max_iterations=context.config.max_iterations,
         )
-        inertia = certify_kmeans(gpu, result, verifier=verifier)
+        results.append(result)
         starts.append(indices[initial_positions])
         labels = result.labels.cpu().numpy().astype(np.int32)
         centers = result.centers.cpu().numpy()
         all_labels.append(labels)
         all_centers.append(centers)
-        inertias.append(inertia)
         iterations.append(result.iterations)
-        print(
-            f"{condition}: initialization {i + 1}/10; "
-            f"{result.iterations} iterations; Lean verified.",
-            flush=True,
-        )
-
+    inertias = certify_kmeans_batch(gpu, results, verifier=verifier)
     best = min(range(len(inertias)), key=inertias.__getitem__)
     labels = np.full(N, -1, dtype=np.int32)
     labels[indices] = all_labels[best]

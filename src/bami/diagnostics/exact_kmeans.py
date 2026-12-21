@@ -1,10 +1,12 @@
 """Order-independent GPU centroid reduction for finite nonnegative binary32."""
 
-import json
+import struct
+from collections.abc import Sequence
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import torch
 
 LIMBS = 10
@@ -195,30 +197,61 @@ def exact_kmeans(
     )
 
 
+def _batch_packet(values: torch.Tensor, results: Sequence[ExactKMeansResult]) -> bytes:
+    """Encode one candidate matrix and ordered Lloyd witnesses, all little endian.
+
+    The BKM1 header counts rows, coordinates, clusters and starts. Each start
+    contributes one label per row followed by the rounded centroid matrix.
+    Lean independently checks all values, assignments and centroid rounding.
+    """
+    if values.ndim != 2 or values.dtype != torch.float32 or not results:
+        raise ValueError("Expected a binary32 matrix and at least one start")
+    n, p = values.shape
+    k = len(results[0].centers)
+    if not 0 < k <= n or not p:
+        raise ValueError("Invalid K-means dimensions")
+    parts = [struct.pack("<4s4I", b"BKM1", n, p, k, len(results))]
+    parts.append(values.detach().cpu().numpy().astype("<f4", copy=False).tobytes())
+    for result in results:
+        if result.centers.shape != (k, p) or result.centers.dtype != torch.float32:
+            raise ValueError("Inconsistent binary32 centers")
+        if result.labels.shape != (n,) or result.labels.dtype not in (torch.int32, torch.int64):
+            raise ValueError("Expected one integer label per row")
+        # Reject out-of-range indices before narrowing them to 32 bits.
+        labels = result.labels.cpu().numpy()
+        if labels.min() < 0 or labels.max() >= k:
+            raise ValueError("Invalid cluster label")
+        parts.append(labels.astype("<u4").tobytes())
+        parts.append(result.centers.detach().cpu().numpy().astype("<f4", copy=False).tobytes())
+    return b"".join(parts)
+
+
+def certify_kmeans_batch(
+    values: torch.Tensor,
+    results: Sequence[ExactKMeansResult],
+    *,
+    verifier: Path | None = None,
+) -> tuple[int, ...]:
+    """Verify every start against the shared bank before selecting a winner.
+
+    Exact inertias are integers in units of 2^-298. Preserve input order so
+    equal minima select the earliest start, independent of CPU scheduling.
+    """
+    executable = verifier or Path(__file__).resolve().parents[3] / "lean/.lake/build/bin/exactKMeans"
+    reply = subprocess.run(
+        [str(executable)], input=_batch_packet(values, results), capture_output=True, check=True
+    )
+    lines = reply.stdout.splitlines()
+    if len(lines) != len(results) or not all(line.isdigit() for line in lines):
+        raise ArithmeticError("Expected one unsigned exact inertia per start")
+    return tuple(map(int, lines))
+
+
 def certify_kmeans(
     values: torch.Tensor,
     result: ExactKMeansResult,
     *,
     verifier: Path | None = None,
 ) -> int:
-    """Verify centroid rounding and final assignments; return exact squared inertia."""
-    executable = verifier or (
-        Path(__file__).resolve().parents[3]
-        / "lean"
-        / ".lake"
-        / "build"
-        / "bin"
-        / "exactKMeans"
-    )
-    rows = values.detach().contiguous().cpu().numpy().view("<u4").tolist()
-    centers = result.centers.detach().contiguous().cpu().numpy().view("<u4").tolist()
-    packet = json.dumps(
-        [rows, result.labels.cpu().tolist(), centers], separators=(",", ":")
-    )
-    reply = subprocess.run(
-        [str(executable)], input=packet, text=True, capture_output=True, check=True
-    )
-    inertia = int(reply.stdout.strip())
-    if inertia < 0:
-        raise ArithmeticError("Lean returned negative squared inertia")
-    return inertia
+    """Verify one Lloyd result with the same binary checker used for consensus."""
+    return certify_kmeans_batch(values, (result,), verifier=verifier)[0]

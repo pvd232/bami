@@ -21,7 +21,7 @@ from bami.diagnostics.cnmf_filter_consensus import CONDITIONS
 from bami.diagnostics.cnmf_filter_scores import cosine_endpoint_mean
 from bami.diagnostics.consensus_matching import enclosure_matrix, integer_rows, verify_assignment
 from bami.diagnostics.consensus_recovery import restart_partitions
-from bami.diagnostics.exact_kmeans import certify_kmeans, exact_kmeans
+from bami.diagnostics.exact_kmeans import certify_kmeans_batch, exact_kmeans
 
 # Fixed before the first split is evaluated. Use the same split indices for all arms.
 SCREEN_INDICES = tuple(Random(9).sample(range(462), 32))
@@ -76,16 +76,16 @@ def fit_split(context: StageContext[SplitConfig]) -> None:
             candidates = np.ascontiguousarray(split.reshape(180,2000)[mask])
             gpu = torch.from_numpy(candidates).to("cuda")
             rng = np.random.RandomState(seed)
-            centers, labels, initials, inertias, iterations = [], [], [], [], []
+            centers, labels, initials, results, iterations = [], [], [], [], []
             for start in range(10):
                 initial, initial_ids = kmeans_plusplus(candidates,n_clusters=30,random_state=rng)
                 result = exact_kmeans(gpu,torch.from_numpy(initial).to("cuda"),max_iterations=300)
-                inertia = certify_kmeans(gpu,result,verifier=verifier_root/"exactKMeans")
+                results.append(result)
                 centers.append(result.centers.cpu().numpy())
                 labels.append(result.labels.cpu().numpy().astype(np.int32))
                 initials.append(original_ids[mask[initial_ids]])
-                inertias.append(inertia)
                 iterations.append(result.iterations)
+            inertias = certify_kmeans_batch(gpu, results, verifier=verifier_root/"exactKMeans")
             best = min(range(10),key=inertias.__getitem__)
             key = f"{side}_{c}"
             assignment = np.full(180,-1,dtype=np.int32)

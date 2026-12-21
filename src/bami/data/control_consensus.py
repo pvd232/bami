@@ -20,7 +20,7 @@ from bami.diagnostics.candidate_density import (
     density_scores,
     retain_density,
 )
-from bami.diagnostics.exact_kmeans import certify_kmeans, exact_kmeans
+from bami.diagnostics.exact_kmeans import certify_kmeans_batch, exact_kmeans
 
 THRESHOLD = Fraction("0.7214")
 VERIFIERS = Path(__file__).resolve().parents[3] / "lean/.lake/build/bin"
@@ -63,20 +63,19 @@ def cluster(
     starts: list[NDArray[np.int32]] = []
     labels: list[NDArray[np.int32]] = []
     centers: list[NDArray[np.float32]] = []
-    inertias: list[int] = []
+    results = []
     iterations: list[int] = []
-    for start in range(10):
+    for _ in range(10):
         initial, positions = kmeans_plusplus(candidates, n_clusters=k, random_state=rng)
         result = exact_kmeans(
             device, torch.from_numpy(initial).to("cuda"), max_iterations=300
         )
-        inertia = certify_kmeans(device, result, verifier=VERIFIERS / "exactKMeans")
+        results.append(result)
         starts.append(selected[positions])
         labels.append(result.labels.cpu().numpy().astype(np.int32))
         centers.append(result.centers.cpu().numpy())
-        inertias.append(inertia)
         iterations.append(result.iterations)
-        print(f"Primary: {start + 1}/10 verified initializations", flush=True)
+    inertias = certify_kmeans_batch(device, results, verifier=VERIFIERS / "exactKMeans")
     best = min(range(10), key=inertias.__getitem__)
     assignments = np.full(r * k, -1, dtype=np.int32)
     assignments[selected] = labels[best]
@@ -91,7 +90,7 @@ def cluster(
         np.stack(labels),
         np.stack(centers),
         np.stack(starts),
-        tuple(inertias),
+        inertias,
         tuple(iterations),
     )
 

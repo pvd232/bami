@@ -86,9 +86,8 @@ theorem carry_bound (n carry : Nat) (hn : n < 2 ^ 31) (hc : carry ≤ n) :
 
 /-- Recompute each cluster's exact coordinate totals from original words.
 Rows with missing/invalid labels or empty clusters fail. -/
-def verifyCentroids (rows : Array (Array Nat)) (labels : Array Nat)
-    (centers : Array (Array Nat)) : Option (Array (Array Nat) × Array (Array Nat)) := do
-  let x ← decodeMatrix rows
+private def checkCenters (x : Array (Array Nat)) (labels : Array Nat)
+    (centers : Array (Array Nat)) : Option (Array (Array Nat)) := do
   let c ← decodeMatrix centers
   let n := x.size
   let k := c.size
@@ -114,31 +113,62 @@ def verifyCentroids (rows : Array (Array Nat)) (labels : Array Nat)
       let s ← total[b]?
       let w ← words[b]?
       guard (roundedCentroid s count w)
-  return (x,c)
+  return c
 
-/-- Verify every final assignment against exact distances to the rounded
-centers, with an exact lower bound to avoid unnecessary big-integer work. -/
-def checkedInertia (rows : Array (Array Nat)) (labels : Array Nat)
+/-- Reuse the density checker's proved dot-product lower bound. The cap
+and width guard match packed_dot_sound. Wider or larger inputs always
+take the exact path. -/
+private structure Screen where
+  packed : List UInt64
+  norm : Nat
+  mass : Nat
+
+private def prepareScreen (row : List Nat) : Option Screen := do
+  let q := row.map (· / 2^125)
+  guard (q.length * (2^24 * 2^24) < 2^64)
+  guard (q.all (· ≤ 2^24))
+  return ⟨q.map UInt64.ofNat, squareNorm q, q.sum⟩
+
+private def lowerBound (x y : Option Screen) : Nat :=
+  match x, y with
+  | some a, some b =>
+    let dot := (dot64Acc a.packed b.packed 0).toNat
+    (a.norm + b.norm - (2 * dot + 2 * (a.mass + b.mass))) * 2^250
+  | _, _ => 0
+
+/-- The exact rows and their distance bounds are shared by all starts. -/
+structure Bank where
+  private values : Array (Array Nat)
+  private rows : Array (List Nat)
+  private screens : Array (Option Screen)
+
+def prepareBank (words : Array (Array Nat)) : Option Bank := do
+  let values ← decodeMatrix words
+  let rows := values.map Array.toList
+  return ⟨values, rows, rows.map prepareScreen⟩
+
+/-- Every assigned distance contributes its exact integer value. A competing
+center can be skipped only when its certified lower bound is strictly larger.
+On equality the lower cluster index wins. -/
+def Bank.check (bank : Bank) (labels : Array Nat)
     (centers : Array (Array Nat)) : Option Nat := do
-  let (x,c) ← verifyCentroids rows labels centers
-  let x := x.map fun row => row.toList
-  let c := c.map fun row => row.toList
-  let grid := 2 ^ 125
-  let gx := x.map (List.map (· / grid))
-  let gc := c.map (List.map (· / grid))
+  let c := (← checkCenters bank.values labels centers).map Array.toList
+  let screens := c.map prepareScreen
   let mut inertia := 0
-  for i in [:x.size] do
+  for i in [:bank.rows.size] do
     let a ← labels[i]?
-    let r ← x[i]?
+    let r ← bank.rows[i]?
     let best := exactSum r c[a]!
     inertia := inertia + best
     for j in [:c.size] do
-      if j != a then
-        let lower := coarseSumFast gx[i]! gc[j]! * (grid * grid)
-        if lower ≤ best then
-          let actual := exactSum r c[j]!
-          guard (best < actual ∨ (best = actual ∧ a < j))
+      if j != a && lowerBound bank.screens[i]! screens[j]! ≤ best then
+        let actual := exactSum r c[j]!
+        guard (best < actual ∨ (best = actual ∧ a < j))
   return inertia
+
+def checkedInertia (rows : Array (Array Nat)) (labels : Array Nat)
+    (centers : Array (Array Nat)) : Option Nat := do
+  (← prepareBank rows).check labels centers
 
 def verifyLloyd (rows : Array (Array Nat)) (labels : Array Nat)
     (centers : Array (Array Nat)) : Bool :=
