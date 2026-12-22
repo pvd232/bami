@@ -14,12 +14,13 @@ from bami.data.extended_references import (
 
 
 def _gocam_manifest(count: int = GOCAM_HUMAN_MODEL_COUNT) -> bytes:
-    return json.dumps(
-        [
-            {"gocam": f"http://model.geneontology.org/{index:016x}"}
-            for index in range(count)
-        ]
-    ).encode()
+    entries = [
+        {"gocam": f"http://model.geneontology.org/{index:016x}"}
+        for index in range(count)
+    ]
+    if entries:
+        entries[-1] = {"gocam": "http://model.geneontology.org/R-HSA-1237112"}
+    return json.dumps(entries).encode()
 
 
 def _encode_accession(index: int) -> str:
@@ -50,6 +51,7 @@ def test_human_gocam_download_preserves_full_inventory() -> None:
 
     assert len(ids) == GOCAM_HUMAN_MODEL_COUNT
     assert ids[0] == "0000000000000000"
+    assert ids[-1] == "R-HSA-1237112"
     assert batch.item_count == GOCAM_HUMAN_MODEL_COUNT
     assert batch.primary_output == "gocam_0000000000000000"
 
@@ -84,3 +86,4 @@ def test_k562_eclip_download_rejects_duplicate_assays() -> None:
 
     with pytest.raises(ValueError, match="inventory differs"):
         k562_eclip_download(json.dumps(payload).encode())
+
