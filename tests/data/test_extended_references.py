@@ -24,7 +24,7 @@ def _gocam_manifest(count: int = GOCAM_HUMAN_MODEL_COUNT) -> bytes:
 
 
 def _encode_accession(index: int) -> str:
-    return f"ENCFFA{chr(65 + index // 26)}{chr(65 + index % 26)}"
+    return f"ENCFF{index:06d}"
 
 
 def _eclip_manifest(count: int = ENCODE_ECLIP_PEAK_COUNT) -> bytes:
@@ -65,11 +65,11 @@ def test_k562_eclip_download_selects_merged_replicates() -> None:
     payload = json.loads(_eclip_manifest())
     payload["@graph"].append(
         {
-            "accession": "ENCFFZZZ",
+            "accession": "ENCFFZZZ999",
             "biological_replicates": [1],
             "dataset": "/experiments/ENCSRZZZ/",
             "file_size": 100,
-            "href": "/files/ENCFFZZZ/@@download/ENCFFZZZ.bed.gz",
+            "href": "/files/ENCFFZZZ999/@@download/ENCFFZZZ999.bed.gz",
             "md5sum": "f" * 32,
         }
     )
@@ -77,7 +77,7 @@ def test_k562_eclip_download_selects_merged_replicates() -> None:
     batch = k562_eclip_download(json.dumps(payload).encode())
 
     assert batch.item_count == ENCODE_ECLIP_PEAK_COUNT
-    assert batch.primary_output == "eclip_encffaaa"
+    assert batch.primary_output == "eclip_encff000000"
 
 
 def test_k562_eclip_download_rejects_duplicate_assays() -> None:
