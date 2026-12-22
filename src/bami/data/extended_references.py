@@ -228,7 +228,7 @@ def human_gocam_download(manifest: bytes) -> ReferenceDownloadBatch:
             max_redirects=3,
             max_body_bytes=64 * 1024**2,
             timeout_seconds=600,
-            inactivity_timeout_seconds=120,
+            inactivity_timeout_seconds=300,
         ),
     )
     return ReferenceDownloadBatch(
@@ -252,7 +252,9 @@ def _eclip_peak_records(manifest: bytes) -> tuple[dict[str, Any], ...]:
         href = raw.get("href")
         size = raw.get("file_size")
         md5 = raw.get("md5sum")
-        if not isinstance(accession, str) or not re.fullmatch(r"ENCFF[A-Z]{3}", accession):
+        if not isinstance(accession, str) or not re.fullmatch(
+            r"ENCFF[A-Z0-9]{6}", accession
+        ):
             raise ValueError("ENCODE eCLIP entry has an unexpected accession")
         if not isinstance(href, str) or not href.startswith(f"/files/{accession}/"):
             raise ValueError("ENCODE eCLIP entry has an unexpected download path")
@@ -302,6 +304,16 @@ def k562_eclip_download(manifest: bytes) -> ReferenceDownloadBatch:
             inputs=inputs,
             outputs=outputs,
             http="httpx",
+            policy=HttpRetrievalPolicy(
+                allowed_schemes=frozenset({"https"}),
+                allowed_hosts=frozenset({"www.encodeproject.org"}),
+                allowed_ports=frozenset({443}),
+                max_redirects=5,
+                max_body_bytes=max(record["file_size"] for record in records),
+                timeout_seconds=1_800,
+                inactivity_timeout_seconds=300,
+                allow_https_cross_origin_redirects=True,
+            ),
         ),
         primary_output=f"eclip_{first}",
         item_count=len(records),
