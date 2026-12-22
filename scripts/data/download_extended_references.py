@@ -17,7 +17,6 @@ from bami.data.extended_references import (
     k562_eclip_download,
 )
 
-
 # 1. Download the two source inventories and the two versioned tabular sources.
 # VIPER records every response body and its producing run before any parsing.
 initial = execution.run_many(
@@ -102,3 +101,4 @@ for label, result in zip(labels, results, strict=True):
     assert result is not None
     print(f"{label}: {result.path}")
     print(f"RUN_ID: {result.run_id}")
+
