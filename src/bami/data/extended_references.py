@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from viper.authoring import StageDraft, download
@@ -177,14 +177,14 @@ def human_gocam_ids(manifest: bytes) -> tuple[str, ...]:
     """Validate the pinned human manifest and return canonical GO-CAM IDs."""
     payload = _decode_json(manifest, "GO-CAM manifest")
     if not isinstance(payload, list):
-        raise ValueError("GO-CAM manifest requires a list")
+        raise TypeError("GO-CAM manifest requires a list")
     ids: list[str] = []
     for item in payload:
         if not isinstance(item, dict) or set(item) != {"gocam"}:
             raise ValueError("GO-CAM manifest entry has an unexpected shape")
         uri = item["gocam"]
         if not isinstance(uri, str):
-            raise ValueError("GO-CAM manifest URI requires text")
+            raise TypeError("GO-CAM manifest URI requires text")
         model_id = uri.removeprefix("http://model.geneontology.org/")
         if not re.fullmatch(r"[0-9a-f]{16}", model_id):
             raise ValueError("GO-CAM manifest contains an unexpected model ID")
@@ -241,11 +241,11 @@ def human_gocam_download(manifest: bytes) -> ReferenceDownloadBatch:
 def _eclip_peak_records(manifest: bytes) -> tuple[dict[str, Any], ...]:
     payload = _decode_json(manifest, "ENCODE eCLIP manifest")
     if not isinstance(payload, dict) or not isinstance(payload.get("@graph"), list):
-        raise ValueError("ENCODE eCLIP manifest requires an @graph list")
+        raise TypeError("ENCODE eCLIP manifest requires an @graph list")
     selected: list[dict[str, Any]] = []
     for raw in payload["@graph"]:
         if not isinstance(raw, dict):
-            raise ValueError("ENCODE eCLIP file entry requires an object")
+            raise TypeError("ENCODE eCLIP file entry requires an object")
         if raw.get("biological_replicates") != [1, 2]:
             continue
         accession = raw.get("accession")
@@ -318,3 +318,4 @@ __all__ = [
     "human_gocam_ids",
     "k562_eclip_download",
 ]
+
