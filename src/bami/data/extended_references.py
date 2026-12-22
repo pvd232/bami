@@ -186,7 +186,7 @@ def human_gocam_ids(manifest: bytes) -> tuple[str, ...]:
         if not isinstance(uri, str):
             raise TypeError("GO-CAM manifest URI requires text")
         model_id = uri.removeprefix("http://model.geneontology.org/")
-        if not re.fullmatch(r"[0-9a-f]{16}", model_id):
+        if not re.fullmatch(r"(?:[0-9a-f]{16}|R-HSA-[0-9]+)", model_id):
             raise ValueError("GO-CAM manifest contains an unexpected model ID")
         ids.append(model_id)
     selected = tuple(sorted(ids))
@@ -199,7 +199,7 @@ def human_gocam_download(manifest: bytes) -> ReferenceDownloadBatch:
     """Build a bounded VIPER stage for every human GO-CAM JSON model."""
     ids = human_gocam_ids(manifest)
     inputs = {
-        f"gocam_{model_id}": HttpRequestSpec(
+        f"gocam_{model_id.lower().replace('-', '_')}": HttpRequestSpec(
             url=f"https://current.geneontology.org/go-cams/json/{model_id}.json",
             version=(
                 "gene-ontology:gocam-json:human:"
@@ -210,7 +210,7 @@ def human_gocam_download(manifest: bytes) -> ReferenceDownloadBatch:
         for model_id in ids
     }
     outputs = {
-        f"gocam_{model_id}": output(
+        f"gocam_{model_id.lower().replace('-', '_')}": output(
             relative_path=f"go-cam/human/{model_id}.json",
             data_role=DataRole.BENCHMARK,
         )
@@ -233,7 +233,7 @@ def human_gocam_download(manifest: bytes) -> ReferenceDownloadBatch:
     )
     return ReferenceDownloadBatch(
         stage=stage,
-        primary_output=f"gocam_{ids[0]}",
+        primary_output=f"gocam_{ids[0].lower().replace('-', '_')}",
         item_count=len(ids),
     )
 
